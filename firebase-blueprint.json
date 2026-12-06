@@ -1,0 +1,852 @@
+{
+  "entities": {
+    "CompanyInfo": {
+      "title": "CompanyInfo",
+      "description": "Public corporate profile and contact metadata for Công ty TNHH Lê Trung Thiên.",
+      "type": "object",
+      "properties": {
+        "companyName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "slogan": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "address": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "zalo": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "facebook": {
+          "type": "string",
+          "maxLength": 220
+        },
+        "businessHours": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "companyName",
+        "slogan",
+        "address",
+        "phone",
+        "email",
+        "zalo",
+        "facebook",
+        "businessHours",
+        "updatedAt"
+      ]
+    },
+    "ProductPublic": {
+      "title": "ProductPublic",
+      "description": "Public dried fruit catalog record without confidential pricing.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "fruitCategory": {
+          "type": "string",
+          "enum": [
+            "Xoài",
+            "Thanh long",
+            "Mít",
+            "Chanh dây",
+            "Vỏ bưởi",
+            "Mãng cầu",
+            "Thơm (Dứa)",
+            "Khác"
+          ]
+        },
+        "flavor": {
+          "type": "string",
+          "enum": [
+            "Nguyên bản",
+            "Ít đường",
+            "Muối ớt",
+            "Mật ong & Thảo mộc"
+          ]
+        },
+        "shortDescription": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "fullDescription": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "ingredients": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "highlights": {
+          "type": "array"
+        },
+        "packagingSpecs": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "storageInfo": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "origin": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "priceUnit": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 350000
+        },
+        "isFeatured": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "slug",
+        "name",
+        "fruitCategory",
+        "flavor",
+        "shortDescription",
+        "fullDescription",
+        "ingredients",
+        "highlights",
+        "packagingSpecs",
+        "storageInfo",
+        "origin",
+        "priceUnit",
+        "imageUrl",
+        "isFeatured",
+        "updatedAt"
+      ]
+    },
+    "ProductInternalPrice": {
+      "title": "ProductInternalPrice",
+      "description": "Confidential internal selling price per product, isolated from public reads.",
+      "type": "object",
+      "properties": {
+        "productId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "priceVnd": {
+          "type": "number"
+        },
+        "priceUnit": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "productId",
+        "priceVnd",
+        "priceUnit",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "Supplier": {
+      "title": "Supplier",
+      "description": "Internal fresh fruit supplier directory record with contact PII.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "supplierName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "supplierType": {
+          "type": "string",
+          "enum": [
+            "Nhà vườn",
+            "Hợp tác xã",
+            "Thương lái",
+            "Trang trại VietGAP"
+          ]
+        },
+        "contactName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "province": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "growingRegion": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "fruitType": {
+          "type": "string",
+          "enum": [
+            "Xoài",
+            "Thanh long",
+            "Mít",
+            "Thơm (Dứa)",
+            "Bưởi",
+            "Mãng cầu",
+            "Chanh dây",
+            "Khác"
+          ]
+        },
+        "supplyVolume": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "expectedPriceVnd": {
+          "type": "number"
+        },
+        "harvestSeason": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "qualityGrade": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 350000
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "createdByUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "supplierName",
+        "supplierType",
+        "contactName",
+        "phone",
+        "address",
+        "province",
+        "growingRegion",
+        "fruitType",
+        "supplyVolume",
+        "expectedPriceVnd",
+        "harvestSeason",
+        "qualityGrade",
+        "imageUrl",
+        "notes",
+        "createdBy",
+        "createdByUid",
+        "updatedAt"
+      ]
+    },
+    "ProductCostSheet": {
+      "title": "ProductCostSheet",
+      "description": "Internal cost calculation and user-entered selling price record.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "linkedProductId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "unitLabel": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "packageWeightGrams": {
+          "type": "number"
+        },
+        "freshFruitName": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "freshFruitPricePerKg": {
+          "type": "number"
+        },
+        "conversionRateKg": {
+          "type": "number"
+        },
+        "additives": {
+          "type": "array"
+        },
+        "packagingCostPerUnitVnd": {
+          "type": "number"
+        },
+        "laborCostPerKgOutputVnd": {
+          "type": "number"
+        },
+        "energyAndOverheadPerKgOutputVnd": {
+          "type": "number"
+        },
+        "otherCosts": {
+          "type": "array"
+        },
+        "taxVatPercent": {
+          "type": "number"
+        },
+        "taxCorporatePercent": {
+          "type": "number"
+        },
+        "taxOtherPercent": {
+          "type": "number"
+        },
+        "targetMarginPercent": {
+          "type": "number"
+        },
+        "manualSellingPriceVnd": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "createdByUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "unitLabel",
+        "packageWeightGrams",
+        "freshFruitName",
+        "freshFruitPricePerKg",
+        "conversionRateKg",
+        "additives",
+        "packagingCostPerUnitVnd",
+        "laborCostPerKgOutputVnd",
+        "energyAndOverheadPerKgOutputVnd",
+        "otherCosts",
+        "taxVatPercent",
+        "taxCorporatePercent",
+        "taxOtherPercent",
+        "targetMarginPercent",
+        "notes",
+        "updatedBy",
+        "createdByUid",
+        "updatedAt"
+      ]
+    },
+    "ContactInquiry": {
+      "title": "ContactInquiry",
+      "description": "Customer quote/consultation request submitted on contact page.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "interestedProduct": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "inquiryType": {
+          "type": "string",
+          "enum": [
+            "Báo giá sỉ / Đại lý",
+            "Tư vấn sản phẩm",
+            "Hợp tác nguồn cung",
+            "Gia công OEM / Xuất khẩu"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Mới tiếp nhận",
+            "Đang tư vấn",
+            "Đã phản hồi"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "customerName",
+        "phone",
+        "email",
+        "interestedProduct",
+        "inquiryType",
+        "message",
+        "status",
+        "createdAt"
+      ]
+    },
+    "AuthorizedUser": {
+      "title": "AuthorizedUser",
+      "description": "Internal staff and admin accounts created by admin for username/password login.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "admin",
+            "staff"
+          ]
+        },
+        "allowedTabs": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "username",
+        "email",
+        "displayName",
+        "role",
+        "allowedTabs",
+        "createdAt"
+      ]
+    },
+    "AuthorizedEmail": {
+      "title": "AuthorizedEmail",
+      "description": "Internal staff and admin Google/Gmail allowlist entries for instant Google Sign-In access.",
+      "type": "object",
+      "properties": {
+        "emailKey": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "admin",
+            "staff"
+          ]
+        },
+        "allowedTabs": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "emailKey",
+        "email",
+        "displayName",
+        "role",
+        "allowedTabs",
+        "createdAt"
+      ]
+    },
+    "SalesQuote": {
+      "title": "SalesQuote",
+      "description": "Internal customer quote created by Sales based on cost sheets, breakeven price, and target profit margin.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "quoteCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "customerPhone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "customerEmail": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Nháp",
+            "Đã gửi khách",
+            "Chốt đơn",
+            "Hủy"
+          ]
+        },
+        "items": {
+          "type": "array"
+        },
+        "totalRevenueVnd": {
+          "type": "number"
+        },
+        "totalCostVnd": {
+          "type": "number"
+        },
+        "totalNetProfitVnd": {
+          "type": "number"
+        },
+        "overallMarginPercent": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "createdByUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "quoteCode",
+        "customerName",
+        "customerPhone",
+        "customerEmail",
+        "status",
+        "items",
+        "totalRevenueVnd",
+        "totalCostVnd",
+        "totalNetProfitVnd",
+        "overallMarginPercent",
+        "notes",
+        "createdBy",
+        "createdByUid",
+        "updatedAt"
+      ]
+    },
+    "ProcurementFruit": {
+      "title": "ProcurementFruit",
+      "description": "Internal fresh fruit purchasing price catalog grouped by fruit type and specific varieties (e.g. Xoài Đài Loan, Xoài Keo).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fruitGroup": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "varietyName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "purchasePriceVnd": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "qualityGrade": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "region": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Đang thu mua",
+            "Theo mùa",
+            "Tạm ngưng"
+          ]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "createdByUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "fruitGroup",
+        "varietyName",
+        "purchasePriceVnd",
+        "unit",
+        "qualityGrade",
+        "region",
+        "status",
+        "notes",
+        "updatedBy",
+        "createdByUid",
+        "updatedAt"
+      ]
+    },
+    "PrimaryAdminConfig": {
+      "title": "PrimaryAdminConfig",
+      "description": "Primary administrator designation allowing admins to edit or transfer/replace the bootstrapped admin email.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "revokeOriginalBootstrap": {
+          "type": "boolean"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "email",
+        "displayName",
+        "revokeOriginalBootstrap",
+        "updatedBy",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/company/{docId}": {
+      "schema": {
+        "$ref": "#/entities/CompanyInfo"
+      },
+      "description": "Public company profile document at /company/main."
+    },
+    "/products/{productId}": {
+      "schema": {
+        "$ref": "#/entities/ProductPublic"
+      },
+      "description": "Public dried fruit catalog without prices."
+    },
+    "/product_prices/{productId}": {
+      "schema": {
+        "$ref": "#/entities/ProductInternalPrice"
+      },
+      "description": "Internal-only product prices separated from public catalog."
+    },
+    "/suppliers/{supplierId}": {
+      "schema": {
+        "$ref": "#/entities/Supplier"
+      },
+      "description": "Internal-only fresh fruit supplier records."
+    },
+    "/procurement_fruits/{itemId}": {
+      "schema": {
+        "$ref": "#/entities/ProcurementFruit"
+      },
+      "description": "Internal-only fresh fruit procurement variety catalog and buying prices."
+    },
+    "/cost_sheets/{sheetId}": {
+      "schema": {
+        "$ref": "#/entities/ProductCostSheet"
+      },
+      "description": "Internal-only cost calculation and manual pricing sheets."
+    },
+    "/sales_quotes/{quoteId}": {
+      "schema": {
+        "$ref": "#/entities/SalesQuote"
+      },
+      "description": "Internal customer quotes prepared by Sales with cost, breakeven, and profit margin tracking."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": {
+        "$ref": "#/entities/ContactInquiry"
+      },
+      "description": "Customer inquiries (create-only publicly, read/update by internal staff)."
+    },
+    "/authorized_users/{uid}": {
+      "schema": {
+        "$ref": "#/entities/AuthorizedUser"
+      },
+      "description": "RBAC allowlist keyed by Firebase Auth UID for admin-created internal accounts."
+    },
+    "/authorized_emails/{emailKey}": {
+      "schema": {
+        "$ref": "#/entities/AuthorizedEmail"
+      },
+      "description": "RBAC allowlist keyed by encoded verified Gmail address for instant Google Sign-In."
+    },
+    "/system_config/{docId}": {
+      "schema": {
+        "$ref": "#/entities/PrimaryAdminConfig"
+      },
+      "description": "System configuration document at /system_config/primary_admin for primary admin replacement."
+    }
+  }
+}

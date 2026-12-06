@@ -1,0 +1,8 @@
+{
+  "name": "Lê Trung Thiên – Trái Cây Sấy Dẻo",
+  "description": "Website thương mại và hệ thống quản lý nguồn cung ứng trái cây tươi của Công ty TNHH Lê Trung Thiên. Lưu Giữ Giá Trị Thiên Nhiên.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

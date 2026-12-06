@@ -1,0 +1,588 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Hardened Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn()
+        && request.auth.token.email is string
+        && request.auth.token.email_verified == true;
+    }
+
+    function hasPrimaryAdminConfig() {
+      return exists(/databases/$(database)/documents/system_config/primary_admin);
+    }
+
+    function primaryAdminConfig() {
+      return get(/databases/$(database)/documents/system_config/primary_admin).data;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser()
+        && (
+          hasPrimaryAdminConfig()
+            ? (
+                request.auth.token.email.lower() == primaryAdminConfig().email
+                || (
+                  primaryAdminConfig().revokeOriginalBootstrap == false
+                  && request.auth.token.email.lower() == 'sunemtrunghieu@gmail.com'
+                )
+              )
+            : request.auth.token.email.lower() == 'sunemtrunghieu@gmail.com'
+        );
+    }
+
+    function emailToKey(email) {
+      return email.lower()
+        .replace('_', '_u')
+        .replace('-', '_m')
+        .replace('\\.', '_d')
+        .replace('@', '_a')
+        .replace('\\+', '_p');
+    }
+
+    function isAuthorizedEmail() {
+      return isVerifiedUser()
+        && exists(/databases/$(database)/documents/authorized_emails/$(emailToKey(request.auth.token.email)));
+    }
+
+    function isAuthorizedEmailAdmin() {
+      return isAuthorizedEmail()
+        && get(/databases/$(database)/documents/authorized_emails/$(emailToKey(request.auth.token.email))).data.role == 'admin';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isSignedIn()
+        && exists(/databases/$(database)/documents/authorized_users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/authorized_users/$(request.auth.uid)).data.role == 'admin'
+      ) || isAuthorizedEmailAdmin();
+    }
+
+    function isValidAllowedTabs(tabs) {
+      return tabs is list
+        && tabs.size() >= 1
+        && tabs.size() <= 6
+        && tabs.hasOnly(['suppliers', 'procurement', 'products', 'costing', 'sales', 'inquiries']);
+    }
+
+    function docHasModule(data, mod) {
+      return data.role == 'admin'
+        || !('allowedTabs' in data)
+        || (data.allowedTabs is list && mod in data.allowedTabs);
+    }
+
+    function hasModuleAccess(mod) {
+      return isAdmin()
+        || (
+          isSignedIn()
+          && exists(/databases/$(database)/documents/authorized_users/$(request.auth.uid))
+          && docHasModule(get(/databases/$(database)/documents/authorized_users/$(request.auth.uid)).data, mod)
+        )
+        || (
+          isAuthorizedEmail()
+          && docHasModule(get(/databases/$(database)/documents/authorized_emails/$(emailToKey(request.auth.token.email))).data, mod)
+        );
+    }
+
+    // --- Validation Blueprints ---
+    function isValidCompany(data) {
+      return data.keys().hasAll([
+          'companyName', 'slogan', 'address', 'phone',
+          'email', 'zalo', 'facebook', 'businessHours', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'companyName', 'slogan', 'address', 'phone',
+          'email', 'zalo', 'facebook', 'businessHours', 'updatedAt'
+        ])
+        && data.companyName is string && data.companyName.size() >= 1 && data.companyName.size() <= 160
+        && data.slogan is string && data.slogan.size() >= 1 && data.slogan.size() <= 200
+        && data.address is string && data.address.size() >= 1 && data.address.size() <= 300
+        && data.phone is string && data.phone.size() >= 1 && data.phone.size() <= 120
+        && data.email is string && data.email.size() >= 1 && data.email.size() <= 160
+        && data.zalo is string && data.zalo.size() <= 160
+        && data.facebook is string && data.facebook.size() <= 220
+        && data.businessHours is string && data.businessHours.size() <= 160
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPrimaryAdminConfig(data) {
+      return data.keys().hasAll([
+          'email', 'displayName', 'revokeOriginalBootstrap', 'updatedBy', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'email', 'displayName', 'revokeOriginalBootstrap', 'updatedBy', 'updatedAt'
+        ])
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 160
+        && data.email == data.email.lower()
+        && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.revokeOriginalBootstrap is bool
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 100
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+          'id', 'slug', 'name', 'fruitCategory', 'flavor',
+          'shortDescription', 'fullDescription', 'ingredients', 'highlights',
+          'packagingSpecs', 'storageInfo', 'origin', 'priceUnit',
+          'imageUrl', 'isFeatured', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'slug', 'name', 'fruitCategory', 'flavor',
+          'shortDescription', 'fullDescription', 'ingredients', 'highlights',
+          'packagingSpecs', 'storageInfo', 'origin', 'priceUnit',
+          'imageUrl', 'isFeatured', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 180
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 140
+        && data.fruitCategory in ['Xoài', 'Thanh long', 'Mít', 'Chanh dây', 'Vỏ bưởi', 'Mãng cầu', 'Thơm (Dứa)', 'Khác']
+        && data.flavor in ['Nguyên bản', 'Ít đường', 'Muối ớt', 'Mật ong & Thảo mộc']
+        && data.shortDescription is string && data.shortDescription.size() <= 400
+        && data.fullDescription is string && data.fullDescription.size() <= 2000
+        && data.ingredients is string && data.ingredients.size() <= 400
+        && data.highlights is list && data.highlights.size() <= 8
+        && (data.highlights.size() == 0 || (data.highlights[0] is string && data.highlights[0].size() <= 200))
+        && data.packagingSpecs is string && data.packagingSpecs.size() <= 300
+        && data.storageInfo is string && data.storageInfo.size() <= 300
+        && data.origin is string && data.origin.size() <= 200
+        && data.priceUnit is string && data.priceUnit.size() <= 80
+        && data.imageUrl is string && data.imageUrl.size() <= 350000
+        && data.isFeatured is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProductPrice(data) {
+      return data.keys().hasAll(['productId', 'priceVnd', 'priceUnit', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['productId', 'priceVnd', 'priceUnit', 'updatedBy', 'updatedAt'])
+        && isValidId(data.productId)
+        && (data.priceVnd == null || (data.priceVnd is number && data.priceVnd >= 0 && data.priceVnd <= 1000000000))
+        && data.priceUnit is string && data.priceUnit.size() <= 80
+        && data.updatedBy is string && data.updatedBy.size() <= 100
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSupplier(data) {
+      return data.keys().hasAll([
+          'id', 'supplierName', 'supplierType', 'contactName', 'phone',
+          'address', 'province', 'growingRegion', 'fruitType', 'supplyVolume',
+          'expectedPriceVnd', 'harvestSeason', 'qualityGrade', 'imageUrl',
+          'notes', 'createdBy', 'createdByUid', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'supplierName', 'supplierType', 'contactName', 'phone',
+          'address', 'province', 'growingRegion', 'fruitType', 'supplyVolume',
+          'expectedPriceVnd', 'harvestSeason', 'qualityGrade', 'imageUrl',
+          'notes', 'createdBy', 'createdByUid', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.supplierName is string && data.supplierName.size() >= 1 && data.supplierName.size() <= 160
+        && data.supplierType in ['Nhà vườn', 'Hợp tác xã', 'Thương lái', 'Trang trại VietGAP']
+        && data.contactName is string && data.contactName.size() >= 1 && data.contactName.size() <= 100
+        && data.phone is string && data.phone.size() >= 1 && data.phone.size() <= 40
+        && data.address is string && data.address.size() <= 240
+        && data.province is string && data.province.size() >= 1 && data.province.size() <= 80
+        && data.growingRegion is string && data.growingRegion.size() <= 160
+        && data.fruitType in ['Xoài', 'Thanh long', 'Mít', 'Thơm (Dứa)', 'Bưởi', 'Mãng cầu', 'Chanh dây', 'Khác']
+        && data.supplyVolume is string && data.supplyVolume.size() <= 100
+        && data.expectedPriceVnd is number && data.expectedPriceVnd >= 0 && data.expectedPriceVnd <= 100000000
+        && data.harvestSeason is string && data.harvestSeason.size() <= 160
+        && data.qualityGrade is string && data.qualityGrade.size() <= 240
+        && data.imageUrl is string && data.imageUrl.size() <= 350000
+        && data.notes is string && data.notes.size() <= 500
+        && data.createdBy is string && data.createdBy.size() <= 100
+        && data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCostSheet(data) {
+      return data.keys().hasAll([
+          'id', 'title', 'linkedProductId', 'unitLabel', 'packageWeightGrams',
+          'freshFruitName', 'freshFruitPricePerKg', 'conversionRateKg', 'additives',
+          'packagingCostPerUnitVnd', 'laborCostPerKgOutputVnd',
+          'energyAndOverheadPerKgOutputVnd', 'otherCosts', 'taxVatPercent',
+          'taxCorporatePercent', 'taxOtherPercent', 'targetMarginPercent',
+          'manualSellingPriceVnd', 'notes', 'updatedBy', 'createdByUid', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'title', 'linkedProductId', 'unitLabel', 'packageWeightGrams',
+          'freshFruitName', 'freshFruitPricePerKg', 'conversionRateKg', 'additives',
+          'packagingCostPerUnitVnd', 'laborCostPerKgOutputVnd',
+          'energyAndOverheadPerKgOutputVnd', 'otherCosts', 'taxVatPercent',
+          'taxCorporatePercent', 'taxOtherPercent', 'targetMarginPercent',
+          'manualSellingPriceVnd', 'notes', 'updatedBy', 'createdByUid', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 180
+        && (data.linkedProductId == null || (data.linkedProductId is string && isValidId(data.linkedProductId)))
+        && data.unitLabel is string && data.unitLabel.size() <= 80
+        && data.packageWeightGrams is number && data.packageWeightGrams >= 1 && data.packageWeightGrams <= 100000
+        && data.freshFruitName is string && data.freshFruitName.size() <= 140
+        && data.freshFruitPricePerKg is number && data.freshFruitPricePerKg >= 0 && data.freshFruitPricePerKg <= 100000000
+        && data.conversionRateKg is number && data.conversionRateKg >= 0.1 && data.conversionRateKg <= 100
+        && data.additives is list && data.additives.size() <= 30
+        && (data.additives.size() == 0 || data.additives[0] is map)
+        && data.packagingCostPerUnitVnd is number && data.packagingCostPerUnitVnd >= 0 && data.packagingCostPerUnitVnd <= 100000000
+        && data.laborCostPerKgOutputVnd is number && data.laborCostPerKgOutputVnd >= 0 && data.laborCostPerKgOutputVnd <= 100000000
+        && data.energyAndOverheadPerKgOutputVnd is number && data.energyAndOverheadPerKgOutputVnd >= 0 && data.energyAndOverheadPerKgOutputVnd <= 100000000
+        && data.otherCosts is list && data.otherCosts.size() <= 30
+        && (data.otherCosts.size() == 0 || data.otherCosts[0] is map)
+        && data.taxVatPercent is number && data.taxVatPercent >= 0 && data.taxVatPercent <= 100
+        && data.taxCorporatePercent is number && data.taxCorporatePercent >= 0 && data.taxCorporatePercent <= 99
+        && data.taxOtherPercent is number && data.taxOtherPercent >= 0 && data.taxOtherPercent <= 99
+        && data.targetMarginPercent is number && data.targetMarginPercent >= 0 && data.targetMarginPercent <= 95
+        && (data.manualSellingPriceVnd == null || (data.manualSellingPriceVnd is number && data.manualSellingPriceVnd >= 0 && data.manualSellingPriceVnd <= 1000000000))
+        && data.notes is string && data.notes.size() <= 800
+        && data.updatedBy is string && data.updatedBy.size() <= 100
+        && data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll([
+          'id', 'customerName', 'phone', 'email', 'interestedProduct',
+          'inquiryType', 'message', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'customerName', 'phone', 'email', 'interestedProduct',
+          'inquiryType', 'message', 'status', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 120
+        && data.phone is string && data.phone.size() >= 1 && data.phone.size() <= 40
+        && data.email is string && data.email.size() <= 140
+        && data.interestedProduct is string && data.interestedProduct.size() <= 160
+        && data.inquiryType in ['Báo giá sỉ / Đại lý', 'Tư vấn sản phẩm', 'Hợp tác nguồn cung', 'Gia công OEM / Xuất khẩu']
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 1500
+        && data.status in ['Mới tiếp nhận', 'Đang tư vấn', 'Đã phản hồi']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAuthorizedUser(data) {
+      return data.keys().hasAll(['uid', 'username', 'email', 'displayName', 'role', 'allowedTabs', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'username', 'email', 'displayName', 'role', 'allowedTabs', 'createdAt'])
+        && isValidId(data.uid)
+        && data.username is string && data.username.size() >= 3 && data.username.size() <= 80
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 160
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.role in ['admin', 'staff']
+        && isValidAllowedTabs(data.allowedTabs)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAuthorizedEmail(data) {
+      return data.keys().hasAll(['emailKey', 'email', 'displayName', 'role', 'allowedTabs', 'createdAt'])
+        && data.keys().hasOnly(['emailKey', 'email', 'displayName', 'role', 'allowedTabs', 'createdAt'])
+        && isValidId(data.emailKey)
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 160
+        && data.email == data.email.lower()
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.role in ['admin', 'staff']
+        && isValidAllowedTabs(data.allowedTabs)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSalesQuote(data) {
+      return data.keys().hasAll([
+          'id', 'quoteCode', 'customerName', 'customerPhone', 'customerEmail',
+          'status', 'items', 'totalRevenueVnd', 'totalCostVnd', 'totalNetProfitVnd',
+          'overallMarginPercent', 'notes', 'createdBy', 'createdByUid', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'quoteCode', 'customerName', 'customerPhone', 'customerEmail',
+          'status', 'items', 'totalRevenueVnd', 'totalCostVnd', 'totalNetProfitVnd',
+          'overallMarginPercent', 'notes', 'createdBy', 'createdByUid', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.quoteCode is string && data.quoteCode.size() >= 1 && data.quoteCode.size() <= 40
+        && data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 140
+        && data.customerPhone is string && data.customerPhone.size() <= 40
+        && data.customerEmail is string && data.customerEmail.size() <= 140
+        && data.status in ['Nháp', 'Đã gửi khách', 'Chốt đơn', 'Hủy']
+        && data.items is list && data.items.size() >= 1 && data.items.size() <= 30
+        && data.items[0] is map
+        && data.totalRevenueVnd is number && data.totalRevenueVnd >= 0 && data.totalRevenueVnd <= 100000000000
+        && data.totalCostVnd is number && data.totalCostVnd >= 0 && data.totalCostVnd <= 100000000000
+        && data.totalNetProfitVnd is number && data.totalNetProfitVnd >= -100000000000 && data.totalNetProfitVnd <= 100000000000
+        && data.overallMarginPercent is number && data.overallMarginPercent >= -1000 && data.overallMarginPercent <= 100
+        && data.notes is string && data.notes.size() <= 1000
+        && data.createdBy is string && data.createdBy.size() <= 100
+        && data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProcurementFruit(data) {
+      return data.keys().hasAll([
+          'id', 'fruitGroup', 'varietyName', 'purchasePriceVnd', 'unit',
+          'qualityGrade', 'region', 'status', 'notes', 'updatedBy',
+          'createdByUid', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'fruitGroup', 'varietyName', 'purchasePriceVnd', 'unit',
+          'qualityGrade', 'region', 'status', 'notes', 'updatedBy',
+          'createdByUid', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.fruitGroup is string && data.fruitGroup.size() >= 1 && data.fruitGroup.size() <= 80
+        && data.varietyName is string && data.varietyName.size() >= 1 && data.varietyName.size() <= 140
+        && data.purchasePriceVnd is number && data.purchasePriceVnd >= 0 && data.purchasePriceVnd <= 100000000
+        && data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 40
+        && data.qualityGrade is string && data.qualityGrade.size() <= 200
+        && data.region is string && data.region.size() <= 160
+        && data.status in ['Đang thu mua', 'Theo mùa', 'Tạm ngưng']
+        && data.notes is string && data.notes.size() <= 600
+        && data.updatedBy is string && data.updatedBy.size() <= 100
+        && data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+    }
+
+    match /company/{docId} {
+      allow get: if docId == 'main';
+      allow create, update: if isAdmin()
+        && isValidId(docId)
+        && docId == 'main'
+        && isValidCompany(incoming())
+        && incoming().updatedAt == request.time;
+    }
+
+    match /system_config/{docId} {
+      allow get: if isValidId(docId)
+        && docId == 'primary_admin'
+        && (
+          isAdmin()
+          || (isVerifiedUser() && request.auth.token.email.lower() == 'sunemtrunghieu@gmail.com')
+        );
+      allow create: if isAdmin()
+        && isValidId(docId)
+        && docId == 'primary_admin'
+        && isValidPrimaryAdminConfig(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(docId)
+        && docId == 'primary_admin'
+        && isValidPrimaryAdminConfig(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'email', 'displayName', 'revokeOriginalBootstrap', 'updatedBy', 'updatedAt'
+        ]);
+    }
+
+    match /products/{productId} {
+      allow get, list: if true;
+      allow create: if hasModuleAccess('products')
+        && isValidId(productId)
+        && isValidProduct(incoming())
+        && incoming().id == productId
+        && incoming().updatedAt == request.time;
+      allow update: if (hasModuleAccess('products') || hasModuleAccess('costing'))
+        && isValidId(productId)
+        && isValidProduct(incoming())
+        && incoming().id == existing().id
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'name', 'fruitCategory', 'flavor', 'shortDescription',
+          'fullDescription', 'ingredients', 'highlights', 'packagingSpecs',
+          'storageInfo', 'origin', 'priceUnit', 'imageUrl', 'isFeatured', 'updatedAt'
+        ]);
+      allow delete: if hasModuleAccess('products') && isValidId(productId);
+    }
+
+    match /product_prices/{productId} {
+      allow get, list: if hasModuleAccess('products') || hasModuleAccess('costing');
+      allow create: if (hasModuleAccess('products') || hasModuleAccess('costing'))
+        && isValidId(productId)
+        && isValidProductPrice(incoming())
+        && incoming().productId == productId
+        && incoming().updatedAt == request.time
+        && (
+          exists(/databases/$(database)/documents/products/$(productId))
+          || existsAfter(/databases/$(database)/documents/products/$(productId))
+        );
+      allow update: if (hasModuleAccess('products') || hasModuleAccess('costing'))
+        && isValidId(productId)
+        && isValidProductPrice(incoming())
+        && incoming().productId == existing().productId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'priceVnd', 'priceUnit', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if hasModuleAccess('products') && isValidId(productId);
+    }
+
+    match /suppliers/{supplierId} {
+      allow get, list: if hasModuleAccess('suppliers') || hasModuleAccess('costing');
+      allow create: if hasModuleAccess('suppliers')
+        && isValidId(supplierId)
+        && isValidSupplier(incoming())
+        && incoming().id == supplierId
+        && incoming().createdByUid == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if hasModuleAccess('suppliers')
+        && isValidId(supplierId)
+        && isValidSupplier(incoming())
+        && incoming().id == existing().id
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'supplierName', 'supplierType', 'contactName', 'phone', 'address',
+          'province', 'growingRegion', 'fruitType', 'supplyVolume',
+          'expectedPriceVnd', 'harvestSeason', 'qualityGrade', 'imageUrl',
+          'notes', 'updatedAt'
+        ]);
+      allow delete: if hasModuleAccess('suppliers') && isValidId(supplierId);
+    }
+
+    match /procurement_fruits/{itemId} {
+      allow get, list: if hasModuleAccess('procurement') || hasModuleAccess('costing');
+      allow create: if hasModuleAccess('procurement')
+        && isValidId(itemId)
+        && isValidProcurementFruit(incoming())
+        && incoming().id == itemId
+        && incoming().createdByUid == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if hasModuleAccess('procurement')
+        && isValidId(itemId)
+        && isValidProcurementFruit(incoming())
+        && incoming().id == existing().id
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'fruitGroup', 'varietyName', 'purchasePriceVnd', 'unit',
+          'qualityGrade', 'region', 'status', 'notes', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if hasModuleAccess('procurement') && isValidId(itemId);
+    }
+
+    match /cost_sheets/{sheetId} {
+      allow get, list: if hasModuleAccess('costing') || hasModuleAccess('sales');
+      allow create: if hasModuleAccess('costing')
+        && isValidId(sheetId)
+        && isValidCostSheet(incoming())
+        && incoming().id == sheetId
+        && incoming().createdByUid == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if hasModuleAccess('costing')
+        && isValidId(sheetId)
+        && isValidCostSheet(incoming())
+        && incoming().id == existing().id
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'linkedProductId', 'unitLabel', 'packageWeightGrams',
+          'freshFruitName', 'freshFruitPricePerKg', 'conversionRateKg', 'additives',
+          'packagingCostPerUnitVnd', 'laborCostPerKgOutputVnd',
+          'energyAndOverheadPerKgOutputVnd', 'otherCosts', 'taxVatPercent',
+          'taxCorporatePercent', 'taxOtherPercent', 'targetMarginPercent',
+          'manualSellingPriceVnd', 'notes', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if hasModuleAccess('costing') && isValidId(sheetId);
+    }
+
+    match /sales_quotes/{quoteId} {
+      allow get, list: if hasModuleAccess('sales');
+      allow create: if hasModuleAccess('sales')
+        && isValidId(quoteId)
+        && isValidSalesQuote(incoming())
+        && incoming().id == quoteId
+        && incoming().createdByUid == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if hasModuleAccess('sales')
+        && isValidId(quoteId)
+        && isValidSalesQuote(incoming())
+        && incoming().id == existing().id
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'quoteCode', 'customerName', 'customerPhone', 'customerEmail',
+          'status', 'items', 'totalRevenueVnd', 'totalCostVnd', 'totalNetProfitVnd',
+          'overallMarginPercent', 'notes', 'updatedAt'
+        ]);
+      allow delete: if hasModuleAccess('sales') && isValidId(quoteId);
+    }
+
+    match /inquiries/{inquiryId} {
+      allow get, list: if hasModuleAccess('inquiries');
+      allow create: if isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().id == inquiryId
+        && incoming().status == 'Mới tiếp nhận'
+        && incoming().createdAt == request.time;
+      allow update: if hasModuleAccess('inquiries')
+        && isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if hasModuleAccess('inquiries') && isValidId(inquiryId);
+    }
+
+    match /authorized_users/{uid} {
+      allow get: if isAdmin() || (isSignedIn() && request.auth.uid == uid);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(uid)
+        && isValidAuthorizedUser(incoming())
+        && incoming().uid == uid
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(uid)
+        && isValidAuthorizedUser(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().username == existing().username
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role', 'allowedTabs']);
+      allow delete: if isAdmin()
+        && isValidId(uid)
+        && uid != request.auth.uid;
+    }
+
+    match /authorized_emails/{emailKey} {
+      allow get: if isAdmin() || (isVerifiedUser() && emailToKey(request.auth.token.email) == emailKey);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(emailKey)
+        && isValidAuthorizedEmail(incoming())
+        && incoming().emailKey == emailKey
+        && emailToKey(incoming().email) == emailKey
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(emailKey)
+        && isValidAuthorizedEmail(incoming())
+        && incoming().emailKey == existing().emailKey
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role', 'allowedTabs']);
+      allow delete: if isAdmin()
+        && isValidId(emailKey)
+        && (!('email' in request.auth.token) || emailToKey(request.auth.token.email) != emailKey);
+    }
+  }
+}

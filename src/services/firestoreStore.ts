@@ -1,0 +1,1656 @@
+import {
+  createUserWithEmailAndPassword,
+  signOut,
+  updateProfile,
+  type User as FirebaseUser,
+} from 'firebase/auth';
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  onSnapshot,
+  serverTimestamp,
+  setDoc,
+  Timestamp,
+  updateDoc,
+  writeBatch,
+} from 'firebase/firestore';
+import {
+  DEFAULT_COMPANY,
+  SEED_COST_SHEETS,
+  SEED_PROCUREMENT_FRUITS,
+  SEED_PRODUCTS,
+  SEED_SUPPLIERS,
+} from '../data/seedData';
+import {
+  BOOTSTRAPPED_ADMIN_EMAIL,
+  db,
+  emailToKey,
+  handleFirestoreError,
+  OperationType,
+  secondaryAuth,
+  toAccountAuthEmail,
+} from '../firebase';
+import type {
+  AuthorizedEmailEntry,
+  CompanyInfo,
+  ContactInquiry,
+  InquiryStatus,
+  InquiryType,
+  PortalModule,
+  PrimaryAdminConfig,
+  ProcurementFruit,
+  ProcurementStatus,
+  Product,
+  ProductCostSheet,
+  PublicUser,
+  SalesQuote,
+  SalesQuoteItem,
+  SalesQuoteStatus,
+  Supplier,
+  UserRole,
+} from '../types';
+
+export const ALL_PORTAL_MODULES: PortalModule[] = [
+  'suppliers',
+  'procurement',
+  'products',
+  'costing',
+  'sales',
+  'inquiries',
+];
+
+export function normalizeAllowedTabs(
+  raw: unknown,
+  role: UserRole,
+): PortalModule[] {
+  if (role === 'admin') {
+    return [...ALL_PORTAL_MODULES];
+  }
+  if (!Array.isArray(raw)) {
+    return [...ALL_PORTAL_MODULES];
+  }
+  const filtered = raw.filter((item): item is PortalModule =>
+    ALL_PORTAL_MODULES.includes(item as PortalModule),
+  );
+  return filtered.length > 0 ? Array.from(new Set(filtered)) : ['suppliers'];
+}
+
+export function userCanAccessModule(
+  user: PublicUser | null,
+  mod: PortalModule,
+): boolean {
+  if (!user) return false;
+  if (user.role === 'admin') return true;
+  const tabs =
+    user.allowedTabs && user.allowedTabs.length > 0
+      ? user.allowedTabs
+      : ALL_PORTAL_MODULES;
+  return tabs.includes(mod);
+}
+
+export interface ProductPriceRecord {
+  productId: string;
+  priceVnd: number | null;
+  priceUnit: string;
+  updatedBy: string;
+  updatedAt: string;
+}
+
+function toIsoString(val: unknown, fallback = ''): string {
+  if (val instanceof Timestamp) {
+    return val.toDate().toISOString();
+  }
+  if (typeof val === 'string') return val;
+  return fallback || new Date().toISOString();
+}
+
+function makeSlug(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function generateDocId(prefix: string): string {
+  const rand =
+    typeof crypto !== 'undefined' && crypto.randomUUID
+      ? crypto.randomUUID().replace(/-/g, '').slice(0, 10)
+      : Math.random().toString(36).slice(2, 12);
+  return `${prefix}-${rand}`;
+}
+
+export function sanitizeImageForFirestore(
+  input: string | undefined,
+  fallback: string,
+): string {
+  if (!input) return fallback;
+  const trimmed = input.trim();
+  if (!trimmed) return fallback;
+  if (trimmed.length > 345_000) return fallback;
+  if (
+    trimmed.startsWith('/src/assets/') ||
+    trimmed.startsWith('botanical:') ||
+    /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)
+  ) {
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.toString().slice(0, 1000);
+    }
+  } catch {
+    return fallback;
+  }
+  return fallback;
+}
+
+// --- Auth & RBAC ---
+export async function resolvePortalUser(
+  fbUser: FirebaseUser | null,
+): Promise<PublicUser | null> {
+  if (!fbUser) {
+    return null;
+  }
+  const email = (fbUser.email || '').trim().toLowerCase();
+  if (fbUser.emailVerified && email === BOOTSTRAPPED_ADMIN_EMAIL) {
+    let primaryDisplayName =
+      fbUser.displayName || 'Quản trị viên chính (Lê Trung Thiên)';
+    let isRevoked = false;
+    let primaryCreatedAt =
+      fbUser.metadata.creationTime || new Date().toISOString();
+
+    try {
+      const primarySnap = await getDoc(doc(db, 'system_config', 'primary_admin'));
+      if (primarySnap.exists()) {
+        const cfg = primarySnap.data();
+        const cfgEmail = String(cfg.email || '').trim().toLowerCase();
+        if (cfgEmail === email) {
+          primaryDisplayName =
+            String(cfg.displayName || '') || primaryDisplayName;
+          primaryCreatedAt = toIsoString(cfg.updatedAt, primaryCreatedAt);
+        } else if (cfg.revokeOriginalBootstrap === true) {
+          isRevoked = true;
+        }
+      }
+    } catch (error) {
+      handleFirestoreError(
+        error,
+        OperationType.GET,
+        'system_config/primary_admin',
+      );
+    }
+
+    if (!isRevoked) {
+      return {
+        uid: fbUser.uid,
+        username: email,
+        email,
+        displayName: primaryDisplayName,
+        role: 'admin',
+        allowedTabs: [...ALL_PORTAL_MODULES],
+        createdAt: primaryCreatedAt,
+      };
+    }
+  }
+
+  const path = `authorized_users/${fbUser.uid}`;
+  try {
+    const snap = await getDoc(doc(db, 'authorized_users', fbUser.uid));
+    if (snap.exists()) {
+      const data = snap.data();
+      const role: UserRole = data.role === 'admin' ? 'admin' : 'staff';
+      return {
+        uid: fbUser.uid,
+        username: String(data.username || email),
+        email: String(data.email || email),
+        displayName:
+          String(data.displayName || '') || fbUser.displayName || email,
+        role,
+        allowedTabs: normalizeAllowedTabs(data.allowedTabs, role),
+        createdAt: toIsoString(data.createdAt),
+      };
+    }
+
+    if (fbUser.emailVerified && email) {
+      const eKey = emailToKey(email);
+      if (eKey && eKey.length <= 128 && /^[a-zA-Z0-9_\-]+$/.test(eKey)) {
+        const emailSnap = await getDoc(doc(db, 'authorized_emails', eKey));
+        if (emailSnap.exists()) {
+          const data = emailSnap.data();
+          const role: UserRole = data.role === 'admin' ? 'admin' : 'staff';
+          return {
+            uid: fbUser.uid,
+            username: email,
+            email,
+            displayName:
+              String(data.displayName || '') || fbUser.displayName || email,
+            role,
+            allowedTabs: normalizeAllowedTabs(data.allowedTabs, role),
+            createdAt: toIsoString(data.createdAt),
+          };
+        }
+      }
+    }
+
+    return null;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, path);
+  }
+}
+
+// --- One-time Initial Seed into Firestore (runs only if collections are empty) ---
+let seedPromise: Promise<void> | null = null;
+
+export async function ensureInitialFirestoreSeed(
+  user: PublicUser,
+): Promise<void> {
+  if (user.role !== 'admin') return;
+  if (seedPromise) return seedPromise;
+
+  seedPromise = (async () => {
+    try {
+      const [
+        companySnap,
+        productsSnap,
+        suppliersSnap,
+        costSnap,
+        procurementSnap,
+      ] = await Promise.all([
+        getDoc(doc(db, 'company', 'main')),
+        getDocs(collection(db, 'products')),
+        getDocs(collection(db, 'suppliers')),
+        getDocs(collection(db, 'cost_sheets')),
+        getDocs(collection(db, 'procurement_fruits')),
+      ]);
+
+      const batch = writeBatch(db);
+      let hasWrites = false;
+
+      if (!companySnap.exists() && user.role === 'admin') {
+        batch.set(doc(db, 'company', 'main'), {
+          ...DEFAULT_COMPANY,
+          updatedAt: serverTimestamp(),
+        });
+        hasWrites = true;
+      } else if (
+        companySnap.exists() &&
+        companySnap.data()?.slogan ===
+          'Tinh hoa trái cây Việt – Giữ trọn vị ngon tự nhiên'
+      ) {
+        batch.update(doc(db, 'company', 'main'), {
+          slogan: DEFAULT_COMPANY.slogan,
+          updatedAt: serverTimestamp(),
+        });
+        hasWrites = true;
+      }
+
+      if (productsSnap.empty) {
+        for (const p of SEED_PRODUCTS) {
+          const {priceVnd, updatedAt: _u, ...publicFields} = p;
+          batch.set(doc(db, 'products', p.id), {
+            ...publicFields,
+            updatedAt: serverTimestamp(),
+          });
+          batch.set(doc(db, 'product_prices', p.id), {
+            productId: p.id,
+            priceVnd: priceVnd ?? null,
+            priceUnit: p.priceUnit,
+            updatedBy: 'Hệ thống',
+            updatedAt: serverTimestamp(),
+          });
+        }
+        hasWrites = true;
+      } else {
+        const legacyIngredients = new Set([
+          '97% Xoài tươi tuyển chọn Việt Nam, 3% đường mía tinh luyện tự nhiên.',
+          '94% Xoài tươi, đường mía, muối ớt rang tự nhiên.',
+          '98% Thanh long ruột đỏ tươi, 2% đường mía tinh khiết.',
+          '100% Mít nghệ / Mít Thái chín tự nhiên bỏ hạt.',
+          '96% Thơm (dứa) tươi chín vàng, 4% đường mía.',
+          '88% Vỏ và dịch chanh dây tươi, 12% đường mía ít ngọt.',
+          '85% Vỏ bưởi da xanh tươi, đường phèn / đường mía tinh luyện.',
+          '90% Thịt mãng cầu xiêm tươi bỏ hạt, 10% đường mía.',
+          'Xoài, Thanh long đỏ, Mít, Thơm, Vỏ bưởi sấy dẻo, mật ong hoa rừng nhẹ.',
+          '100% trái cây tươi tự nhiên tuyển chọn.',
+        ]);
+        const legacyOrigins = new Set([
+          'Cao Lãnh (Đồng Tháp) & Cái Bè (Tiền Giang), Việt Nam',
+          'Đồng bằng Sông Cửu Long, Việt Nam',
+          'Hàm Thuận Nam (Bình Thuận) & Châu Thành (Long An)',
+          'Tiền Giang & Vĩnh Long, Việt Nam',
+          'Hậu Giang & Long An, Việt Nam',
+          'Lâm Đồng & Gia Lai, Việt Nam',
+          'Châu Thành, Bến Tre, Việt Nam',
+          'Tiền Giang & Sóc Trăng, Việt Nam',
+          'Việt Nam (Sản xuất tại Nhà máy Lê Trung Thiên)',
+          'Việt Nam',
+        ]);
+        for (const d of productsSnap.docs) {
+          const raw = d.data();
+          const curIng = String(raw.ingredients || '');
+          const curOri = String(raw.origin || '');
+          const updates: Record<string, unknown> = {};
+          if (legacyIngredients.has(curIng)) {
+            updates.ingredients = '';
+          }
+          if (legacyOrigins.has(curOri)) {
+            updates.origin = '';
+          }
+          if (Object.keys(updates).length > 0) {
+            updates.updatedAt = serverTimestamp();
+            batch.update(d.ref, updates);
+            hasWrites = true;
+          }
+        }
+      }
+
+      if (suppliersSnap.empty) {
+        for (const s of SEED_SUPPLIERS) {
+          const {updatedAt: _u, ...rest} = s;
+          batch.set(doc(db, 'suppliers', s.id), {
+            ...rest,
+            createdByUid: user.uid,
+            updatedAt: serverTimestamp(),
+          });
+        }
+        hasWrites = true;
+      }
+
+      if (costSnap.empty) {
+        for (const cs of SEED_COST_SHEETS) {
+          const {updatedAt: _u, ...rest} = cs;
+          batch.set(doc(db, 'cost_sheets', cs.id), {
+            ...rest,
+            createdByUid: user.uid,
+            updatedAt: serverTimestamp(),
+          });
+        }
+        hasWrites = true;
+      }
+
+      if (procurementSnap.empty) {
+        for (const pf of SEED_PROCUREMENT_FRUITS) {
+          const {updatedAt: _u, ...rest} = pf;
+          batch.set(doc(db, 'procurement_fruits', pf.id), {
+            ...rest,
+            createdByUid: user.uid,
+            updatedAt: serverTimestamp(),
+          });
+        }
+        hasWrites = true;
+      }
+
+      if (hasWrites) {
+        await batch.commit();
+      }
+    } catch (error) {
+      seedPromise = null;
+      handleFirestoreError(error, OperationType.WRITE, 'initial_seed');
+    }
+  })();
+
+  return seedPromise;
+}
+
+// --- Public Listeners (Unauthenticated Safe) ---
+export function subscribePublicCompany(
+  onData: (company: CompanyInfo) => void,
+): () => void {
+  const path = 'company/main';
+  return onSnapshot(
+    doc(db, 'company', 'main'),
+    (snap) => {
+      if (!snap.exists()) {
+        onData(DEFAULT_COMPANY);
+        return;
+      }
+      const d = snap.data();
+      const rawSlogan = String(d.slogan || '').trim();
+      onData({
+        companyName: String(d.companyName || DEFAULT_COMPANY.companyName),
+        slogan:
+          !rawSlogan ||
+          rawSlogan === 'Tinh hoa trái cây Việt – Giữ trọn vị ngon tự nhiên'
+            ? DEFAULT_COMPANY.slogan
+            : rawSlogan,
+        address: String(d.address || DEFAULT_COMPANY.address),
+        phone: String(d.phone || DEFAULT_COMPANY.phone),
+        email: String(d.email || DEFAULT_COMPANY.email),
+        zalo: String(d.zalo || DEFAULT_COMPANY.zalo),
+        facebook: String(d.facebook || DEFAULT_COMPANY.facebook),
+        businessHours: String(d.businessHours || DEFAULT_COMPANY.businessHours),
+      });
+    },
+    (error) => {
+      handleFirestoreError(error, OperationType.GET, path);
+    },
+  );
+}
+
+export function subscribePublicProducts(
+  onData: (products: Product[], isEmptyCollection: boolean) => void,
+): () => void {
+  const path = 'products';
+  return onSnapshot(
+    collection(db, 'products'),
+    (snap) => {
+      if (snap.empty) {
+        onData(
+          SEED_PRODUCTS.map((p) => ({...p, priceVnd: null})),
+          true,
+        );
+        return;
+      }
+      const items: Product[] = snap.docs.map((d) => {
+        const raw = d.data();
+        return {
+          id: String(raw.id || d.id),
+          slug: String(raw.slug || d.id),
+          name: String(raw.name || ''),
+          fruitCategory: raw.fruitCategory || 'Khác',
+          flavor: raw.flavor || 'Nguyên bản',
+          shortDescription: String(raw.shortDescription || ''),
+          fullDescription: String(raw.fullDescription || ''),
+          ingredients: String(raw.ingredients || ''),
+          highlights: Array.isArray(raw.highlights)
+            ? raw.highlights.map(String)
+            : [],
+          packagingSpecs: String(raw.packagingSpecs || ''),
+          storageInfo: String(raw.storageInfo || ''),
+          origin: String(raw.origin || ''),
+          priceVnd: null,
+          priceUnit: String(raw.priceUnit || 'Túi 250g'),
+          imageUrl: String(raw.imageUrl || 'botanical:default'),
+          isFeatured: Boolean(raw.isFeatured),
+          updatedAt: toIsoString(raw.updatedAt),
+        };
+      });
+      onData(items, false);
+    },
+    (error) => {
+      handleFirestoreError(error, OperationType.LIST, path);
+    },
+  );
+}
+
+export async function submitPublicInquiry(input: {
+  customerName: string;
+  phone: string;
+  email: string;
+  interestedProduct: string;
+  inquiryType: InquiryType;
+  message: string;
+}): Promise<ContactInquiry> {
+  const id = generateDocId('inq');
+  const path = `inquiries/${id}`;
+  const docData = {
+    id,
+    customerName: input.customerName.trim().slice(0, 120),
+    phone: input.phone.trim().slice(0, 40),
+    email: input.email.trim().slice(0, 140),
+    interestedProduct:
+      input.interestedProduct.trim().slice(0, 160) || 'Tư vấn chung',
+    inquiryType: input.inquiryType,
+    message: input.message.trim().slice(0, 1500),
+    status: 'Mới tiếp nhận' as InquiryStatus,
+    createdAt: serverTimestamp(),
+  };
+
+  try {
+    await setDoc(doc(db, 'inquiries', id), docData);
+    return {
+      ...docData,
+      createdAt: new Date().toISOString(),
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+// --- Authenticated Internal Listeners ---
+export function subscribeInternalProductPrices(
+  onData: (priceMap: Record<string, ProductPriceRecord>) => void,
+): () => void {
+  const path = 'product_prices';
+  return onSnapshot(
+    collection(db, 'product_prices'),
+    (snap) => {
+      const map: Record<string, ProductPriceRecord> = {};
+      snap.docs.forEach((d) => {
+        const raw = d.data();
+        const pid = String(raw.productId || d.id);
+        map[pid] = {
+          productId: pid,
+          priceVnd:
+            typeof raw.priceVnd === 'number' ? raw.priceVnd : null,
+          priceUnit: String(raw.priceUnit || ''),
+          updatedBy: String(raw.updatedBy || ''),
+          updatedAt: toIsoString(raw.updatedAt),
+        };
+      });
+      onData(map);
+    },
+    (error) => {
+      handleFirestoreError(error, OperationType.LIST, path);
+    },
+  );
+}
+
+export function subscribeSuppliers(
+  onData: (suppliers: Supplier[]) => void,
+): () => void {
+  const path = 'suppliers';
+  return onSnapshot(
+    collection(db, 'suppliers'),
+    (snap) => {
+      const list: Supplier[] = snap.docs
+        .map((d) => {
+          const raw = d.data();
+          return {
+            id: String(raw.id || d.id),
+            supplierName: String(raw.supplierName || ''),
+            supplierType: raw.supplierType || 'Nhà vườn',
+            contactName: String(raw.contactName || ''),
+            phone: String(raw.phone || ''),
+            address: String(raw.address || ''),
+            province: String(raw.province || ''),
+            growingRegion: String(raw.growingRegion || ''),
+            fruitType: raw.fruitType || 'Khác',
+            supplyVolume: String(raw.supplyVolume || ''),
+            expectedPriceVnd: Number(raw.expectedPriceVnd || 0),
+            harvestSeason: String(raw.harvestSeason || ''),
+            qualityGrade: String(raw.qualityGrade || ''),
+            imageUrl: String(raw.imageUrl || 'botanical:default'),
+            notes: String(raw.notes || ''),
+            createdBy: String(raw.createdBy || ''),
+            updatedAt: toIsoString(raw.updatedAt),
+          };
+        })
+        .sort(
+          (a, b) =>
+            new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
+        );
+      onData(list);
+    },
+    (error) => {
+      handleFirestoreError(error, OperationType.LIST, path);
+    },
+  );
+}
+
+export function subscribeCostSheets(
+  onData: (sheets: ProductCostSheet[]) => void,
+): () => void {
+  const path = 'cost_sheets';
+  return onSnapshot(
+    collection(db, 'cost_sheets'),
+    (snap) => {
+      const list: ProductCostSheet[] = snap.docs
+        .map((d) => {
+          const raw = d.data();
+          return {
+            id: String(raw.id || d.id),
+            title: String(raw.title || ''),
+            linkedProductId:
+              typeof raw.linkedProductId === 'string' && raw.linkedProductId
+                ? raw.linkedProductId
+                : null,
+            unitLabel: String(raw.unitLabel || 'Túi 250g'),
+            packageWeightGrams: Number(raw.packageWeightGrams || 250),
+            freshFruitName: String(raw.freshFruitName || ''),
+            freshFruitPricePerKg: Number(raw.freshFruitPricePerKg || 0),
+            conversionRateKg: Number(raw.conversionRateKg || 1),
+            additives: Array.isArray(raw.additives) ? raw.additives : [],
+            packagingCostPerUnitVnd: Number(raw.packagingCostPerUnitVnd || 0),
+            laborCostPerKgOutputVnd: Number(raw.laborCostPerKgOutputVnd || 0),
+            energyAndOverheadPerKgOutputVnd: Number(
+              raw.energyAndOverheadPerKgOutputVnd || 0,
+            ),
+            otherCosts: Array.isArray(raw.otherCosts) ? raw.otherCosts : [],
+            taxVatPercent: Number(raw.taxVatPercent || 0),
+            taxCorporatePercent: Number(raw.taxCorporatePercent || 0),
+            taxOtherPercent: Number(raw.taxOtherPercent || 0),
+            targetMarginPercent: Number(raw.targetMarginPercent || 20),
+            manualSellingPriceVnd:
+              typeof raw.manualSellingPriceVnd === 'number'
+                ? raw.manualSellingPriceVnd
+                : null,
+            notes: String(raw.notes || ''),
+            updatedBy: String(raw.updatedBy || ''),
+            createdByUid:
+              typeof raw.createdByUid === 'string'
+                ? raw.createdByUid
+                : undefined,
+            updatedAt: toIsoString(raw.updatedAt),
+          };
+        })
+        .sort(
+          (a, b) =>
+            new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
+        );
+      onData(list);
+    },
+    (error) => {
+      handleFirestoreError(error, OperationType.LIST, path);
+    },
+  );
+}
+
+export function subscribeSalesQuotes(
+  onData: (quotes: SalesQuote[]) => void,
+): () => void {
+  const path = 'sales_quotes';
+  return onSnapshot(
+    collection(db, 'sales_quotes'),
+    (snap) => {
+      const list: SalesQuote[] = snap.docs
+        .map((d) => {
+          const raw = d.data();
+          const itemsRaw = Array.isArray(raw.items) ? raw.items : [];
+          const items: SalesQuoteItem[] = itemsRaw.map((item) => ({
+            costSheetId: String(item.costSheetId || ''),
+            productTitle: String(item.productTitle || ''),
+            unitLabel: String(item.unitLabel || ''),
+            quantity: Number(item.quantity || 1),
+            costPerUnitVnd: Number(item.costPerUnitVnd || 0),
+            breakevenPriceVnd: Number(item.breakevenPriceVnd || 0),
+            quotedPriceVnd: Number(item.quotedPriceVnd || 0),
+            netProfitPerUnitVnd: Number(item.netProfitPerUnitVnd || 0),
+            netMarginPercent: Number(item.netMarginPercent || 0),
+          }));
+          return {
+            id: String(raw.id || d.id),
+            quoteCode: String(raw.quoteCode || ''),
+            customerName: String(raw.customerName || ''),
+            customerPhone: String(raw.customerPhone || ''),
+            customerEmail: String(raw.customerEmail || ''),
+            status: (raw.status as SalesQuoteStatus) || 'Nháp',
+            items,
+            totalRevenueVnd: Number(raw.totalRevenueVnd || 0),
+            totalCostVnd: Number(raw.totalCostVnd || 0),
+            totalNetProfitVnd: Number(raw.totalNetProfitVnd || 0),
+            overallMarginPercent: Number(raw.overallMarginPercent || 0),
+            notes: String(raw.notes || ''),
+            createdBy: String(raw.createdBy || ''),
+            createdByUid:
+              typeof raw.createdByUid === 'string'
+                ? raw.createdByUid
+                : undefined,
+            updatedAt: toIsoString(raw.updatedAt),
+          };
+        })
+        .sort(
+          (a, b) =>
+            new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
+        );
+      onData(list);
+    },
+    (error) => {
+      handleFirestoreError(error, OperationType.LIST, path);
+    },
+  );
+}
+
+export function subscribeProcurementFruits(
+  onData: (items: ProcurementFruit[]) => void,
+): () => void {
+  const path = 'procurement_fruits';
+  return onSnapshot(
+    collection(db, 'procurement_fruits'),
+    (snap) => {
+      const list: ProcurementFruit[] = snap.docs
+        .map((d) => {
+          const raw = d.data();
+          return {
+            id: String(raw.id || d.id),
+            fruitGroup: String(raw.fruitGroup || 'Khác'),
+            varietyName: String(raw.varietyName || ''),
+            purchasePriceVnd: Number(raw.purchasePriceVnd || 0),
+            unit: String(raw.unit || 'kg'),
+            qualityGrade: String(raw.qualityGrade || ''),
+            region: String(raw.region || ''),
+            status: (raw.status as ProcurementStatus) || 'Đang thu mua',
+            notes: String(raw.notes || ''),
+            updatedBy: String(raw.updatedBy || ''),
+            createdByUid:
+              typeof raw.createdByUid === 'string'
+                ? raw.createdByUid
+                : undefined,
+            updatedAt: toIsoString(raw.updatedAt),
+          };
+        })
+        .sort((a, b) => {
+          const groupCmp = a.fruitGroup.localeCompare(b.fruitGroup, 'vi');
+          if (groupCmp !== 0) return groupCmp;
+          return a.varietyName.localeCompare(b.varietyName, 'vi');
+        });
+      onData(list);
+    },
+    (error) => {
+      handleFirestoreError(error, OperationType.LIST, path);
+    },
+  );
+}
+
+export function subscribeInquiries(
+  onData: (inquiries: ContactInquiry[]) => void,
+): () => void {
+  const path = 'inquiries';
+  return onSnapshot(
+    collection(db, 'inquiries'),
+    (snap) => {
+      const list: ContactInquiry[] = snap.docs
+        .map((d) => {
+          const raw = d.data();
+          return {
+            id: String(raw.id || d.id),
+            customerName: String(raw.customerName || ''),
+            phone: String(raw.phone || ''),
+            email: String(raw.email || ''),
+            interestedProduct: String(raw.interestedProduct || ''),
+            inquiryType: raw.inquiryType || 'Tư vấn sản phẩm',
+            message: String(raw.message || ''),
+            status: raw.status || 'Mới tiếp nhận',
+            createdAt: toIsoString(raw.createdAt),
+          };
+        })
+        .sort(
+          (a, b) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+        );
+      onData(list);
+    },
+    (error) => {
+      handleFirestoreError(error, OperationType.LIST, path);
+    },
+  );
+}
+
+export function subscribeAuthorizedUsers(
+  onData: (users: PublicUser[]) => void,
+): () => void {
+  const path = 'authorized_users';
+  return onSnapshot(
+    collection(db, 'authorized_users'),
+    (snap) => {
+      const list: PublicUser[] = snap.docs.map((d) => {
+        const raw = d.data();
+        const role: UserRole = raw.role === 'admin' ? 'admin' : 'staff';
+        return {
+          uid: String(raw.uid || d.id),
+          username: String(raw.username || raw.email || d.id),
+          email: String(raw.email || ''),
+          displayName: String(raw.displayName || raw.username || d.id),
+          role,
+          allowedTabs: normalizeAllowedTabs(raw.allowedTabs, role),
+          createdAt: toIsoString(raw.createdAt),
+        };
+      });
+      onData(list);
+    },
+    (error) => {
+      handleFirestoreError(error, OperationType.LIST, path);
+    },
+  );
+}
+
+export function subscribeAuthorizedEmails(
+  onData: (entries: AuthorizedEmailEntry[]) => void,
+): () => void {
+  const path = 'authorized_emails';
+  return onSnapshot(
+    collection(db, 'authorized_emails'),
+    (snap) => {
+      const list: AuthorizedEmailEntry[] = snap.docs
+        .map((d) => {
+          const raw = d.data();
+          const role: UserRole = raw.role === 'admin' ? 'admin' : 'staff';
+          return {
+            emailKey: String(raw.emailKey || d.id),
+            email: String(raw.email || ''),
+            displayName: String(raw.displayName || raw.email || d.id),
+            role,
+            allowedTabs: normalizeAllowedTabs(raw.allowedTabs, role),
+            createdAt: toIsoString(raw.createdAt),
+          };
+        })
+        .sort(
+          (a, b) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+        );
+      onData(list);
+    },
+    (error) => {
+      handleFirestoreError(error, OperationType.LIST, path);
+    },
+  );
+}
+
+export function subscribePrimaryAdminConfig(
+  onData: (config: PrimaryAdminConfig | null) => void,
+): () => void {
+  const path = 'system_config/primary_admin';
+  return onSnapshot(
+    doc(db, 'system_config', 'primary_admin'),
+    (snap) => {
+      if (!snap.exists()) {
+        onData(null);
+        return;
+      }
+      const raw = snap.data();
+      onData({
+        email: String(raw.email || BOOTSTRAPPED_ADMIN_EMAIL)
+          .trim()
+          .toLowerCase(),
+        displayName: String(
+          raw.displayName || 'Quản trị viên chính (Lê Trung Thiên)',
+        ),
+        revokeOriginalBootstrap: Boolean(raw.revokeOriginalBootstrap),
+        updatedBy: String(raw.updatedBy || ''),
+        updatedAt: toIsoString(raw.updatedAt),
+      });
+    },
+    (error) => {
+      handleFirestoreError(error, OperationType.GET, path);
+    },
+  );
+}
+
+export async function savePrimaryAdminConfig(
+  input: {
+    email: string;
+    displayName: string;
+    revokeOriginalBootstrap: boolean;
+  },
+  actor: PublicUser,
+): Promise<{email: string; revokedCurrentUser: boolean}> {
+  const cleanEmail = input.email.trim().toLowerCase().slice(0, 160);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    throw new Error('Vui lòng nhập đúng định dạng địa chỉ email Google.');
+  }
+  const eKey = emailToKey(cleanEmail);
+  if (!eKey || eKey.length > 128 || !/^[a-zA-Z0-9_\-]+$/.test(eKey)) {
+    throw new Error('Địa chỉ email không hợp lệ hoặc quá dài.');
+  }
+  const cleanDisplayName = input.displayName.trim().slice(0, 100) || cleanEmail;
+  const shouldRevokeOriginal =
+    cleanEmail !== BOOTSTRAPPED_ADMIN_EMAIL &&
+    Boolean(input.revokeOriginalBootstrap);
+
+  const path = 'system_config/primary_admin';
+  try {
+    const batch = writeBatch(db);
+    const existingPrimary = await getDoc(doc(db, 'system_config', 'primary_admin'));
+    const primaryPayload = {
+      email: cleanEmail,
+      displayName: cleanDisplayName,
+      revokeOriginalBootstrap: shouldRevokeOriginal,
+      updatedBy: (actor.displayName || actor.email).slice(0, 100),
+      updatedAt: serverTimestamp(),
+    };
+    if (existingPrimary.exists()) {
+      batch.update(doc(db, 'system_config', 'primary_admin'), primaryPayload);
+    } else {
+      batch.set(doc(db, 'system_config', 'primary_admin'), primaryPayload);
+    }
+
+    if (cleanEmail !== BOOTSTRAPPED_ADMIN_EMAIL) {
+      const emailSnap = await getDoc(doc(db, 'authorized_emails', eKey));
+      if (emailSnap.exists()) {
+        batch.update(doc(db, 'authorized_emails', eKey), {
+          displayName: cleanDisplayName,
+          role: 'admin',
+          allowedTabs: ALL_PORTAL_MODULES,
+        });
+      } else {
+        batch.set(doc(db, 'authorized_emails', eKey), {
+          emailKey: eKey,
+          email: cleanEmail,
+          displayName: cleanDisplayName,
+          role: 'admin',
+          allowedTabs: ALL_PORTAL_MODULES,
+          createdAt: serverTimestamp(),
+        });
+      }
+    }
+
+    await batch.commit();
+
+    const revokedCurrentUser =
+      shouldRevokeOriginal &&
+      actor.email.trim().toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL;
+
+    return {email: cleanEmail, revokedCurrentUser};
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+// --- Internal Mutations ---
+export async function saveProductWithPrice(
+  input: Omit<Product, 'id' | 'slug' | 'updatedAt'> & {slug?: string},
+  editingId: string | null,
+  actorName: string,
+): Promise<void> {
+  const id = editingId || generateDocId('prod');
+  const slug =
+    input.slug || `${makeSlug(input.name)}-${Date.now().toString().slice(-4)}`;
+  const publicDoc = {
+    id,
+    slug: slug.slice(0, 180),
+    name: input.name.trim().slice(0, 140),
+    fruitCategory: input.fruitCategory,
+    flavor: input.flavor,
+    shortDescription:
+      input.shortDescription.trim().slice(0, 400) ||
+      `${input.name.trim()} được sản xuất từ nguồn trái cây tươi tuyển chọn Việt Nam.`,
+    fullDescription:
+      input.fullDescription.trim().slice(0, 2000) ||
+      input.shortDescription.trim().slice(0, 400) ||
+      `${input.name.trim()} giữ trọn hương vị và kết cấu dẻo tự nhiên.`,
+    ingredients: input.ingredients.trim().slice(0, 400),
+    highlights: input.highlights
+      .map((h) => h.trim().slice(0, 200))
+      .filter(Boolean)
+      .slice(0, 8),
+    packagingSpecs:
+      input.packagingSpecs.trim().slice(0, 300) ||
+      'Túi zip 250g, 500g · Thùng sỉ 5kg',
+    storageInfo:
+      input.storageInfo.trim().slice(0, 300) ||
+      'Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp.',
+    origin: input.origin.trim().slice(0, 200),
+    priceUnit: input.priceUnit.trim().slice(0, 80) || 'Túi 250g',
+    imageUrl: sanitizeImageForFirestore(input.imageUrl, 'botanical:default'),
+    isFeatured: Boolean(input.isFeatured),
+    updatedAt: serverTimestamp(),
+  };
+
+  const priceDoc = {
+    productId: id,
+    priceVnd:
+      input.priceVnd !== null && Number.isFinite(input.priceVnd)
+        ? Math.max(0, Math.min(1_000_000_000, Math.round(input.priceVnd)))
+        : null,
+    priceUnit: publicDoc.priceUnit,
+    updatedBy: actorName.slice(0, 100),
+    updatedAt: serverTimestamp(),
+  };
+
+  try {
+    const batch = writeBatch(db);
+    if (editingId) {
+      const {id: _keepId, ...updateFields} = publicDoc;
+      batch.update(doc(db, 'products', id), updateFields);
+      const priceSnap = await getDoc(doc(db, 'product_prices', id));
+      if (priceSnap.exists()) {
+        batch.update(doc(db, 'product_prices', id), {
+          priceVnd: priceDoc.priceVnd,
+          priceUnit: priceDoc.priceUnit,
+          updatedBy: priceDoc.updatedBy,
+          updatedAt: serverTimestamp(),
+        });
+      } else {
+        batch.set(doc(db, 'product_prices', id), priceDoc);
+      }
+    } else {
+      batch.set(doc(db, 'products', id), publicDoc);
+      batch.set(doc(db, 'product_prices', id), priceDoc);
+    }
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(
+      error,
+      editingId ? OperationType.UPDATE : OperationType.CREATE,
+      `products/${id}`,
+    );
+  }
+}
+
+export async function updateProductPriceOnly(
+  productId: string,
+  priceVnd: number | null,
+  priceUnit: string,
+  actorName: string,
+): Promise<void> {
+  const cleanUnit = priceUnit.trim().slice(0, 80) || 'Túi 250g';
+  const cleanPrice =
+    priceVnd !== null && Number.isFinite(priceVnd)
+      ? Math.max(0, Math.min(1_000_000_000, Math.round(priceVnd)))
+      : null;
+
+  try {
+    const batch = writeBatch(db);
+    batch.update(doc(db, 'products', productId), {
+      priceUnit: cleanUnit,
+      updatedAt: serverTimestamp(),
+    });
+    const priceSnap = await getDoc(doc(db, 'product_prices', productId));
+    if (priceSnap.exists()) {
+      batch.update(doc(db, 'product_prices', productId), {
+        priceVnd: cleanPrice,
+        priceUnit: cleanUnit,
+        updatedBy: actorName.slice(0, 100),
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      batch.set(doc(db, 'product_prices', productId), {
+        productId,
+        priceVnd: cleanPrice,
+        priceUnit: cleanUnit,
+        updatedBy: actorName.slice(0, 100),
+        updatedAt: serverTimestamp(),
+      });
+    }
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(
+      error,
+      OperationType.UPDATE,
+      `product_prices/${productId}`,
+    );
+  }
+}
+
+export async function deleteProductAndPrice(productId: string): Promise<void> {
+  try {
+    const batch = writeBatch(db);
+    batch.delete(doc(db, 'products', productId));
+    batch.delete(doc(db, 'product_prices', productId));
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(
+      error,
+      OperationType.DELETE,
+      `products/${productId}`,
+    );
+  }
+}
+
+export async function saveSupplier(
+  input: Omit<Supplier, 'id' | 'createdBy' | 'updatedAt'>,
+  editingId: string | null,
+  user: PublicUser,
+): Promise<void> {
+  const id = editingId || generateDocId('sup');
+  const path = `suppliers/${id}`;
+  const cleanFields = {
+    supplierName: input.supplierName.trim().slice(0, 160),
+    supplierType: input.supplierType,
+    contactName: input.contactName.trim().slice(0, 100),
+    phone: input.phone.trim().slice(0, 40),
+    address:
+      input.address.trim().slice(0, 240) || input.province.trim().slice(0, 80),
+    province: input.province.trim().slice(0, 80),
+    growingRegion:
+      input.growingRegion.trim().slice(0, 160) ||
+      input.province.trim().slice(0, 80),
+    fruitType: input.fruitType,
+    supplyVolume: input.supplyVolume.trim().slice(0, 100) || 'Thỏa thuận',
+    expectedPriceVnd: Math.max(
+      0,
+      Math.min(100_000_000, Number(input.expectedPriceVnd) || 0),
+    ),
+    harvestSeason: input.harvestSeason.trim().slice(0, 160) || 'Quanh năm',
+    qualityGrade:
+      input.qualityGrade.trim().slice(0, 240) ||
+      'Hàng tuyển loại 1, tươi sạch',
+    imageUrl: sanitizeImageForFirestore(input.imageUrl, 'botanical:default'),
+    notes: input.notes.trim().slice(0, 500),
+    updatedAt: serverTimestamp(),
+  };
+
+  try {
+    if (editingId) {
+      await updateDoc(doc(db, 'suppliers', id), cleanFields);
+    } else {
+      await setDoc(doc(db, 'suppliers', id), {
+        id,
+        ...cleanFields,
+        createdBy: user.displayName.slice(0, 100),
+        createdByUid: user.uid,
+      });
+    }
+  } catch (error) {
+    handleFirestoreError(
+      error,
+      editingId ? OperationType.UPDATE : OperationType.CREATE,
+      path,
+    );
+  }
+}
+
+export async function deleteSupplierById(id: string): Promise<void> {
+  try {
+    await deleteDoc(doc(db, 'suppliers', id));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `suppliers/${id}`);
+  }
+}
+
+export async function saveCostSheet(
+  input: Omit<ProductCostSheet, 'id' | 'updatedBy' | 'updatedAt' | 'createdByUid'>,
+  editingId: string | null,
+  user: PublicUser,
+): Promise<ProductCostSheet> {
+  const id = editingId || generateDocId('cost');
+  const path = `cost_sheets/${id}`;
+  const cleanAdditives = input.additives
+    .slice(0, 30)
+    .filter((a) => a.name.trim() || a.costPerKgOutputVnd > 0)
+    .map((a, idx) => ({
+      id: a.id || `add-${idx + 1}`,
+      name: a.name.trim().slice(0, 120) || 'Phụ gia khác',
+      costPerKgOutputVnd: Math.max(
+        0,
+        Math.min(100_000_000, Number(a.costPerKgOutputVnd) || 0),
+      ),
+    }));
+  const cleanExtraCosts = input.otherCosts
+    .slice(0, 30)
+    .filter((o) => o.name.trim() || o.costPerUnitVnd > 0)
+    .map((o, idx) => ({
+      id: o.id || `ext-${idx + 1}`,
+      name: o.name.trim().slice(0, 120) || 'Chi phí khác',
+      costPerUnitVnd: Math.max(
+        0,
+        Math.min(100_000_000, Number(o.costPerUnitVnd) || 0),
+      ),
+    }));
+
+  const cleanFields = {
+    title: input.title.trim().slice(0, 180),
+    linkedProductId: input.linkedProductId ? input.linkedProductId : null,
+    unitLabel:
+      input.unitLabel.trim().slice(0, 80) ||
+      `Túi ${input.packageWeightGrams}g`,
+    packageWeightGrams: Math.max(
+      1,
+      Math.min(100_000, Number(input.packageWeightGrams) || 250),
+    ),
+    freshFruitName: input.freshFruitName.trim().slice(0, 140) || 'Trái cây tươi',
+    freshFruitPricePerKg: Math.max(
+      0,
+      Math.min(100_000_000, Number(input.freshFruitPricePerKg) || 0),
+    ),
+    conversionRateKg: Math.max(
+      0.1,
+      Math.min(100, Number(input.conversionRateKg) || 1),
+    ),
+    additives: cleanAdditives,
+    packagingCostPerUnitVnd: Math.max(
+      0,
+      Math.min(100_000_000, Number(input.packagingCostPerUnitVnd) || 0),
+    ),
+    laborCostPerKgOutputVnd: Math.max(
+      0,
+      Math.min(100_000_000, Number(input.laborCostPerKgOutputVnd) || 0),
+    ),
+    energyAndOverheadPerKgOutputVnd: Math.max(
+      0,
+      Math.min(100_000_000, Number(input.energyAndOverheadPerKgOutputVnd) || 0),
+    ),
+    otherCosts: cleanExtraCosts,
+    taxVatPercent: Math.max(0, Math.min(100, Number(input.taxVatPercent) || 0)),
+    taxCorporatePercent: Math.max(
+      0,
+      Math.min(99, Number(input.taxCorporatePercent) || 0),
+    ),
+    taxOtherPercent: Math.max(
+      0,
+      Math.min(99, Number(input.taxOtherPercent) || 0),
+    ),
+    targetMarginPercent: Math.max(
+      0,
+      Math.min(95, Number(input.targetMarginPercent) || 0),
+    ),
+    manualSellingPriceVnd:
+      input.manualSellingPriceVnd !== null &&
+      Number.isFinite(input.manualSellingPriceVnd)
+        ? Math.max(
+            0,
+            Math.min(1_000_000_000, Math.round(input.manualSellingPriceVnd)),
+          )
+        : null,
+    notes: input.notes.trim().slice(0, 800),
+    updatedBy: user.displayName.slice(0, 100),
+    updatedAt: serverTimestamp(),
+  };
+
+  try {
+    if (editingId) {
+      await updateDoc(doc(db, 'cost_sheets', id), cleanFields);
+    } else {
+      await setDoc(doc(db, 'cost_sheets', id), {
+        id,
+        ...cleanFields,
+        createdByUid: user.uid,
+      });
+    }
+    return {
+      id,
+      ...cleanFields,
+      createdByUid: user.uid,
+      updatedAt: new Date().toISOString(),
+    };
+  } catch (error) {
+    handleFirestoreError(
+      error,
+      editingId ? OperationType.UPDATE : OperationType.CREATE,
+      path,
+    );
+  }
+}
+
+export async function deleteCostSheetById(id: string): Promise<void> {
+  try {
+    await deleteDoc(doc(db, 'cost_sheets', id));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `cost_sheets/${id}`);
+  }
+}
+
+export async function saveSalesQuote(
+  input: Omit<SalesQuote, 'id' | 'createdBy' | 'createdByUid' | 'updatedAt'>,
+  editingId: string | null,
+  user: PublicUser,
+): Promise<SalesQuote> {
+  const id = editingId || generateDocId('quote');
+  const path = `sales_quotes/${id}`;
+  const cleanItems = input.items.slice(0, 30).map((it) => ({
+    costSheetId: String(it.costSheetId || '').slice(0, 128),
+    productTitle: String(it.productTitle || '').trim().slice(0, 180),
+    unitLabel: String(it.unitLabel || '').trim().slice(0, 80),
+    quantity: Math.max(1, Math.min(1_000_000, Math.round(Number(it.quantity) || 1))),
+    costPerUnitVnd: Math.max(0, Math.round(Number(it.costPerUnitVnd) || 0)),
+    breakevenPriceVnd: Math.max(
+      0,
+      Math.round(Number(it.breakevenPriceVnd) || 0),
+    ),
+    quotedPriceVnd: Math.max(0, Math.round(Number(it.quotedPriceVnd) || 0)),
+    netProfitPerUnitVnd: Math.round(Number(it.netProfitPerUnitVnd) || 0),
+    netMarginPercent: Number(
+      Math.max(-1000, Math.min(100, Number(it.netMarginPercent) || 0)).toFixed(2),
+    ),
+  }));
+
+  const mutableFields = {
+    quoteCode:
+      input.quoteCode.trim().slice(0, 40) ||
+      `BG-${new Date().toISOString().slice(2, 10).replace(/-/g, '')}`,
+    customerName: input.customerName.trim().slice(0, 140),
+    customerPhone: input.customerPhone.trim().slice(0, 40),
+    customerEmail: input.customerEmail.trim().slice(0, 140),
+    status: input.status,
+    items: cleanItems,
+    totalRevenueVnd: Math.max(
+      0,
+      Math.min(100_000_000_000, Math.round(Number(input.totalRevenueVnd) || 0)),
+    ),
+    totalCostVnd: Math.max(
+      0,
+      Math.min(100_000_000_000, Math.round(Number(input.totalCostVnd) || 0)),
+    ),
+    totalNetProfitVnd: Math.max(
+      -100_000_000_000,
+      Math.min(
+        100_000_000_000,
+        Math.round(Number(input.totalNetProfitVnd) || 0),
+      ),
+    ),
+    overallMarginPercent: Number(
+      Math.max(
+        -1000,
+        Math.min(100, Number(input.overallMarginPercent) || 0),
+      ).toFixed(2),
+    ),
+    notes: input.notes.trim().slice(0, 1000),
+    updatedAt: serverTimestamp(),
+  };
+
+  try {
+    if (editingId) {
+      await updateDoc(doc(db, 'sales_quotes', id), mutableFields);
+    } else {
+      await setDoc(doc(db, 'sales_quotes', id), {
+        id,
+        ...mutableFields,
+        createdBy: user.displayName.slice(0, 100),
+        createdByUid: user.uid,
+      });
+    }
+    return {
+      id,
+      ...mutableFields,
+      createdBy: user.displayName.slice(0, 100),
+      createdByUid: user.uid,
+      updatedAt: new Date().toISOString(),
+    };
+  } catch (error) {
+    handleFirestoreError(
+      error,
+      editingId ? OperationType.UPDATE : OperationType.CREATE,
+      path,
+    );
+  }
+}
+
+export async function deleteSalesQuoteById(id: string): Promise<void> {
+  try {
+    await deleteDoc(doc(db, 'sales_quotes', id));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `sales_quotes/${id}`);
+  }
+}
+
+export async function saveProcurementFruit(
+  input: Omit<ProcurementFruit, 'id' | 'updatedBy' | 'createdByUid' | 'updatedAt'>,
+  editingId: string | null,
+  user: PublicUser,
+): Promise<ProcurementFruit> {
+  const id = editingId || generateDocId('proc');
+  const path = `procurement_fruits/${id}`;
+  const mutableFields = {
+    fruitGroup: input.fruitGroup.trim().slice(0, 80) || 'Khác',
+    varietyName: input.varietyName.trim().slice(0, 140),
+    purchasePriceVnd: Math.max(
+      0,
+      Math.min(100_000_000, Math.round(Number(input.purchasePriceVnd) || 0)),
+    ),
+    unit: input.unit.trim().slice(0, 40) || 'kg',
+    qualityGrade: input.qualityGrade.trim().slice(0, 200),
+    region: input.region.trim().slice(0, 160),
+    status: input.status,
+    notes: input.notes.trim().slice(0, 600),
+    updatedBy: user.displayName.slice(0, 100),
+    updatedAt: serverTimestamp(),
+  };
+
+  try {
+    if (editingId) {
+      await updateDoc(doc(db, 'procurement_fruits', id), mutableFields);
+    } else {
+      await setDoc(doc(db, 'procurement_fruits', id), {
+        id,
+        ...mutableFields,
+        createdByUid: user.uid,
+      });
+    }
+    return {
+      id,
+      ...mutableFields,
+      createdByUid: user.uid,
+      updatedAt: new Date().toISOString(),
+    };
+  } catch (error) {
+    handleFirestoreError(
+      error,
+      editingId ? OperationType.UPDATE : OperationType.CREATE,
+      path,
+    );
+  }
+}
+
+export async function updateProcurementFruitPriceOnly(
+  id: string,
+  purchasePriceVnd: number,
+  user: PublicUser,
+): Promise<void> {
+  try {
+    await updateDoc(doc(db, 'procurement_fruits', id), {
+      purchasePriceVnd: Math.max(
+        0,
+        Math.min(100_000_000, Math.round(Number(purchasePriceVnd) || 0)),
+      ),
+      updatedBy: user.displayName.slice(0, 100),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(
+      error,
+      OperationType.UPDATE,
+      `procurement_fruits/${id}`,
+    );
+  }
+}
+
+export async function deleteProcurementFruitById(id: string): Promise<void> {
+  try {
+    await deleteDoc(doc(db, 'procurement_fruits', id));
+  } catch (error) {
+    handleFirestoreError(
+      error,
+      OperationType.DELETE,
+      `procurement_fruits/${id}`,
+    );
+  }
+}
+
+export async function updateInquiryStatus(
+  id: string,
+  status: InquiryStatus,
+): Promise<void> {
+  try {
+    await updateDoc(doc(db, 'inquiries', id), {status});
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `inquiries/${id}`);
+  }
+}
+
+export async function saveCompanyInfo(info: CompanyInfo): Promise<void> {
+  try {
+    await setDoc(doc(db, 'company', 'main'), {
+      companyName: info.companyName.trim().slice(0, 160),
+      slogan: info.slogan.trim().slice(0, 200),
+      address: info.address.trim().slice(0, 300),
+      phone: info.phone.trim().slice(0, 120),
+      email: info.email.trim().slice(0, 160),
+      zalo: info.zalo.trim().slice(0, 160),
+      facebook: info.facebook.trim().slice(0, 220),
+      businessHours: info.businessHours.trim().slice(0, 160),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, 'company/main');
+  }
+}
+
+export async function createInternalAccount(
+  usernameInput: string,
+  password: string,
+  displayName: string,
+  role: UserRole,
+  allowedTabs: PortalModule[] = ALL_PORTAL_MODULES,
+): Promise<{username: string}> {
+  const username = usernameInput.trim().toLowerCase();
+  const authEmail = toAccountAuthEmail(username);
+  const cleanDisplayName = displayName.trim().slice(0, 100);
+  const normalizedTabs = normalizeAllowedTabs(allowedTabs, role);
+
+  const cred = await createUserWithEmailAndPassword(
+    secondaryAuth,
+    authEmail,
+    password,
+  );
+  const uid = cred.user.uid;
+  try {
+    await updateProfile(cred.user, {displayName: cleanDisplayName});
+  } finally {
+    await signOut(secondaryAuth);
+  }
+
+  try {
+    await setDoc(doc(db, 'authorized_users', uid), {
+      uid,
+      username: username.slice(0, 80),
+      email: authEmail.slice(0, 160),
+      displayName: cleanDisplayName,
+      role,
+      allowedTabs: normalizedTabs,
+      createdAt: serverTimestamp(),
+    });
+    return {username};
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, `authorized_users/${uid}`);
+  }
+}
+
+export async function updateAuthorizedUserPermissions(
+  uid: string,
+  displayName: string,
+  role: UserRole,
+  allowedTabs: PortalModule[],
+): Promise<void> {
+  const normalizedTabs = normalizeAllowedTabs(allowedTabs, role);
+  try {
+    await updateDoc(doc(db, 'authorized_users', uid), {
+      displayName: displayName.trim().slice(0, 100),
+      role,
+      allowedTabs: normalizedTabs,
+    });
+  } catch (error) {
+    handleFirestoreError(
+      error,
+      OperationType.UPDATE,
+      `authorized_users/${uid}`,
+    );
+  }
+}
+
+export async function removeAuthorizedUser(uid: string): Promise<void> {
+  try {
+    await deleteDoc(doc(db, 'authorized_users', uid));
+  } catch (error) {
+    handleFirestoreError(
+      error,
+      OperationType.DELETE,
+      `authorized_users/${uid}`,
+    );
+  }
+}
+
+export async function grantAuthorizedEmail(
+  emailInput: string,
+  displayName: string,
+  role: UserRole,
+  allowedTabs: PortalModule[] = ALL_PORTAL_MODULES,
+): Promise<{email: string}> {
+  const cleanEmail = emailInput.trim().toLowerCase().slice(0, 160);
+  const eKey = emailToKey(cleanEmail);
+  if (!eKey || eKey.length > 128 || !/^[a-zA-Z0-9_\-]+$/.test(eKey)) {
+    throw new Error('Địa chỉ email không hợp lệ hoặc quá dài.');
+  }
+  const cleanDisplayName = displayName.trim().slice(0, 100) || cleanEmail;
+  const normalizedTabs = normalizeAllowedTabs(allowedTabs, role);
+  const path = `authorized_emails/${eKey}`;
+
+  try {
+    const existingSnap = await getDoc(doc(db, 'authorized_emails', eKey));
+    if (existingSnap.exists()) {
+      await updateDoc(doc(db, 'authorized_emails', eKey), {
+        displayName: cleanDisplayName,
+        role,
+        allowedTabs: normalizedTabs,
+      });
+    } else {
+      await setDoc(doc(db, 'authorized_emails', eKey), {
+        emailKey: eKey,
+        email: cleanEmail,
+        displayName: cleanDisplayName,
+        role,
+        allowedTabs: normalizedTabs,
+        createdAt: serverTimestamp(),
+      });
+    }
+    return {email: cleanEmail};
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function updateAuthorizedEmailPermissions(
+  emailKey: string,
+  displayName: string,
+  role: UserRole,
+  allowedTabs: PortalModule[],
+  newEmailInput?: string,
+): Promise<void> {
+  const normalizedTabs = normalizeAllowedTabs(allowedTabs, role);
+  const cleanDisplayName = displayName.trim().slice(0, 100);
+  const cleanNewEmail = newEmailInput
+    ? newEmailInput.trim().toLowerCase().slice(0, 160)
+    : '';
+  const newKey = cleanNewEmail ? emailToKey(cleanNewEmail) : emailKey;
+
+  if (cleanNewEmail && newKey !== emailKey) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanNewEmail)) {
+      throw new Error('Vui lòng nhập đúng định dạng địa chỉ email.');
+    }
+    if (!newKey || newKey.length > 128 || !/^[a-zA-Z0-9_\-]+$/.test(newKey)) {
+      throw new Error('Địa chỉ email mới không hợp lệ hoặc quá dài.');
+    }
+    try {
+      const batch = writeBatch(db);
+      const targetSnap = await getDoc(doc(db, 'authorized_emails', newKey));
+      if (targetSnap.exists()) {
+        batch.update(doc(db, 'authorized_emails', newKey), {
+          displayName: cleanDisplayName,
+          role,
+          allowedTabs: normalizedTabs,
+        });
+      } else {
+        batch.set(doc(db, 'authorized_emails', newKey), {
+          emailKey: newKey,
+          email: cleanNewEmail,
+          displayName: cleanDisplayName,
+          role,
+          allowedTabs: normalizedTabs,
+          createdAt: serverTimestamp(),
+        });
+      }
+      batch.delete(doc(db, 'authorized_emails', emailKey));
+      await batch.commit();
+      return;
+    } catch (error) {
+      handleFirestoreError(
+        error,
+        OperationType.WRITE,
+        `authorized_emails/${newKey}`,
+      );
+    }
+  }
+
+  try {
+    await updateDoc(doc(db, 'authorized_emails', emailKey), {
+      displayName: cleanDisplayName,
+      role,
+      allowedTabs: normalizedTabs,
+    });
+  } catch (error) {
+    handleFirestoreError(
+      error,
+      OperationType.UPDATE,
+      `authorized_emails/${emailKey}`,
+    );
+  }
+}
+
+export async function removeAuthorizedEmail(emailKey: string): Promise<void> {
+  try {
+    await deleteDoc(doc(db, 'authorized_emails', emailKey));
+  } catch (error) {
+    handleFirestoreError(
+      error,
+      OperationType.DELETE,
+      `authorized_emails/${emailKey}`,
+    );
+  }
+}
