@@ -16,7 +16,7 @@ import type {
 
 export type Language = 'vi' | 'en';
 
-const STORAGE_KEY = 'ltt_lang';
+const STORAGE_KEY = 'ltt_lang_v2';
 
 interface LanguageContextValue {
   lang: Language;
@@ -34,7 +34,7 @@ export function LanguageProvider({children}: {children: ReactNode}) {
     } catch {
       // Ignore storage access errors
     }
-    return 'vi';
+    return 'en';
   });
 
   const setLang = (next: Language) => {
@@ -72,7 +72,7 @@ export function useLanguage(): LanguageContextValue {
   const ctx = useContext(LanguageContext);
   if (!ctx) {
     return {
-      lang: 'vi',
+      lang: 'en',
       setLang: () => {},
       toggleLang: () => {},
     };

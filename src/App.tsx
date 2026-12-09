@@ -2,13 +2,14 @@ import {onAuthStateChanged, signOut} from 'firebase/auth';
 import {ArrowRight, Leaf} from 'lucide-react';
 import {useEffect, useMemo, useState} from 'react';
 import {AboutPage} from './components/AboutPage';
+import {CertificationsSection} from './components/CertificationsSection';
 import {ContactPage} from './components/ContactPage';
 import {Footer} from './components/Footer';
 import {InternalPortal} from './components/InternalPortal';
 import {Navbar} from './components/Navbar';
 import type {PageRoute} from './components/Navbar';
+import {NewsSection} from './components/NewsSection';
 import {PartnersPage} from './components/PartnersPage';
-import {ProcessSection} from './components/ProcessSection';
 import {ProductDetailPage} from './components/ProductDetailPage';
 import {SmartProductSearch} from './components/SmartProductSearch';
 import {DEFAULT_COMPANY} from './data/seedData';
@@ -163,20 +164,77 @@ export default function App() {
       <main className="flex-1">
         {activePage === 'home' && (
           <>
-            {/* Storefront Hero Section */}
+            {/* Storefront Opening Showcase Banner (vietnamdriedfruits.vn style) */}
+            <section className="relative overflow-hidden bg-[#172C18] border-b border-[#29472A]">
+              <img
+                src="/src/assets/images/hero_le_trung_thien_1796193456495.jpg"
+                alt={
+                  lang === 'en'
+                    ? 'Vietnamese tropical fruits and Le Trung Thien soft-dried fruit products'
+                    : 'Trái cây nhiệt đới Việt Nam và các sản phẩm trái cây sấy dẻo Lê Trung Thiên'
+                }
+                referrerPolicy="no-referrer"
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-r from-[#132414]/92 via-[#183019]/80 to-[#183019]/35"
+              />
+
+              <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28">
+                <div className="max-w-2xl space-y-5">
+                  <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#C7E09E]">
+                    <Leaf className="w-4 h-4 text-[#A7D65E]" aria-hidden="true" />
+                    <span>{displayCompany.companyName}</span>
+                  </div>
+
+                  <h1 className="font-display text-3xl sm:text-5xl lg:text-[56px] font-bold text-white leading-[1.12] tracking-tight">
+                    {displayCompany.slogan}
+                  </h1>
+
+                  <p className="text-base sm:text-lg font-medium text-[#EEF4E8] leading-relaxed">
+                    {lang === 'en'
+                      ? 'Le Trung Thien — letrungthien.com is the official website of the manufacturer Le Trung Thien Co., Ltd.'
+                      : 'Lê Trung Thiên — letrungthien.com là trang web chính thức của nhà sản xuất Công ty TNHH Lê Trung Thiên.'}
+                  </p>
+
+                  <div className="flex flex-wrap items-center gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={handleExploreProductsFromHome}
+                      className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-[#1A261B] bg-[#A7D65E] hover:bg-[#95C849] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <span>
+                        {lang === 'en'
+                          ? 'Explore Products'
+                          : 'Khám phá sản phẩm'}
+                      </span>
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuoteProduct(
+                          lang === 'en' ? 'General Consultation' : 'Tư vấn chung',
+                        );
+                        setQuoteMessage('');
+                        navigate('contact');
+                      }}
+                      className="px-6 py-3 text-sm font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/35 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      {lang === 'en' ? 'Partner With Us' : 'Liên hệ hợp tác'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Manufacturer Story Section (Preserving exact user-designed wording) */}
             <section className="relative bg-[#FAF9F4] border-b border-[#E7EBE0]">
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-                  <div className="lg:col-span-6 flex flex-col justify-center space-y-6">
-                    <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#315C32]">
-                      <Leaf className="w-4 h-4 text-[#8DBF45]" aria-hidden="true" />
-                      <span>{displayCompany.companyName}</span>
-                    </div>
-
-                    <h1 className="font-display text-3xl sm:text-5xl font-bold text-[#1A261B] leading-[1.15]">
-                      {displayCompany.slogan}
-                    </h1>
-
+                  <div className="lg:col-span-7 flex flex-col justify-center">
                     <p className="w-full text-sm sm:text-[15px] text-[#465548] leading-relaxed text-justify space-y-3">
                       {lang === 'en' ? (
                         <>
@@ -252,45 +310,16 @@ export default function App() {
                         </>
                       )}
                     </p>
-
-                    <div className="flex flex-wrap items-center gap-3 pt-2">
-                      <button
-                        type="button"
-                        onClick={handleExploreProductsFromHome}
-                        className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#315C32] hover:bg-[#254726] rounded-xl transition-colors cursor-pointer"
-                      >
-                        <span>
-                          {lang === 'en'
-                            ? 'Explore Products'
-                            : 'Khám phá sản phẩm'}
-                        </span>
-                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setQuoteProduct(
-                            lang === 'en' ? 'General Consultation' : 'Tư vấn chung',
-                          );
-                          setQuoteMessage('');
-                          navigate('contact');
-                        }}
-                        className="px-6 py-3 text-sm font-semibold text-[#315C32] bg-white border border-[#CFD9C0] hover:bg-[#F2F7EA] rounded-xl transition-colors cursor-pointer"
-                      >
-                        {lang === 'en' ? 'Partner With Us' : 'Liên hệ hợp tác'}
-                      </button>
-                    </div>
                   </div>
 
-                  <div className="lg:col-span-6">
-                    <div className="h-full min-h-[280px] sm:min-h-[380px] rounded-2xl overflow-hidden border border-[#E2E6DA]">
+                  <div className="lg:col-span-5">
+                    <div className="h-full min-h-[260px] sm:min-h-[320px] rounded-2xl overflow-hidden border border-[#E2E6DA]">
                       <img
-                        src="/src/assets/images/hero_le_trung_thien_1796193456495.jpg"
+                        src="/src/assets/images/about_factory_production_1796193457663.jpg"
                         alt={
                           lang === 'en'
-                            ? 'Vietnamese tropical fruits and Le Trung Thien soft-dried fruit products'
-                            : 'Trái cây nhiệt đới Việt Nam và các sản phẩm trái cây sấy dẻo Lê Trung Thiên'
+                            ? 'Le Trung Thien Co., Ltd food science and fruit drying production facility'
+                            : 'Dây chuyền kiểm tra và chế biến trái cây sấy dẻo Công ty TNHH Lê Trung Thiên'
                         }
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-cover"
@@ -301,6 +330,9 @@ export default function App() {
               </div>
             </section>
 
+            {/* International Food Safety & Quality Certifications */}
+            <CertificationsSection />
+
             {/* Primary Smart Product Search & Catalog (public prices hidden) */}
             <SmartProductSearch
               products={publicProducts}
@@ -309,8 +341,8 @@ export default function App() {
               onContact={handleGoToGeneralContact}
             />
 
-            {/* 5-Step Production Process */}
-            <ProcessSection compact />
+            {/* News & Events Layout */}
+            <NewsSection />
 
             {/* B2B & Sourcing Quick Action Strip */}
             <section className="py-16 bg-white">

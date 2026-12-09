@@ -114,19 +114,6 @@ export function Navbar({activePage, onNavigate, isAuthenticated}: NavbarProps) {
           >
             <button
               type="button"
-              onClick={() => setLang('vi')}
-              aria-pressed={lang === 'vi'}
-              title="Tiếng Việt"
-              className={`px-2.5 py-1.5 text-xs font-semibold rounded-md transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8DBF45] ${
-                lang === 'vi'
-                  ? 'bg-white text-[#315C32] shadow-xs'
-                  : 'text-[#5A695C] hover:text-[#1A261B]'
-              }`}
-            >
-              VI
-            </button>
-            <button
-              type="button"
               onClick={() => setLang('en')}
               aria-pressed={lang === 'en'}
               title="English"
@@ -137,6 +124,19 @@ export function Navbar({activePage, onNavigate, isAuthenticated}: NavbarProps) {
               }`}
             >
               EN
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang('vi')}
+              aria-pressed={lang === 'vi'}
+              title="Tiếng Việt"
+              className={`px-2.5 py-1.5 text-xs font-semibold rounded-md transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8DBF45] ${
+                lang === 'vi'
+                  ? 'bg-white text-[#315C32] shadow-xs'
+                  : 'text-[#5A695C] hover:text-[#1A261B]'
+              }`}
+            >
+              VI
             </button>
           </div>
 

@@ -1,5 +1,4 @@
 import {useLanguage} from '../i18n';
-import {ProcessSection} from './ProcessSection';
 
 interface AboutPageProps {
   slogan?: string;
@@ -594,9 +593,6 @@ export function AboutPage({
           </div>
         </div>
       </section>
-
-      {/* 5-step process */}
-      <ProcessSection />
     </div>
   );
 }
