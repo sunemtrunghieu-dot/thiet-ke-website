@@ -77,17 +77,6 @@ export function Footer({company, onNavigate}: FooterProps) {
               <li>
                 <button
                   type="button"
-                  onClick={() => onNavigate('suppliers')}
-                  className="hover:text-white transition-colors cursor-pointer"
-                >
-                  {lang === 'en'
-                    ? 'Fresh Fruit Sourcing'
-                    : 'Nguồn cung ứng trái cây tươi'}
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
                   onClick={() => onNavigate('partners')}
                   className="hover:text-white transition-colors cursor-pointer"
                 >

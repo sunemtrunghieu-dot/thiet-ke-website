@@ -7,27 +7,23 @@ export type PageRoute =
   | 'about'
   | 'products'
   | 'product-detail'
-  | 'suppliers'
   | 'partners'
-  | 'contact'
-  | 'admin';
+  | 'contact';
 
 interface NavbarProps {
   activePage: PageRoute;
   onNavigate: (page: PageRoute) => void;
-  isAuthenticated: boolean;
 }
 
 const NAV_ITEMS: Array<{id: PageRoute; vi: string; en: string}> = [
   {id: 'home', vi: 'Trang chủ', en: 'Home'},
   {id: 'about', vi: 'Giới thiệu', en: 'About'},
   {id: 'products', vi: 'Sản phẩm', en: 'Products'},
-  {id: 'suppliers', vi: 'Nguồn cung ứng', en: 'Sourcing'},
   {id: 'partners', vi: 'Đối tác', en: 'Partners'},
   {id: 'contact', vi: 'Liên hệ', en: 'Contact'},
 ];
 
-export function Navbar({activePage, onNavigate, isAuthenticated}: NavbarProps) {
+export function Navbar({activePage, onNavigate}: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const {lang, setLang} = useLanguage();
 
@@ -36,13 +32,7 @@ export function Navbar({activePage, onNavigate, isAuthenticated}: NavbarProps) {
     onNavigate(page);
   };
 
-  const portalLabel = isAuthenticated
-    ? lang === 'en'
-      ? 'Admin Portal'
-      : 'Quản trị hệ thống'
-    : lang === 'en'
-      ? 'Internal Portal'
-      : 'Cổng nội bộ';
+  const ctaLabel = lang === 'en' ? 'Contact Us' : 'Liên hệ hợp tác';
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-[#E5E8E0]">
@@ -142,10 +132,10 @@ export function Navbar({activePage, onNavigate, isAuthenticated}: NavbarProps) {
 
           <button
             type="button"
-            onClick={() => handleSelect('admin')}
+            onClick={() => handleSelect('contact')}
             className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-xs font-semibold text-white bg-[#315C32] hover:bg-[#254726] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8DBF45]"
           >
-            {portalLabel}
+            {ctaLabel}
           </button>
 
           <button
@@ -190,10 +180,10 @@ export function Navbar({activePage, onNavigate, isAuthenticated}: NavbarProps) {
           <div className="pt-2 border-t border-[#E5E8E0]">
             <button
               type="button"
-              onClick={() => handleSelect('admin')}
+              onClick={() => handleSelect('contact')}
               className="w-full px-4 py-2.5 text-sm font-semibold text-white bg-[#315C32] rounded-lg cursor-pointer"
             >
-              {portalLabel}
+              {ctaLabel}
             </button>
           </div>
         </div>

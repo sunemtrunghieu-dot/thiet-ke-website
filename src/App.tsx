@@ -1,11 +1,9 @@
-import {onAuthStateChanged, signOut} from 'firebase/auth';
 import {ArrowRight, Leaf} from 'lucide-react';
 import {useEffect, useMemo, useState} from 'react';
 import {AboutPage} from './components/AboutPage';
 import {CertificationsSection} from './components/CertificationsSection';
 import {ContactPage} from './components/ContactPage';
 import {Footer} from './components/Footer';
-import {InternalPortal} from './components/InternalPortal';
 import {Navbar} from './components/Navbar';
 import type {PageRoute} from './components/Navbar';
 import {NewsSection} from './components/NewsSection';
@@ -13,18 +11,12 @@ import {PartnersPage} from './components/PartnersPage';
 import {ProductDetailPage} from './components/ProductDetailPage';
 import {SmartProductSearch} from './components/SmartProductSearch';
 import {DEFAULT_COMPANY} from './data/seedData';
-import {auth} from './firebase';
 import {getLocalizedCompany, useLanguage} from './i18n';
 import {
-  ensureInitialFirestoreSeed,
-  resolvePortalUser,
-  subscribeInternalProductPrices,
   subscribePublicCompany,
   subscribePublicProducts,
-  userCanAccessModule,
-  type ProductPriceRecord,
 } from './services/firestoreStore';
-import type {CompanyInfo, Product, PublicUser} from './types';
+import type {CompanyInfo, Product} from './types';
 
 export default function App() {
   const {lang} = useLanguage();
@@ -41,14 +33,6 @@ export default function App() {
   const [quoteProduct, setQuoteProduct] = useState('');
   const [quoteMessage, setQuoteMessage] = useState('');
 
-  // Firebase Auth & Internal Prices State
-  const [authLoading, setAuthLoading] = useState(true);
-  const [currentUser, setCurrentUser] = useState<PublicUser | null>(null);
-  const [unauthorizedEmail, setUnauthorizedEmail] = useState<string | null>(null);
-  const [internalPrices, setInternalPrices] = useState<
-    Record<string, ProductPriceRecord>
-  >({});
-
   // Public real-time Firestore listeners (Company & Public Catalog without prices)
   useEffect(() => {
     const unsubCompany = subscribePublicCompany((nextCompany) => {
@@ -63,64 +47,6 @@ export default function App() {
       unsubProducts();
     };
   }, []);
-
-  // Firebase Auth state persistence across reloads & devices
-  useEffect(() => {
-    const unsubAuth = onAuthStateChanged(auth, async (fbUser) => {
-      if (!fbUser) {
-        setCurrentUser(null);
-        setUnauthorizedEmail(null);
-        setInternalPrices({});
-        setAuthLoading(false);
-        return;
-      }
-
-      setAuthLoading(true);
-      try {
-        const portalUser = await resolvePortalUser(fbUser);
-        if (!portalUser) {
-          setCurrentUser(null);
-          setUnauthorizedEmail(fbUser.email || 'Tài khoản Google');
-          setInternalPrices({});
-        } else {
-          setUnauthorizedEmail(null);
-          setCurrentUser(portalUser);
-          await ensureInitialFirestoreSeed(portalUser);
-        }
-      } catch (err) {
-        console.error('Auth resolution failed:', err);
-        setCurrentUser(null);
-      } finally {
-        setAuthLoading(false);
-      }
-    });
-    return () => unsubAuth();
-  }, []);
-
-  // Internal confidential prices listener (active only when authorized for products or costing)
-  useEffect(() => {
-    const canViewPrices =
-      userCanAccessModule(currentUser, 'products') ||
-      userCanAccessModule(currentUser, 'costing');
-    if (!currentUser || !canViewPrices) {
-      setInternalPrices({});
-      return;
-    }
-    const unsubPrices = subscribeInternalProductPrices((priceMap) => {
-      setInternalPrices(priceMap);
-    });
-    return () => unsubPrices();
-  }, [currentUser]);
-
-  // Merge internal prices only for authenticated portal components
-  const internalProducts = useMemo(() => {
-    return publicProducts.map((p) => {
-      const rec = internalPrices[p.id];
-      return rec
-        ? {...p, priceVnd: rec.priceVnd, priceUnit: rec.priceUnit || p.priceUnit}
-        : p;
-    });
-  }, [publicProducts, internalPrices]);
 
   const navigate = (page: PageRoute) => {
     setActivePage(page);
@@ -147,19 +73,9 @@ export default function App() {
     }
   };
 
-  const handleLogout = async () => {
-    await signOut(auth);
-    setCurrentUser(null);
-    setUnauthorizedEmail(null);
-  };
-
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#1A261B]">
-      <Navbar
-        activePage={activePage}
-        onNavigate={navigate}
-        isAuthenticated={Boolean(currentUser)}
-      />
+      <Navbar activePage={activePage} onNavigate={navigate} />
 
       <main className="flex-1">
         {activePage === 'home' && (
@@ -372,10 +288,10 @@ export default function App() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => navigate('suppliers')}
+                      onClick={handleGoToGeneralContact}
                       className="px-5 py-3 text-sm font-semibold text-white border border-white/30 hover:bg-white/10 rounded-xl transition-colors cursor-pointer"
                     >
-                      {lang === 'en' ? 'Fruit Sourcing' : 'Nguồn cung ứng'}
+                      {lang === 'en' ? 'Contact Us' : 'Liên hệ hợp tác'}
                     </button>
                   </div>
                 </div>
@@ -419,18 +335,6 @@ export default function App() {
               .slice(0, 3)}
             onBack={() => navigate('products')}
             onSelectProduct={handleSelectProduct}
-          />
-        )}
-
-        {(activePage === 'suppliers' || activePage === 'admin') && (
-          <InternalPortal
-            initialTab={activePage === 'suppliers' ? 'suppliers' : 'products'}
-            authLoading={authLoading}
-            currentUser={currentUser}
-            unauthorizedEmail={unauthorizedEmail}
-            products={internalProducts}
-            company={company}
-            onLogout={handleLogout}
           />
         )}
 
