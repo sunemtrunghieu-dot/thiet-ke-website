@@ -4,6 +4,7 @@ import type {
   ProcurementFruit,
   Product,
   ProductCostSheet,
+  SiteContent,
   Supplier,
 } from '../types';
 
@@ -16,6 +17,60 @@ export const DEFAULT_COMPANY: CompanyInfo = {
   zalo: '0878.074.717',
   facebook: 'Đang cập nhật',
   businessHours: 'Thứ 2 – Thứ 7: 08:00 – 17:30',
+};
+
+export const DEFAULT_SITE_CONTENT: SiteContent = {
+  heroImageUrl: '/src/assets/images/hero_le_trung_thien_1796193456495.jpg',
+  heroTitleVi: 'Lưu Giữ Giá Trị Thiên Nhiên',
+  heroTitleEn: "Preserving Nature's Value",
+  heroSubtitleVi:
+    'Lê Trung Thiên — letrungthien.com là trang web chính thức của nhà sản xuất Công ty TNHH Lê Trung Thiên.',
+  heroSubtitleEn:
+    'Le Trung Thien — letrungthien.com is the official website of the manufacturer Le Trung Thien Ltd., Co.',
+  storyTitleVi:
+    'Lê Trung Thiên — letrungthien.com là trang web chính thức của nhà sản xuất Công ty TNHH Lê Trung Thiên.',
+  storyTitleEn:
+    'Le Trung Thien — letrungthien.com is the official website of the manufacturer Le Trung Thien Co., Ltd.',
+  storyBodyVi: [
+    'Đội ngũ của chúng tôi được sáng lập bởi PGS.TS. Lê Trung Thiên, giảng viên Khoa Công nghệ Thực phẩm tại Trường Đại học Nông Lâm TP. Hồ Chí Minh. Hành trình bắt đầu từ dự án nghiên cứu hợp tác với GS.TS. Katleen Raes và các giáo sư Công nghệ Thực phẩm tại Đại học Ghent (Bỉ), do VLIR-UOS tài trợ, tập trung gia tăng giá trị và phát triển bền vững ngành trái cây thông qua tận dụng phụ phẩm từ quả. Hai sản phẩm đầu tiên từ nỗ lực này là vỏ bưởi sấy và chanh dây sấy.',
+    'Với sứ mệnh nghiên cứu phát triển các sản phẩm lành mạnh và tiện lợi hơn cho lối sống hiện đại, chúng tôi tiếp tục mở rộng năng lực sản xuất và đa dạng hóa danh mục bao phủ hầu hết các loại trái cây sấy tại Việt Nam, phục vụ cả thị trường trong nước và quốc tế bằng những sản phẩm tự nhiên, đặc trưng và giàu dinh dưỡng hơn.',
+    'Với giá trị cốt lõi là đam mê phục vụ, chúng tôi luôn cởi mở hợp tác cùng các đối tác để tạo ra những giải pháp phù hợp nhất, đưa sản phẩm đến gần hơn với người tiêu dùng.',
+  ].join('\n\n'),
+  storyBodyEn: [
+    'Our team was founded by Assoc. Prof. Dr. Lê Trung Thiên, a lecturer in the Faculty of Food Technology at Nong Lam University – Ho Chi Minh City. Our journey began with a collaborative research project with Prof. Dr. ir. Katleen Raes and other Food Technology professors at Ghent University, Belgium, sponsored by VLIR-UOS. The project focused on increasing the value of fruit and supporting a more sustainable fruit industry through the use of fruit by-products. From this effort, our first two products were dried pomelo peel and dried passion fruit.',
+    'Guided by our mission to research and develop healthier products while offering greater convenience for modern lifestyles, we continue to expand our production capacity and broaden our product range to cover almost all dried fruits grown in Vietnam. We serve both customers in Vietnam and international markets with products that are natural, distinctive, and more nutritious.',
+    'With our core value of passion to serve, we are always open to collaboration. Together, we work with our partners to generate the most suitable solutions—helping bring our products closer to consumers.',
+  ].join('\n\n'),
+  factoryPhotos: [
+    {
+      imageUrl: '/assets/aistudio/image_b9306f1c.png',
+      captionVi:
+        'Nguyên liệu xoài tươi tuyển chọn tại khu tiếp nhận nhà máy Lê Trung Thiên',
+      captionEn:
+        'Fresh harvested mangoes arriving at Le Trung Thien receiving area',
+    },
+    {
+      imageUrl: '/assets/aistudio/image_820519a1.png',
+      captionVi:
+        'Kho tập kết thơm (dứa) tươi phục vụ chế biến trái cây sấy dẻo',
+      captionEn:
+        'Fresh pineapple crates at Le Trung Thien raw material warehouse',
+    },
+    {
+      imageUrl: '/assets/aistudio/image_f963ae3f.png',
+      captionVi:
+        'Hệ thống khay sấy inox chứa lát xoài vàng trong phòng sấy nhà máy',
+      captionEn:
+        'Stainless-steel drying racks loaded with golden mango slices',
+    },
+    {
+      imageUrl: '/assets/aistudio/image_3123b564.png',
+      captionVi:
+        'Phòng đóng gói sạch và kiểm tra thành phẩm đạt chuẩn an toàn thực phẩm',
+      captionEn:
+        'Clean hygienic packaging and quality inspection line at Le Trung Thien Co., Ltd',
+    },
+  ],
 };
 
 export const SEED_PRODUCTS: Product[] = [
@@ -669,7 +724,14 @@ export const SEED_PROCUREMENT_FRUITS: ProcurementFruit[] = [
   },
 ];
 
-export function compressImageFileToDataUrl(file: File): Promise<string> {
+export const SEED_PRODUCTS_BY_ID: Record<string, Product> = Object.fromEntries(
+  SEED_PRODUCTS.map((p) => [p.id, p]),
+);
+
+export function compressImageFileToDataUrl(
+  file: File,
+  maxBytes = 135_000,
+): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('Không thể đọc tệp ảnh.'));
@@ -677,7 +739,7 @@ export function compressImageFileToDataUrl(file: File): Promise<string> {
       const img = new Image();
       img.onerror = () => reject(new Error('Định dạng ảnh không hợp lệ.'));
       img.onload = async () => {
-        const maxDim = 900;
+        const maxDim = maxBytes <= 180_000 ? 800 : 900;
         let {width, height} = img;
         if (width > maxDim || height > maxDim) {
           if (width >= height) {
@@ -700,12 +762,31 @@ export function compressImageFileToDataUrl(file: File): Promise<string> {
         ctx.fillRect(0, 0, width, height);
         ctx.drawImage(img, 0, 0, width, height);
         await drawCompanyWatermarkOnCanvas(ctx, width, height);
-        const compressed = canvas.toDataURL('image/jpeg', 0.78);
-        if (compressed.length > 340_000) {
-          resolve(canvas.toDataURL('image/jpeg', 0.6));
-          return;
+
+        for (const q of [0.78, 0.64, 0.5, 0.38]) {
+          const candidate = canvas.toDataURL('image/jpeg', q);
+          if (candidate.length <= maxBytes) {
+            resolve(candidate);
+            return;
+          }
         }
-        resolve(compressed);
+
+        const smallCanvas = document.createElement('canvas');
+        smallCanvas.width = Math.max(320, Math.round(width * 0.72));
+        smallCanvas.height = Math.max(240, Math.round(height * 0.72));
+        const sCtx = smallCanvas.getContext('2d');
+        if (sCtx) {
+          sCtx.fillStyle = '#FFFFFF';
+          sCtx.fillRect(0, 0, smallCanvas.width, smallCanvas.height);
+          sCtx.drawImage(canvas, 0, 0, smallCanvas.width, smallCanvas.height);
+          const smallest = smallCanvas.toDataURL('image/jpeg', 0.55);
+          if (smallest.length <= maxBytes) {
+            resolve(smallest);
+            return;
+          }
+        }
+
+        resolve(canvas.toDataURL('image/jpeg', 0.38));
       };
       img.src = String(reader.result);
     };

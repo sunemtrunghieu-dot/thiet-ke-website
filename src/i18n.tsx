@@ -6,6 +6,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import {SEED_PRODUCTS_BY_ID} from './data/seedData';
 import type {
   CompanyInfo,
   FlavorProfile,
@@ -383,161 +384,120 @@ const PRODUCT_EN_OVERRIDES: Record<string, ProductEnglishOverride> = {
 };
 
 export function getLocalizedProduct(product: Product, lang: Language): Product {
-  const customAssets =
+  const seed = SEED_PRODUCTS_BY_ID[product.id];
+  const defaultGallery =
     product.id === 'prod-xoai-nguyen-ban'
-      ? {
-          imageUrl: SOFT_DRIED_MANGO_GALLERY[0],
-          galleryImages: SOFT_DRIED_MANGO_GALLERY,
-          origin: lang === 'en' ? 'Vietnam' : 'Việt Nam',
-        }
+      ? SOFT_DRIED_MANGO_GALLERY
       : product.id === 'prod-thom-say-deo'
-        ? {
-            imageUrl: SOFT_DRIED_PINEAPPLE_GALLERY[0],
-            galleryImages: SOFT_DRIED_PINEAPPLE_GALLERY,
-            origin: lang === 'en' ? 'Vietnam' : 'Việt Nam',
-          }
+        ? SOFT_DRIED_PINEAPPLE_GALLERY
         : product.id === 'prod-chanh-day'
-          ? {
-              imageUrl: SOFT_DRIED_PASSION_GALLERY[0],
-              galleryImages: SOFT_DRIED_PASSION_GALLERY,
-              origin: lang === 'en' ? 'Vietnam' : 'Việt Nam',
-            }
+          ? SOFT_DRIED_PASSION_GALLERY
           : product.id === 'prod-oi-say-deo'
-            ? {
-                imageUrl: SOFT_DRIED_PINK_GUAVA_IMAGE,
-                galleryImages: [SOFT_DRIED_PINK_GUAVA_IMAGE],
-                origin: lang === 'en' ? 'Vietnam' : 'Việt Nam',
-              }
+            ? [SOFT_DRIED_PINK_GUAVA_IMAGE]
             : product.id === 'prod-cam-say-deo'
-              ? {
-                  imageUrl: SOFT_DRIED_ORANGE_IMAGE,
-                  galleryImages: [SOFT_DRIED_ORANGE_IMAGE],
-                  origin:
-                    lang === 'en'
-                      ? 'Fresh oranges imported from Australia, made in Vietnam'
-                      : 'Cam tươi nhập khẩu từ Úc, sản xuất tại Việt Nam',
-                }
+              ? [SOFT_DRIED_ORANGE_IMAGE]
               : product.id === 'prod-du-du-say-deo'
-                ? {
-                    imageUrl: SOFT_DRIED_PAPAYA_GALLERY[0],
-                    galleryImages: SOFT_DRIED_PAPAYA_GALLERY,
-                    origin: lang === 'en' ? 'Vietnam' : 'Việt Nam',
-                  }
+                ? SOFT_DRIED_PAPAYA_GALLERY
                 : product.id === 'prod-mit-say-deo'
-                  ? {
-                      imageUrl: SOFT_DRIED_JACKFRUIT_GALLERY[0],
-                      galleryImages: SOFT_DRIED_JACKFRUIT_GALLERY,
-                      origin: lang === 'en' ? 'Vietnam' : 'Việt Nam',
-                    }
-                  : {};
+                  ? SOFT_DRIED_JACKFRUIT_GALLERY
+                  : undefined;
+
+  const hasCustomImage = Boolean(
+    seed &&
+      product.imageUrl &&
+      product.imageUrl !== seed.imageUrl &&
+      product.imageUrl !== 'botanical:default',
+  );
+  const hasCustomGallery = Boolean(
+    product.galleryImages &&
+      product.galleryImages.length > 0 &&
+      (!defaultGallery ||
+        JSON.stringify(product.galleryImages) !== JSON.stringify(defaultGallery)),
+  );
+
+  const resolvedImageUrl = hasCustomImage
+    ? product.imageUrl
+    : defaultGallery?.[0] || product.imageUrl;
+  const resolvedGallery = hasCustomGallery
+    ? product.galleryImages
+    : hasCustomImage
+      ? [
+          product.imageUrl,
+          ...(defaultGallery ? defaultGallery.slice(1) : []),
+        ]
+      : defaultGallery || product.galleryImages;
+
+  const isCustomized = (
+    field:
+      | 'name'
+      | 'shortDescription'
+      | 'fullDescription'
+      | 'packagingSpecs'
+      | 'storageInfo'
+      | 'origin',
+  ): boolean => {
+    if (!seed) return true;
+    return product[field].trim() !== seed[field].trim();
+  };
+
+  const defaultOrigin =
+    product.id === 'prod-cam-say-deo'
+      ? lang === 'en'
+        ? 'Fresh oranges imported from Australia, made in Vietnam'
+        : 'Cam tươi nhập khẩu từ Úc, sản xuất tại Việt Nam'
+      : defaultGallery
+        ? lang === 'en'
+          ? 'Vietnam'
+          : 'Việt Nam'
+        : product.origin;
+
+  const resolvedOrigin = isCustomized('origin')
+    ? product.origin
+    : defaultOrigin;
 
   if (lang === 'vi') {
-    if (product.id === 'prod-xoai-nguyen-ban') {
-      return {
-        ...product,
-        name: 'Xoài sấy dẻo',
-        shortDescription:
-          'Bồi đắp bởi phù sa trù phú Đồng bằng Sông Cửu Long — ít đường, hương thơm nhiệt đới đậm đà và độ dẻo mềm tự nhiên.',
-        packagingSpecs:
-          'Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (8 túi PE × 2,5 kg; 4 túi PE × 5 kg)',
-        storageInfo:
-          '18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp.',
-        ...customAssets,
-      };
-    }
-    if (product.id === 'prod-thom-say-deo') {
-      return {
-        ...product,
-        name: 'Thơm sấy dẻo ít đường',
-        shortDescription:
-          'Linh hồn đậm đà của trái thơm — sấy bơm nhiệt nhiệt độ thấp giữ trọn hương thơm nồng nàn, màu sắc rực rỡ và độ ngọt thanh ít đường.',
-        packagingSpecs:
-          'Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (8 túi PE × 2,5 kg; 4 túi PE × 5 kg)',
-        storageInfo:
-          '18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.',
-        ...customAssets,
-      };
-    }
-    if (product.id === 'prod-chanh-day') {
-      return {
-        ...product,
-        name: 'Chanh dây sấy dẻo (dạng lát)',
-        shortDescription:
-          'Dấu ấn vượt thời gian khởi đầu hành trình trái cây nhiệt đới — chanh dây Tây Nguyên sấy nhiệt độ thấp giữ trọn vị tự nhiên và độ dẻo mềm.',
-        packagingSpecs:
-          'Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (8 túi PE × 2,5 kg; 4 túi PE × 5 kg)',
-        storageInfo:
-          '18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.',
-        ...customAssets,
-      };
-    }
-    if (product.id === 'prod-oi-say-deo') {
-      return {
-        ...product,
-        name: 'Ổi hồng sấy dẻo',
-        shortDescription:
-          'Siêu trái cây giàu Vitamin C vượt trội, vị chua thanh dịu nhẹ quyện hậu ngọt đặc trưng cùng sắc hồng tự nhiên bắt mắt.',
-        packagingSpecs:
-          'Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (8 túi PE × 2,5 kg; 4 túi PE × 5 kg)',
-        storageInfo:
-          '18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.',
-        ...customAssets,
-      };
-    }
-    if (product.id === 'prod-cam-say-deo') {
-      return {
-        ...product,
-        name: 'Cam sấy dẻo (dạng lát)',
-        shortDescription:
-          'Hơn cả trái cây — trải nghiệm cam Navel nhập khẩu cô đặc dưỡng chất, ăn trọn cả vỏ không đắng cùng sắc cam rực rỡ tự nhiên.',
-        packagingSpecs:
-          'Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (8 túi PE × 2,5 kg; 4 túi PE × 5 kg)',
-        storageInfo:
-          '18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.',
-        ...customAssets,
-      };
-    }
-    if (product.id === 'prod-du-du-say-deo') {
-      return {
-        ...product,
-        name: 'Đu đủ sấy dẻo',
-        shortDescription:
-          'Chín cây, mọng nước và ngọt dịu tự nhiên — từng lát đu đủ mềm dẻo tan nhẹ trong miệng, không xơ cứng, giữ trọn hương vị nhiệt đới hài hòa.',
-        packagingSpecs:
-          'Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (8 túi PE × 2,5 kg; 4 túi PE × 5 kg)',
-        storageInfo:
-          '18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.',
-        ...customAssets,
-      };
-    }
-    if (product.id === 'prod-mit-say-deo') {
-      return {
-        ...product,
-        name: 'Mít sấy dẻo',
-        shortDescription:
-          'Món quà thơm lừng từ những khu vườn di sản — hương thơm đặc trưng quyến rũ, độ dẻo mềm vàng ươm cùng nguồn chất xơ thực vật tự nhiên.',
-        packagingSpecs:
-          'Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (8 túi PE × 2,5 kg; 4 túi PE × 5 kg)',
-        storageInfo:
-          '18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.',
-        ...customAssets,
-      };
-    }
-    return product;
+    return {
+      ...product,
+      imageUrl: resolvedImageUrl,
+      galleryImages: resolvedGallery,
+      origin: resolvedOrigin,
+    };
   }
 
   const override = PRODUCT_EN_OVERRIDES[product.id];
   if (!override) {
     return {
       ...product,
-      ...customAssets,
+      imageUrl: resolvedImageUrl,
+      galleryImages: resolvedGallery,
+      origin: resolvedOrigin,
       priceUnit: translatePriceUnit(product.priceUnit, 'en'),
     };
   }
+
+  const highlightsChanged =
+    Boolean(seed) &&
+    JSON.stringify(product.highlights) !== JSON.stringify(seed.highlights);
+
   return {
     ...product,
-    ...override,
-    ...customAssets,
+    name: isCustomized('name') ? product.name : override.name,
+    shortDescription: isCustomized('shortDescription')
+      ? product.shortDescription
+      : override.shortDescription,
+    fullDescription: isCustomized('fullDescription')
+      ? product.fullDescription
+      : override.fullDescription,
+    highlights: highlightsChanged ? product.highlights : override.highlights,
+    packagingSpecs: isCustomized('packagingSpecs')
+      ? product.packagingSpecs
+      : override.packagingSpecs,
+    storageInfo: isCustomized('storageInfo')
+      ? product.storageInfo
+      : override.storageInfo,
+    origin: resolvedOrigin,
+    imageUrl: resolvedImageUrl,
+    galleryImages: resolvedGallery,
     priceUnit: translatePriceUnit(product.priceUnit, 'en'),
   };
 }

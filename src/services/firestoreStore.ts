@@ -19,6 +19,7 @@ import {
 } from 'firebase/firestore';
 import {
   DEFAULT_COMPANY,
+  DEFAULT_SITE_CONTENT,
   SEED_COST_SHEETS,
   SEED_PROCUREMENT_FRUITS,
   SEED_PRODUCTS,
@@ -49,6 +50,8 @@ import type {
   SalesQuote,
   SalesQuoteItem,
   SalesQuoteStatus,
+  SiteContent,
+  SiteFactoryPhoto,
   Supplier,
   UserRole,
 } from '../types';
@@ -129,13 +132,15 @@ function generateDocId(prefix: string): string {
 export function sanitizeImageForFirestore(
   input: string | undefined,
   fallback: string,
+  maxLen = 345_000,
 ): string {
   if (!input) return fallback;
   const trimmed = input.trim();
   if (!trimmed) return fallback;
-  if (trimmed.length > 345_000) return fallback;
+  if (trimmed.length > maxLen) return fallback;
   if (
     trimmed.startsWith('/src/assets/') ||
+    trimmed.startsWith('/assets/') ||
     trimmed.startsWith('botanical:') ||
     /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)
   ) {
@@ -435,6 +440,80 @@ export function subscribePublicCompany(
   );
 }
 
+export function subscribePublicSiteContent(
+  onData: (content: SiteContent) => void,
+): () => void {
+  const path = 'site_content/main';
+  return onSnapshot(
+    doc(db, 'site_content', 'main'),
+    (snap) => {
+      if (!snap.exists()) {
+        onData(DEFAULT_SITE_CONTENT);
+        return;
+      }
+      const d = snap.data();
+      const rawPhotos = Array.isArray(d.factoryPhotos) ? d.factoryPhotos : null;
+      const factoryPhotos: SiteFactoryPhoto[] =
+        rawPhotos && rawPhotos.length > 0
+          ? rawPhotos.slice(0, 6).map((item, idx) => {
+              const fallback =
+                DEFAULT_SITE_CONTENT.factoryPhotos[idx] ||
+                DEFAULT_SITE_CONTENT.factoryPhotos[0];
+              return {
+                imageUrl: String(item?.imageUrl || fallback.imageUrl),
+                captionVi: String(item?.captionVi || fallback.captionVi),
+                captionEn: String(item?.captionEn || fallback.captionEn),
+              };
+            })
+          : DEFAULT_SITE_CONTENT.factoryPhotos;
+
+      onData({
+        heroImageUrl: String(
+          d.heroImageUrl || DEFAULT_SITE_CONTENT.heroImageUrl,
+        ),
+        heroTitleVi:
+          typeof d.heroTitleVi === 'string' && d.heroTitleVi.trim()
+            ? d.heroTitleVi
+            : DEFAULT_SITE_CONTENT.heroTitleVi,
+        heroTitleEn:
+          typeof d.heroTitleEn === 'string' && d.heroTitleEn.trim()
+            ? d.heroTitleEn
+            : DEFAULT_SITE_CONTENT.heroTitleEn,
+        heroSubtitleVi:
+          typeof d.heroSubtitleVi === 'string'
+            ? d.heroSubtitleVi
+            : DEFAULT_SITE_CONTENT.heroSubtitleVi,
+        heroSubtitleEn:
+          typeof d.heroSubtitleEn === 'string'
+            ? d.heroSubtitleEn
+            : DEFAULT_SITE_CONTENT.heroSubtitleEn,
+        storyTitleVi:
+          typeof d.storyTitleVi === 'string'
+            ? d.storyTitleVi
+            : DEFAULT_SITE_CONTENT.storyTitleVi,
+        storyTitleEn:
+          typeof d.storyTitleEn === 'string'
+            ? d.storyTitleEn
+            : DEFAULT_SITE_CONTENT.storyTitleEn,
+        storyBodyVi:
+          typeof d.storyBodyVi === 'string'
+            ? d.storyBodyVi
+            : DEFAULT_SITE_CONTENT.storyBodyVi,
+        storyBodyEn:
+          typeof d.storyBodyEn === 'string'
+            ? d.storyBodyEn
+            : DEFAULT_SITE_CONTENT.storyBodyEn,
+        factoryPhotos,
+        updatedBy: typeof d.updatedBy === 'string' ? d.updatedBy : undefined,
+        updatedAt: d.updatedAt ? toIsoString(d.updatedAt) : undefined,
+      });
+    },
+    (error) => {
+      handleFirestoreError(error, OperationType.GET, path);
+    },
+  );
+}
+
 export function subscribePublicProducts(
   onData: (products: Product[], isEmptyCollection: boolean) => void,
 ): () => void {
@@ -451,6 +530,9 @@ export function subscribePublicProducts(
       }
       const items: Product[] = snap.docs.map((d) => {
         const raw = d.data();
+        const gallery = Array.isArray(raw.galleryImages)
+          ? raw.galleryImages.map(String).filter(Boolean).slice(0, 6)
+          : undefined;
         return {
           id: String(raw.id || d.id),
           slug: String(raw.slug || d.id),
@@ -469,6 +551,7 @@ export function subscribePublicProducts(
           priceVnd: null,
           priceUnit: String(raw.priceUnit || 'Túi 250g'),
           imageUrl: String(raw.imageUrl || 'botanical:default'),
+          galleryImages: gallery && gallery.length > 0 ? gallery : undefined,
           isFeatured: Boolean(raw.isFeatured),
           updatedAt: toIsoString(raw.updatedAt),
         };
@@ -947,6 +1030,26 @@ export async function saveProductWithPrice(
   const id = editingId || generateDocId('prod');
   const slug =
     input.slug || `${makeSlug(input.name)}-${Date.now().toString().slice(-4)}`;
+  const primaryImage = sanitizeImageForFirestore(
+    input.imageUrl,
+    'botanical:default',
+    345_000,
+  );
+  const rawGallery = Array.isArray(input.galleryImages)
+    ? input.galleryImages
+        .map((img) => sanitizeImageForFirestore(img, '', 195_000))
+        .filter(Boolean)
+    : [];
+  const dedupedGallery = Array.from(new Set(rawGallery)).slice(0, 6);
+  const totalImageBytes =
+    primaryImage.length +
+    dedupedGallery.reduce((sum, item) => sum + item.length, 0);
+  if (totalImageBytes > 720_000) {
+    throw new Error(
+      'Tổng dung lượng ảnh sản phẩm quá lớn (>720KB). Vui lòng giảm số lượng ảnh tải lên hoặc dùng ảnh nhẹ hơn.',
+    );
+  }
+
   const publicDoc = {
     id,
     slug: slug.slice(0, 180),
@@ -973,7 +1076,8 @@ export async function saveProductWithPrice(
       'Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp.',
     origin: input.origin.trim().slice(0, 200),
     priceUnit: input.priceUnit.trim().slice(0, 80) || 'Túi 250g',
-    imageUrl: sanitizeImageForFirestore(input.imageUrl, 'botanical:default'),
+    imageUrl: primaryImage,
+    galleryImages: dedupedGallery,
     isFeatured: Boolean(input.isFeatured),
     updatedAt: serverTimestamp(),
   };
@@ -992,8 +1096,13 @@ export async function saveProductWithPrice(
   try {
     const batch = writeBatch(db);
     if (editingId) {
-      const {id: _keepId, ...updateFields} = publicDoc;
-      batch.update(doc(db, 'products', id), updateFields);
+      const existingProdSnap = await getDoc(doc(db, 'products', id));
+      if (existingProdSnap.exists()) {
+        const {id: _keepId, ...updateFields} = publicDoc;
+        batch.update(doc(db, 'products', id), updateFields);
+      } else {
+        batch.set(doc(db, 'products', id), publicDoc);
+      }
       const priceSnap = await getDoc(doc(db, 'product_prices', id));
       if (priceSnap.exists()) {
         batch.update(doc(db, 'product_prices', id), {
@@ -1446,6 +1555,69 @@ export async function updateInquiryStatus(
     await updateDoc(doc(db, 'inquiries', id), {status});
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, `inquiries/${id}`);
+  }
+}
+
+export async function deleteInquiryById(id: string): Promise<void> {
+  try {
+    await deleteDoc(doc(db, 'inquiries', id));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `inquiries/${id}`);
+  }
+}
+
+export async function saveSiteContent(
+  input: SiteContent,
+  actorName: string,
+): Promise<void> {
+  const heroImageUrl = sanitizeImageForFirestore(
+    input.heroImageUrl,
+    DEFAULT_SITE_CONTENT.heroImageUrl,
+    215_000,
+  );
+  const factoryPhotos = input.factoryPhotos.slice(0, 6).map((photo, idx) => {
+    const fallback =
+      DEFAULT_SITE_CONTENT.factoryPhotos[idx] ||
+      DEFAULT_SITE_CONTENT.factoryPhotos[0];
+    return {
+      imageUrl: sanitizeImageForFirestore(
+        photo.imageUrl,
+        fallback.imageUrl,
+        195_000,
+      ),
+      captionVi: photo.captionVi.trim().slice(0, 200),
+      captionEn: photo.captionEn.trim().slice(0, 200),
+    };
+  });
+
+  const totalBytes =
+    heroImageUrl.length +
+    factoryPhotos.reduce((sum, p) => sum + p.imageUrl.length, 0);
+  if (totalBytes > 750_000) {
+    throw new Error(
+      'Tổng dung lượng ảnh giao diện quá lớn (>750KB). Vui lòng dùng ảnh nhẹ hơn hoặc URL ảnh.',
+    );
+  }
+
+  const payload = {
+    heroImageUrl,
+    heroTitleVi: input.heroTitleVi.trim().slice(0, 220),
+    heroTitleEn: input.heroTitleEn.trim().slice(0, 220),
+    heroSubtitleVi: input.heroSubtitleVi.trim().slice(0, 400),
+    heroSubtitleEn: input.heroSubtitleEn.trim().slice(0, 400),
+    storyTitleVi: input.storyTitleVi.trim().slice(0, 300),
+    storyTitleEn: input.storyTitleEn.trim().slice(0, 300),
+    storyBodyVi: input.storyBodyVi.trim().slice(0, 4000),
+    storyBodyEn: input.storyBodyEn.trim().slice(0, 4000),
+    factoryPhotos,
+    updatedBy: actorName.trim().slice(0, 100) || 'Admin',
+    updatedAt: serverTimestamp(),
+  };
+
+  try {
+    await setDoc(doc(db, 'site_content', 'main'), payload);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, 'site_content/main');
   }
 }
 

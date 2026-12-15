@@ -108,6 +108,25 @@ export interface CompanyInfo {
   businessHours: string;
 }
 
+export interface SiteFactoryPhoto {
+  imageUrl: string;
+  captionVi: string;
+  captionEn: string;
+}
+
+export interface SiteContent {
+  heroImageUrl: string;
+  heroTitleVi: string;
+  heroTitleEn: string;
+  heroSubtitleVi: string;
+  heroSubtitleEn: string;
+  storyTitleVi: string;
+  storyTitleEn: string;
+  storyBodyVi: string;
+  storyBodyEn: string;
+  factoryPhotos: SiteFactoryPhoto[];
+}
+
 export type UserRole = 'admin' | 'staff';
 
 export type PortalModule =

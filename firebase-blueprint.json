@@ -89,6 +89,9 @@
             "Vỏ bưởi",
             "Mãng cầu",
             "Thơm (Dứa)",
+            "Ổi",
+            "Cam",
+            "Đu đủ",
             "Khác"
           ]
         },
@@ -135,6 +138,9 @@
         "imageUrl": {
           "type": "string",
           "maxLength": 350000
+        },
+        "galleryImages": {
+          "type": "array"
         },
         "isFeatured": {
           "type": "boolean"
@@ -779,6 +785,74 @@
         "updatedBy",
         "updatedAt"
       ]
+    },
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Admin-editable public homepage banner, story text, and factory showcase images.",
+      "type": "object",
+      "properties": {
+        "heroImageUrl": {
+          "type": "string",
+          "maxLength": 220000
+        },
+        "heroTitleVi": {
+          "type": "string",
+          "maxLength": 220
+        },
+        "heroTitleEn": {
+          "type": "string",
+          "maxLength": 220
+        },
+        "heroSubtitleVi": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "heroSubtitleEn": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "storyTitleVi": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "storyTitleEn": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "storyBodyVi": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "storyBodyEn": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "factoryPhotos": {
+          "type": "array"
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "heroImageUrl",
+        "heroTitleVi",
+        "heroTitleEn",
+        "heroSubtitleVi",
+        "heroSubtitleEn",
+        "storyTitleVi",
+        "storyTitleEn",
+        "storyBodyVi",
+        "storyBodyEn",
+        "factoryPhotos",
+        "updatedBy",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -847,6 +921,12 @@
         "$ref": "#/entities/PrimaryAdminConfig"
       },
       "description": "System configuration document at /system_config/primary_admin for primary admin replacement."
+    },
+    "/site_content/{docId}": {
+      "schema": {
+        "$ref": "#/entities/SiteContent"
+      },
+      "description": "Admin-editable website homepage banner, story copy, and factory showcase images at /site_content/main."
     }
   }
 }
