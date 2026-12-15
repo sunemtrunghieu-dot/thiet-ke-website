@@ -39,6 +39,11 @@ const MANGO_GALLERY_META = [
     viAlt: 'Vườn xoài vùng nguyên liệu Đồng bằng Sông Cửu Long',
   },
   {
+    src: '/assets/aistudio/image_75c772dd.png',
+    enAlt: 'Individual golden soft-dried mango slices layout',
+    viAlt: 'Từng lát xoài sấy dẻo vàng óng tách rời tự nhiên',
+  },
+  {
     src: '/src/assets/images/mango_bulk_pack_clean_1797300636887.jpg',
     enAlt: 'Soft-dried mango cuts in bulk vacuum pack',
     viAlt: 'Xoài sấy dẻo đóng gói hút chân không quy cách sỉ',
@@ -47,24 +52,29 @@ const MANGO_GALLERY_META = [
 
 const PINEAPPLE_GALLERY_META = [
   {
-    src: '/src/assets/images/pineapple_bowl_clean_1797301186691.jpg',
-    enAlt: 'Soft-dried less sugar pineapple rings in a wooden bowl',
+    src: '/src/assets/images/pineapple_bowl_clean_1797320779513.jpg',
+    enAlt: 'Soft-dried less sugar pineapple slices served in a wooden bowl',
     viAlt: 'Thơm sấy dẻo ít đường trưng bày trong tô gỗ',
   },
   {
-    src: '/src/assets/images/pineapple_rings_clean_1797301185204.jpg',
-    enAlt: 'Golden soft-dried honey pineapple rings',
-    viAlt: 'Khoanh thơm sấy dẻo vàng tự nhiên',
+    src: '/src/assets/images/pineapple_rings_clean_1797320779028.jpg',
+    enAlt: 'Close-up of golden soft-dried less sugar pineapple slices',
+    viAlt: 'Cận cảnh các lát thơm sấy dẻo ít đường vàng tự nhiên',
   },
   {
-    src: '/src/assets/images/pineapple_bulk_clean_1797301186863.jpg',
-    enAlt: 'Bulk soft-dried pineapple slices during processing',
-    viAlt: 'Thơm sấy dẻo số lượng lớn trên bàn chế biến',
+    src: '/src/assets/images/pineapple_bulk_clean_1797320779565.jpg',
+    enAlt: 'Bulk soft-dried pineapple slices during sorting and processing',
+    viAlt: 'Thơm sấy dẻo ít đường số lượng lớn trên bàn chế biến',
   },
   {
-    src: '/assets/aistudio/image_820519a1.png',
-    enAlt: 'Fresh pineapples received in sorted crates at the processing plant',
-    viAlt: 'Nguyên liệu thơm tươi tập kết tại khu tiếp nhận nhà máy',
+    src: '/src/assets/images/pineapple_carton_clean_1797320783306.jpg',
+    enAlt: 'Bulk export cartons packed with sealed PE bags of soft-dried pineapple',
+    viAlt: 'Thùng carton đóng gói túi PE thơm sấy dẻo ít đường xuất khẩu',
+  },
+  {
+    src: '/src/assets/images/pineapple_racks_clean_1797320781759.jpg',
+    enAlt: 'Stainless steel multi-tier drying racks in the low-temperature drying room',
+    viAlt: 'Hệ thống giàn khay sấy inox nhiều tầng trong phòng sấy nhiệt độ thấp',
   },
 ];
 
@@ -134,7 +144,7 @@ function SoftDriedMangoFullContent({lang}: {lang: 'en' | 'vi'}) {
             Xoài sấy dẻo là một trong 3 sản phẩm bán chạy nhất toàn cầu của chúng tôi và dẫn đầu sản lượng xuất khẩu từ Việt Nam. Được sản xuất theo công thức ít đường kiểm soát chặt chẽ nhằm hoàn thiện kết cấu dẻo mềm và nâng cao độ ổn định khi bảo quản, món ăn vặt đích thực này mang lại hương vị được ưa chuộng rộng rãi. Sản phẩm đã khẳng định thành công tại các thị trường khắt khe trên thế giới với dấu ấn xuất khẩu mạnh mẽ sang EU, Mỹ, Israel, Hàn Quốc, Thái Lan và Philippines.
           </p>
           <p className="text-base text-[#465548] leading-relaxed">
-            Chúng tôi cung cấp bán sỉ số lượng lớn và giải pháp gia công OEM nhãn hàng riêng linh hoạt theo nhu cầu doanh nghiệp của bạn. Chúng tôi cũng cung cấp túi xoài sấy dẻo đóng gói sẵn cho bán lẻ dưới thương hiệu Nonglamfood dành cho các đối tác phân phối.
+            Chúng tôi cung cấp bán sỉ số lượng lớn và giải pháp gia công OEM nhãn hàng riêng linh hoạt theo nhu cầu doanh nghiệp của bạn. Chúng tôi cũng cung cấp túi xoài sấy dẻo đóng gói sẵn cho bán lẻ dưới thương hiệu Lê Trung Thiên dành cho các đối tác phân phối.
           </p>
           <p className="text-base text-[#465548] leading-relaxed">
             Xoài sấy dẻo ít đường cao cấp có thể cắt theo kích thước phù hợp, lý tưởng làm topping cao cấp cho kem, bánh ngọt và bánh quy, hoặc làm nguyên liệu giàu dinh dưỡng phối trộn vào ngũ cốc ăn sáng và sữa chua.
@@ -184,7 +194,7 @@ function SoftDriedMangoFullContent({lang}: {lang: 'en' | 'vi'}) {
             Hỗ trợ vận chuyển toàn cầu.
           </p>
           <p className="text-base text-[#465548] leading-relaxed">
-            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên. Nonglamfood với khát vọng phụng sự, nghiên cứu và ứng dụng tiến bộ khoa học công nghệ nhằm lưu giữ hương vị tự nhiên nhất của trái cây trong quá trình chế biến, góp phần nâng cao giá trị nông sản Việt Nam và thúc đẩy nền nông nghiệp bền vững trên quê hương.
+            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên. Lê Trung Thiên với khát vọng phụng sự, nghiên cứu và ứng dụng tiến bộ khoa học công nghệ nhằm lưu giữ hương vị tự nhiên nhất của trái cây trong quá trình chế biến, góp phần nâng cao giá trị nông sản Việt Nam và thúc đẩy nền nông nghiệp bền vững trên quê hương.
           </p>
           <p className="text-base text-[#465548] leading-relaxed">
             <strong className="text-[#1A261B]">Liên hệ:</strong> Để nhận báo giá, yêu cầu mẫu thử hoặc hợp tác OEM/nhãn hàng riêng.
@@ -211,7 +221,7 @@ function SoftDriedMangoFullContent({lang}: {lang: 'en' | 'vi'}) {
 
         <section className="space-y-5">
           <h2 className="font-display text-2xl font-bold text-[#1A261B]">
-            5. Lợi ích của xoài, thành phần chính của xoài sấy dẻo
+            6. Lợi ích của xoài, thành phần chính của xoài sấy dẻo
           </h2>
           <p className="text-base text-[#465548] leading-relaxed">
             Xoài không chỉ là loại trái cây nhiệt đới được yêu thích mà còn là trái vàng của thiên nhiên, tràn đầy vị ngọt tự nhiên và sức sống. Giàu vitamin, khoáng chất và chất chống oxy hóa, xoài nuôi dưỡng cơ thể đồng thời đánh thức vị giác. Đặc biệt khi thưởng thức nguyên vị không thêm nhiều đường, xoài giữ trọn hương thơm thuần khiết và giá trị lành mạnh.
@@ -273,7 +283,7 @@ function SoftDriedMangoFullContent({lang}: {lang: 'en' | 'vi'}) {
           Our soft dried mango is one of our top 3 global best-sellers and leads our export volume out of Vietnam. Manufactured with a carefully controlled, low-sugar recipe to perfect its chewy texture and enhance shelf-stability, this authentic snack delivers a universally loved flavor profile. It is a proven success in highly demanding markets worldwide, with a strong export footprint spanning the EU, USA, Israel, South Korea, Thailand, and the Philippines.
         </p>
         <p className="text-base text-[#465548] leading-relaxed">
-          We provide bulk wholesale and custom private label OEM solutions tailored to your business needs. We also offer retail-ready bags of premium dried mango under our Nonglamfood brand for distribution partners.
+          We provide bulk wholesale and custom private label OEM solutions tailored to your business needs. We also offer retail-ready bags of premium dried mango under our Le Trung Thien brand for distribution partners.
         </p>
         <p className="text-base text-[#465548] leading-relaxed">
           Our premium low-sugar dried mango can be cut into suitable sizes, making it ideal as premium toppings for ice cream, pastries, and biscuits, or as nutrient-rich ingredients blended into breakfast cereals and yogurt.
@@ -323,13 +333,10 @@ function SoftDriedMangoFullContent({lang}: {lang: 'en' | 'vi'}) {
           Worldwide shipping available.
         </p>
         <p className="text-base text-[#465548] leading-relaxed">
-          Each product is a tribute to the Community and Nature. Nonglamfood with a passion for serving, researching and applying scientific and technological advances to preserve the most natural flavor of fruits in the processing process, contributing to raising the value of Vietnamese agricultural products and promoting sustainable agriculture in the homeland.
+          Each product is a tribute to the Community and Nature. Le Trung Thien with a passion for serving, researching and applying scientific and technological advances to preserve the most natural flavor of fruits in the processing process, contributing to raising the value of Vietnamese agricultural products and promoting sustainable agriculture in the homeland.
         </p>
         <p className="text-base text-[#465548] leading-relaxed">
           <strong className="text-[#1A261B]">Contact us:</strong> For quotations, sample requests, or OEM/private label collaboration.
-        </p>
-        <p className="text-sm italic text-[#5E6E60] pt-1">
-          Please watch the video clip below to see how our soft dried mango is manufactured.
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
@@ -353,7 +360,7 @@ function SoftDriedMangoFullContent({lang}: {lang: 'en' | 'vi'}) {
 
       <section className="space-y-5">
         <h2 className="font-display text-2xl font-bold text-[#1A261B]">
-          5. Benefits of mango, main ingredient of soft dried mango
+          6. Benefits of mango, main ingredient of soft dried mango
         </h2>
         <p className="text-base text-[#465548] leading-relaxed">
           Mango is more than just a tropical favorite, it&rsquo;s nature&rsquo;s golden fruit, bursting with natural sweetness and vitality. Packed with vitamins, minerals, and antioxidants, it nourishes the body while delighting the senses. Especially when enjoyed unsweetened, mango reveals its pure flavor and wholesome goodness, offering a perfect balance between indulgence and nourishment.
@@ -419,20 +426,22 @@ function SoftDriedPineappleFullContent({lang}: {lang: 'en' | 'vi'}) {
             2. Quy cách đóng gói
           </h2>
           <p className="text-base text-[#465548] leading-relaxed">
-            Chúng tôi cung cấp giải pháp đóng gói linh hoạt phù hợp với từng thị trường và mô hình phân phối:
+            Chúng tôi cung cấp giải pháp đóng gói linh hoạt, phù hợp với từng thị trường và mô hình phân phối:
           </p>
-          <p className="text-base text-[#465548] leading-relaxed">
-            Đóng gói bán lẻ: Túi zipper, túi giấy kraft, v.v., tùy chỉnh theo thương hiệu riêng của bạn (hỗ trợ OEM/ODM).
-          </p>
-          <p className="text-base text-[#465548] leading-relaxed">
-            Đóng gói hàng xá (Bulk): Thùng carton 20 kg (8 túi PE &times; 2,5 kg; 4 túi PE &times; 5 kg).
-          </p>
-          <p className="text-base text-[#465548] leading-relaxed">
-            MOQ linh hoạt: Tùy theo từng thị trường xuất khẩu.
-          </p>
-          <p className="text-base text-[#465548] leading-relaxed">
-            Hỗ trợ: Thiết kế bao bì, in ấn và nhãn phụ đa ngôn ngữ (EN/FR/JP/KR/AR/ES...).
-          </p>
+          <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói bán lẻ:</strong> Túi zipper, túi giấy kraft, v.v., tùy chỉnh theo thương hiệu riêng của bạn (hỗ trợ OEM/ODM).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói hàng xá (Bulk):</strong> Thùng carton 20 kg (2,5 kg &times; 8 túi PE; 5 kg &times; 4 túi PE).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">MOQ linh hoạt:</strong> Tùy theo từng thị trường xuất khẩu.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Hỗ trợ:</strong> Thiết kế bao bì, in ấn và nhãn phụ đa ngôn ngữ (EN/FR/JP/KR/AR/ES...).
+            </li>
+          </ul>
         </section>
 
         <section className="space-y-2">
@@ -452,13 +461,13 @@ function SoftDriedPineappleFullContent({lang}: {lang: 'en' | 'vi'}) {
             Hỗ trợ vận chuyển toàn cầu.
           </p>
           <p className="text-base text-[#465548] leading-relaxed">
-            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên. Nonglamfood với khát vọng phụng sự, nghiên cứu và ứng dụng tiến bộ khoa học công nghệ nhằm lưu giữ hương vị tự nhiên nhất của trái cây trong quá trình chế biến, góp phần nâng cao giá trị nông sản Việt Nam và thúc đẩy nền nông nghiệp bền vững trên quê hương.
+            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên. Chúng tôi với khát vọng phụng sự, nghiên cứu và ứng dụng tiến bộ khoa học công nghệ nhằm lưu giữ hương vị tự nhiên nhất của trái cây trong quá trình chế biến, góp phần nâng cao giá trị nông sản Việt Nam và thúc đẩy nền nông nghiệp bền vững trên quê hương.
           </p>
           <p className="text-base text-[#465548] leading-relaxed">
-            Liên hệ: Để nhận báo giá, yêu cầu mẫu thử hoặc hợp tác OEM/nhãn hàng riêng.
+            <strong className="text-[#1A261B]">Liên hệ:</strong> Để nhận báo giá, yêu cầu mẫu thử hoặc hợp tác OEM/nhãn hàng riêng.
           </p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
             {PINEAPPLE_GALLERY_META.slice(1).map((img) => (
               <figure
                 key={img.src}
@@ -548,18 +557,20 @@ function SoftDriedPineappleFullContent({lang}: {lang: 'en' | 'vi'}) {
         <p className="text-base text-[#465548] leading-relaxed">
           We provide flexible packaging solutions suitable for each market and distribution model:
         </p>
-        <p className="text-base text-[#465548] leading-relaxed">
-          Retail packaging: Zipper bags, kraft paper bags, etc., customized under your own brand (OEM/ODM available).
-        </p>
-        <p className="text-base text-[#465548] leading-relaxed">
-          Bulk packing: Carton 20 kg (2.5 kg &times; 8 PE bags; 5 kg &times; 4 PE bags).
-        </p>
-        <p className="text-base text-[#465548] leading-relaxed">
-          Flexible MOQ: According to each export market.
-        </p>
-        <p className="text-base text-[#465548] leading-relaxed">
-          Support: Multilingual packaging, printing, and sub-label design (EN/FR/JP/KR/AR/ES...).
-        </p>
+        <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+          <li>
+            <strong className="text-[#1A261B]">Retail packaging:</strong> Zipper bags, kraft paper bags, etc., customized under your own brand (OEM/ODM available).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Bulk packing:</strong> Carton 20 kg (2.5 kg &times; 8 PE bags; 5 kg &times; 4 PE bags).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Flexible MOQ:</strong> According to each export market.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Support:</strong> Multilingual packaging, printing, and sub-label design (EN/FR/JP/KR/AR/ES...).
+          </li>
+        </ul>
       </section>
 
       <section className="space-y-2">
@@ -579,13 +590,13 @@ function SoftDriedPineappleFullContent({lang}: {lang: 'en' | 'vi'}) {
           Worldwide shipping available.
         </p>
         <p className="text-base text-[#465548] leading-relaxed">
-          Each product is a tribute to the Community and Nature. Nonglamfood with a passion for serving, researching, and applying scientific and technological advances to preserve the most natural flavor of fruits in the processing process, contributing to raising the value of Vietnamese agricultural products and promoting sustainable agriculture in the homeland.
+          Each product is a tribute to the Community and Nature. Le Trung Thien with a passion for serving, researching, and applying scientific and technological advances to preserve the most natural flavor of fruits in the processing process, contributing to raising the value of Vietnamese agricultural products and promoting sustainable agriculture in the homeland.
         </p>
         <p className="text-base text-[#465548] leading-relaxed">
-          Contact us: For quotations, sample requests, or OEM/private label collaboration.
+          <strong className="text-[#1A261B]">Contact us:</strong> For quotations, sample requests, or OEM/private label collaboration.
         </p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
           {PINEAPPLE_GALLERY_META.slice(1).map((img) => (
             <figure
               key={img.src}
@@ -740,7 +751,7 @@ function SoftDriedPassionFruitFullContent({lang}: {lang: 'en' | 'vi'}) {
             Thông điệp
           </h2>
           <p className="text-base text-[#465548] leading-relaxed">
-            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên. Nonglamfood với khát vọng phụng sự, nghiên cứu và ứng dụng tiến bộ khoa học công nghệ nhằm lưu giữ hương vị tự nhiên nhất của trái cây trong quá trình chế biến, góp phần nâng cao giá trị nông sản Việt Nam và thúc đẩy nền nông nghiệp bền vững trên quê hương.
+            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên. Lê Trung Thiên với khát vọng phụng sự, nghiên cứu và ứng dụng tiến bộ khoa học công nghệ nhằm lưu giữ hương vị tự nhiên nhất của trái cây trong quá trình chế biến, góp phần nâng cao giá trị nông sản Việt Nam và thúc đẩy nền nông nghiệp bền vững trên quê hương.
           </p>
         </section>
 
@@ -865,7 +876,7 @@ function SoftDriedPassionFruitFullContent({lang}: {lang: 'en' | 'vi'}) {
           Message
         </h2>
         <p className="text-base text-[#465548] leading-relaxed">
-          Each product is a tribute to the Community and Nature. Nonglamfood with a passion to serve, researching and applying scientific and technological advances to preserve the most natural flavor of fruits in the processing process, contributing to raising the value of Vietnamese agricultural products and promoting sustainable agriculture in the homeland.
+          Each product is a tribute to the Community and Nature. Le Trung Thien with a passion to serve, researching and applying scientific and technological advances to preserve the most natural flavor of fruits in the processing process, contributing to raising the value of Vietnamese agricultural products and promoting sustainable agriculture in the homeland.
         </p>
       </section>
 
@@ -1029,7 +1040,7 @@ function SoftDriedPinkGuavaFullContent({lang}: {lang: 'en' | 'vi'}) {
             Thông điệp
           </h2>
           <p className="text-base text-[#465548] leading-relaxed">
-            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên. Nonglamfood với khát vọng phụng sự, nghiên cứu và ứng dụng tiến bộ khoa học công nghệ nhằm lưu giữ hương vị tự nhiên nhất của trái cây trong quá trình chế biến, góp phần nâng cao giá trị nông sản Việt Nam và thúc đẩy nền nông nghiệp bền vững trên quê hương.
+            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên. Lê Trung Thiên với khát vọng phụng sự, nghiên cứu và ứng dụng tiến bộ khoa học công nghệ nhằm lưu giữ hương vị tự nhiên nhất của trái cây trong quá trình chế biến, góp phần nâng cao giá trị nông sản Việt Nam và thúc đẩy nền nông nghiệp bền vững trên quê hương.
           </p>
         </section>
 
@@ -1149,7 +1160,7 @@ function SoftDriedPinkGuavaFullContent({lang}: {lang: 'en' | 'vi'}) {
           Message
         </h2>
         <p className="text-base text-[#465548] leading-relaxed">
-          Each product is a tribute to the Community and Nature. Nonglamfood with a passion for serving, researching and applying scientific and technological advances to preserve the most natural flavor of fruits in the processing process, contributing to raising the value of Vietnamese agricultural products and promoting sustainable agriculture in the homeland.
+          Each product is a tribute to the Community and Nature. Le Trung Thien with a passion for serving, researching and applying scientific and technological advances to preserve the most natural flavor of fruits in the processing process, contributing to raising the value of Vietnamese agricultural products and promoting sustainable agriculture in the homeland.
         </p>
       </section>
 
@@ -1268,7 +1279,7 @@ function SoftDriedOrangeFullContent({lang}: {lang: 'en' | 'vi'}) {
             Hỗ trợ vận chuyển toàn cầu.
           </p>
           <p className="text-base text-[#465548] leading-relaxed">
-            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên. Nonglamfood với khát vọng phụng sự, nghiên cứu và ứng dụng tiến bộ khoa học công nghệ nhằm lưu giữ hương vị tự nhiên nhất của trái cây trong quá trình chế biến, góp phần nâng cao giá trị nông sản Việt Nam và thúc đẩy nền nông nghiệp bền vững trên quê hương.
+            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên. Lê Trung Thiên với khát vọng phụng sự, nghiên cứu và ứng dụng tiến bộ khoa học công nghệ nhằm lưu giữ hương vị tự nhiên nhất của trái cây trong quá trình chế biến, góp phần nâng cao giá trị nông sản Việt Nam và thúc đẩy nền nông nghiệp bền vững trên quê hương.
           </p>
           <p className="text-base text-[#465548] leading-relaxed">
             <strong className="text-[#1A261B]">Liên hệ:</strong> Để nhận báo giá, yêu cầu mẫu thử hoặc hợp tác OEM/nhãn hàng riêng.
@@ -1433,7 +1444,7 @@ function SoftDriedOrangeFullContent({lang}: {lang: 'en' | 'vi'}) {
           Worldwide shipping available.
         </p>
         <p className="text-base text-[#465548] leading-relaxed">
-          Each product is a tribute to the Community and Nature. Nonglamfood with a passion for serving, researching and applying scientific and technological advances to preserve the most natural flavor of fruits in the processing process, contributing to raising the value of Vietnamese agricultural products and promoting sustainable agriculture in the homeland.
+          Each product is a tribute to the Community and Nature. Le Trung Thien with a passion for serving, researching and applying scientific and technological advances to preserve the most natural flavor of fruits in the processing process, contributing to raising the value of Vietnamese agricultural products and promoting sustainable agriculture in the homeland.
         </p>
         <p className="text-base text-[#465548] leading-relaxed">
           <strong className="text-[#1A261B]">Contact us:</strong> For quotations, sample requests, or OEM/private label collaboration.
@@ -1671,7 +1682,7 @@ function SoftDriedPapayaFullContent({lang}: {lang: 'en' | 'vi'}) {
           Worldwide shipping available.
         </p>
         <p className="text-base text-[#465548] leading-relaxed">
-          Each product is a tribute to the Community and Nature. Nonglamfood with a passion for serving, researching, and applying scientific and technological advances to preserve the most natural flavor of fruits in the processing process, contributing to raising the value of Vietnamese agricultural products and promoting sustainable agriculture in the homeland.
+          Each product is a tribute to the Community and Nature. Le Trung Thien with a passion for serving, researching, and applying scientific and technological advances to preserve the most natural flavor of fruits in the processing process, contributing to raising the value of Vietnamese agricultural products and promoting sustainable agriculture in the homeland.
         </p>
         <p className="text-base text-[#465548] leading-relaxed">
           <strong className="text-[#1A261B]">Contact us:</strong> For quotations, sample requests, or OEM/private label collaboration.
@@ -2012,12 +2023,18 @@ export function ProductDetailPage({
   const {lang} = useLanguage();
   const displayProduct = getLocalizedProduct(product, lang);
   const isSoftDriedMango = product.id === 'prod-xoai-nguyen-ban';
-  const isSoftDriedPineapple = product.id === 'prod-thom-say-deo';
-  const isSoftDriedPassion = product.id === 'prod-chanh-day';
-  const isSoftDriedPinkGuava = product.id === 'prod-oi-say-deo';
-  const isSoftDriedOrange = product.id === 'prod-cam-say-deo';
-  const isSoftDriedPapaya = product.id === 'prod-du-du-say-deo';
-  const isSoftDriedJackfruit = product.id === 'prod-mit-say-deo';
+  const isSoftDriedPineapple =
+    product.id === 'prod-thom-say-deo' || product.fruitCategory === 'Thơm (Dứa)';
+  const isSoftDriedPassion =
+    product.id === 'prod-chanh-day' || product.fruitCategory === 'Chanh dây';
+  const isSoftDriedPinkGuava =
+    product.id === 'prod-oi-say-deo' || product.fruitCategory === 'Ổi';
+  const isSoftDriedOrange =
+    product.id === 'prod-cam-say-deo' || product.fruitCategory === 'Cam';
+  const isSoftDriedPapaya =
+    product.id === 'prod-du-du-say-deo' || product.fruitCategory === 'Đu đủ';
+  const isSoftDriedJackfruit =
+    product.id === 'prod-mit-say-deo' || product.fruitCategory === 'Mít';
 
   const galleryImages =
     displayProduct.galleryImages && displayProduct.galleryImages.length > 0
@@ -2087,7 +2104,9 @@ export function ProductDetailPage({
                       ? 'grid-cols-3'
                       : galleryImages.length === 4
                         ? 'grid-cols-4'
-                        : 'grid-cols-5'
+                        : galleryImages.length === 5
+                          ? 'grid-cols-5'
+                          : 'grid-cols-3 sm:grid-cols-6'
                 }`}
                 role="group"
                 aria-label={
@@ -2542,7 +2561,11 @@ export function ProductDetailPage({
                     <>
                       <li>
                         <strong className="text-[#1A261B]">Product name:</strong>{' '}
-                        SOFT DRIED PINEAPPLE LESS SUGAR | DRIED PINEAPPLE LOW SUGAR | PREMIUM DRIED PINEAPPLE
+                        SOFT DRIED PINEAPPLE LESS SUGAR
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Ingredients:</strong>{' '}
+                        Pineapple (97%), sugar (including white sugar and dextrose monohydrate), acidity regulator (citric acid &ndash; INS 330), and antioxidant (sodium metabisulfite &ndash; INS 223).
                       </li>
                       <li>
                         <strong className="text-[#1A261B]">Shelf Life:</strong>{' '}
@@ -2552,12 +2575,19 @@ export function ProductDetailPage({
                         <strong className="text-[#1A261B]">Storage Conditions:</strong>{' '}
                         Store in a cool, dry place and avoid direct sunlight.
                       </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Origin:</strong> Vietnam
+                      </li>
                     </>
                   ) : (
                     <>
                       <li>
                         <strong className="text-[#1A261B]">Tên sản phẩm:</strong>{' '}
-                        THƠM SẤY DẺO ÍT ĐƯỜNG | DỨA SẤY DẺO ÍT ĐƯỜNG | THƠM SẤY DẺO CAO CẤP
+                        THƠM SẤY DẺO ÍT ĐƯỜNG
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Thành phần:</strong>{' '}
+                        Thơm (97%), đường (bao gồm đường trắng và dextrose monohydrate), chất điều chỉnh độ acid (citric acid &ndash; INS 330), chất chống oxy hóa (sodium metabisulfite &ndash; INS 223).
                       </li>
                       <li>
                         <strong className="text-[#1A261B]">Hạn sử dụng:</strong>{' '}
@@ -2566,6 +2596,9 @@ export function ProductDetailPage({
                       <li>
                         <strong className="text-[#1A261B]">Điều kiện bảo quản:</strong>{' '}
                         Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Xuất xứ:</strong> Việt Nam
                       </li>
                     </>
                   )}

@@ -39,9 +39,33 @@ export default function App() {
     () => getLocalizedCompany(company, lang),
     [company, lang],
   );
+  const activeSelectedProduct = useMemo(() => {
+    if (!selectedProduct) return null;
+    return (
+      publicProducts.find((p) => p.id === selectedProduct.id) ?? selectedProduct
+    );
+  }, [publicProducts, selectedProduct]);
 
-  const [quoteProduct, setQuoteProduct] = useState('');
-  const [quoteMessage, setQuoteMessage] = useState('');
+  const [quoteSubject, setQuoteSubject] = useState<
+    {type: 'general'} | {type: 'partner'; viTitle: string; enTitle: string}
+  >({type: 'general'});
+
+  const quoteProduct = useMemo(() => {
+    if (quoteSubject.type === 'partner') {
+      return lang === 'en' ? quoteSubject.enTitle : quoteSubject.viTitle;
+    }
+    return 'Tư vấn chung';
+  }, [quoteSubject, lang]);
+
+  const quoteMessage = useMemo(() => {
+    if (quoteSubject.type !== 'partner') {
+      return '';
+    }
+    const label = lang === 'en' ? quoteSubject.enTitle : quoteSubject.viTitle;
+    return lang === 'en'
+      ? `I would like to discuss partnership regarding: ${label}.`
+      : `Tôi muốn trao đổi hợp tác về: ${label}.`;
+  }, [quoteSubject, lang]);
 
   // Public real-time Firestore listeners (Company & Public Catalog without prices)
   useEffect(() => {
@@ -69,8 +93,7 @@ export default function App() {
   };
 
   const handleGoToGeneralContact = () => {
-    setQuoteProduct('Tư vấn chung');
-    setQuoteMessage('');
+    setQuoteSubject({type: 'general'});
     navigate('contact');
   };
 
@@ -140,13 +163,7 @@ export default function App() {
 
                     <button
                       type="button"
-                      onClick={() => {
-                        setQuoteProduct(
-                          lang === 'en' ? 'General Consultation' : 'Tư vấn chung',
-                        );
-                        setQuoteMessage('');
-                        navigate('contact');
-                      }}
+                      onClick={handleGoToGeneralContact}
                       className="px-6 py-3 text-sm font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/35 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       {lang === 'en' ? 'Partner With Us' : 'Liên hệ hợp tác'}
@@ -375,11 +392,11 @@ export default function App() {
           />
         )}
 
-        {activePage === 'product-detail' && selectedProduct && (
+        {activePage === 'product-detail' && activeSelectedProduct && (
           <ProductDetailPage
-            product={selectedProduct}
+            product={activeSelectedProduct}
             relatedProducts={publicProducts
-              .filter((p) => p.id !== selectedProduct.id)
+              .filter((p) => p.id !== activeSelectedProduct.id)
               .slice(0, 3)}
             onBack={() => navigate('products')}
             onSelectProduct={handleSelectProduct}
@@ -391,12 +408,11 @@ export default function App() {
         {activePage === 'partners' && (
           <PartnersPage
             onRequestPartner={(subject) => {
-              setQuoteProduct(subject);
-              setQuoteMessage(
-                lang === 'en'
-                  ? `I would like to discuss partnership regarding: ${subject}.`
-                  : `Tôi muốn trao đổi hợp tác về: ${subject}.`,
-              );
+              setQuoteSubject({
+                type: 'partner',
+                viTitle: subject.viTitle,
+                enTitle: subject.enTitle,
+              });
               navigate('contact');
             }}
           />

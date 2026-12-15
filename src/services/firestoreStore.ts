@@ -23,6 +23,7 @@ import {
   SEED_COST_SHEETS,
   SEED_PROCUREMENT_FRUITS,
   SEED_PRODUCTS,
+  SEED_PRODUCTS_BY_ID,
   SEED_SUPPLIERS,
 } from '../data/seedData';
 import {
@@ -338,16 +339,75 @@ export async function ensureInitialFirestoreSeed(
           'Việt Nam (Sản xuất tại Nhà máy Lê Trung Thiên)',
           'Việt Nam',
         ]);
+        const pineappleSeed = SEED_PRODUCTS_BY_ID['prod-thom-say-deo'];
+        const mangoSeed = SEED_PRODUCTS_BY_ID['prod-xoai-nguyen-ban'];
+        const jackfruitSeed = SEED_PRODUCTS_BY_ID['prod-mit-say-deo'];
         for (const d of productsSnap.docs) {
           const raw = d.data();
           const curIng = String(raw.ingredients || '');
           const curOri = String(raw.origin || '');
+          const curName = String(raw.name || '');
+          const curCat = String(raw.fruitCategory || '');
+          const curImg = String(raw.imageUrl || '');
           const updates: Record<string, unknown> = {};
           if (legacyIngredients.has(curIng)) {
             updates.ingredients = '';
           }
           if (legacyOrigins.has(curOri)) {
             updates.origin = '';
+          }
+          const isLegacyMangoDoc =
+            d.id === 'prod-xoai-nguyen-ban' &&
+            (curName.trim().toLowerCase() === 'xoài sấy dẻo nguyên bản' ||
+              curImg.includes('product_xoai_say_deo_1796193455999'));
+          if (isLegacyMangoDoc && mangoSeed) {
+            updates.slug = mangoSeed.slug;
+            updates.name = mangoSeed.name;
+            updates.flavor = mangoSeed.flavor;
+            updates.shortDescription = mangoSeed.shortDescription;
+            updates.fullDescription = mangoSeed.fullDescription;
+            updates.ingredients = mangoSeed.ingredients;
+            updates.highlights = mangoSeed.highlights;
+            updates.packagingSpecs = mangoSeed.packagingSpecs;
+            updates.storageInfo = mangoSeed.storageInfo;
+            updates.origin = mangoSeed.origin;
+            updates.imageUrl = mangoSeed.imageUrl;
+          }
+          const isLegacyPineappleDoc =
+            (d.id === 'prod-thom-say-deo' || curCat === 'Thơm (Dứa)') &&
+            (curName.toLowerCase().includes('khoanh') ||
+              curImg.includes('product_thom_say_deo_1796193457481') ||
+              curImg.includes('pineapple_rings_clean') ||
+              curImg.includes('pineapple_bowl_clean_1797301186691'));
+          if (isLegacyPineappleDoc && pineappleSeed) {
+            updates.slug = pineappleSeed.slug;
+            updates.name = pineappleSeed.name;
+            updates.flavor = pineappleSeed.flavor;
+            updates.shortDescription = pineappleSeed.shortDescription;
+            updates.fullDescription = pineappleSeed.fullDescription;
+            updates.ingredients = pineappleSeed.ingredients;
+            updates.highlights = pineappleSeed.highlights;
+            updates.packagingSpecs = pineappleSeed.packagingSpecs;
+            updates.storageInfo = pineappleSeed.storageInfo;
+            updates.origin = pineappleSeed.origin;
+            updates.imageUrl = pineappleSeed.imageUrl;
+          }
+          const isLegacyJackfruitDoc =
+            (d.id === 'prod-mit-say-deo' || curCat === 'Mít') &&
+            (curName.trim().toLowerCase() === 'mít nghệ sấy dẻo tự nhiên' ||
+              curImg.includes('product_mit_say_deo_1796193457306'));
+          if (isLegacyJackfruitDoc && jackfruitSeed) {
+            updates.slug = jackfruitSeed.slug;
+            updates.name = jackfruitSeed.name;
+            updates.flavor = jackfruitSeed.flavor;
+            updates.shortDescription = jackfruitSeed.shortDescription;
+            updates.fullDescription = jackfruitSeed.fullDescription;
+            updates.ingredients = jackfruitSeed.ingredients;
+            updates.highlights = jackfruitSeed.highlights;
+            updates.packagingSpecs = jackfruitSeed.packagingSpecs;
+            updates.storageInfo = jackfruitSeed.storageInfo;
+            updates.origin = jackfruitSeed.origin;
+            updates.imageUrl = jackfruitSeed.imageUrl;
           }
           if (Object.keys(updates).length > 0) {
             updates.updatedAt = serverTimestamp();

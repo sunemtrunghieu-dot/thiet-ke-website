@@ -1130,12 +1130,13 @@ async function startServer() {
 
   // Vite dev middleware or static dist serving
   const isProd = process.env.NODE_ENV === 'production';
+  let viteServer: Awaited<ReturnType<typeof createViteServer>> | null = null;
   if (!isProd) {
-    const vite = await createViteServer({
+    viteServer = await createViteServer({
       server: {middlewareMode: true},
       appType: 'spa',
     });
-    app.use(vite.middlewares);
+    app.use(viteServer.middlewares);
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
     app.use(express.static(distDir));
@@ -1144,9 +1145,40 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  const server = app.listen(PORT, '0.0.0.0', () => {
     console.log(`Server listening on http://localhost:${PORT}`);
   });
+
+  let retries = 0;
+  const maxRetries = 8;
+  server.on('error', (err: NodeJS.ErrnoException) => {
+    if (err.code === 'EADDRINUSE' && retries < maxRetries) {
+      retries += 1;
+      console.warn(
+        `Port ${PORT} in use, retrying (${retries}/${maxRetries})...`,
+      );
+      setTimeout(() => {
+        server.close();
+        server.listen(PORT, '0.0.0.0');
+      }, 500);
+      return;
+    }
+    console.error('Server listen error:', err);
+    process.exit(1);
+  });
+
+  const shutdown = async () => {
+    server.close(() => {
+      process.exit(0);
+    });
+    if (viteServer) {
+      await viteServer.close().catch(() => {});
+    }
+    setTimeout(() => process.exit(0), 1500).unref();
+  };
+
+  process.on('SIGINT', () => void shutdown());
+  process.on('SIGTERM', () => void shutdown());
 }
 
 startServer().catch((err) => {

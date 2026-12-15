@@ -1,7 +1,35 @@
 import {ArrowRight, X} from 'lucide-react';
 import {useEffect, useMemo, useState} from 'react';
-import {useLanguage} from '../i18n';
+import {useLanguage, type Language} from '../i18n';
 import {WatermarkedImage} from './WatermarkedImage';
+
+const EN_MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+function formatArticleDate(ddmmyyyy: string, lang: Language): string {
+  if (lang === 'vi') return ddmmyyyy;
+  const parts = ddmmyyyy.split('/');
+  if (parts.length !== 3) return ddmmyyyy;
+  const day = Number(parts[0]);
+  const monthIdx = Number(parts[1]) - 1;
+  const year = parts[2];
+  if (!Number.isFinite(day) || monthIdx < 0 || monthIdx > 11) {
+    return ddmmyyyy;
+  }
+  return `${EN_MONTHS[monthIdx]} ${day}, ${year}`;
+}
 
 export type NewsCategory = 'all' | 'events' | 'science' | 'market';
 
@@ -245,7 +273,7 @@ export function NewsSection() {
                     : leadArticle.viCategoryLabel}
                 </span>
                 <span aria-hidden="true">·</span>
-                <span>{leadArticle.date}</span>
+                <span>{formatArticleDate(leadArticle.date, lang)}</span>
                 <span aria-hidden="true">·</span>
                 <span>
                   {lang === 'en'
@@ -313,7 +341,7 @@ export function NewsSection() {
                         : article.viCategoryLabel}
                     </span>
                     <span aria-hidden="true">·</span>
-                    <span>{article.date}</span>
+                    <span>{formatArticleDate(article.date, lang)}</span>
                   </div>
 
                   <h3 className="text-base font-bold text-[#1A261B] leading-snug mb-2">
@@ -389,7 +417,7 @@ export function NewsSection() {
                     : selectedArticle.viCategoryLabel}
                 </span>
                 <span aria-hidden="true">·</span>
-                <span>{selectedArticle.date}</span>
+                <span>{formatArticleDate(selectedArticle.date, lang)}</span>
                 <span aria-hidden="true">·</span>
                 <span>
                   {lang === 'en'

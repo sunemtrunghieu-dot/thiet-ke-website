@@ -5,6 +5,7 @@ import {
   translateCategory,
   translateFlavor,
   useLanguage,
+  type Language,
 } from '../i18n';
 import type {FlavorProfile, FruitCategory, Product} from '../types';
 import {ProductVisual} from './ProductVisual';
@@ -50,9 +51,12 @@ function normalizeText(str: string): string {
     .toLowerCase();
 }
 
-export function formatVnd(value: number | null): string {
+export function formatVnd(
+  value: number | null,
+  lang: Language = 'vi',
+): string {
   if (value === null || value === undefined) {
-    return 'Chưa cập nhật giá';
+    return lang === 'en' ? 'Price on request' : 'Chưa cập nhật giá';
   }
   return `${new Intl.NumberFormat('vi-VN').format(value)} đ`;
 }

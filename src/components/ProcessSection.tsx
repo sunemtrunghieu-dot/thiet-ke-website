@@ -62,9 +62,9 @@ const PROCESS_STEPS = [
       'Đóng gói hút chân không hoặc túi zip màng ghép chống ẩm cao cấp, dán nhãn truy xuất nguồn gốc rõ ràng và giao hàng nhanh đến đại lý, siêu thị và đối tác xuất khẩu.',
     enDescription:
       'Sealed in moisture-barrier zip pouches or vacuum bulk packs with clear traceability labels, ready for retail chains, distributors, and export.',
-    image: '/src/assets/images/product_thom_say_deo_1796193457481.jpg',
-    viAlt: 'Thành phẩm thơm sấy dẻo sẵn sàng đóng gói phân phối',
-    enAlt: 'Finished soft-dried pineapple rings ready for packaging',
+    image: '/src/assets/images/pineapple_bowl_clean_1797320779513.jpg',
+    viAlt: 'Thành phẩm thơm sấy dẻo ít đường sẵn sàng đóng gói phân phối',
+    enAlt: 'Finished soft-dried pineapple less sugar ready for packaging',
   },
 ];
 

@@ -3,7 +3,7 @@ import {useLanguage} from '../i18n';
 import {WatermarkedImage} from './WatermarkedImage';
 
 interface PartnersPageProps {
-  onRequestPartner: (subject: string) => void;
+  onRequestPartner: (subject: {viTitle: string; enTitle: string}) => void;
 }
 
 const PARTNER_MODELS = [
@@ -105,7 +105,12 @@ export function PartnersPage({onRequestPartner}: PartnersPageProps) {
                 <div>
                   <button
                     type="button"
-                    onClick={() => onRequestPartner(title)}
+                    onClick={() =>
+                      onRequestPartner({
+                        viTitle: model.viTitle,
+                        enTitle: model.enTitle,
+                      })
+                    }
                     className="px-4 py-2.5 text-xs font-semibold text-white bg-[#315C32] hover:bg-[#254726] rounded-lg transition-colors cursor-pointer"
                   >
                     {lang === 'en' ? model.enAction : model.viAction} →

@@ -1,4 +1,4 @@
-import {useLanguage} from '../i18n';
+import {hasVietnameseText, useLanguage} from '../i18n';
 import {WatermarkedImage} from './WatermarkedImage';
 
 interface AboutPageProps {
@@ -183,6 +183,10 @@ export function AboutPage({
   onContact,
 }: AboutPageProps) {
   const {lang} = useLanguage();
+  const displaySlogan =
+    lang === 'en' && hasVietnameseText(slogan)
+      ? "Preserving Nature's Value"
+      : slogan;
 
   return (
     <div className="bg-white">
@@ -412,11 +416,11 @@ export function AboutPage({
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#1A261B] leading-tight">
               {lang === 'en' ? (
                 <>
-                  Guiding Principle: &ldquo;{slogan}&rdquo;
+                  Guiding Principle: &ldquo;{displaySlogan}&rdquo;
                 </>
               ) : (
                 <>
-                  Phương châm chế biến: &ldquo;{slogan}&rdquo;
+                  Phương châm chế biến: &ldquo;{displaySlogan}&rdquo;
                 </>
               )}
             </h2>

@@ -39,12 +39,17 @@ export function ContactPage({
     [products, lang],
   );
 
+  const normalizedPrefilledProduct =
+    !prefilledProduct || prefilledProduct === 'General Consultation'
+      ? 'Tư vấn chung'
+      : prefilledProduct;
+
   const [customerName, setCustomerName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [inquiryType, setInquiryType] = useState<InquiryType>('Báo giá sỉ / Đại lý');
   const [interestedProduct, setInterestedProduct] = useState(
-    prefilledProduct || 'Tư vấn chung',
+    normalizedPrefilledProduct,
   );
   const [message, setMessage] = useState(prefilledMessage);
   const [submitting, setSubmitting] = useState(false);
@@ -52,13 +57,12 @@ export function ContactPage({
   const [submittedId, setSubmittedId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (prefilledProduct) {
-      setInterestedProduct(prefilledProduct);
-    }
-    if (prefilledMessage) {
-      setMessage(prefilledMessage);
-    }
-  }, [prefilledProduct, prefilledMessage]);
+    setInterestedProduct(normalizedPrefilledProduct);
+  }, [normalizedPrefilledProduct]);
+
+  useEffect(() => {
+    setMessage(prefilledMessage);
+  }, [prefilledMessage]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -356,9 +360,13 @@ export function ContactPage({
                         </option>
                       );
                     })}
-                    {prefilledProduct &&
-                      !products.some((p) => p.name === prefilledProduct) && (
-                        <option value={prefilledProduct}>{prefilledProduct}</option>
+                    {normalizedPrefilledProduct !== 'Tư vấn chung' &&
+                      !products.some(
+                        (p) => p.name === normalizedPrefilledProduct,
+                      ) && (
+                        <option value={normalizedPrefilledProduct}>
+                          {normalizedPrefilledProduct}
+                        </option>
                       )}
                   </select>
                 </div>

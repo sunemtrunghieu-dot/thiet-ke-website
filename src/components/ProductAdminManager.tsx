@@ -36,10 +36,10 @@ const FLAVORS: FlavorProfile[] = [
 ];
 
 const CATEGORY_IMAGE_DEFAULTS: Record<FruitCategory, string> = {
-  Xoài: '/src/assets/images/product_xoai_say_deo_1796193455999.jpg',
+  Xoài: '/src/assets/images/mango_bowl_clean_1797300634770.jpg',
   'Thanh long': '/src/assets/images/product_thanh_long_say_deo_1796193456071.jpg',
   Mít: '/src/assets/images/jackfruit_bowl_clean_1797312731063.jpg',
-  'Thơm (Dứa)': '/src/assets/images/product_thom_say_deo_1796193457481.jpg',
+  'Thơm (Dứa)': '/src/assets/images/pineapple_bowl_clean_1797320779513.jpg',
   'Chanh dây': 'botanical:chanh-day',
   'Vỏ bưởi': 'botanical:vo-buoi',
   'Mãng cầu': 'botanical:mang-cau',
