@@ -11,6 +11,7 @@ import {PartnersPage} from './components/PartnersPage';
 import {ProductDetailPage} from './components/ProductDetailPage';
 import {ResearchPage} from './components/ResearchPage';
 import {SmartProductSearch} from './components/SmartProductSearch';
+import {WatermarkedImage} from './components/WatermarkedImage';
 import {DEFAULT_COMPANY} from './data/seedData';
 import {getLocalizedCompany, useLanguage} from './i18n';
 import {
@@ -119,7 +120,7 @@ export default function App() {
 
                   <p className="text-base sm:text-lg font-medium text-[#EEF4E8] leading-relaxed">
                     {lang === 'en'
-                      ? 'Le Trung Thien — letrungthien.com is the official website of the manufacturer Le Trung Thien Co., Ltd.'
+                      ? 'Le Trung Thien — letrungthien.com is the official website of the manufacturer Le Trung Thien Ltd., Co.'
                       : 'Lê Trung Thiên — letrungthien.com là trang web chính thức của nhà sản xuất Công ty TNHH Lê Trung Thiên.'}
                   </p>
 
@@ -240,7 +241,7 @@ export default function App() {
                   <div className="lg:col-span-5 flex flex-col justify-center">
                     <div className="grid grid-cols-2 gap-3">
                       <figure className="aspect-[4/3] rounded-xl overflow-hidden border border-[#E2E6DA] bg-[#F3F5EE]">
-                        <img
+                        <WatermarkedImage
                           src="/assets/aistudio/image_b9306f1c.png"
                           alt={
                             lang === 'en'
@@ -252,7 +253,7 @@ export default function App() {
                         />
                       </figure>
                       <figure className="aspect-[4/3] rounded-xl overflow-hidden border border-[#E2E6DA] bg-[#F3F5EE]">
-                        <img
+                        <WatermarkedImage
                           src="/assets/aistudio/image_820519a1.png"
                           alt={
                             lang === 'en'
@@ -264,7 +265,7 @@ export default function App() {
                         />
                       </figure>
                       <figure className="aspect-[4/3] rounded-xl overflow-hidden border border-[#E2E6DA] bg-[#F3F5EE]">
-                        <img
+                        <WatermarkedImage
                           src="/assets/aistudio/image_f963ae3f.png"
                           alt={
                             lang === 'en'
@@ -276,7 +277,7 @@ export default function App() {
                         />
                       </figure>
                       <figure className="aspect-[4/3] rounded-xl overflow-hidden border border-[#E2E6DA] bg-[#F3F5EE]">
-                        <img
+                        <WatermarkedImage
                           src="/assets/aistudio/image_3123b564.png"
                           alt={
                             lang === 'en'

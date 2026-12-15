@@ -1,4 +1,5 @@
 import {useLanguage} from '../i18n';
+import {WatermarkedImage} from './WatermarkedImage';
 
 export function ResearchPage() {
   const {lang} = useLanguage();
@@ -18,7 +19,7 @@ export function ResearchPage() {
           </p>
 
           <figure className="flex justify-center py-2">
-            <img
+            <WatermarkedImage
               src="/assets/aistudio/image_927b4102.png"
               alt={
                 lang === 'en'
@@ -37,7 +38,7 @@ export function ResearchPage() {
           </p>
 
           <figure className="flex justify-center py-2">
-            <img
+            <WatermarkedImage
               src="/assets/aistudio/image_0d754053.png"
               alt={
                 lang === 'en'
@@ -78,7 +79,7 @@ export function ResearchPage() {
           </p>
 
           <figure className="flex justify-center py-2">
-            <img
+            <WatermarkedImage
               src="/assets/aistudio/image_fce32043.png"
               alt={
                 lang === 'en'

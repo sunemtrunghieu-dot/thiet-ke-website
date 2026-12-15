@@ -8,6 +8,7 @@ import {
 } from '../i18n';
 import type {Product} from '../types';
 import {ProductVisual} from './ProductVisual';
+import {WatermarkedImage} from './WatermarkedImage';
 
 interface ProductDetailPageProps {
   product: Product;
@@ -160,7 +161,7 @@ function SoftDriedMangoFullContent({lang}: {lang: 'en' | 'vi'}) {
                 className="rounded-xl overflow-hidden border border-[#E5E8E0] bg-[#F7F8F4]"
               >
                 <div className="aspect-[4/3]">
-                  <img
+                  <WatermarkedImage
                     src={img.src}
                     alt={img.viAlt}
                     referrerPolicy="no-referrer"
@@ -302,7 +303,7 @@ function SoftDriedMangoFullContent({lang}: {lang: 'en' | 'vi'}) {
               className="rounded-xl overflow-hidden border border-[#E5E8E0] bg-[#F7F8F4]"
             >
               <div className="aspect-[4/3]">
-                <img
+                <WatermarkedImage
                   src={img.src}
                   alt={img.enAlt}
                   referrerPolicy="no-referrer"
@@ -428,7 +429,7 @@ function SoftDriedPineappleFullContent({lang}: {lang: 'en' | 'vi'}) {
                 className="rounded-xl overflow-hidden border border-[#E5E8E0] bg-[#F7F8F4]"
               >
                 <div className="aspect-[4/3]">
-                  <img
+                  <WatermarkedImage
                     src={img.src}
                     alt={img.viAlt}
                     referrerPolicy="no-referrer"
@@ -555,7 +556,7 @@ function SoftDriedPineappleFullContent({lang}: {lang: 'en' | 'vi'}) {
               className="rounded-xl overflow-hidden border border-[#E5E8E0] bg-[#F7F8F4]"
             >
               <div className="aspect-[4/3]">
-                <img
+                <WatermarkedImage
                   src={img.src}
                   alt={img.enAlt}
                   referrerPolicy="no-referrer"
@@ -686,7 +687,7 @@ function SoftDriedPassionFruitFullContent({lang}: {lang: 'en' | 'vi'}) {
                 className="rounded-xl overflow-hidden border border-[#E5E8E0] bg-[#F7F8F4]"
               >
                 <div className="aspect-[4/3]">
-                  <img
+                  <WatermarkedImage
                     src={img.src}
                     alt={img.viAlt}
                     referrerPolicy="no-referrer"
@@ -811,7 +812,7 @@ function SoftDriedPassionFruitFullContent({lang}: {lang: 'en' | 'vi'}) {
               className="rounded-xl overflow-hidden border border-[#E5E8E0] bg-[#F7F8F4]"
             >
               <div className="aspect-[4/3]">
-                <img
+                <WatermarkedImage
                   src={img.src}
                   alt={img.enAlt}
                   referrerPolicy="no-referrer"
@@ -1566,7 +1567,7 @@ export function ProductDetailPage({
                           : 'border-[#E5E8E0] hover:border-[#8DBF45]'
                       }`}
                     >
-                      <img
+                      <WatermarkedImage
                         src={imgUrl}
                         alt={thumbAlt}
                         referrerPolicy="no-referrer"

@@ -1,3 +1,4 @@
+import {drawCompanyWatermarkOnCanvas} from '../utils/watermark';
 import type {
   CompanyInfo,
   ProcurementFruit,
@@ -633,7 +634,7 @@ export function compressImageFileToDataUrl(file: File): Promise<string> {
     reader.onload = () => {
       const img = new Image();
       img.onerror = () => reject(new Error('Định dạng ảnh không hợp lệ.'));
-      img.onload = () => {
+      img.onload = async () => {
         const maxDim = 900;
         let {width, height} = img;
         if (width > maxDim || height > maxDim) {
@@ -653,7 +654,10 @@ export function compressImageFileToDataUrl(file: File): Promise<string> {
           reject(new Error('Không thể xử lý ảnh.'));
           return;
         }
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, width, height);
         ctx.drawImage(img, 0, 0, width, height);
+        await drawCompanyWatermarkOnCanvas(ctx, width, height);
         const compressed = canvas.toDataURL('image/jpeg', 0.78);
         if (compressed.length > 340_000) {
           resolve(canvas.toDataURL('image/jpeg', 0.6));

@@ -1,5 +1,6 @@
 import {Building2, Handshake, PackageCheck, Sprout} from 'lucide-react';
 import {useLanguage} from '../i18n';
+import {WatermarkedImage} from './WatermarkedImage';
 
 interface PartnersPageProps {
   onRequestPartner: (subject: string) => void;
@@ -159,7 +160,7 @@ export function PartnersPage({onRequestPartner}: PartnersPageProps) {
                 className="bg-white border border-[#E5E8E0] rounded-xl overflow-hidden flex flex-col"
               >
                 <div className="aspect-[4/3] bg-[#F3F5EE] overflow-hidden">
-                  <img
+                  <WatermarkedImage
                     src={item.src}
                     alt={lang === 'en' ? item.enCaption : item.viCaption}
                     referrerPolicy="no-referrer"

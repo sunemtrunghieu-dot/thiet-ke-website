@@ -1,4 +1,5 @@
 import {useLanguage} from '../i18n';
+import {WatermarkedImage} from './WatermarkedImage';
 
 interface ProcessSectionProps {
   compact?: boolean;
@@ -100,7 +101,7 @@ export function ProcessSection({compact = false}: ProcessSectionProps) {
               className="bg-white border border-[#E5E8E0] rounded-xl overflow-hidden flex flex-col"
             >
               <div className="aspect-[4/3] bg-[#F3F5EE] overflow-hidden">
-                <img
+                <WatermarkedImage
                   src={item.image}
                   alt={lang === 'en' ? item.enAlt : item.viAlt}
                   referrerPolicy="no-referrer"

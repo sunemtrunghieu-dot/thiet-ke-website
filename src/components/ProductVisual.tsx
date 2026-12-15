@@ -1,4 +1,5 @@
 import {useEffect, useState} from 'react';
+import {WatermarkedImage} from './WatermarkedImage';
 
 interface ProductVisualProps {
   imageUrl: string;
@@ -162,7 +163,7 @@ export function ProductVisual({imageUrl, alt, className = ''}: ProductVisualProp
   }
 
   return (
-    <img
+    <WatermarkedImage
       src={imageUrl}
       alt={alt}
       referrerPolicy="no-referrer"

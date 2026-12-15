@@ -1,6 +1,7 @@
 import {ArrowRight, X} from 'lucide-react';
 import {useEffect, useMemo, useState} from 'react';
 import {useLanguage} from '../i18n';
+import {WatermarkedImage} from './WatermarkedImage';
 
 export type NewsCategory = 'all' | 'events' | 'science' | 'market';
 
@@ -228,7 +229,7 @@ export function NewsSection() {
               onClick={() => setSelectedArticle(leadArticle)}
               className="lg:col-span-6 aspect-[4/3] lg:aspect-auto lg:min-h-[320px] bg-[#EEF1E8] overflow-hidden cursor-pointer block text-left"
             >
-              <img
+              <WatermarkedImage
                 src={leadArticle.image}
                 alt={lang === 'en' ? leadArticle.enAlt : leadArticle.viAlt}
                 referrerPolicy="no-referrer"
@@ -296,7 +297,7 @@ export function NewsSection() {
                   onClick={() => setSelectedArticle(article)}
                   className="aspect-[4/3] w-full bg-[#F3F5EE] overflow-hidden cursor-pointer block text-left"
                 >
-                  <img
+                  <WatermarkedImage
                     src={article.image}
                     alt={lang === 'en' ? article.enAlt : article.viAlt}
                     referrerPolicy="no-referrer"
@@ -362,7 +363,7 @@ export function NewsSection() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="relative aspect-[16/9] bg-[#F3F5EE]">
-              <img
+              <WatermarkedImage
                 src={selectedArticle.image}
                 alt={
                   lang === 'en' ? selectedArticle.enAlt : selectedArticle.viAlt

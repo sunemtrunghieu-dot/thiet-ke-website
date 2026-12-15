@@ -1,4 +1,5 @@
 import {useLanguage} from '../i18n';
+import {WatermarkedImage} from './WatermarkedImage';
 
 interface AboutPageProps {
   slogan?: string;
@@ -229,7 +230,7 @@ export function AboutPage({
 
           <div className="lg:col-span-6">
             <div className="h-full min-h-[260px] rounded-2xl overflow-hidden border border-[#E5E8E0]">
-              <img
+              <WatermarkedImage
                 src="/assets/aistudio/image_3123b564.png"
                 alt={
                   lang === 'en'
@@ -533,7 +534,7 @@ export function AboutPage({
                   className="bg-white border border-[#E5E8E0] rounded-xl overflow-hidden flex flex-col"
                 >
                   <div className="aspect-[4/3] bg-[#F3F5EE] overflow-hidden">
-                    <img
+                    <WatermarkedImage
                       src={photo.src}
                       alt={lang === 'en' ? photo.enCaption : photo.viCaption}
                       referrerPolicy="no-referrer"
