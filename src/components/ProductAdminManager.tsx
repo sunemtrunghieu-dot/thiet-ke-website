@@ -22,6 +22,8 @@ const FRUIT_CATEGORIES: FruitCategory[] = [
   'Vỏ bưởi',
   'Mãng cầu',
   'Thơm (Dứa)',
+  'Ổi',
+  'Cam',
   'Khác',
 ];
 
@@ -40,6 +42,8 @@ const CATEGORY_IMAGE_DEFAULTS: Record<FruitCategory, string> = {
   'Chanh dây': 'botanical:chanh-day',
   'Vỏ bưởi': 'botanical:vo-buoi',
   'Mãng cầu': 'botanical:mang-cau',
+  'Ổi': '/assets/aistudio/image_78bbfaaf.png',
+  'Cam': '/src/assets/images/orange_bowl_clean_1797303604660.jpg',
   Khác: 'botanical:default',
 };
 

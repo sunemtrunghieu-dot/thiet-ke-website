@@ -473,7 +473,11 @@ export function subscribePublicProducts(
           updatedAt: toIsoString(raw.updatedAt),
         };
       });
-      onData(items, false);
+      const existingIds = new Set(items.map((p) => p.id));
+      const missingSeeds = SEED_PRODUCTS.filter((p) => !existingIds.has(p.id)).map(
+        (p) => ({...p, priceVnd: null}),
+      );
+      onData([...items, ...missingSeeds], false);
     },
     (error) => {
       handleFirestoreError(error, OperationType.LIST, path);

@@ -6,6 +6,8 @@ export type FruitCategory =
   | 'Vỏ bưởi'
   | 'Mãng cầu'
   | 'Thơm (Dứa)'
+  | 'Ổi'
+  | 'Cam'
   | 'Khác';
 
 export type FlavorProfile =
@@ -30,6 +32,7 @@ export interface Product {
   priceVnd: number | null;
   priceUnit: string;
   imageUrl: string;
+  galleryImages?: string[];
   isFeatured: boolean;
   updatedAt: string;
 }

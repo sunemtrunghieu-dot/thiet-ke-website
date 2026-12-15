@@ -9,6 +9,7 @@ import type {PageRoute} from './components/Navbar';
 import {NewsSection} from './components/NewsSection';
 import {PartnersPage} from './components/PartnersPage';
 import {ProductDetailPage} from './components/ProductDetailPage';
+import {ResearchPage} from './components/ResearchPage';
 import {SmartProductSearch} from './components/SmartProductSearch';
 import {DEFAULT_COMPANY} from './data/seedData';
 import {getLocalizedCompany, useLanguage} from './i18n';
@@ -18,9 +19,17 @@ import {
 } from './services/firestoreStore';
 import type {CompanyInfo, Product} from './types';
 
+function getInitialRoute(): PageRoute {
+  if (typeof window !== 'undefined') {
+    const p = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+    if (p === '/pg/rd' || p === '/rd') return 'rd';
+  }
+  return 'home';
+}
+
 export default function App() {
   const {lang} = useLanguage();
-  const [activePage, setActivePage] = useState<PageRoute>('home');
+  const [activePage, setActivePage] = useState<PageRoute>(getInitialRoute);
   const [publicProducts, setPublicProducts] = useState<Product[]>([]);
   const [productsLoading, setProductsLoading] = useState(true);
   const [company, setCompany] = useState<CompanyInfo>(DEFAULT_COMPANY);
@@ -228,18 +237,56 @@ export default function App() {
                     </p>
                   </div>
 
-                  <div className="lg:col-span-5">
-                    <div className="h-full min-h-[260px] sm:min-h-[320px] rounded-2xl overflow-hidden border border-[#E2E6DA]">
-                      <img
-                        src="/src/assets/images/about_factory_production_1796193457663.jpg"
-                        alt={
-                          lang === 'en'
-                            ? 'Le Trung Thien Co., Ltd food science and fruit drying production facility'
-                            : 'Dây chuyền kiểm tra và chế biến trái cây sấy dẻo Công ty TNHH Lê Trung Thiên'
-                        }
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover"
-                      />
+                  <div className="lg:col-span-5 flex flex-col justify-center">
+                    <div className="grid grid-cols-2 gap-3">
+                      <figure className="aspect-[4/3] rounded-xl overflow-hidden border border-[#E2E6DA] bg-[#F3F5EE]">
+                        <img
+                          src="/assets/aistudio/image_b9306f1c.png"
+                          alt={
+                            lang === 'en'
+                              ? 'Fresh harvested mangoes arriving at Le Trung Thien receiving area'
+                              : 'Nguyên liệu xoài tươi tuyển chọn tại khu tiếp nhận nhà máy Lê Trung Thiên'
+                          }
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover"
+                        />
+                      </figure>
+                      <figure className="aspect-[4/3] rounded-xl overflow-hidden border border-[#E2E6DA] bg-[#F3F5EE]">
+                        <img
+                          src="/assets/aistudio/image_820519a1.png"
+                          alt={
+                            lang === 'en'
+                              ? 'Fresh pineapple crates at Le Trung Thien raw material warehouse'
+                              : 'Kho tập kết thơm (dứa) tươi phục vụ chế biến trái cây sấy dẻo'
+                          }
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover"
+                        />
+                      </figure>
+                      <figure className="aspect-[4/3] rounded-xl overflow-hidden border border-[#E2E6DA] bg-[#F3F5EE]">
+                        <img
+                          src="/assets/aistudio/image_f963ae3f.png"
+                          alt={
+                            lang === 'en'
+                              ? 'Stainless-steel drying racks loaded with golden mango slices'
+                              : 'Hệ thống khay sấy inox chứa lát xoài vàng trong phòng sấy nhà máy'
+                          }
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover"
+                        />
+                      </figure>
+                      <figure className="aspect-[4/3] rounded-xl overflow-hidden border border-[#E2E6DA] bg-[#F3F5EE]">
+                        <img
+                          src="/assets/aistudio/image_3123b564.png"
+                          alt={
+                            lang === 'en'
+                              ? 'Clean hygienic packaging and quality inspection line at Le Trung Thien Co., Ltd'
+                              : 'Phòng đóng gói sạch và kiểm tra thành phẩm đạt chuẩn an toàn thực phẩm'
+                          }
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover"
+                        />
+                      </figure>
                     </div>
                   </div>
                 </div>
@@ -337,6 +384,8 @@ export default function App() {
             onSelectProduct={handleSelectProduct}
           />
         )}
+
+        {activePage === 'rd' && <ResearchPage />}
 
         {activePage === 'partners' && (
           <PartnersPage

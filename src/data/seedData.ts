@@ -21,30 +21,37 @@ export const SEED_PRODUCTS: Product[] = [
   {
     id: 'prod-xoai-nguyen-ban',
     slug: 'xoai-say-deo-nguyen-ban',
-    name: 'Xoài sấy dẻo nguyên bản',
+    name: 'Xoài sấy dẻo',
     fruitCategory: 'Xoài',
-    flavor: 'Nguyên bản',
+    flavor: 'Ít đường',
     shortDescription:
-      'Những lát xoài cát chín cây vàng óng, giữ độ mềm dẻo tự nhiên và hương thơm đặc trưng vùng Đồng bằng Sông Cửu Long.',
+      'Bồi đắp bởi phù sa trù phú Đồng bằng Sông Cửu Long — ít đường, hương thơm nhiệt đới đậm đà và độ dẻo mềm tự nhiên.',
     fullDescription:
-      'Xoài sấy dẻo nguyên bản Lê Trung Thiên được tuyển chọn từ những trái xoài chín cây đạt độ ngọt brix chuẩn tại Đồng Tháp và Tiền Giang. Công nghệ sấy lạnh tuần hoàn khép kín ở nhiệt độ thấp giúp từng lát xoài giữ nguyên sắc vàng óng tự nhiên, thớ thịt mềm dẻo, không khô cứng và không sử dụng phẩm màu tổng hợp.',
+      'BỒI ĐẮP BỞI PHÙ SA TRÙ PHÚ ĐỒNG BẰNG SÔNG CỬU LONG. Sản phẩm bán chạy nhất mọi thời đại được yêu thích trên toàn cầu, ít đường bổ sung, giữ trọn hương thơm nhiệt đới và độ dẻo mềm tự nhiên.',
     ingredients: '',
     highlights: [
-      'Thớ xoài dày, mềm dẻo vừa phải, không bết dính tay',
-      'Giữ trọn hương thơm và vị chua ngọt hài hòa của xoài chín',
-      'Không chất bảo quản nhân tạo, không phẩm màu công nghiệp',
-      'Phù hợp làm quà biếu đặc sản, thực phẩm dinh dưỡng và kênh siêu thị',
+      'Sản phẩm nằm trong top 3 bán chạy toàn cầu và dẫn đầu sản lượng xuất khẩu',
+      'Công thức ít đường được kiểm soát chặt chẽ giúp giữ độ dẻo mềm và thời gian bảo quản tối ưu',
+      'Đạt chuẩn xuất khẩu tại EU, Mỹ, Israel, Hàn Quốc, Thái Lan và Philippines',
+      'Hỗ trợ đóng gói bán lẻ OEM/ODM hoặc thùng sỉ 20 kg xuất khẩu',
     ],
     packagingSpecs:
-      'Túi zip kraft/nhôm 100g, 250g, 500g · Thùng sỉ 5kg / 10kg (hút chân không theo yêu cầu OEM)',
+      'Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (8 túi PE × 2,5 kg; 4 túi PE × 5 kg)',
     storageInfo:
-      'Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp. Ngon hơn khi giữ lạnh sau khi mở túi. Hạn sử dụng 09 tháng.',
-    origin: '',
+      '18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp.',
+    origin: 'Việt Nam',
     priceVnd: 135000,
     priceUnit: 'Túi 250g',
-    imageUrl: '/src/assets/images/product_xoai_say_deo_1796193455999.jpg',
+    imageUrl: '/src/assets/images/mango_bowl_clean_1797300634770.jpg',
+    galleryImages: [
+      '/src/assets/images/mango_bowl_clean_1797300634770.jpg',
+      '/src/assets/images/mango_slices_clean_1797300633774.jpg',
+      '/src/assets/images/mango_factory_clean_1797300634399.jpg',
+      '/src/assets/images/mango_orchard_clean_1797300633638.jpg',
+      '/src/assets/images/mango_bulk_pack_clean_1797300636887.jpg',
+    ],
     isFeatured: true,
-    updatedAt: '2026-11-20T09:00:00.000Z',
+    updatedAt: '2026-12-14T18:00:00.000Z',
   },
   {
     id: 'prod-xoai-muoi-ot',
@@ -128,54 +135,70 @@ export const SEED_PRODUCTS: Product[] = [
   {
     id: 'prod-thom-say-deo',
     slug: 'thom-dua-say-deo-khoanh-tron',
-    name: 'Thơm (Dứa) sấy dẻo khoanh tròn',
+    name: 'Thơm sấy dẻo ít đường',
     fruitCategory: 'Thơm (Dứa)',
-    flavor: 'Nguyên bản',
+    flavor: 'Ít đường',
     shortDescription:
-      'Khoanh thơm vàng rực, thớ thịt mọng dẻo giữ vị chua ngọt hài hòa cùng hương thơm nhiệt đới sảng khoái.',
+      'Linh hồn đậm đà của trái thơm — sấy bơm nhiệt nhiệt độ thấp giữ trọn hương thơm nồng nàn, màu sắc rực rỡ và độ ngọt thanh ít đường.',
     fullDescription:
-      'Tuyển chọn từ vùng nguyên liệu thơm Queen và thơm MD2 miền Tây, từng khoanh thơm được gọt sạch mắt, cắt lát chuẩn độ dày và sấy nhiệt thấp trong 18 giờ để giữ độ dẻo thanh, không khô xơ.',
+      'Linh hồn đậm đà của trái thơm. Dòng trái cây sấy nhiệt đới đang vươn lên thành sản phẩm bán chạy hàng đầu trên thị trường quốc tế. Được chế biến bằng công nghệ sấy bơm nhiệt nhiệt độ thấp tiên tiến, từng lát thơm giữ trọn đặc tính tự nhiên, hương thơm nồng nàn và vị ngon tươi mới.',
     ingredients: '',
     highlights: [
-      'Khoanh tròn đẹp mắt, phù hợp dùng trực tiếp hoặc pha trà trái cây',
-      'Hương thơm dịu, vị chua ngọt cân bằng tự nhiên',
-      'Giàu vitamin C và enzyme bromelain có lợi cho tiêu hóa',
+      'Ít đường tinh tế giúp lưu giữ hương vị tự nhiên của trái thơm mật',
+      'Công nghệ sấy bơm nhiệt nhiệt độ thấp giữ nguyên sắc vàng và độ dẻo mềm',
+      'Hỗ trợ đóng gói bán lẻ OEM/ODM hoặc thùng sỉ 20 kg xuất khẩu',
+      'Đạt tiêu chuẩn BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA',
     ],
-    packagingSpecs: 'Túi zip 200g, 500g · Thùng 5kg cho chuỗi trà sữa & F&B',
+    packagingSpecs:
+      'Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (8 túi PE × 2,5 kg; 4 túi PE × 5 kg)',
     storageInfo:
-      'Để nơi thoáng mát, tránh ánh nắng trực tiếp. Hạn sử dụng 09 tháng.',
-    origin: '',
+      '18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.',
+    origin: 'Việt Nam',
     priceVnd: 118000,
     priceUnit: 'Túi 250g',
-    imageUrl: '/src/assets/images/product_thom_say_deo_1796193457481.jpg',
+    imageUrl: '/src/assets/images/pineapple_bowl_clean_1797301186691.jpg',
+    galleryImages: [
+      '/src/assets/images/pineapple_bowl_clean_1797301186691.jpg',
+      '/src/assets/images/pineapple_rings_clean_1797301185204.jpg',
+      '/src/assets/images/pineapple_bulk_clean_1797301186863.jpg',
+      '/assets/aistudio/image_820519a1.png',
+    ],
     isFeatured: true,
-    updatedAt: '2026-11-20T09:00:00.000Z',
+    updatedAt: '2026-12-14T18:20:00.000Z',
   },
   {
     id: 'prod-chanh-day',
     slug: 'chanh-day-say-deo-huong-thao',
-    name: 'Chanh dây sấy dẻo tự nhiên',
+    name: 'Chanh dây sấy dẻo (dạng lát)',
     fruitCategory: 'Chanh dây',
     flavor: 'Ít đường',
     shortDescription:
-      'Hương chanh dây Tây Nguyên đậm đà, vị chua thanh quyện ngọt dịu, dẻo mềm kích thích vị giác.',
+      'Dấu ấn vượt thời gian khởi đầu hành trình trái cây nhiệt đới — chanh dây Tây Nguyên sấy nhiệt độ thấp giữ trọn vị tự nhiên và độ dẻo mềm.',
     fullDescription:
-      'Sử dụng nguồn chanh dây tím trồng tại cao nguyên Lâm Đồng và Gia Lai, sản phẩm giữ được hương thơm nồng nàn đặc trưng cùng vỏ quả xử lý mềm dẻo tinh tế, mang lại hậu vị thanh tao rất được ưa chuộng.',
-    ingredients: '',
+      'Chanh dây sấy dẻo là một trong những sản phẩm đầu tiên và là sản phẩm biểu tượng đặc trưng của chúng tôi, được ưa chuộng tại cả thị trường trong nước và quốc tế với kết cấu dẻo mềm tối ưu và hương vị tự nhiên hài hòa.',
+    ingredients:
+      'Chanh dây (93,3%), đường (bao gồm đường trắng và dextrose monohydrate), chất điều chỉnh độ acid (citric acid - INS 330), chất chống oxy hóa (sodium metabisulfite - INS 223).',
     highlights: [
-      'Hương thơm chanh dây cao nguyên đậm nét ngay khi mở túi',
-      'Vị chua ngọt cân đối, giải ngấy hiệu quả',
-      'Không chất tạo mùi tổng hợp',
+      'Nguồn chanh dây tuyển chọn trực tiếp từ vùng cao nguyên Tây Nguyên',
+      'Công nghệ sấy nhiệt độ thấp giữ độ dẻo mềm và đặc tính tự nhiên',
+      'Đóng gói bán lẻ OEM/ODM hoặc thùng sỉ 20 kg xuất khẩu',
+      'Đạt tiêu chuẩn BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA 4 pillars',
     ],
-    packagingSpecs: 'Hộp / Túi zip 200g, 500g · Thùng sỉ 5kg',
+    packagingSpecs:
+      'Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (8 túi PE × 2,5 kg; 4 túi PE × 5 kg)',
     storageInfo:
-      'Bảo quản khô ráo, tránh nhiệt độ cao trên 30°C. Hạn sử dụng 08 tháng.',
-    origin: '',
+      '18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.',
+    origin: 'Việt Nam',
     priceVnd: 132000,
     priceUnit: 'Túi 250g',
-    imageUrl: 'botanical:chanh-day',
+    imageUrl: '/src/assets/images/passion_fruit_bowl_clean_1797301847274.jpg',
+    galleryImages: [
+      '/src/assets/images/passion_fruit_bowl_clean_1797301847274.jpg',
+      '/src/assets/images/passion_fruit_red_clean_1797301848368.jpg',
+      '/src/assets/images/passion_fruit_yellow_clean_1797301854620.jpg',
+    ],
     isFeatured: false,
-    updatedAt: '2026-11-20T09:00:00.000Z',
+    updatedAt: '2026-12-14T18:30:00.000Z',
   },
   {
     id: 'prod-vo-buoi',
@@ -227,6 +250,66 @@ export const SEED_PRODUCTS: Product[] = [
     imageUrl: 'botanical:mang-cau',
     isFeatured: false,
     updatedAt: '2026-11-20T09:00:00.000Z',
+  },
+  {
+    id: 'prod-oi-say-deo',
+    slug: 'oi-hong-say-deo',
+    name: 'Ổi hồng sấy dẻo',
+    fruitCategory: 'Ổi',
+    flavor: 'Ít đường',
+    shortDescription:
+      'Siêu trái cây giàu Vitamin C vượt trội, vị chua thanh dịu nhẹ quyện hậu ngọt đặc trưng cùng sắc hồng tự nhiên bắt mắt.',
+    fullDescription:
+      'Ổi hồng sấy dẻo sở hữu hàm lượng Vitamin C vượt trội cùng hương vị chua thanh dịu nhẹ chuyển dần sang hậu ngọt đặc trưng sau khi sấy cô đặc. Sắc hồng tự nhiên của ruột ổi mang đến vẻ ngoài cuốn hút và hương vị mới lạ được ưa chuộng tại thị trường châu Âu và Mỹ.',
+    ingredients:
+      'Ổi hồng (95%), đường (bao gồm đường trắng và dextrose monohydrate), chất điều chỉnh độ acid (citric acid – INS 330), chất chống oxy hóa (sodium metabisulfite – INS 223).',
+    highlights: [
+      'Hàm lượng Vitamin C vượt trội hơn hẳn cam và chanh',
+      'Vị chua nhẹ tinh tế cùng hậu ngọt đậm đà đặc trưng',
+      'Sắc hồng tự nhiên đẹp mắt, hấp dẫn vị giác',
+      'Hỗ trợ đóng gói OEM/ODM bán lẻ và thùng sỉ 20 kg xuất khẩu',
+    ],
+    packagingSpecs:
+      'Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (8 túi PE × 2,5 kg; 4 túi PE × 5 kg)',
+    storageInfo:
+      '18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.',
+    origin: 'Việt Nam',
+    priceVnd: 135000,
+    priceUnit: 'Túi 250g',
+    imageUrl: '/assets/aistudio/image_78bbfaaf.png',
+    galleryImages: ['/assets/aistudio/image_78bbfaaf.png'],
+    isFeatured: true,
+    updatedAt: '2026-12-14T18:40:00.000Z',
+  },
+  {
+    id: 'prod-cam-say-deo',
+    slug: 'cam-say-deo-dang-lat',
+    name: 'Cam sấy dẻo (dạng lát)',
+    fruitCategory: 'Cam',
+    flavor: 'Ít đường',
+    shortDescription:
+      'Hơn cả trái cây — trải nghiệm cam Navel nhập khẩu cô đặc dưỡng chất, ăn trọn cả vỏ không đắng cùng sắc cam rực rỡ tự nhiên.',
+    fullDescription:
+      'Chế biến từ cam Navel tươi nhập khẩu từ Úc và sản xuất tại Việt Nam. Công nghệ sấy nhiệt độ thấp giữ trọn màu cam rực rỡ, hương tinh dầu thơm dịu và xử lý khéo léo để có thể thưởng thức trọn vẹn cả phần ruột lẫn vỏ cam không bị đắng.',
+    ingredients:
+      'Cam (95%), đường (bao gồm đường trắng và dextrose monohydrate), chất điều chỉnh độ acid (citric acid – INS 330), chất chống oxy hóa (sodium metabisulfite – INS 223).',
+    highlights: [
+      'Nguồn cam Navel tươi nhập khẩu từ Úc, sản xuất tại Việt Nam',
+      'Xử lý chuẩn xác giúp ăn được 100% cả phần vỏ và ruột cam không bị đắng',
+      'Sấy nhiệt độ thấp cô đặc hương vị cam thơm nồng và Vitamin C',
+      'Phù hợp nhúng sô-cô-la cao cấp, trang trí bánh ngọt hoặc pha chế trà, cocktail',
+    ],
+    packagingSpecs:
+      'Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (8 túi PE × 2,5 kg; 4 túi PE × 5 kg)',
+    storageInfo:
+      '18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.',
+    origin: 'Cam tươi nhập khẩu từ Úc, sản xuất tại Việt Nam',
+    priceVnd: 145000,
+    priceUnit: 'Túi 250g',
+    imageUrl: '/src/assets/images/orange_bowl_clean_1797303604660.jpg',
+    galleryImages: ['/src/assets/images/orange_bowl_clean_1797303604660.jpg'],
+    isFeatured: true,
+    updatedAt: '2026-12-14T19:00:00.000Z',
   },
   {
     id: 'prod-mix-nhiet-doi',

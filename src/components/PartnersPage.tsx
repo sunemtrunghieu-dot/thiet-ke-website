@@ -115,6 +115,65 @@ export function PartnersPage({onRequestPartner}: PartnersPageProps) {
           })}
         </div>
       </section>
+
+      <section className="py-14 bg-[#FAF9F5] border-t border-[#E7EBE0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold tracking-wider text-[#315C32] mb-2">
+              {lang === 'en'
+                ? 'Factory & Supply Capacity'
+                : 'Năng lực nhà xưởng & nguyên liệu thực tế'}
+            </p>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1A261B] leading-snug">
+              {lang === 'en'
+                ? 'Direct Sourcing, Controlled Drying & Clean Packaging Lines'
+                : 'Chủ động vùng nguyên liệu, sấy kiểm soát nhiệt độ & đóng gói đạt chuẩn'}
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {[
+              {
+                src: '/assets/aistudio/image_b9306f1c.png',
+                viCaption: 'Khu tiếp nhận xoài tươi đầu vào',
+                enCaption: 'Fresh Mango Intake',
+              },
+              {
+                src: '/assets/aistudio/image_820519a1.png',
+                viCaption: 'Kho nguyên liệu thơm (dứa) tươi quy mô lớn',
+                enCaption: 'Bulk Fresh Pineapple Stock',
+              },
+              {
+                src: '/assets/aistudio/image_f963ae3f.png',
+                viCaption: 'Dàn khay sấy dẻo inox công nghiệp',
+                enCaption: 'Industrial Drying Racks',
+              },
+              {
+                src: '/assets/aistudio/image_3123b564.png',
+                viCaption: 'Dây chuyền phân loại & đóng gói thành phẩm',
+                enCaption: 'Cleanroom Packaging Floor',
+              },
+            ].map((item) => (
+              <figure
+                key={item.src}
+                className="bg-white border border-[#E5E8E0] rounded-xl overflow-hidden flex flex-col"
+              >
+                <div className="aspect-[4/3] bg-[#F3F5EE] overflow-hidden">
+                  <img
+                    src={item.src}
+                    alt={lang === 'en' ? item.enCaption : item.viCaption}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <figcaption className="px-4 py-3 text-xs font-medium text-[#334134]">
+                  {lang === 'en' ? item.enCaption : item.viCaption}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

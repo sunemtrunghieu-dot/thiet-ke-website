@@ -230,11 +230,11 @@ export function AboutPage({
           <div className="lg:col-span-6">
             <div className="h-full min-h-[260px] rounded-2xl overflow-hidden border border-[#E5E8E0]">
               <img
-                src="/src/assets/images/about_factory_production_1796193457663.jpg"
+                src="/assets/aistudio/image_3123b564.png"
                 alt={
                   lang === 'en'
-                    ? 'Le Trung Thien Co., Ltd food science and fruit drying production facility'
-                    : 'Dây chuyền kiểm tra và chế biến trái cây sấy dẻo Công ty TNHH Lê Trung Thiên'
+                    ? 'Le Trung Thien Co., Ltd clean packaging and quality inspection floor'
+                    : 'Khu vực đóng gói và kiểm soát chất lượng Công ty TNHH Lê Trung Thiên'
                 }
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
@@ -489,6 +489,62 @@ export function AboutPage({
                   ? 'Controlled minimal sugar is used solely to ensure a soft, pleasant mouthfeel while keeping the authentic taste profile of the fruit front and center.'
                   : 'Sử dụng lượng đường kiểm soát ở mức tối thiểu chỉ vừa đủ tạo độ mềm dẻo hài hòa, giữ nguyên bản sắc tự nhiên của từng loại trái cây Việt Nam.'}
               </p>
+            </div>
+          </div>
+
+          <div className="pt-4">
+            <div className="mb-5">
+              <p className="text-xs font-semibold tracking-wider text-[#315C32] mb-1">
+                {lang === 'en'
+                  ? 'Inside Our Manufacturing Facility'
+                  : 'Hình ảnh thực tế tại nhà máy'}
+              </p>
+              <h3 className="font-display text-2xl font-bold text-[#1A261B]">
+                {lang === 'en'
+                  ? 'From Fresh Orchard Intake to Hygienic Drying & Packaging'
+                  : 'Từ khâu tiếp nhận trái cây tươi đến sấy dẻo & đóng gói sạch'}
+              </h3>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {[
+                {
+                  src: '/assets/aistudio/image_b9306f1c.png',
+                  viCaption: 'Tiếp nhận & tuyển chọn xoài tươi tại xưởng',
+                  enCaption: 'Fresh Mango Sorting & Intake',
+                },
+                {
+                  src: '/assets/aistudio/image_820519a1.png',
+                  viCaption: 'Kho tập kết nguồn nguyên liệu thơm (dứa) tươi',
+                  enCaption: 'Fresh Pineapple Raw Material Hall',
+                },
+                {
+                  src: '/assets/aistudio/image_f963ae3f.png',
+                  viCaption: 'Hệ thống khay sấy inox kiểm soát nhiệt độ',
+                  enCaption: 'Stainless-Steel Drying Racks',
+                },
+                {
+                  src: '/assets/aistudio/image_3123b564.png',
+                  viCaption: 'Khu vực đóng gói khép kín đạt chuẩn vệ sinh',
+                  enCaption: 'Clean Hygienic Packaging Line',
+                },
+              ].map((photo) => (
+                <figure
+                  key={photo.src}
+                  className="bg-white border border-[#E5E8E0] rounded-xl overflow-hidden flex flex-col"
+                >
+                  <div className="aspect-[4/3] bg-[#F3F5EE] overflow-hidden">
+                    <img
+                      src={photo.src}
+                      alt={lang === 'en' ? photo.enCaption : photo.viCaption}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <figcaption className="px-4 py-3 text-xs font-medium text-[#334134]">
+                    {lang === 'en' ? photo.enCaption : photo.viCaption}
+                  </figcaption>
+                </figure>
+              ))}
             </div>
           </div>
         </div>

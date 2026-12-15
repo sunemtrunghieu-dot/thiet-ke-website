@@ -5,6 +5,7 @@ import {useLanguage} from '../i18n';
 export type PageRoute =
   | 'home'
   | 'about'
+  | 'rd'
   | 'products'
   | 'product-detail'
   | 'partners'
@@ -18,6 +19,7 @@ interface NavbarProps {
 const NAV_ITEMS: Array<{id: PageRoute; vi: string; en: string}> = [
   {id: 'home', vi: 'Trang chủ', en: 'Home'},
   {id: 'about', vi: 'Giới thiệu', en: 'About'},
+  {id: 'rd', vi: 'Nghiên cứu (R&D)', en: 'R&D'},
   {id: 'products', vi: 'Sản phẩm', en: 'Products'},
   {id: 'partners', vi: 'Đối tác', en: 'Partners'},
   {id: 'contact', vi: 'Liên hệ', en: 'Contact'},

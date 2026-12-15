@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 
 interface ProductVisualProps {
   imageUrl: string;
@@ -146,6 +146,10 @@ function BotanicalIllustration({variant}: {variant: string}) {
 
 export function ProductVisual({imageUrl, alt, className = ''}: ProductVisualProps) {
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [imageUrl]);
 
   if (!imageUrl || imageUrl.startsWith('botanical:') || failed) {
     return (

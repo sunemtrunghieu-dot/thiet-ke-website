@@ -117,9 +117,9 @@ const NEWS_ARTICLES: NewsArticle[] = [
     enCategoryLabel: 'Food Science & QC',
     date: '12/02/2025',
     readTimeMinutes: 4,
-    image: '/src/assets/images/about_factory_production_1796193457663.jpg',
-    viAlt: 'Khu vực chế biến và khay sấy trái cây đạt chuẩn an toàn thực phẩm',
-    enAlt: 'Stainless-steel food processing and drying facility',
+    image: '/assets/aistudio/image_f963ae3f.png',
+    viAlt: 'Khay sấy inox chứa lát xoài vàng trong xưởng chế biến Lê Trung Thiên',
+    enAlt: 'Stainless-steel drying racks loaded with golden mango slices in the factory',
     viTitle:
       'Từ dự án nghiên cứu hợp tác Bỉ – Việt Nam đến giải pháp gia tăng giá trị phụ phẩm quả',
     enTitle:

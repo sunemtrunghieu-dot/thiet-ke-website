@@ -89,6 +89,8 @@ const CATEGORY_EN: Record<'Tất cả' | FruitCategory, string> = {
   'Vỏ bưởi': 'Pomelo Peel',
   'Mãng cầu': 'Soursop',
   'Thơm (Dứa)': 'Pineapple',
+  'Ổi': 'Guava',
+  'Cam': 'Orange',
   'Khác': 'Other',
 };
 
@@ -149,23 +151,48 @@ interface ProductEnglishOverride {
   storageInfo: string;
 }
 
+const SOFT_DRIED_MANGO_GALLERY = [
+  '/src/assets/images/mango_bowl_clean_1797300634770.jpg',
+  '/src/assets/images/mango_slices_clean_1797300633774.jpg',
+  '/src/assets/images/mango_factory_clean_1797300634399.jpg',
+  '/src/assets/images/mango_orchard_clean_1797300633638.jpg',
+  '/src/assets/images/mango_bulk_pack_clean_1797300636887.jpg',
+];
+
+const SOFT_DRIED_PINEAPPLE_GALLERY = [
+  '/src/assets/images/pineapple_bowl_clean_1797301186691.jpg',
+  '/src/assets/images/pineapple_rings_clean_1797301185204.jpg',
+  '/src/assets/images/pineapple_bulk_clean_1797301186863.jpg',
+  '/assets/aistudio/image_820519a1.png',
+];
+
+const SOFT_DRIED_PASSION_GALLERY = [
+  '/src/assets/images/passion_fruit_bowl_clean_1797301847274.jpg',
+  '/src/assets/images/passion_fruit_red_clean_1797301848368.jpg',
+  '/src/assets/images/passion_fruit_yellow_clean_1797301854620.jpg',
+];
+
+const SOFT_DRIED_PINK_GUAVA_IMAGE = '/assets/aistudio/image_78bbfaaf.png';
+const SOFT_DRIED_ORANGE_IMAGE =
+  '/src/assets/images/orange_bowl_clean_1797303604660.jpg';
+
 const PRODUCT_EN_OVERRIDES: Record<string, ProductEnglishOverride> = {
   'prod-xoai-nguyen-ban': {
-    name: 'Original Soft-Dried Mango',
+    name: 'SOFT DRIED MANGO',
     shortDescription:
-      'Golden ripe mango slices with a naturally chewy texture and signature Mekong Delta aroma.',
+      'NATURED BY THE RICH SILT OF THE MEKONG DELTA — High international recognition with low added sugar, rich tropical aroma and natural chewiness.',
     fullDescription:
-      'Le Trung Thien Original Soft-Dried Mango is crafted from tree-ripened mangoes harvested at peak Brix sweetness in Dong Thap and Tien Giang. Our closed-loop low-temperature cold-drying technology preserves natural golden color and supple texture with zero synthetic dyes.',
+      'Our All-Time Best Seller: Globally loved snack appealing across all generations. High international recognition with low added sugar, rich tropical aroma and natural chewiness.',
     highlights: [
-      'Thick, pleasantly chewy slices that never feel sticky',
-      'Preserves authentic tropical aroma and balanced sweet-tart flavor',
-      'No artificial preservatives, no synthetic coloring',
-      'Ideal for specialty gifting, healthy snacking, and supermarket retail',
+      'Top 3 global best-seller leading export volume out of Vietnam',
+      'Low-sugar recipe crafted for chewy texture and optimal shelf stability',
+      'Trusted across EU, USA, Israel, South Korea, Thailand, and the Philippines',
+      'Retail OEM/ODM bags and 20 kg bulk wholesale cartons available',
     ],
     packagingSpecs:
-      'Kraft/foil zip pouch 100g, 250g, 500g · Bulk carton 5kg / 10kg (vacuum-sealed for OEM)',
+      'Retail packaging: Zipper bags, kraft paper bags (OEM/ODM) · Bulk packing: Carton 20 kg (2.5 kg × 8 PE bags; 5 kg × 4 PE bags)',
     storageInfo:
-      'Store in a cool, dry place away from direct sunlight. Best enjoyed chilled after opening. Shelf life: 9 months.',
+      '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
   },
   'prod-xoai-muoi-ot': {
     name: 'Chili Salt Soft-Dried Mango',
@@ -213,34 +240,38 @@ const PRODUCT_EN_OVERRIDES: Record<string, ProductEnglishOverride> = {
       'Keep sealed at room temperature or refrigerate. Shelf life: 9 months.',
   },
   'prod-thom-say-deo': {
-    name: 'Soft-Dried Pineapple Rings',
+    name: 'SOFT DRIED PINEAPPLE LESS SUGAR',
     shortDescription:
-      'Bright golden pineapple rings with juicy chewiness and refreshing sweet-tart tropical balance.',
+      'The intense soul of the pineapple — processed using advanced low-temperature heat pump drying technology to retain natural aroma and vibrant flavor.',
     fullDescription:
-      'Selected from Queen and MD2 pineapple farms in the Mekong Delta, each ring is carefully cored, precision-sliced, and slow-dried at low temperature for 18 hours to stay tender and fiber-soft.',
+      'Soft Dried Pineapple Less Sugar offers a delicately lighter sweetness that preserves the fruit’s natural flavor. This best-selling dried tropical pineapple maintains its vibrant color, tender texture, and balanced taste - capturing the pure essence of premium soft dried honey pineapple.',
     highlights: [
-      'Uniform round rings great for snacking or fruit-tea infusion',
-      'Gentle tropical fragrance and crisp sweet-tart harmony',
-      'Naturally rich in vitamin C and bromelain',
+      'Delicately lighter sweetness preserving natural honey pineapple flavor',
+      'Advanced low-temperature heat pump drying technology',
+      'Retail OEM/ODM bags and 20 kg bulk wholesale cartons available',
+      'Certified BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA',
     ],
-    packagingSpecs: 'Zip pouch 200g, 500g · 5kg carton for F&B and tea chains',
+    packagingSpecs:
+      'Retail packaging: Zipper bags, kraft paper bags (OEM/ODM) · Bulk packing: Carton 20 kg (2.5 kg × 8 PE bags; 5 kg × 4 PE bags)',
     storageInfo:
-      'Store in a cool, dry place out of direct sunlight. Shelf life: 9 months.',
+      '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
   },
   'prod-chanh-day': {
-    name: 'Natural Soft-Dried Passion Fruit',
+    name: 'SOFT DRIED PASSION FRUIT (SLICES)',
     shortDescription:
-      'Bold Central Highlands passion fruit aroma with bright tangy-sweet flavor and tender chew.',
+      'The timeless signature that started our tropical journey — Central Highlands passion fruit crafted with low-temperature drying technology.',
     fullDescription:
-      'Crafted from purple passion fruit grown in Lam Dong and Gia Lai highlands, this SKU preserves intense passion fruit fragrance alongside delicately softened peel for an unforgettable tangy-sweet finish.',
+      'Soft Dried Passion Fruit is one of our very first products and remains our ultimate signature product, deeply loved by both domestic and international markets. Featuring an optimal tender, chewy texture and a naturally gentle flavor, this innovative snack is highly favored by those seeking a unique, premium tropical dried fruit experience.',
     highlights: [
-      'Unmistakable highland passion fruit aroma upon opening',
-      'Refreshing tangy-sweet balance that cleanses the palate',
-      'Zero synthetic flavorings',
+      'Sourced directly from the Central Highlands of Vietnam',
+      'Tender, chewy texture via advanced low-temperature drying technology',
+      'Retail OEM/ODM bags and 20 kg bulk wholesale cartons available',
+      'Certified BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA 4 pillars',
     ],
-    packagingSpecs: 'Box / Zip pouch 200g, 500g · 5kg wholesale carton',
+    packagingSpecs:
+      'Retail packaging: Zipper bags, kraft paper bags (OEM/ODM) · Bulk packing: Carton 20 kg (2.5 kg × 8 PE bags; 5 kg × 4 PE bags)',
     storageInfo:
-      'Store in a cool, dry area below 30°C. Shelf life: 8 months.',
+      '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
   },
   'prod-vo-buoi': {
     name: 'Essential-Oil Soft-Dried Pomelo Peel',
@@ -271,6 +302,40 @@ const PRODUCT_EN_OVERRIDES: Record<string, ProductEnglishOverride> = {
     storageInfo:
       'Store in a cool dry place or refrigerate. Shelf life: 8 months.',
   },
+  'prod-oi-say-deo': {
+    name: 'SOFT DRIED PINK GUAVA',
+    shortDescription:
+      'Vibrant Pink Guava: The Ultimate Vitamin C Superfruit — subtle tartness with a signature sweet aftertaste and natural pink flesh.',
+    fullDescription:
+      'Boasts a Vitamin C content that tops the charts (far exceeding oranges and lemons), featuring a subtle tartness followed by a characteristic sweet aftertaste once concentrated through drying.',
+    highlights: [
+      'Top-tier Vitamin C content: Far surpassing oranges and lemons',
+      'Distinctive flavor profile: Subtle tartness with signature sweet aftertaste',
+      'Natural appealing pink flesh that stimulates the appetite',
+      'Exciting market novelty in EU and US markets with OEM/bulk packaging',
+    ],
+    packagingSpecs:
+      'Retail packaging: Zipper bags, kraft paper bags (OEM/ODM) · Bulk packing: Carton 20 kg (2.5 kg × 8 PE bags; 5 kg × 4 PE bags)',
+    storageInfo:
+      '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
+  },
+  'prod-cam-say-deo': {
+    name: 'SOFT DRIED ORANGE SLICES',
+    shortDescription:
+      'More than Fruit — An Intensified Orange Experience crafted from imported fresh Navel oranges with 100% edible peel and vibrant natural color.',
+    fullDescription:
+      'Manufactured from imported fresh Navel oranges in Vietnam, gently dehydrated to lock in intense citrus flavors, essential nutrients, and a tender peel completely free of bitterness—ideal for snacking, chocolate dipping, gourmet pastry decoration, or mixology.',
+    highlights: [
+      'Premium Navel Source: Manufactured from imported fresh Navel oranges',
+      'Subconscious Visual Appeal: Naturally vibrant color that instantly attracts buyers',
+      '100% Edible with Peel: Optimally cured to eliminate bitterness across pulp and peel',
+      'Ideal for chocolate dipping, gourmet pastry decoration, or artisanal mixology',
+    ],
+    packagingSpecs:
+      'Retail packaging: Zipper bags, kraft paper bags (OEM/ODM) · Bulk packing: Carton 20 kg (2.5 kg × 8 PE bags; 5 kg × 4 PE bags)',
+    storageInfo:
+      '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
+  },
   'prod-mix-nhiet-doi': {
     name: 'Tropical Soft-Dried Fruit Medley',
     shortDescription:
@@ -288,17 +353,123 @@ const PRODUCT_EN_OVERRIDES: Record<string, ProductEnglishOverride> = {
 };
 
 export function getLocalizedProduct(product: Product, lang: Language): Product {
-  if (lang === 'vi') return product;
+  const customAssets =
+    product.id === 'prod-xoai-nguyen-ban'
+      ? {
+          imageUrl: SOFT_DRIED_MANGO_GALLERY[0],
+          galleryImages: SOFT_DRIED_MANGO_GALLERY,
+          origin: lang === 'en' ? 'Vietnam' : 'Việt Nam',
+        }
+      : product.id === 'prod-thom-say-deo'
+        ? {
+            imageUrl: SOFT_DRIED_PINEAPPLE_GALLERY[0],
+            galleryImages: SOFT_DRIED_PINEAPPLE_GALLERY,
+            origin: lang === 'en' ? 'Vietnam' : 'Việt Nam',
+          }
+        : product.id === 'prod-chanh-day'
+          ? {
+              imageUrl: SOFT_DRIED_PASSION_GALLERY[0],
+              galleryImages: SOFT_DRIED_PASSION_GALLERY,
+              origin: lang === 'en' ? 'Vietnam' : 'Việt Nam',
+            }
+          : product.id === 'prod-oi-say-deo'
+            ? {
+                imageUrl: SOFT_DRIED_PINK_GUAVA_IMAGE,
+                galleryImages: [SOFT_DRIED_PINK_GUAVA_IMAGE],
+                origin: lang === 'en' ? 'Vietnam' : 'Việt Nam',
+              }
+            : product.id === 'prod-cam-say-deo'
+              ? {
+                  imageUrl: SOFT_DRIED_ORANGE_IMAGE,
+                  galleryImages: [SOFT_DRIED_ORANGE_IMAGE],
+                  origin:
+                    lang === 'en'
+                      ? 'Fresh oranges imported from Australia, made in Vietnam'
+                      : 'Cam tươi nhập khẩu từ Úc, sản xuất tại Việt Nam',
+                }
+              : {};
+
+  if (lang === 'vi') {
+    if (product.id === 'prod-xoai-nguyen-ban') {
+      return {
+        ...product,
+        name: 'Xoài sấy dẻo',
+        shortDescription:
+          'Bồi đắp bởi phù sa trù phú Đồng bằng Sông Cửu Long — ít đường, hương thơm nhiệt đới đậm đà và độ dẻo mềm tự nhiên.',
+        packagingSpecs:
+          'Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (8 túi PE × 2,5 kg; 4 túi PE × 5 kg)',
+        storageInfo:
+          '18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp.',
+        ...customAssets,
+      };
+    }
+    if (product.id === 'prod-thom-say-deo') {
+      return {
+        ...product,
+        name: 'Thơm sấy dẻo ít đường',
+        shortDescription:
+          'Linh hồn đậm đà của trái thơm — sấy bơm nhiệt nhiệt độ thấp giữ trọn hương thơm nồng nàn, màu sắc rực rỡ và độ ngọt thanh ít đường.',
+        packagingSpecs:
+          'Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (8 túi PE × 2,5 kg; 4 túi PE × 5 kg)',
+        storageInfo:
+          '18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.',
+        ...customAssets,
+      };
+    }
+    if (product.id === 'prod-chanh-day') {
+      return {
+        ...product,
+        name: 'Chanh dây sấy dẻo (dạng lát)',
+        shortDescription:
+          'Dấu ấn vượt thời gian khởi đầu hành trình trái cây nhiệt đới — chanh dây Tây Nguyên sấy nhiệt độ thấp giữ trọn vị tự nhiên và độ dẻo mềm.',
+        packagingSpecs:
+          'Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (8 túi PE × 2,5 kg; 4 túi PE × 5 kg)',
+        storageInfo:
+          '18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.',
+        ...customAssets,
+      };
+    }
+    if (product.id === 'prod-oi-say-deo') {
+      return {
+        ...product,
+        name: 'Ổi hồng sấy dẻo',
+        shortDescription:
+          'Siêu trái cây giàu Vitamin C vượt trội, vị chua thanh dịu nhẹ quyện hậu ngọt đặc trưng cùng sắc hồng tự nhiên bắt mắt.',
+        packagingSpecs:
+          'Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (8 túi PE × 2,5 kg; 4 túi PE × 5 kg)',
+        storageInfo:
+          '18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.',
+        ...customAssets,
+      };
+    }
+    if (product.id === 'prod-cam-say-deo') {
+      return {
+        ...product,
+        name: 'Cam sấy dẻo (dạng lát)',
+        shortDescription:
+          'Hơn cả trái cây — trải nghiệm cam Navel nhập khẩu cô đặc dưỡng chất, ăn trọn cả vỏ không đắng cùng sắc cam rực rỡ tự nhiên.',
+        packagingSpecs:
+          'Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (8 túi PE × 2,5 kg; 4 túi PE × 5 kg)',
+        storageInfo:
+          '18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.',
+        ...customAssets,
+      };
+    }
+    return product;
+  }
+
   const override = PRODUCT_EN_OVERRIDES[product.id];
   if (!override) {
     return {
       ...product,
+      ...customAssets,
       priceUnit: translatePriceUnit(product.priceUnit, 'en'),
     };
   }
   return {
     ...product,
     ...override,
+    ...customAssets,
     priceUnit: translatePriceUnit(product.priceUnit, 'en'),
   };
 }

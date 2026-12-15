@@ -66,6 +66,17 @@ export function Footer({company, onNavigate}: FooterProps) {
               <li>
                 <button
                   type="button"
+                  onClick={() => onNavigate('rd')}
+                  className="hover:text-white transition-colors cursor-pointer"
+                >
+                  {lang === 'en'
+                    ? 'Research & Development (R&D)'
+                    : 'Nghiên cứu & Phát triển (R&D)'}
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
                   onClick={() => onNavigate('products')}
                   className="hover:text-white transition-colors cursor-pointer"
                 >

@@ -1,4 +1,5 @@
 import {ArrowLeft, Check, Package} from 'lucide-react';
+import {useEffect, useState} from 'react';
 import {
   getLocalizedProduct,
   translateCategory,
@@ -15,6 +16,1448 @@ interface ProductDetailPageProps {
   onSelectProduct: (product: Product) => void;
 }
 
+const MANGO_GALLERY_META = [
+  {
+    src: '/src/assets/images/mango_bowl_clean_1797300634770.jpg',
+    enAlt: 'Soft-dried mango slices served in a wooden bowl',
+    viAlt: 'Xoài sấy dẻo trưng bày trong tô gỗ',
+  },
+  {
+    src: '/src/assets/images/mango_slices_clean_1797300633774.jpg',
+    enAlt: 'Golden low-sugar soft-dried mango slices',
+    viAlt: 'Các lát xoài sấy dẻo vàng tự nhiên',
+  },
+  {
+    src: '/src/assets/images/mango_factory_clean_1797300634399.jpg',
+    enAlt: 'Quality sorting of soft-dried mango slices on stainless steel table',
+    viAlt: 'Nhân viên kiểm tra và phân loại xoài sấy dẻo tại xưởng',
+  },
+  {
+    src: '/src/assets/images/mango_orchard_clean_1797300633638.jpg',
+    enAlt: 'Fresh mango orchard in the Mekong Delta raw material area',
+    viAlt: 'Vườn xoài vùng nguyên liệu Đồng bằng Sông Cửu Long',
+  },
+  {
+    src: '/src/assets/images/mango_bulk_pack_clean_1797300636887.jpg',
+    enAlt: 'Soft-dried mango cuts in bulk vacuum pack',
+    viAlt: 'Xoài sấy dẻo đóng gói hút chân không quy cách sỉ',
+  },
+];
+
+const PINEAPPLE_GALLERY_META = [
+  {
+    src: '/src/assets/images/pineapple_bowl_clean_1797301186691.jpg',
+    enAlt: 'Soft-dried less sugar pineapple rings in a wooden bowl',
+    viAlt: 'Thơm sấy dẻo ít đường trưng bày trong tô gỗ',
+  },
+  {
+    src: '/src/assets/images/pineapple_rings_clean_1797301185204.jpg',
+    enAlt: 'Golden soft-dried honey pineapple rings',
+    viAlt: 'Khoanh thơm sấy dẻo vàng tự nhiên',
+  },
+  {
+    src: '/src/assets/images/pineapple_bulk_clean_1797301186863.jpg',
+    enAlt: 'Bulk soft-dried pineapple slices during processing',
+    viAlt: 'Thơm sấy dẻo số lượng lớn trên bàn chế biến',
+  },
+  {
+    src: '/assets/aistudio/image_820519a1.png',
+    enAlt: 'Fresh pineapples received in sorted crates at the processing plant',
+    viAlt: 'Nguyên liệu thơm tươi tập kết tại khu tiếp nhận nhà máy',
+  },
+];
+
+const PASSION_GALLERY_META = [
+  {
+    src: '/src/assets/images/passion_fruit_bowl_clean_1797301847274.jpg',
+    enAlt: 'Soft-dried passion fruit slices served in a wooden bowl',
+    viAlt: 'Chanh dây sấy dẻo trưng bày trong tô gỗ',
+  },
+  {
+    src: '/src/assets/images/passion_fruit_red_clean_1797301848368.jpg',
+    enAlt: 'Ruby-amber soft-dried passion fruit slices with natural seeds',
+    viAlt: 'Lát chanh dây sấy dẻo sắc hổ phách đỏ tự nhiên',
+  },
+  {
+    src: '/src/assets/images/passion_fruit_yellow_clean_1797301854620.jpg',
+    enAlt: 'Golden-yellow soft-dried passion fruit slices with crisp seeds',
+    viAlt: 'Lát chanh dây sấy dẻo vàng óng cùng hạt tự nhiên',
+  },
+];
+
+function SoftDriedMangoFullContent({lang}: {lang: 'en' | 'vi'}) {
+  if (lang === 'vi') {
+    return (
+      <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+        <section className="space-y-4">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            2. Thông tin cần biết về XOÀI SẤY DẺO ÍT ĐƯỜNG
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Xoài sấy dẻo là một trong 3 sản phẩm bán chạy nhất toàn cầu của chúng tôi và dẫn đầu sản lượng xuất khẩu từ Việt Nam. Được sản xuất theo công thức ít đường kiểm soát chặt chẽ nhằm hoàn thiện kết cấu dẻo mềm và nâng cao độ ổn định khi bảo quản, món ăn vặt đích thực này mang lại hương vị được ưa chuộng rộng rãi. Sản phẩm đã khẳng định thành công tại các thị trường khắt khe trên thế giới với dấu ấn xuất khẩu mạnh mẽ sang EU, Mỹ, Israel, Hàn Quốc, Thái Lan và Philippines.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chúng tôi cung cấp bán sỉ số lượng lớn và giải pháp gia công OEM nhãn hàng riêng linh hoạt theo nhu cầu doanh nghiệp của bạn. Chúng tôi cũng cung cấp túi xoài sấy dẻo đóng gói sẵn cho bán lẻ dưới thương hiệu Nonglamfood dành cho các đối tác phân phối.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Xoài sấy dẻo ít đường cao cấp có thể cắt theo kích thước phù hợp, lý tưởng làm topping cao cấp cho kem, bánh ngọt và bánh quy, hoặc làm nguyên liệu giàu dinh dưỡng phối trộn vào ngũ cốc ăn sáng và sữa chua.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Bên cạnh đó, xoài sấy dẻo nhiệt đới còn là nguyên liệu tuyệt vời cho chế biến thực phẩm tiếp theo — phù hợp để phủ sô-cô-la, matcha hoặc khoai môn (ube), làm nhân praline đậm vị hay chế biến thanh trái cây tự nhiên.
+          </p>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            3. Quy cách đóng gói
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chúng tôi cung cấp giải pháp đóng gói linh hoạt, phù hợp với từng thị trường và mô hình phân phối:
+          </p>
+          <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói bán lẻ:</strong> Túi zipper, túi giấy kraft, v.v., tùy chỉnh theo thương hiệu riêng của bạn (hỗ trợ OEM/ODM).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói hàng xá (Bulk):</strong> Thùng carton 20 kg (8 túi PE &times; 2,5 kg; 4 túi PE &times; 5 kg).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">MOQ linh hoạt:</strong> Tùy theo từng thị trường xuất khẩu.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Hỗ trợ:</strong> Thiết kế bao bì, in ấn và nhãn phụ đa ngôn ngữ (EN/FR/JP/KR/AR/ES...).
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            4. Chứng nhận
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA 4 pillars.
+          </p>
+        </section>
+
+        <section className="space-y-4">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            5. Thông tin vận chuyển
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Hỗ trợ vận chuyển toàn cầu.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên. Nonglamfood với khát vọng phụng sự, nghiên cứu và ứng dụng tiến bộ khoa học công nghệ nhằm lưu giữ hương vị tự nhiên nhất của trái cây trong quá trình chế biến, góp phần nâng cao giá trị nông sản Việt Nam và thúc đẩy nền nông nghiệp bền vững trên quê hương.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            <strong className="text-[#1A261B]">Liên hệ:</strong> Để nhận báo giá, yêu cầu mẫu thử hoặc hợp tác OEM/nhãn hàng riêng.
+          </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
+            {MANGO_GALLERY_META.slice(1).map((img) => (
+              <figure
+                key={img.src}
+                className="rounded-xl overflow-hidden border border-[#E5E8E0] bg-[#F7F8F4]"
+              >
+                <div className="aspect-[4/3]">
+                  <img
+                    src={img.src}
+                    alt={img.viAlt}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              </figure>
+            ))}
+          </div>
+        </section>
+
+        <section className="space-y-5">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            5. Lợi ích của xoài, thành phần chính của xoài sấy dẻo
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Xoài không chỉ là loại trái cây nhiệt đới được yêu thích mà còn là trái vàng của thiên nhiên, tràn đầy vị ngọt tự nhiên và sức sống. Giàu vitamin, khoáng chất và chất chống oxy hóa, xoài nuôi dưỡng cơ thể đồng thời đánh thức vị giác. Đặc biệt khi thưởng thức nguyên vị không thêm nhiều đường, xoài giữ trọn hương thơm thuần khiết và giá trị lành mạnh.
+          </p>
+          <div className="space-y-5 pl-0 sm:pl-6">
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Cải thiện sức khỏe tiêu hóa và đường ruột
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Xoài là nguồn cung cấp dồi dào cả chất xơ hòa tan và không hòa tan, đóng vai trò bổ trợ trong việc duy trì hệ tiêu hóa khỏe mạnh. Chất xơ hòa tan hỗ trợ hấp thu dưỡng chất và cân bằng cholesterol, trong khi chất xơ không hòa tan giúp thúc đẩy nhu động ruột và ngăn ngừa táo bón, đồng thời nuôi dưỡng hệ vi sinh đường ruột cân bằng.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ kiểm soát cân nặng lành mạnh
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Hàm lượng chất xơ tự nhiên trong xoài giúp điều hòa cảm giác thèm ăn và kéo dài cảm giác no, phù hợp cho chế độ ăn cân bằng. Nhờ tiêu hóa chậm hơn carbohydrate tinh chế, xoài cung cấp năng lượng ổn định và giảm mệt mỏi sau bữa ăn.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Tăng cường sức sống cho làn da và mái tóc
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Xoài giàu vitamin A, C và E — những chất chống oxy hóa thiết yếu cho quá trình phục hồi da và tổng hợp collagen, giúp bảo vệ da trước stress oxy hóa hằng ngày và hỗ trợ mái tóc chắc khỏe, bóng mượt.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ giảm mức cholesterol
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Chất xơ hòa tan trong xoài góp phần giảm cholesterol toàn phần và LDL (“cholesterol xấu”) thông qua cơ chế liên kết và đào thải khỏi cơ thể, hỗ trợ chuyển hóa lipid và sức khỏe tim mạch.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Điều hòa huyết áp
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Xoài giàu kali tự nhiên — khoáng chất thiết yếu giúp cân bằng lượng natri và duy trì huyết áp ổn định, hỗ trợ chức năng tim mạch tối ưu và giảm nguy cơ tăng huyết áp.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          2. Good to know about LOW SUGAR SOFT DRIED MANGO
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Our soft dried mango is one of our top 3 global best-sellers and leads our export volume out of Vietnam. Manufactured with a carefully controlled, low-sugar recipe to perfect its chewy texture and enhance shelf-stability, this authentic snack delivers a universally loved flavor profile. It is a proven success in highly demanding markets worldwide, with a strong export footprint spanning the EU, USA, Israel, South Korea, Thailand, and the Philippines.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          We provide bulk wholesale and custom private label OEM solutions tailored to your business needs. We also offer retail-ready bags of premium dried mango under our Nonglamfood brand for distribution partners.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Our premium low-sugar dried mango can be cut into suitable sizes, making it ideal as premium toppings for ice cream, pastries, and biscuits, or as nutrient-rich ingredients blended into breakfast cereals and yogurt.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Furthermore, our tropical dried mango serves as an excellent ingredient for further food processing. It is perfect for coating or enrobing with chocolate, matcha, or ube, utilizing as a flavorful praline filling, or crafting into all-natural fruit bars.
+        </p>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          3. Packaging
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          We provide flexible packaging solutions, suitable for each market and distribution model:
+        </p>
+        <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+          <li>
+            <strong className="text-[#1A261B]">Retail packaging:</strong> Zipper bags, kraft paper bags, etc., customized under your own brand (OEM/ODM available).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Bulk packing:</strong> Carton 20 kg (2.5 kg &times; 8 PE bags; 5 kg &times; 4 PE bags).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Flexible MOQ:</strong> According to each export market.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Support:</strong> Multilingual packaging, printing, and sub-label design (EN/FR/JP/KR/AR/ES...).
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          4. Certifications
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA 4 pillars.
+        </p>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          5. Shipping Information
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Worldwide shipping available.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Each product is a tribute to the Community and Nature. Nonglamfood with a passion for serving, researching and applying scientific and technological advances to preserve the most natural flavor of fruits in the processing process, contributing to raising the value of Vietnamese agricultural products and promoting sustainable agriculture in the homeland.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          <strong className="text-[#1A261B]">Contact us:</strong> For quotations, sample requests, or OEM/private label collaboration.
+        </p>
+        <p className="text-sm italic text-[#5E6E60] pt-1">
+          Please watch the video clip below to see how our soft dried mango is manufactured.
+        </p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          {MANGO_GALLERY_META.slice(1).map((img) => (
+            <figure
+              key={img.src}
+              className="rounded-xl overflow-hidden border border-[#E5E8E0] bg-[#F7F8F4]"
+            >
+              <div className="aspect-[4/3]">
+                <img
+                  src={img.src}
+                  alt={img.enAlt}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-5">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          5. Benefits of mango, main ingredient of soft dried mango
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Mango is more than just a tropical favorite, it&rsquo;s nature&rsquo;s golden fruit, bursting with natural sweetness and vitality. Packed with vitamins, minerals, and antioxidants, it nourishes the body while delighting the senses. Especially when enjoyed unsweetened, mango reveals its pure flavor and wholesome goodness, offering a perfect balance between indulgence and nourishment.
+        </p>
+
+        <div className="space-y-5 pl-0 sm:pl-6">
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Improve Digestive and Gut Health
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Mangoes are an excellent source of both soluble and insoluble fiber, which play complementary roles in maintaining a healthy digestive system. Soluble fiber supports nutrient absorption and balances cholesterol levels, while insoluble fiber adds bulk to stool and helps prevent constipation. These fibers also nourish beneficial gut bacteria, helping maintain a balanced and resilient microbiome.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Support Healthy Weight Management
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              The natural fiber content in mangoes helps regulate appetite and prolong satiety, making them a satisfying choice for those maintaining a balanced diet. Because mangoes digest more slowly than processed carbohydrates, they provide steady energy and reduce post-meal fatigue. Enjoyed in moderation, they can contribute to healthy weight management without compromising flavor or nutrition.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Enhance Skin and Hair Vitality
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Mangoes are abundant in vitamins A, C, and E which are powerful antioxidants essential for skin repair and collagen formation. These nutrients protect the skin from daily oxidative stress and environmental damage while supporting strong, shiny hair. Unlike supplements, consuming these vitamins naturally through mangoes ensures better absorption and safety, delivering a radiant and youthful glow from within.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Help Lower Cholesterol Levels
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              The soluble fiber in mangoes contributes to lowering total and LDL (&ldquo;bad&rdquo;) cholesterol by binding with cholesterol molecules and aiding their elimination from the body. Although the fiber content is moderate compared with whole grains, regular consumption still supports healthy lipid metabolism and cardiovascular health.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Regulate Blood Pressure
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Mangoes are naturally rich in potassium, an essential mineral that balances sodium levels and supports normal blood pressure. Including potassium-rich fruits like mangoes in your diet helps maintain optimal cardiovascular function and reduce the risk of hypertension. However, individuals with kidney conditions should moderate their intake according to medical advice.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function SoftDriedPineappleFullContent({lang}: {lang: 'en' | 'vi'}) {
+  if (lang === 'vi') {
+    return (
+      <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            2. Quy cách đóng gói
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chúng tôi cung cấp giải pháp đóng gói linh hoạt phù hợp với từng thị trường và mô hình phân phối:
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Đóng gói bán lẻ: Túi zipper, túi giấy kraft, v.v., tùy chỉnh theo thương hiệu riêng của bạn (hỗ trợ OEM/ODM).
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Đóng gói hàng xá (Bulk): Thùng carton 20 kg (8 túi PE &times; 2,5 kg; 4 túi PE &times; 5 kg).
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            MOQ linh hoạt: Tùy theo từng thị trường xuất khẩu.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Hỗ trợ: Thiết kế bao bì, in ấn và nhãn phụ đa ngôn ngữ (EN/FR/JP/KR/AR/ES...).
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            3. Chứng nhận
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+          </p>
+        </section>
+
+        <section className="space-y-4">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            4. Thông tin vận chuyển
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Hỗ trợ vận chuyển toàn cầu.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên. Nonglamfood với khát vọng phụng sự, nghiên cứu và ứng dụng tiến bộ khoa học công nghệ nhằm lưu giữ hương vị tự nhiên nhất của trái cây trong quá trình chế biến, góp phần nâng cao giá trị nông sản Việt Nam và thúc đẩy nền nông nghiệp bền vững trên quê hương.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Liên hệ: Để nhận báo giá, yêu cầu mẫu thử hoặc hợp tác OEM/nhãn hàng riêng.
+          </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3">
+            {PINEAPPLE_GALLERY_META.slice(1).map((img) => (
+              <figure
+                key={img.src}
+                className="rounded-xl overflow-hidden border border-[#E5E8E0] bg-[#F7F8F4]"
+              >
+                <div className="aspect-[4/3]">
+                  <img
+                    src={img.src}
+                    alt={img.viAlt}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              </figure>
+            ))}
+          </div>
+        </section>
+
+        <section className="space-y-5">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            5. Lợi ích của thơm (dứa), thành phần chính của thơm sấy dẻo ít đường
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Thơm (dứa) là một trong những loại trái cây nhiệt đới tiêu biểu được yêu thích nhờ hương vị rực rỡ và lợi ích sức khỏe vượt trội. Giàu vitamin C, mangan và bromelain tự nhiên — một loại enzyme đặc trưng chỉ có ở thơm — giúp hỗ trợ phục hồi mô, hỗ trợ tiêu hóa, giảm viêm và tăng cường sức sống toàn diện.
+          </p>
+          <div className="space-y-5 pl-0 sm:pl-6">
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Thúc đẩy phục hồi và tái tạo mô
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Thơm là loại trái cây duy nhất được biết đến chứa bromelain — enzyme hỗ trợ làm lành mô và tái tạo da. Bromelain giúp cơ thể giảm sưng và khó chịu sau chấn thương hoặc phẫu thuật nhờ thúc đẩy các hợp chất kháng viêm, đồng thời hỗ trợ phục hồi cơ bắp nhanh hơn sau tập luyện.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Giảm viêm tự nhiên
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Enzyme bromelain trong thơm mang đặc tính kháng viêm tự nhiên giúp bảo vệ cơ thể khỏi tình trạng viêm mạn tính — yếu tố liên quan đến viêm khớp và sức khỏe tim mạch, góp phần nâng cao thể trạng bền vững.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ tiêu hóa
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Sự kết hợp giữa chất xơ thực phẩm và bromelain trong thơm giúp thúc đẩy tiêu hóa khỏe mạnh. Chất xơ hỗ trợ nhu động ruột đều đặn, trong khi bromelain hỗ trợ phân giải protein giúp cơ thể hấp thu dưỡng chất tốt hơn.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Giảm cảm giác khó chịu ở khớp
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Nhờ tác dụng kháng viêm tự nhiên, bromelain có thể giúp giảm cứng và đau khớp liên quan đến thoái hóa khớp, hỗ trợ duy trì sự linh hoạt của khớp.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ kiểm soát cân nặng lành mạnh
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Ít calo và giàu chất xơ, thơm mang lại vị ngọt tự nhiên giúp thỏa mãn cơn thèm ngọt đồng thời hỗ trợ kiểm soát cảm giác thèm ăn trong chế độ ăn cân bằng.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Tăng cường phục hồi sau vận động
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Vận động cường độ cao có thể gây đau nhức cơ tạm thời. Bromelain và chất chống oxy hóa trong thơm giúp làm dịu cơ bắp, giảm viêm và rút ngắn thời gian phục hồi.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          2. Packaging
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          We provide flexible packaging solutions suitable for each market and distribution model:
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Retail packaging: Zipper bags, kraft paper bags, etc., customized under your own brand (OEM/ODM available).
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Bulk packing: Carton 20 kg (2.5 kg &times; 8 PE bags; 5 kg &times; 4 PE bags).
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Flexible MOQ: According to each export market.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Support: Multilingual packaging, printing, and sub-label design (EN/FR/JP/KR/AR/ES...).
+        </p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          3. Certifications
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+        </p>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          4. Shipping Information
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Worldwide shipping available.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Each product is a tribute to the Community and Nature. Nonglamfood with a passion for serving, researching, and applying scientific and technological advances to preserve the most natural flavor of fruits in the processing process, contributing to raising the value of Vietnamese agricultural products and promoting sustainable agriculture in the homeland.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Contact us: For quotations, sample requests, or OEM/private label collaboration.
+        </p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3">
+          {PINEAPPLE_GALLERY_META.slice(1).map((img) => (
+            <figure
+              key={img.src}
+              className="rounded-xl overflow-hidden border border-[#E5E8E0] bg-[#F7F8F4]"
+            >
+              <div className="aspect-[4/3]">
+                <img
+                  src={img.src}
+                  alt={img.enAlt}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-5">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          5. Benefits of pineapple, main ingredient of soft dried pineapple less sugar
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Pineapple is one of the most iconic tropical fruits cherished for its vibrant flavor and remarkable health benefits. Naturally rich in vitamin C, manganese, and bromelain &mdash; an enzyme unique to pineapple &mdash; it supports tissue repair, aids digestion, reduces inflammation, and promotes overall recovery and vitality.
+        </p>
+
+        <div className="space-y-5 pl-0 sm:pl-6">
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Promote Tissue Repair and Recovery
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Pineapple is the only fruit known to contain bromelain, an enzyme that supports tissue healing and skin regeneration. Bromelain helps the body reduce swelling and discomfort after injuries or surgery by promoting anti-inflammatory compounds. Regular consumption can also support faster muscle recovery after exercise.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Reduce Inflammation
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Bromelain in pineapple has natural anti-inflammatory properties that help protect the body from chronic inflammation, a factor linked to arthritis, cardiovascular disease, and certain cancers. Including pineapple in a fruit-rich diet contributes to long-term wellness.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Aid Digestion
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              The combination of dietary fiber and bromelain in pineapple helps promote healthy digestion. Fiber supports regular bowel movements, while bromelain assists in breaking down proteins for better nutrient absorption.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Relieve Joint Discomfort
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Due to its anti-inflammatory action, bromelain may help alleviate joint stiffness and pain associated with osteoarthritis. Adding pineapple to the diet provides a natural source of relief for maintaining joint flexibility.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Support Healthy Weight Management
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Low in calories and rich in fiber, pineapple offers natural sweetness that satisfies cravings while helping control appetite. Preliminary studies suggest bromelain may influence fat metabolism, making pineapple a refreshing choice for balanced diets.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Enhance Post-Workout Recovery
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Intense physical activity can cause temporary inflammation and soreness. The bromelain and antioxidants in pineapple help soothe muscles, reduce inflammation, and support quicker recovery, making it an excellent ingredient for smoothies or post-workout snacks.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function SoftDriedPassionFruitFullContent({lang}: {lang: 'en' | 'vi'}) {
+  if (lang === 'vi') {
+    return (
+      <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            2. Quy cách đóng gói
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chúng tôi cung cấp giải pháp đóng gói linh hoạt, phù hợp với từng thị trường và mô hình phân phối:
+          </p>
+          <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói bán lẻ:</strong> Túi zipper, túi giấy kraft, v.v., tùy chỉnh theo thương hiệu riêng của bạn (hỗ trợ OEM/ODM).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói hàng xá (Bulk):</strong> Thùng carton 20 kg (8 túi PE &times; 2,5 kg; 4 túi PE &times; 5 kg).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">MOQ:</strong> Linh hoạt tùy theo từng thị trường xuất khẩu.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Hỗ trợ:</strong> Thiết kế bao bì, in ấn và nhãn phụ đa ngôn ngữ (EN/FR/JP/KR/AR/ES&hellip;).
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            3. Chứng nhận
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA 4 pillars.
+          </p>
+        </section>
+
+        <section className="space-y-4">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            4. Thông tin vận chuyển
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Hỗ trợ vận chuyển toàn cầu.
+          </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+            {PASSION_GALLERY_META.slice(1).map((img) => (
+              <figure
+                key={img.src}
+                className="rounded-xl overflow-hidden border border-[#E5E8E0] bg-[#F7F8F4]"
+              >
+                <div className="aspect-[4/3]">
+                  <img
+                    src={img.src}
+                    alt={img.viAlt}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              </figure>
+            ))}
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            Thông điệp
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên. Nonglamfood với khát vọng phụng sự, nghiên cứu và ứng dụng tiến bộ khoa học công nghệ nhằm lưu giữ hương vị tự nhiên nhất của trái cây trong quá trình chế biến, góp phần nâng cao giá trị nông sản Việt Nam và thúc đẩy nền nông nghiệp bền vững trên quê hương.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            Liên hệ
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Liên hệ với chúng tôi để nhận báo giá, yêu cầu mẫu thử hoặc hợp tác OEM/nhãn hàng riêng.
+          </p>
+        </section>
+
+        <section className="space-y-5">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            Lợi ích của chanh dây
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chanh dây nổi tiếng với hàm lượng dưỡng chất phong phú. Theo nhiều nghiên cứu công bố trên thế giới, chanh dây giàu chất xơ, vitamin và chất chống oxy hóa tự nhiên, là một trong những loại trái cây nhiệt đới giàu dinh dưỡng nhất — hỗ trợ tiêu hóa, tăng cường đề kháng cũng như chăm sóc làn da, đôi mắt và xương khớp.
+          </p>
+          <div className="space-y-5 pl-0 sm:pl-6">
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ tiêu hóa và hệ miễn dịch
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Chất xơ thực phẩm trong chanh dây giúp hệ tiêu hóa hoạt động khỏe mạnh và ngăn ngừa táo bón nhờ điều hòa nhu động ruột. Hàm lượng vitamin C cao góp phần tăng cường hệ miễn dịch, giúp cơ thể phục hồi nhanh hơn khi cảm lạnh thông thường.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Bảo vệ thị lực, làn da và gan
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Giàu vitamin A, beta-carotene và flavonoid, chanh dây giúp duy trì thị lực tốt và bảo vệ tế bào mắt khỏi tổn thương oxy hóa. Các hợp chất này cùng chất chống oxy hóa còn hỗ trợ làn da khỏe đẹp và chức năng gan cân bằng.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ tạo máu và chắc khỏe xương
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Chanh dây cung cấp sắt cùng các khoáng chất thiết yếu như canxi và magie — những dưỡng chất quan trọng cho quá trình tạo máu và duy trì mật độ xương chắc khỏe.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Tác dụng kháng viêm và bảo vệ tim mạch
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Giàu polyphenol, anthocyanin và flavonoid, chanh dây thể hiện đặc tính kháng viêm tự nhiên, góp phần hỗ trợ giảm nhẹ triệu chứng hen suyễn, thoái hóa khớp, tăng huyết áp và bảo vệ sức khỏe tim mạch.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          2. Packaging
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          We provide flexible packaging solutions, suitable for each market and distribution model:
+        </p>
+        <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+          <li>
+            <strong className="text-[#1A261B]">Retail packaging:</strong> Zipper bags, kraft paper bags, etc., customized under your own brand (OEM/ODM available).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Bulk packing:</strong> Carton 20 kg (2.5 kg &times; 8 PE bags; 5 kg &times; 4 PE bags).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">MOQ:</strong> Flexible according to each export market.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Support:</strong> Multilingual packaging, printing, and sub-label design (EN/FR/JP/KR/AR/ES&hellip;).
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          3. Certifications
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA 4 pillars.
+        </p>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          4. Shipping Information
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Worldwide shipping available.
+        </p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          {PASSION_GALLERY_META.slice(1).map((img) => (
+            <figure
+              key={img.src}
+              className="rounded-xl overflow-hidden border border-[#E5E8E0] bg-[#F7F8F4]"
+            >
+              <div className="aspect-[4/3]">
+                <img
+                  src={img.src}
+                  alt={img.enAlt}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          Message
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Each product is a tribute to the Community and Nature. Nonglamfood with a passion to serve, researching and applying scientific and technological advances to preserve the most natural flavor of fruits in the processing process, contributing to raising the value of Vietnamese agricultural products and promoting sustainable agriculture in the homeland.
+        </p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          Contact
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Contact us for quotations, sample requests, or OEM/private label collaboration.
+        </p>
+      </section>
+
+      <section className="space-y-5">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          Benefits of Passion Fruit
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Passion fruit is very well known for its nutrients. According to many public studies worldwide, it is naturally rich in fiber, vitamins, and antioxidants, making it one of the most nutritious tropical fruits. It supports the body in many ways, from improving digestion to strengthening immunity and maintaining healthy skin, eyes, and bones.
+        </p>
+
+        <div className="space-y-5 pl-0 sm:pl-6">
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Supports Digestion and Immunity
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              The dietary fiber in passion fruit promotes a healthy digestive system and helps prevent constipation by regulating bowel movement. Its high vitamin C content enhances the immune system, helping the body recover faster from colds and minor illnesses.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Protects Eyes, Skin, and Liver Health
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Packed with vitamin A, beta-carotene, and flavonoids, passion fruit helps maintain good vision and protect eye cells from oxidative damage. These compounds, together with antioxidants, contribute to healthy skin and liver function, keeping the body youthful and balanced.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Supports Blood and Bone Strength
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Passion fruit provides iron and essential minerals such as calcium and magnesium, which are vital for blood formation and bone strength. This helps reduce the risk of anemia and maintains strong, resilient bones.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Anti-inflammatory and Heart-Protective Effects
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Rich in polyphenols, anthocyanins, and flavonoids, passion fruit exhibits natural anti-inflammatory properties. Studies have shown that these bioactive compounds may help relieve symptoms of asthma, osteoarthritis, and hypertension, while supporting cardiovascular health.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function SoftDriedPinkGuavaFullContent({lang}: {lang: 'en' | 'vi'}) {
+  if (lang === 'vi') {
+    return (
+      <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+        <section className="space-y-5">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            2. Lợi ích của ổi hồng, thành phần chính của ổi hồng sấy dẻo
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Ổi hồng là loại trái cây nhiệt đới giàu sức sống được yêu thích nhờ vị ngọt tự nhiên và giá trị dinh dưỡng vượt trội. Giàu vitamin C, chất xơ, kali cùng các chất chống oxy hóa mạnh mẽ như lycopene và beta-carotene, ổi hồng hỗ trợ sức khỏe tim mạch, tăng cường miễn dịch, chăm sóc làn da rạng rỡ và nâng cao thể trạng toàn diện.
+          </p>
+          <div className="space-y-5 pl-0 sm:pl-6">
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ sức khỏe tim mạch
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Ổi hồng là nguồn cung cấp tuyệt vời chất xơ thực phẩm, đặc biệt là chất xơ không hòa tan và pectin, giúp giảm tổng lượng cholesterol và cholesterol LDL (“cholesterol xấu”). Việc sử dụng thường xuyên giúp lưu thông máu khỏe mạnh và giảm nguy cơ bệnh tim mạch.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Tăng cường hệ miễn dịch
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Sở hữu một trong những nồng độ vitamin C tự nhiên cao nhất trong các loại trái cây nhiệt đới, ổi hồng giúp củng cố hàng rào miễn dịch của cơ thể và thúc đẩy quá trình phục hồi mô tổn thương, đồng thời hỗ trợ tổng hợp collagen cho làn da khỏe mạnh.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Bảo vệ làn da và làm chậm lão hóa
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Ổi hồng chứa hàm lượng đáng kể lycopene và beta-carotene — những chất chống oxy hóa mạnh mẽ giúp trung hòa gốc tự do, hạn chế tổn thương oxy hóa, giữ làn da tươi trẻ và hỗ trợ giảm thiểu các dấu hiệu lão hóa sớm.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ kiểm soát cân nặng
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Giàu chất xơ và nước tự nhiên, ổi hồng giúp tạo cảm giác no lâu và điều hòa cảm giác thèm ăn. Vị ngọt nhẹ cùng hương thơm thanh mát khiến ổi hồng sấy dẻo trở thành món ăn vặt lành mạnh cho chế độ ăn cân bằng.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Điều hòa huyết áp
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Lượng kali trong ổi hồng giúp cân bằng natri, hỗ trợ nhịp tim ổn định và chức năng cơ bình thường, góp phần duy trì huyết áp ổn định và sức khỏe tim mạch bền vững.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            3. Quy cách đóng gói
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chúng tôi cung cấp giải pháp đóng gói linh hoạt, phù hợp với từng thị trường và mô hình phân phối:
+          </p>
+          <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói bán lẻ:</strong> Túi zipper, túi giấy kraft, v.v., tùy chỉnh theo thương hiệu riêng của bạn (hỗ trợ OEM/ODM).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói hàng xá (Bulk):</strong> Thùng carton 20 kg (8 túi PE &times; 2,5 kg; 4 túi PE &times; 5 kg).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">MOQ:</strong> Linh hoạt tùy theo từng thị trường xuất khẩu.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Hỗ trợ:</strong> Thiết kế bao bì - in ấn - nhãn phụ đa ngôn ngữ (EN/FR/JP/KR/AR/ES...).
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            4. Chứng nhận
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            5. Thông tin vận chuyển
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Hỗ trợ vận chuyển toàn cầu.
+          </p>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            Thông điệp
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên. Nonglamfood với khát vọng phụng sự, nghiên cứu và ứng dụng tiến bộ khoa học công nghệ nhằm lưu giữ hương vị tự nhiên nhất của trái cây trong quá trình chế biến, góp phần nâng cao giá trị nông sản Việt Nam và thúc đẩy nền nông nghiệp bền vững trên quê hương.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            Liên hệ
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Liên hệ với chúng tôi để nhận báo giá, yêu cầu mẫu thử hoặc hợp tác OEM/nhãn hàng riêng.
+          </p>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+      <section className="space-y-5">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          2. Benefits of pink guava, main ingredient of soft dried pink guava
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Pink guava is a vibrant tropical fruit prized for its naturally sweet flavor and exceptional nutritional value. Rich in vitamin C, fiber, potassium, and powerful antioxidants such as lycopene and beta-carotene, it supports heart health, strengthens immunity, promotes glowing skin, and contributes to overall wellbeing.
+        </p>
+
+        <div className="space-y-5 pl-0 sm:pl-6">
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Support Heart Health
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Pink guava is an excellent source of dietary fiber, particularly insoluble fiber and pectin, which help reduce total cholesterol and LDL (&ldquo;bad&rdquo;) cholesterol levels. Regular consumption supports healthy circulation and may help lower the risk of cardiovascular disease.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Strengthen Immunity
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              With one of the highest natural concentrations of vitamin C among tropical fruits, pink guava helps boost the body&rsquo;s immune defenses and promotes faster wound healing. This antioxidant vitamin also supports collagen synthesis, contributing to healthy skin and tissue repair.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Protect Skin and Delay Aging
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Pink guava contains significant amounts of lycopene and beta-carotene, potent antioxidants that neutralize free radicals and help prevent oxidative damage. These compounds help maintain youthful skin, protect against UV-related damage, and reduce visible signs of aging.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Support Weight Management
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Naturally rich in fiber and water, pink guava provides lasting fullness and helps regulate appetite. Its light sweetness and refreshing flavor make it an ideal healthy snack option for those maintaining a balanced diet and managing body weight.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Regulate Blood Pressure
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              The potassium in pink guava helps balance sodium levels, support heart rhythm, and promote normal muscle function. Studies suggest that guava consumption may contribute to lower blood pressure and improved cardiovascular stability.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          3. Package
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          We provide flexible packaging solutions, suitable for each market and distribution model:
+        </p>
+        <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+          <li>
+            <strong className="text-[#1A261B]">Retail packaging:</strong> Zipper bags, kraft paper bags, etc., customized under your own brand (OEM/ODM available).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Bulk packing:</strong> Carton 20 kg (2.5 kg &times; 8 PE bags; 5 kg &times; 4 PE bags).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">MOQ:</strong> Flexible according to each export market.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Support:</strong> Multilingual packaging - printing - sub-label design (EN/FR/JP/KR/AR/ES...).
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          4. Certifications
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+        </p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          5. Shipping Information
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Worldwide shipping available.
+        </p>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          Message
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Each product is a tribute to the Community and Nature. Nonglamfood with a passion for serving, researching and applying scientific and technological advances to preserve the most natural flavor of fruits in the processing process, contributing to raising the value of Vietnamese agricultural products and promoting sustainable agriculture in the homeland.
+        </p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          Contact
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Contact us for quotations, sample requests, or OEM/private label collaboration.
+        </p>
+      </section>
+    </div>
+  );
+}
+
+function SoftDriedOrangeFullContent({lang}: {lang: 'en' | 'vi'}) {
+  if (lang === 'vi') {
+    return (
+      <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+        <section className="space-y-5">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            2. Lợi ích của cam Navel, thành phần chính của cam sấy dẻo
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Cam Navel được đánh giá cao nhờ hương vị tươi sáng và cân bằng dinh dưỡng vượt trội. Giàu vitamin C, chất xơ, folate, kali và flavonoid tự nhiên, cam Navel góp phần tăng cường hệ miễn dịch, bảo vệ tim mạch, hỗ trợ tiêu hóa và nâng cao sức sống toàn diện.
+          </p>
+          <div className="space-y-5 pl-0 sm:pl-6">
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Tăng cường hệ miễn dịch
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Cam Navel cung cấp gần 100% nhu cầu vitamin C hằng ngày — dưỡng chất thiết yếu hỗ trợ hệ miễn dịch và giúp cơ thể tổng hợp collagen. Vitamin C đồng thời hoạt động như chất chống oxy hóa mạnh mẽ, bảo vệ tế bào trước gốc tự do và tăng cường khả năng đề kháng tự nhiên của cơ thể.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ sức khỏe tim mạch
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Sự kết hợp giữa chất xơ hòa tan, kali và flavonoid mang lại lợi ích thiết thực cho hệ tim mạch. Chất xơ giúp giảm cholesterol LDL (“cholesterol xấu”), trong khi kali hỗ trợ duy trì huyết áp ổn định. Các hợp chất chống oxy hóa như hesperidin góp phần cải thiện chức năng mạch máu và tuần hoàn, bảo vệ tim mạch trước stress oxy hóa.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ tiêu hóa
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Mỗi trái cam cung cấp nguồn chất xơ thực phẩm dồi dào giúp điều hòa tiêu hóa và cân bằng đường ruột. Chất xơ thúc đẩy nhu động ruột trơn tru, hạn chế táo bón và đóng vai trò như prebiotic nuôi dưỡng lợi khuẩn đường ruột.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Nâng cao sức khỏe làn da
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Vitamin C đóng vai trò trung tâm trong quá trình tổng hợp collagen, duy trì độ đàn hồi và săn chắc của làn da. Đặc tính chống oxy hóa của vitamin C còn giúp bảo vệ da trước tác động tia UV và dấu hiệu lão hóa sớm, giữ làn da khỏe mạnh, rạng rỡ.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ phòng ngừa sỏi thận
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Acid citric và hợp chất citrate tự nhiên trong cam Navel giúp tăng nồng độ citrate trong nước tiểu, qua đó giảm nguy cơ hình thành sỏi canxi ở thận. Bổ sung cam đều đặn trong chế độ ăn góp phần duy trì sức khỏe thận và cân bằng nước cho cơ thể.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Giảm viêm và stress oxy hóa
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Cam Navel chứa hơn sáu mươi loại flavonoid, bao gồm hesperidin và naringenin, giúp trung hòa gốc tự do và giảm phản ứng viêm. Các chất chống oxy hóa này hỗ trợ sức khỏe lâu dài và góp phần giảm nguy cơ các bệnh lý mạn tính về tim mạch.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            3. Quy cách đóng gói
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chúng tôi cung cấp giải pháp đóng gói linh hoạt, phù hợp với từng thị trường và mô hình phân phối:
+          </p>
+          <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói bán lẻ:</strong> Túi zipper, túi giấy kraft, v.v., tùy chỉnh theo thương hiệu riêng của bạn (hỗ trợ OEM/ODM).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói hàng xá (Bulk):</strong> Thùng carton 20 kg (2,5 kg &times; 8 túi PE; 5 kg &times; 4 túi PE).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">MOQ linh hoạt:</strong> Tùy theo từng thị trường xuất khẩu.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Hỗ trợ:</strong> Thiết kế bao bì, in ấn và nhãn phụ đa ngôn ngữ (EN/FR/JP/KR/AR/ES...).
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            4. Chứng nhận
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+          </p>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            5. Thông tin vận chuyển
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Hỗ trợ vận chuyển toàn cầu.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên. Nonglamfood với khát vọng phụng sự, nghiên cứu và ứng dụng tiến bộ khoa học công nghệ nhằm lưu giữ hương vị tự nhiên nhất của trái cây trong quá trình chế biến, góp phần nâng cao giá trị nông sản Việt Nam và thúc đẩy nền nông nghiệp bền vững trên quê hương.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            <strong className="text-[#1A261B]">Liên hệ:</strong> Để nhận báo giá, yêu cầu mẫu thử hoặc hợp tác OEM/nhãn hàng riêng.
+          </p>
+        </section>
+
+        <section className="space-y-5">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            Thông tin nổi bật về sản phẩm
+          </h2>
+          <div className="space-y-5">
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Chế biến từ cam Navel tươi nhập khẩu
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Khác biệt với các dòng cam sấy thông thường, sản phẩm được chế biến chọn lọc từ nguồn cam Navel tươi nhập khẩu cao cấp. Sự tuyển chọn kỹ lưỡng này đảm bảo từng lát cam tròn đều đẹp mắt, vỏ thơm tinh dầu và đạt tiêu chuẩn khắt khe quốc tế.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Sắc cam rực rỡ &amp; sức hút thị giác tự nhiên
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Cam là loại quả quen thuộc được yêu thích trên toàn cầu. Sắc cam rực rỡ tự nhiên lưu giữ trọn vẹn sau quá trình sấy nhiệt độ thấp mang lại cảm nhận tức thì về sự tươi ngon, giàu vitamin C và chất lượng cao cấp trên kệ bán lẻ.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hương vị cô đặc &amp; dưỡng chất dồi dào trong từng lát cam
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Nhờ công nghệ sấy tiên tiến, lượng ẩm dư thừa được tách bỏ nhẹ nhàng trong khi hương vị chua ngọt hài hòa của trái cam chín cùng các hoạt chất sinh học thiết yếu được cô đặc trọn vẹn trong từng lát cắt.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Trải nghiệm nguyên lát với 100% vỏ ăn được
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Quy trình xử lý tinh tế giúp loại bỏ hoàn toàn vị đắng khó chịu ở phần vỏ cam mà vẫn giữ được độ dẻo mềm dễ chịu. Người dùng có thể thưởng thức trọn vẹn cả lát cam một cách an toàn, tối ưu cả hương vị lẫn chất xơ tự nhiên.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Ứng dụng ẩm thực đa dạng (bánh kẹo &amp; pha chế cao cấp)
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Những lát cam cắt khoanh tròn đẹp mắt rất được các nghệ nhân làm sô-cô-la và đầu bếp bánh ngọt săn đón. Kết cấu lát cam lý tưởng để nhúng phủ sô-cô-la đen đậm vị, trang trí bánh cao cấp hoặc kết hợp cùng trà và cocktail thủ công.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+      <section className="space-y-5">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          2. Benefits of Navel orange, main ingredient of soft dried orange
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Navel oranges are highly valued for their bright flavor and exceptional nutritional balance. They are naturally rich in vitamin C, fiber, folate, potassium, and flavonoids, which together promote immune health, heart function, digestion, and overall vitality.
+        </p>
+
+        <div className="space-y-5 pl-0 sm:pl-6">
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Strengthen the Immune System
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Navel oranges provide nearly 100% of the daily requirement for vitamin C, a vital nutrient that supports the immune system and helps the body produce collagen. Vitamin C also acts as a potent antioxidant, protecting cells from free radical damage and enhancing the body&rsquo;s natural defense against infections.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Support Heart Health
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              The combination of soluble fiber, potassium, and flavonoids contributes to a healthy cardiovascular system. Fiber helps lower LDL (&ldquo;bad&rdquo;) cholesterol, while potassium assists in maintaining normal blood pressure. Antioxidant compounds such as hesperidin improve blood vessel function and circulation, helping protect the heart from oxidative stress.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Aid Digestion
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Each orange provides a good source of dietary fiber that supports digestive regularity and gut balance. Fiber promotes smooth bowel movements, prevents constipation, and acts as a prebiotic that nourishes beneficial bacteria in the intestines.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Enhance Skin Health
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Vitamin C plays a central role in collagen synthesis, maintaining the skin&rsquo;s elasticity and firmness. Its antioxidant properties help protect the skin from UV exposure and premature aging, promoting a healthy, radiant appearance.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Help Prevent Kidney Stones
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              The citric acid and natural citrate compounds in navel oranges increase urinary citrate levels, reducing the likelihood of calcium-based kidney stone formation. Including oranges regularly in the diet can help maintain kidney health and hydration.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Reduce Inflammation and Oxidative Stress
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Navel oranges contain over sixty types of flavonoids, including hesperidin and naringenin, which help neutralize free radicals and reduce inflammation. These antioxidants support long-term wellness and help lower the risk of chronic diseases such as cardiovascular disorders and certain cancers.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          3. Package
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          We provide flexible packaging solutions, suitable for each market and distribution model:
+        </p>
+        <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+          <li>
+            <strong className="text-[#1A261B]">Retail packaging:</strong> Zipper bags, kraft paper bags, etc., customized under your own brand (OEM/ODM available).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Bulk packing:</strong> Carton 20 kg (2.5 kg &times; 8 PE bags; 5 kg &times; 4 PE bags).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Flexible MOQ:</strong> According to each export market.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Support:</strong> Multilingual packaging, printing, and sub-label design (EN/FR/JP/KR/AR/ES...).
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          4. Certifications
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+        </p>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          5. Shipping Information
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Worldwide shipping available.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Each product is a tribute to the Community and Nature. Nonglamfood with a passion for serving, researching and applying scientific and technological advances to preserve the most natural flavor of fruits in the processing process, contributing to raising the value of Vietnamese agricultural products and promoting sustainable agriculture in the homeland.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          <strong className="text-[#1A261B]">Contact us:</strong> For quotations, sample requests, or OEM/private label collaboration.
+        </p>
+      </section>
+
+      <section className="space-y-5">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          Good to know about this product
+        </h2>
+        <div className="space-y-5">
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Processed from Fresh Imported Navel Oranges:
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Unlike standard citrus snacks, our product is made exclusively from premium, imported fresh Navel oranges. This selective sourcing guarantees beautiful, symmetrical slices with a rich, aromatic rind that meets strict global standards.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Subconscious Consumer Attraction &amp; Vibrant Color:
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Oranges are a universally beloved and familiar fruit. The natural, radiant orange hue retained after our low-temperature drying process acts as a subconscious trigger, instantly signaling freshness, high vitamin C content, and appetizing premium quality on retail shelves.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Concentrated Flavor and Rich Nutrients in Every Slice:
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Through our advanced dehydration process, the excess moisture is removed while heavily concentrating the bold, tangy-sweet tropical citrus flavor and essential bioactive nutrients inside every single slice.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              A Whole-Slice Experience with 100% Edible Peel:
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              We have mastered the art of processing the fruit to completely eliminate any unpleasant bitterness from the rind while keeping it tender. Consumers can now enjoy the entire slice safely and delightfully, maximizing both flavor and dietary fiber.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Infinite Culinary Versatility (Gourmet &amp; Confectionery Art):
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              These stunning, cross-cut orange slices are highly sought after by chocolatiers and pastry chefs. They are perfectly structured for dipping in rich dark chocolate, decorating high-end cakes, or garnishing artisanal teas and cocktails.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
 export function ProductDetailPage({
   product,
   relatedProducts,
@@ -23,6 +1466,31 @@ export function ProductDetailPage({
 }: ProductDetailPageProps) {
   const {lang} = useLanguage();
   const displayProduct = getLocalizedProduct(product, lang);
+  const isSoftDriedMango = product.id === 'prod-xoai-nguyen-ban';
+  const isSoftDriedPineapple = product.id === 'prod-thom-say-deo';
+  const isSoftDriedPassion = product.id === 'prod-chanh-day';
+  const isSoftDriedPinkGuava = product.id === 'prod-oi-say-deo';
+  const isSoftDriedOrange = product.id === 'prod-cam-say-deo';
+
+  const galleryImages =
+    displayProduct.galleryImages && displayProduct.galleryImages.length > 0
+      ? displayProduct.galleryImages
+      : [displayProduct.imageUrl];
+
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+
+  useEffect(() => {
+    setActiveImageIndex(0);
+  }, [product.id]);
+
+  const activeImageUrl =
+    galleryImages[activeImageIndex] || displayProduct.imageUrl;
+
+  const allGalleryMeta = [
+    ...MANGO_GALLERY_META,
+    ...PINEAPPLE_GALLERY_META,
+    ...PASSION_GALLERY_META,
+  ];
 
   return (
     <div className="bg-white py-10 lg:py-14">
@@ -51,17 +1519,67 @@ export function ProductDetailPage({
 
         {/* Contiguous Product Detail Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          {/* Sticky Studio Visual */}
+          {/* Sticky Studio Visual + Interactive Gallery */}
           <div className="lg:col-span-6 lg:sticky lg:top-24">
             <div className="aspect-[4/3] rounded-2xl overflow-hidden border border-[#E5E8E0] bg-[#F7F8F4]">
               <ProductVisual
-                imageUrl={displayProduct.imageUrl}
+                key={activeImageUrl}
+                imageUrl={activeImageUrl}
                 alt={displayProduct.name}
               />
             </div>
+
+            {galleryImages.length > 1 && (
+              <div
+                className={`grid gap-2.5 mt-3 ${
+                  galleryImages.length === 2
+                    ? 'grid-cols-2 max-w-xs'
+                    : galleryImages.length === 3
+                      ? 'grid-cols-3'
+                      : galleryImages.length === 4
+                        ? 'grid-cols-4'
+                        : 'grid-cols-5'
+                }`}
+                role="group"
+                aria-label={
+                  lang === 'en' ? 'Product photo gallery' : 'Thư viện ảnh sản phẩm'
+                }
+              >
+                {galleryImages.map((imgUrl, idx) => {
+                  const isActive = idx === activeImageIndex;
+                  const meta = allGalleryMeta.find((m) => m.src === imgUrl);
+                  const thumbAlt = meta
+                    ? lang === 'en'
+                      ? meta.enAlt
+                      : meta.viAlt
+                    : `${displayProduct.name} ${idx + 1}`;
+                  return (
+                    <button
+                      key={imgUrl}
+                      type="button"
+                      onClick={() => setActiveImageIndex(idx)}
+                      aria-label={thumbAlt}
+                      aria-pressed={isActive}
+                      className={`aspect-[4/3] rounded-lg overflow-hidden border bg-[#F7F8F4] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#315C32] ${
+                        isActive
+                          ? 'border-[#315C32] ring-2 ring-[#8DBF45]/50'
+                          : 'border-[#E5E8E0] hover:border-[#8DBF45]'
+                      }`}
+                    >
+                      <img
+                        src={imgUrl}
+                        alt={thumbAlt}
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
-          {/* Right Contiguous Detail & Quote Module */}
+          {/* Right Contiguous Detail Column */}
           <div className="lg:col-span-6 space-y-6">
             <div>
               <div className="text-xs font-medium text-[#5E6E60] mb-2">
@@ -72,77 +1590,584 @@ export function ProductDetailPage({
               <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#1A261B] leading-tight">
                 {displayProduct.name}
               </h1>
-              <p className="mt-4 text-base text-[#465548] leading-relaxed">
-                {displayProduct.fullDescription}
-              </p>
+
+              {isSoftDriedMango ? (
+                <div className="mt-4 space-y-3 text-base text-[#465548] leading-relaxed">
+                  {lang === 'en' ? (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        NATURED BY THE RICH SILT OF THE MEKONG DELTA
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">
+                          Our All-Time Best Seller:
+                        </strong>{' '}
+                        Globally loved snack appealing across all generations.
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">Premium Grade:</strong>{' '}
+                        High international recognition with low added sugar, rich tropical aroma and natural chewiness.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        BỒI ĐẮP BỞI PHÙ SA TRÙ PHÚ ĐỒNG BẰNG SÔNG CỬU LONG
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">
+                          Sản phẩm bán chạy nhất mọi thời đại:
+                        </strong>{' '}
+                        Món ăn vặt được yêu thích trên toàn cầu qua nhiều thế hệ.
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">Chất lượng cao cấp:</strong>{' '}
+                        Được thị trường quốc tế công nhận với ít đường bổ sung, hương thơm nhiệt đới đậm đà và độ dẻo mềm tự nhiên.
+                      </p>
+                    </>
+                  )}
+                </div>
+              ) : isSoftDriedPineapple ? (
+                <div className="mt-4 space-y-3 text-base text-[#465548] leading-relaxed">
+                  {lang === 'en' ? (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        The intense soul of the pineapple.
+                      </p>
+                      <p>
+                        This trending tropical dried fruit is rapidly rising to become a top-selling bestseller in the global market. Its high consumer familiarity makes it an instantly approachable and universally loved choice. Processed using advanced low-temperature heat pump drying technology, every single slice perfectly retains the natural characteristics, rich aroma, and vibrant flavor of the fresh fruit.
+                      </p>
+                      <p>
+                        Soft Dried Pineapple Less Sugar offers a delicately lighter sweetness that preserves the fruit&rsquo;s natural flavor. This best-selling dried tropical pineapple maintains its vibrant color, tender texture, and balanced taste - capturing the pure essence of premium soft dried honey pineapple.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        Linh hồn đậm đà của trái thơm.
+                      </p>
+                      <p>
+                        Dòng trái cây sấy nhiệt đới đang vươn lên nhanh chóng trở thành sản phẩm bán chạy hàng đầu trên thị trường quốc tế. Được chế biến bằng công nghệ sấy bơm nhiệt nhiệt độ thấp tiên tiến, từng lát thơm lưu giữ trọn vẹn đặc tính tự nhiên, hương thơm nồng nàn và hương vị tươi ngon của trái chín.
+                      </p>
+                      <p>
+                        Thơm sấy dẻo ít đường mang lại vị ngọt thanh nhẹ tinh tế giúp bảo toàn hương vị tự nhiên của trái thơm mật cao cấp, giữ trọn sắc vàng rực rỡ và độ dẻo mềm hài hòa.
+                      </p>
+                    </>
+                  )}
+                </div>
+              ) : isSoftDriedPassion ? (
+                <div className="mt-4 space-y-3 text-base text-[#465548] leading-relaxed">
+                  {lang === 'en' ? (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        The timeless signature that started our tropical journey.
+                      </p>
+                      <p>
+                        Soft Dried Passion Fruit is one of our very first products and remains our ultimate signature product, deeply loved by both domestic and international markets. Featuring an optimal tender, chewy texture and a naturally gentle flavor, this innovative snack is highly favored by those seeking a unique, premium tropical dried fruit experience.
+                      </p>
+                      <p>
+                        Our passion fruit is sourced directly from the Central Highlands of Vietnam, where the climate and soil conditions are ideally suited for this tropical fruit. Vietnamese passion fruit is globally favored for its rich flavor and high nutrients. Through careful processing and advanced low-temperature drying technology, we generate a tender, chewy texture that preserves the fruit&apos;s natural characteristics to the highest degree.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        Dấu ấn vượt thời gian khởi đầu hành trình trái cây nhiệt đới.
+                      </p>
+                      <p>
+                        Chanh dây sấy dẻo là một trong những sản phẩm đầu tiên và vẫn là sản phẩm biểu tượng đặc trưng của chúng tôi, được yêu thích rộng rãi tại cả thị trường trong nước và quốc tế nhờ kết cấu dẻo mềm tối ưu cùng hương vị dịu nhẹ tự nhiên.
+                      </p>
+                      <p>
+                        Nguồn chanh dây được tuyển chọn trực tiếp từ vùng cao nguyên Tây Nguyên Việt Nam — nơi có khí hậu và thổ nhưỡng lý tưởng cho giống cây nhiệt đới này. Qua quy trình chế biến tỉ mỉ cùng công nghệ sấy nhiệt độ thấp tiên tiến, sản phẩm lưu giữ tối đa đặc tính tự nhiên của trái cây tươi.
+                      </p>
+                    </>
+                  )}
+                </div>
+              ) : isSoftDriedPinkGuava ? (
+                <div className="mt-4 space-y-3 text-base text-[#465548] leading-relaxed">
+                  {lang === 'en' ? (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        Vibrant Pink Guava: The Ultimate Vitamin C Superfruit
+                      </p>
+                      <ul className="space-y-2 list-disc pl-5">
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Top-tier Vitamin C content:
+                          </strong>{' '}
+                          Far surpassing oranges and lemons.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Distinctive flavor profile:
+                          </strong>{' '}
+                          A subtle tartness with a signature sweet aftertaste once dried and concentrated.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">Visual Appeal:</strong>{' '}
+                          The natural pink flesh adds a charming and appealing look that instantly stimulates the appetite.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">Market novelty:</strong>{' '}
+                          An exciting new flavor that sparks high curiosity in the EU and US markets.
+                        </li>
+                      </ul>
+                      <p>
+                        <strong className="text-[#315C32]">
+                          Premium Dried Pink Guava
+                        </strong>{' '}
+                        boasts a Vitamin C content that tops the charts (far exceeding oranges and lemons), this tropical dried guava features a unique flavor profile with a subtle tartness followed by a characteristic sweet aftertaste once concentrated through drying. The natural pink hue of the inner flesh is highly appealing and charming, effortlessly stimulating the appetite. This exotic fruit offers a refreshing novelty that is bound to spark curiosity in the EU and US markets.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        Ổi hồng rực rỡ: Siêu trái cây Vitamin C tối ưu
+                      </p>
+                      <ul className="space-y-2 list-disc pl-5">
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Hàm lượng Vitamin C hàng đầu:
+                          </strong>{' '}
+                          Vượt trội so với cam và chanh.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Hồ sơ hương vị đặc trưng:
+                          </strong>{' '}
+                          Vị chua thanh nhẹ cùng hậu ngọt đặc trưng sau khi sấy cô đặc.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">Sức hút thị giác:</strong>{' '}
+                          Phần ruột hồng tự nhiên mang lại diện mạo cuốn hút, kích thích vị giác ngay từ ánh nhìn đầu tiên.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">Sự mới mẻ trên thị trường:</strong>{' '}
+                          Hương vị mới lạ đầy hấp dẫn tại các thị trường EU và Mỹ.
+                        </li>
+                      </ul>
+                      <p>
+                        <strong className="text-[#315C32]">
+                          Ổi hồng sấy dẻo cao cấp
+                        </strong>{' '}
+                        sở hữu hàm lượng Vitamin C đứng đầu bảng, kết hợp vị chua dịu cùng hậu ngọt đặc trưng sau khi sấy cô đặc và sắc hồng tự nhiên bắt mắt, mang lại trải nghiệm trái cây nhiệt đới mới mẻ đầy thu hút.
+                      </p>
+                    </>
+                  )}
+                </div>
+              ) : isSoftDriedOrange ? (
+                <div className="mt-4 space-y-3 text-base text-[#465548] leading-relaxed">
+                  {lang === 'en' ? (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        More than Fruit &mdash; An Intensified Orange Experience
+                      </p>
+                      <ul className="space-y-2 list-disc pl-5">
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Premium Navel Source:
+                          </strong>{' '}
+                          Manufactured from imported fresh Navel oranges.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Subconscious Visual Appeal:
+                          </strong>{' '}
+                          A universally familiar fruit featuring a naturally vibrant color that instantly attracts buyers.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Concentrated Nutrients:
+                          </strong>{' '}
+                          Gently dehydrated to lock in intense citrus flavors and essential nutrients per slice.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            100% Edible with Peel:
+                          </strong>{' '}
+                          Optimally cured to eliminate bitterness, making the entire slice&mdash;pulp and peel&mdash;fully edible.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Versatile Culinary Application:
+                          </strong>{' '}
+                          Ideal for premium chocolate dipping, gourmet pastry decoration, or artisanal mixology.
+                        </li>
+                      </ul>
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        Hơn cả trái cây &mdash; Trải nghiệm cam cô đặc trọn vị
+                      </p>
+                      <ul className="space-y-2 list-disc pl-5">
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Nguồn cam Navel cao cấp:
+                          </strong>{' '}
+                          Chế biến từ cam Navel tươi nhập khẩu tuyển chọn.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Sức hút thị giác tự nhiên:
+                          </strong>{' '}
+                          Loại quả quen thuộc trên toàn cầu với sắc cam rực rỡ tự nhiên tạo ấn tượng ngay lập tức.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Dưỡng chất cô đặc:
+                          </strong>{' '}
+                          Sấy nhẹ nhàng để khóa trọn hương vị cam đậm đà và dưỡng chất thiết yếu trong từng lát.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Ăn được 100% cả vỏ:
+                          </strong>{' '}
+                          Quy trình xử lý tối ưu giúp loại bỏ hoàn toàn vị đắng, thưởng thức trọn vẹn cả phần ruột và vỏ cam.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Ứng dụng ẩm thực đa năng:
+                          </strong>{' '}
+                          Lý tưởng để nhúng sô-cô-la cao cấp, trang trí bánh ngọt hoặc pha chế trà và cocktail thủ công.
+                        </li>
+                      </ul>
+                    </>
+                  )}
+                </div>
+              ) : (
+                <p className="mt-4 text-base text-[#465548] leading-relaxed">
+                  {displayProduct.fullDescription}
+                </p>
+              )}
             </div>
 
-            {/* Structured Product Specifications */}
-            <div className="divide-y divide-[#EAEDE4] border-y border-[#EAEDE4]">
-              {displayProduct.ingredients.trim() && (
-                <div className="py-4">
-                  <h2 className="text-sm font-semibold text-[#1A261B] mb-1.5">
-                    {lang === 'en' ? 'Ingredients' : 'Thành phần nguyên liệu'}
-                  </h2>
-                  <p className="text-sm text-[#4B5B4D] leading-relaxed">
-                    {displayProduct.ingredients}
-                  </p>
-                </div>
-              )}
-
-              {displayProduct.highlights.length > 0 && (
-                <div className="py-4">
-                  <h2 className="text-sm font-semibold text-[#1A261B] mb-2">
-                    {lang === 'en' ? 'Key Highlights' : 'Đặc điểm nổi bật'}
-                  </h2>
-                  <ul className="space-y-2">
-                    {displayProduct.highlights.map((item, idx) => (
-                      <li
-                        key={idx}
-                        className="flex items-start gap-2.5 text-sm text-[#4B5B4D]"
-                      >
-                        <Check
-                          className="w-4 h-4 text-[#8DBF45] shrink-0 mt-0.5"
-                          aria-hidden="true"
-                        />
-                        <span>{item}</span>
+            {isSoftDriedMango ? (
+              <div className="border-y border-[#EAEDE4] py-5 space-y-3">
+                <h2 className="font-display text-xl font-bold text-[#1A261B]">
+                  {lang === 'en' ? '1. Product Information' : '1. Thông tin sản phẩm'}
+                </h2>
+                <ul className="space-y-2 text-sm text-[#4B5B4D] leading-relaxed list-disc pl-5">
+                  {lang === 'en' ? (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Product name:</strong>{' '}
+                        SOFT DRIED MANGO | LOW SUGAR DRIED MANGO | TROPICAL DRIED MANGO
                       </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+                      <li>
+                        <strong className="text-[#1A261B]">Shelf Life:</strong>{' '}
+                        18 months when stored at 16–25 &deg;C; 12 months when stored at 25–30 &deg;C.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Storage Conditions:</strong>{' '}
+                        Store in a cool, dry place and avoid direct sunlight.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Origin:</strong> Vietnam
+                      </li>
+                    </>
+                  ) : (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Tên sản phẩm:</strong>{' '}
+                        XOÀI SẤY DẺO | XOÀI SẤY DẺO ÍT ĐƯỜNG | XOÀI SẤY DẺO NHIỆT ĐỚI
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Hạn sử dụng:</strong>{' '}
+                        18 tháng khi bảo quản ở 16–25 &deg;C; 12 tháng khi bảo quản ở 25–30 &deg;C.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Điều kiện bảo quản:</strong>{' '}
+                        Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Xuất xứ:</strong> Việt Nam
+                      </li>
+                    </>
+                  )}
+                </ul>
+              </div>
+            ) : isSoftDriedPineapple ? (
+              <div className="border-y border-[#EAEDE4] py-5 space-y-3">
+                <h2 className="font-display text-xl font-bold text-[#1A261B]">
+                  {lang === 'en' ? '1. Product Information' : '1. Thông tin sản phẩm'}
+                </h2>
+                <ul className="space-y-2 text-sm text-[#4B5B4D] leading-relaxed list-disc pl-5">
+                  {lang === 'en' ? (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Product name:</strong>{' '}
+                        SOFT DRIED PINEAPPLE LESS SUGAR | DRIED PINEAPPLE LOW SUGAR | PREMIUM DRIED PINEAPPLE
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Shelf Life:</strong>{' '}
+                        18 months when stored at 16–25 &deg;C; 12 months when stored at 25–30 &deg;C.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Storage Conditions:</strong>{' '}
+                        Store in a cool, dry place and avoid direct sunlight.
+                      </li>
+                    </>
+                  ) : (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Tên sản phẩm:</strong>{' '}
+                        THƠM SẤY DẺO ÍT ĐƯỜNG | DỨA SẤY DẺO ÍT ĐƯỜNG | THƠM SẤY DẺO CAO CẤP
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Hạn sử dụng:</strong>{' '}
+                        18 tháng khi bảo quản ở 16–25 &deg;C; 12 tháng khi bảo quản ở 25–30 &deg;C.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Điều kiện bảo quản:</strong>{' '}
+                        Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.
+                      </li>
+                    </>
+                  )}
+                </ul>
+              </div>
+            ) : isSoftDriedPassion ? (
+              <div className="border-y border-[#EAEDE4] py-5 space-y-3">
+                <h2 className="font-display text-xl font-bold text-[#1A261B]">
+                  {lang === 'en' ? '1. Product Information' : '1. Thông tin sản phẩm'}
+                </h2>
+                <ul className="space-y-2 text-sm text-[#4B5B4D] leading-relaxed list-disc pl-5">
+                  {lang === 'en' ? (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Product name:</strong>{' '}
+                        SOFT DRIED PASSION FRUIT (SLICES)
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Ingredients:</strong>{' '}
+                        Passion fruit (93.3%), sugar (including white sugar and dextrose monohydrate), acidity regulator (citric acid - INS 330), and antioxidant (sodium metabisulfite - INS 223).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Shelf Life:</strong>
+                        <ul className="list-disc pl-5 mt-1 space-y-1">
+                          <li>18 months when stored at 16–25 &deg;C</li>
+                          <li>12 months when stored at 25–30 &deg;C</li>
+                        </ul>
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Storage Conditions:</strong>{' '}
+                        Store in a cool, dry place and avoid direct sunlight.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Origin:</strong> Vietnam
+                      </li>
+                    </>
+                  ) : (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Tên sản phẩm:</strong>{' '}
+                        CHANH DÂY SẤY DẺO (DẠNG LÁT)
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Thành phần:</strong>{' '}
+                        Chanh dây (93,3%), đường (bao gồm đường trắng và dextrose monohydrate), chất điều chỉnh độ acid (citric acid - INS 330), chất chống oxy hóa (sodium metabisulfite - INS 223).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Hạn sử dụng:</strong>
+                        <ul className="list-disc pl-5 mt-1 space-y-1">
+                          <li>18 tháng khi bảo quản ở 16–25 &deg;C</li>
+                          <li>12 tháng khi bảo quản ở 25–30 &deg;C</li>
+                        </ul>
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Điều kiện bảo quản:</strong>{' '}
+                        Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Xuất xứ:</strong> Việt Nam
+                      </li>
+                    </>
+                  )}
+                </ul>
+              </div>
+            ) : isSoftDriedPinkGuava ? (
+              <div className="border-y border-[#EAEDE4] py-5 space-y-3">
+                <h2 className="font-display text-xl font-bold text-[#1A261B]">
+                  {lang === 'en' ? '1. Product Information' : '1. Thông tin sản phẩm'}
+                </h2>
+                <ul className="space-y-2 text-sm text-[#4B5B4D] leading-relaxed list-disc pl-5">
+                  {lang === 'en' ? (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Product name:</strong>{' '}
+                        SOFT DRIED PINK GUAVA
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Ingredients:</strong>{' '}
+                        Pink guava (95%), sugar (including white sugar and dextrose monohydrate), acidity regulator (citric acid &ndash; INS 330), and antioxidant (sodium metabisulfite &ndash; INS 223).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Shelf Life:</strong>
+                        <ul className="list-disc pl-5 mt-1 space-y-1">
+                          <li>18 months when stored at 16–25 &deg;C</li>
+                          <li>12 months when stored at 25–30 &deg;C</li>
+                        </ul>
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Storage Conditions:</strong>{' '}
+                        Store in a cool, dry place and avoid direct sunlight.
+                      </li>
+                    </>
+                  ) : (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Tên sản phẩm:</strong>{' '}
+                        ỔI HỒNG SẤY DẺO
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Thành phần:</strong>{' '}
+                        Ổi hồng (95%), đường (bao gồm đường trắng và dextrose monohydrate), chất điều chỉnh độ acid (citric acid &ndash; INS 330), chất chống oxy hóa (sodium metabisulfite &ndash; INS 223).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Hạn sử dụng:</strong>
+                        <ul className="list-disc pl-5 mt-1 space-y-1">
+                          <li>18 tháng khi bảo quản ở 16–25 &deg;C</li>
+                          <li>12 tháng khi bảo quản ở 25–30 &deg;C</li>
+                        </ul>
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Điều kiện bảo quản:</strong>{' '}
+                        Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.
+                      </li>
+                    </>
+                  )}
+                </ul>
+              </div>
+            ) : isSoftDriedOrange ? (
+              <div className="border-y border-[#EAEDE4] py-5 space-y-3">
+                <h2 className="font-display text-xl font-bold text-[#1A261B]">
+                  {lang === 'en' ? '1. Product Information' : '1. Thông tin sản phẩm'}
+                </h2>
+                <ul className="space-y-2 text-sm text-[#4B5B4D] leading-relaxed list-disc pl-5">
+                  {lang === 'en' ? (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Product name:</strong>{' '}
+                        SOFT DRIED ORANGE SLICES | Premium Soft Dried Navel Orange Slices
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Ingredients:</strong>{' '}
+                        Orange (95%), sugar (including white sugar and dextrose monohydrate), acidity regulator (citric acid &ndash; INS 330), and antioxidant (sodium metabisulfite &ndash; INS 223).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Shelf Life:</strong>{' '}
+                        18 months when stored at 16–25 &deg;C; 12 months when stored at 25–30 &deg;C.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Storage Conditions:</strong>{' '}
+                        Store in a cool, dry place and avoid direct sunlight.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Origin:</strong>{' '}
+                        Fresh oranges imported from Australia, made in Vietnam
+                      </li>
+                    </>
+                  ) : (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Tên sản phẩm:</strong>{' '}
+                        CAM SẤY DẺO (DẠNG LÁT) | Cam Navel Sấy Dẻo Cao Cấp
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Thành phần:</strong>{' '}
+                        Cam (95%), đường (bao gồm đường trắng và dextrose monohydrate), chất điều chỉnh độ acid (citric acid &ndash; INS 330), chất chống oxy hóa (sodium metabisulfite &ndash; INS 223).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Hạn sử dụng:</strong>{' '}
+                        18 tháng khi bảo quản ở 16–25 &deg;C; 12 tháng khi bảo quản ở 25–30 &deg;C.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Điều kiện bảo quản:</strong>{' '}
+                        Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Xuất xứ:</strong>{' '}
+                        Cam tươi nhập khẩu từ Úc, sản xuất tại Việt Nam
+                      </li>
+                    </>
+                  )}
+                </ul>
+              </div>
+            ) : (
+              /* Structured Product Specifications for other SKUs */
+              <div className="divide-y divide-[#EAEDE4] border-y border-[#EAEDE4]">
+                {displayProduct.ingredients.trim() && (
+                  <div className="py-4">
+                    <h2 className="text-sm font-semibold text-[#1A261B] mb-1.5">
+                      {lang === 'en' ? 'Ingredients' : 'Thành phần nguyên liệu'}
+                    </h2>
+                    <p className="text-sm text-[#4B5B4D] leading-relaxed">
+                      {displayProduct.ingredients}
+                    </p>
+                  </div>
+                )}
 
-              {displayProduct.packagingSpecs.trim() && (
-                <div className="py-4">
-                  <h2 className="text-sm font-semibold text-[#1A261B] mb-1.5 flex items-center gap-2">
-                    <Package className="w-4 h-4 text-[#315C32]" aria-hidden="true" />
-                    <span>
+                {displayProduct.highlights.length > 0 && (
+                  <div className="py-4">
+                    <h2 className="text-sm font-semibold text-[#1A261B] mb-2">
+                      {lang === 'en' ? 'Key Highlights' : 'Đặc điểm nổi bật'}
+                    </h2>
+                    <ul className="space-y-2">
+                      {displayProduct.highlights.map((item, idx) => (
+                        <li
+                          key={idx}
+                          className="flex items-start gap-2.5 text-sm text-[#4B5B4D]"
+                        >
+                          <Check
+                            className="w-4 h-4 text-[#8DBF45] shrink-0 mt-0.5"
+                            aria-hidden="true"
+                          />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {displayProduct.packagingSpecs.trim() && (
+                  <div className="py-4">
+                    <h2 className="text-sm font-semibold text-[#1A261B] mb-1.5 flex items-center gap-2">
+                      <Package className="w-4 h-4 text-[#315C32]" aria-hidden="true" />
+                      <span>
+                        {lang === 'en'
+                          ? 'Packaging Specifications'
+                          : 'Quy cách đóng gói'}
+                      </span>
+                    </h2>
+                    <p className="text-sm text-[#4B5B4D] leading-relaxed">
+                      {displayProduct.packagingSpecs}
+                    </p>
+                  </div>
+                )}
+
+                {displayProduct.storageInfo.trim() && (
+                  <div className="py-4">
+                    <h2 className="text-sm font-semibold text-[#1A261B] mb-1.5">
                       {lang === 'en'
-                        ? 'Packaging Specifications'
-                        : 'Quy cách đóng gói'}
-                    </span>
-                  </h2>
-                  <p className="text-sm text-[#4B5B4D] leading-relaxed">
-                    {displayProduct.packagingSpecs}
-                  </p>
-                </div>
-              )}
-
-              {displayProduct.storageInfo.trim() && (
-                <div className="py-4">
-                  <h2 className="text-sm font-semibold text-[#1A261B] mb-1.5">
-                    {lang === 'en'
-                      ? 'Storage Instructions'
-                      : 'Thông tin bảo quản'}
-                  </h2>
-                  <p className="text-sm text-[#4B5B4D] leading-relaxed">
-                    {displayProduct.storageInfo}
-                  </p>
-                </div>
-              )}
-            </div>
+                        ? 'Storage Instructions'
+                        : 'Thông tin bảo quản'}
+                    </h2>
+                    <p className="text-sm text-[#4B5B4D] leading-relaxed">
+                      {displayProduct.storageInfo}
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
+
+        {/* Full Reference Content for Soft Dried Mango, Pineapple, Passion Fruit, Pink Guava, and Orange */}
+        {isSoftDriedMango && <SoftDriedMangoFullContent lang={lang} />}
+        {isSoftDriedPineapple && <SoftDriedPineappleFullContent lang={lang} />}
+        {isSoftDriedPassion && <SoftDriedPassionFruitFullContent lang={lang} />}
+        {isSoftDriedPinkGuava && <SoftDriedPinkGuavaFullContent lang={lang} />}
+        {isSoftDriedOrange && <SoftDriedOrangeFullContent lang={lang} />}
 
         {/* Related Products */}
         {relatedProducts.length > 0 && (
