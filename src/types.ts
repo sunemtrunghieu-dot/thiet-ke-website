@@ -125,6 +125,8 @@ export interface SiteContent {
   storyBodyVi: string;
   storyBodyEn: string;
   factoryPhotos: SiteFactoryPhoto[];
+  updatedBy?: string;
+  updatedAt?: string;
 }
 
 export type UserRole = 'admin' | 'staff';
