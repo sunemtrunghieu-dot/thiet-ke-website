@@ -91,6 +91,7 @@ const CATEGORY_EN: Record<'Tất cả' | FruitCategory, string> = {
   'Thơm (Dứa)': 'Pineapple',
   'Ổi': 'Guava',
   'Cam': 'Orange',
+  'Đu đủ': 'Papaya',
   'Khác': 'Other',
 };
 
@@ -175,6 +176,16 @@ const SOFT_DRIED_PASSION_GALLERY = [
 const SOFT_DRIED_PINK_GUAVA_IMAGE = '/assets/aistudio/image_78bbfaaf.png';
 const SOFT_DRIED_ORANGE_IMAGE =
   '/src/assets/images/orange_bowl_clean_1797303604660.jpg';
+const SOFT_DRIED_PAPAYA_GALLERY = [
+  '/src/assets/images/papaya_bowl_clean_1797312262501.jpg',
+  '/src/assets/images/papaya_pile_clean_1797312265901.jpg',
+  '/src/assets/images/papaya_tray_clean_1797312263882.jpg',
+];
+const SOFT_DRIED_JACKFRUIT_GALLERY = [
+  '/src/assets/images/jackfruit_bowl_clean_1797312731063.jpg',
+  '/src/assets/images/jackfruit_racks_yellow_clean_1797312729152.jpg',
+  '/src/assets/images/jackfruit_racks_amber_clean_1797312729467.jpg',
+];
 
 const PRODUCT_EN_OVERRIDES: Record<string, ProductEnglishOverride> = {
   'prod-xoai-nguyen-ban': {
@@ -225,19 +236,21 @@ const PRODUCT_EN_OVERRIDES: Record<string, ProductEnglishOverride> = {
       'Keep away from humidity and direct sunlight. Shelf life: 8 months.',
   },
   'prod-mit-say-deo': {
-    name: 'Natural Soft-Dried Jackfruit',
+    name: 'SOFT DRIED JACKFRUIT',
     shortDescription:
-      'Thick amber-gold jackfruit bulbs, richly fragrant and naturally chewy with zero oil frying.',
+      'A Fragrant Gift from Heritage Gardens — unmistakable rich aroma, trending plant-based meat alternative, and golden chewy slices.',
     fullDescription:
-      'Unlike crispy fried jackfruit chips, Le Trung Thien Soft-Dried Jackfruit preserves the tender chewiness and rich aroma of fresh tree-ripened jackfruit. Completely oil-free to minimize saturated fats while locking in natural nutrients.',
+      'A Fragrant Gift from Heritage Gardens. Featuring an unmistakable, rich fragrance and distinct flavor that drives high consumer approval worldwide, plus a golden, perfectly chewy texture.',
     highlights: [
-      'Zero oil frying, no added refined sugar',
-      'Plump, aromatic jackfruit segments with signature chewy bite',
-      'Ideal for healthy snacking and international export',
+      'Unique Aroma & High Appeal: Rich fragrance and distinct flavor loved worldwide',
+      'Trending Plant-Based Meat Alternative searched by buyers in Western markets',
+      'Premium Chewy Texture: Golden slices delivering authentic tropical taste',
+      'Certified BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA',
     ],
-    packagingSpecs: 'Zip pouch 200g, 500g · 5kg vacuum-sealed bulk pack',
+    packagingSpecs:
+      'Retail packaging: Zipper bags, kraft paper bags (OEM/ODM) · Bulk packing: Carton 20 kg (2.5 kg × 8 PE bags; 5 kg × 4 PE bags)',
     storageInfo:
-      'Keep sealed at room temperature or refrigerate. Shelf life: 9 months.',
+      '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
   },
   'prod-thom-say-deo': {
     name: 'SOFT DRIED PINEAPPLE LESS SUGAR',
@@ -336,6 +349,23 @@ const PRODUCT_EN_OVERRIDES: Record<string, ProductEnglishOverride> = {
     storageInfo:
       '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
   },
+  'prod-du-du-say-deo': {
+    name: 'SOFT DRIED PAPAYA',
+    shortDescription:
+      'Tree-ripened, juicy, and naturally sweet — tender, melt-in-your-mouth texture with zero fibrous feel and balanced tropical flavor.',
+    fullDescription:
+      'Tree-ripened, juicy, and naturally sweet. Soft Dried Papaya is one of our best-selling products. This premium snack features a tender, melt-in-your-mouth texture with zero fibrous feel. Harvested at peak ripeness in rich tropical regions, it offers a beautifully balanced flavor across global markets.',
+    highlights: [
+      'Tree-ripened, juicy, and naturally sweet with zero fibrous feel',
+      'Ideal for ice cream/pastry toppings, cereals, yogurt, tea infusions, or chocolate dipping',
+      'Retail OEM/ODM bags and 20 kg bulk wholesale cartons available',
+      'Certified BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA',
+    ],
+    packagingSpecs:
+      'Retail packaging: Zipper bags, kraft paper bags (OEM/ODM) · Bulk packing: Carton 20 kg (2.5 kg × 8 PE bags; 5 kg × 4 PE bags)',
+    storageInfo:
+      '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
+  },
   'prod-mix-nhiet-doi': {
     name: 'Tropical Soft-Dried Fruit Medley',
     shortDescription:
@@ -387,7 +417,19 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
                       ? 'Fresh oranges imported from Australia, made in Vietnam'
                       : 'Cam tươi nhập khẩu từ Úc, sản xuất tại Việt Nam',
                 }
-              : {};
+              : product.id === 'prod-du-du-say-deo'
+                ? {
+                    imageUrl: SOFT_DRIED_PAPAYA_GALLERY[0],
+                    galleryImages: SOFT_DRIED_PAPAYA_GALLERY,
+                    origin: lang === 'en' ? 'Vietnam' : 'Việt Nam',
+                  }
+                : product.id === 'prod-mit-say-deo'
+                  ? {
+                      imageUrl: SOFT_DRIED_JACKFRUIT_GALLERY[0],
+                      galleryImages: SOFT_DRIED_JACKFRUIT_GALLERY,
+                      origin: lang === 'en' ? 'Vietnam' : 'Việt Nam',
+                    }
+                  : {};
 
   if (lang === 'vi') {
     if (product.id === 'prod-xoai-nguyen-ban') {
@@ -448,6 +490,32 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
         name: 'Cam sấy dẻo (dạng lát)',
         shortDescription:
           'Hơn cả trái cây — trải nghiệm cam Navel nhập khẩu cô đặc dưỡng chất, ăn trọn cả vỏ không đắng cùng sắc cam rực rỡ tự nhiên.',
+        packagingSpecs:
+          'Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (8 túi PE × 2,5 kg; 4 túi PE × 5 kg)',
+        storageInfo:
+          '18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.',
+        ...customAssets,
+      };
+    }
+    if (product.id === 'prod-du-du-say-deo') {
+      return {
+        ...product,
+        name: 'Đu đủ sấy dẻo',
+        shortDescription:
+          'Chín cây, mọng nước và ngọt dịu tự nhiên — từng lát đu đủ mềm dẻo tan nhẹ trong miệng, không xơ cứng, giữ trọn hương vị nhiệt đới hài hòa.',
+        packagingSpecs:
+          'Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (8 túi PE × 2,5 kg; 4 túi PE × 5 kg)',
+        storageInfo:
+          '18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.',
+        ...customAssets,
+      };
+    }
+    if (product.id === 'prod-mit-say-deo') {
+      return {
+        ...product,
+        name: 'Mít sấy dẻo',
+        shortDescription:
+          'Món quà thơm lừng từ những khu vườn di sản — hương thơm đặc trưng quyến rũ, độ dẻo mềm vàng ươm cùng nguồn chất xơ thực vật tự nhiên.',
         packagingSpecs:
           'Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (8 túi PE × 2,5 kg; 4 túi PE × 5 kg)',
         storageInfo:

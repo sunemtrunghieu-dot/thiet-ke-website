@@ -86,6 +86,42 @@ const PASSION_GALLERY_META = [
   },
 ];
 
+const PAPAYA_GALLERY_META = [
+  {
+    src: '/src/assets/images/papaya_bowl_clean_1797312262501.jpg',
+    enAlt: 'Soft-dried papaya strips served in a wooden bowl',
+    viAlt: 'Đu đủ sấy dẻo trưng bày trong tô gỗ',
+  },
+  {
+    src: '/src/assets/images/papaya_pile_clean_1797312265901.jpg',
+    enAlt: 'Close-up of vibrant red-orange soft-dried papaya strips',
+    viAlt: 'Cận cảnh các lát đu đủ sấy dẻo đỏ cam tự nhiên',
+  },
+  {
+    src: '/src/assets/images/papaya_tray_clean_1797312263882.jpg',
+    enAlt: 'Soft-dried papaya strips arranged on stainless steel perforated drying tray',
+    viAlt: 'Đu đủ sấy dẻo trên khay sấy inox đục lỗ tại xưởng',
+  },
+];
+
+const JACKFRUIT_GALLERY_META = [
+  {
+    src: '/src/assets/images/jackfruit_bowl_clean_1797312731063.jpg',
+    enAlt: 'Golden soft-dried jackfruit slices served in a wooden bowl',
+    viAlt: 'Mít sấy dẻo vàng ươm trưng bày trong tô gỗ',
+  },
+  {
+    src: '/src/assets/images/jackfruit_racks_yellow_clean_1797312729152.jpg',
+    enAlt: 'Soft-dried yellow jackfruit slices arranged on multi-tier stainless steel drying racks',
+    viAlt: 'Các lát mít sấy dẻo vàng tươi trên giàn khay sấy inox nhiều tầng',
+  },
+  {
+    src: '/src/assets/images/jackfruit_racks_amber_clean_1797312729467.jpg',
+    enAlt: 'Soft-dried amber jackfruit pieces dehydrating on mesh racks in the factory',
+    viAlt: 'Mít sấy dẻo trên khay lưới inox trong khu vực sấy nhiệt độ thấp',
+  },
+];
+
 function SoftDriedMangoFullContent({lang}: {lang: 'en' | 'vi'}) {
   if (lang === 'vi') {
     return (
@@ -1459,6 +1495,514 @@ function SoftDriedOrangeFullContent({lang}: {lang: 'en' | 'vi'}) {
   );
 }
 
+function SoftDriedPapayaFullContent({lang}: {lang: 'en' | 'vi'}) {
+  if (lang === 'vi') {
+    return (
+      <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            2. Quy cách đóng gói
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chúng tôi cung cấp giải pháp đóng gói linh hoạt, phù hợp với từng thị trường và mô hình phân phối:
+          </p>
+          <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói bán lẻ:</strong> Túi zipper, túi giấy kraft, v.v., tùy chỉnh theo thương hiệu riêng của bạn (hỗ trợ OEM/ODM).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói hàng xá (Bulk):</strong> Thùng carton 20 kg (2,5 kg &times; 8 túi PE; 5 kg &times; 4 túi PE).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">MOQ linh hoạt:</strong> Tùy theo từng thị trường xuất khẩu.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Hỗ trợ:</strong> Thiết kế bao bì, in ấn và nhãn phụ đa ngôn ngữ (EN/FR/JP/KR/AR/ES...).
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            3. Chứng nhận
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+          </p>
+        </section>
+
+        <section className="space-y-4">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            4. Thông tin vận chuyển
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Hỗ trợ vận chuyển toàn cầu.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên. Chúng tôi với khát vọng phụng sự, nghiên cứu và ứng dụng tiến bộ khoa học công nghệ nhằm lưu giữ hương vị tự nhiên nhất của trái cây trong quá trình chế biến, góp phần nâng cao giá trị nông sản Việt Nam và thúc đẩy nền nông nghiệp bền vững trên quê hương.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            <strong className="text-[#1A261B]">Liên hệ:</strong> Để nhận báo giá, yêu cầu mẫu thử hoặc hợp tác OEM/nhãn hàng riêng.
+          </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+            {PAPAYA_GALLERY_META.slice(1).map((img) => (
+              <figure
+                key={img.src}
+                className="rounded-xl overflow-hidden border border-[#E5E8E0] bg-[#F7F8F4]"
+              >
+                <div className="aspect-[4/3]">
+                  <WatermarkedImage
+                    src={img.src}
+                    alt={img.viAlt}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              </figure>
+            ))}
+          </div>
+        </section>
+
+        <section className="space-y-5">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            5. Lợi ích của đu đủ, thành phần chính của đu đủ sấy dẻo
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Đu đủ giữ một vị trí đặc biệt đa dạng trong văn hóa ẩm thực và y học thảo mộc truyền thống của người Việt. Lá đu đủ có thể hãm làm trà, trong khi hoa đu đủ đực thường được ngâm mật ong để làm dịu cổ họng. Đu đủ xanh thường được dùng nấu canh rau củ — đặc biệt khi hầm cùng xương giúp tăng cường nguồn sữa cho phụ nữ sau sinh. Khi vừa chín tới, đu đủ được làm món ngâm ăn kèm nhiều món ăn, còn đu đủ chín cây được thưởng thức tươi như món tráng miệng thanh mát hỗ trợ tiêu hóa. Ngay cả hạt đu đủ cũng được tận dụng trong các bài ngâm thảo mộc truyền thống dành cho người cao tuổi.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Đu đủ là loại trái cây nhiệt đới được ưa chuộng nhờ vị ngọt dịu và nguồn dưỡng chất thiết yếu dồi dào. Giàu tự nhiên vitamin A, vitamin C, kali, lycopene và enzyme papain, đu đủ hỗ trợ thị lực, tiêu hóa, chức năng tim mạch và nâng cao sức sống toàn diện.
+          </p>
+          <div className="space-y-5 pl-0 sm:pl-6">
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ thị lực khỏe mạnh
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Đu đủ giàu carotenoid, bao gồm beta-carotene mà cơ thể chuyển hóa thành vitamin A — dưỡng chất thiết yếu để duy trì thị lực tốt. Sử dụng đu đủ đều đặn giúp bảo vệ đôi mắt khỏi tổn thương oxy hóa và hỗ trợ thị lực sáng khỏe.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Tăng cường miễn dịch và phòng ngừa bệnh tật
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Một khẩu phần đu đủ cung cấp hơn 100% nhu cầu vitamin C hằng ngày, giúp củng cố hệ miễn dịch, thúc đẩy sản sinh collagen và hỗ trợ làm lành vết thương nhanh hơn. Sự kết hợp giữa vitamin C, lycopene và các dưỡng chất thực vật góp phần bảo vệ tế bào toàn diện và hỗ trợ giảm nguy cơ các bệnh lý mạn tính.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Giảm phản ứng viêm
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Đu đủ chứa papain, một loại enzyme tự nhiên giúp giảm stress oxy hóa và phản ứng viêm. Các chất chống oxy hóa trong đu đủ hỗ trợ bảo vệ tế bào khỏi gốc tự do, giảm nguy cơ viêm mạn tính và duy trì sức khỏe dài lâu.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Cân bằng hệ tiêu hóa
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Enzyme papain và chất xơ thực phẩm trong đu đủ hỗ trợ tiêu hóa và nuôi dưỡng môi trường đường ruột khỏe mạnh. Các hợp chất này giúp phân giải protein, cải thiện hấp thu dưỡng chất và điều hòa nhu động ruột hiệu quả.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ sức khỏe tim mạch
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Nhờ hàm lượng kali, vitamin C và lycopene, đu đủ góp phần bảo vệ sức khỏe tim mạch. Kali giúp điều hòa huyết áp và tuần hoàn máu, trong khi lycopene và chất chống oxy hóa bảo vệ tế bào khỏi stress oxy hóa, duy trì mức cholesterol ổn định.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ ổn định đường huyết
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Chất xơ tự nhiên và các hợp chất thực vật trong đu đủ có thể góp phần ổn định đường huyết bằng cách làm chậm quá trình hấp thu glucose, giúp đu đủ trở thành lựa chọn phù hợp trong chế độ ăn cân bằng năng lượng và chuyển hóa.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          2. Packaging
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          We provide flexible packaging solutions suitable for each market and distribution model:
+        </p>
+        <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+          <li>
+            <strong className="text-[#1A261B]">Retail packaging:</strong> Zipper bags, kraft paper bags, etc., customized under your own brand (OEM/ODM available).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Bulk packing:</strong> Carton 20 kg (2.5 kg &times; 8 PE bags; 5 kg &times; 4 PE bags).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Flexible MOQ:</strong> According to each export market.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Support:</strong> Multilingual packaging, printing, and sub-label design (EN/FR/JP/KR/AR/ES...).
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          3. Certifications
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+        </p>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          4. Shipping Information
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Worldwide shipping available.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Each product is a tribute to the Community and Nature. Nonglamfood with a passion for serving, researching, and applying scientific and technological advances to preserve the most natural flavor of fruits in the processing process, contributing to raising the value of Vietnamese agricultural products and promoting sustainable agriculture in the homeland.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          <strong className="text-[#1A261B]">Contact us:</strong> For quotations, sample requests, or OEM/private label collaboration.
+        </p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          {PAPAYA_GALLERY_META.slice(1).map((img) => (
+            <figure
+              key={img.src}
+              className="rounded-xl overflow-hidden border border-[#E5E8E0] bg-[#F7F8F4]"
+            >
+              <div className="aspect-[4/3]">
+                <WatermarkedImage
+                  src={img.src}
+                  alt={img.enAlt}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-5">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          5. Benefits of papaya, main ingredient of soft dried papaya
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Papaya holds a versatile place in Vietnamese culinary culture and natural herbal traditions. Its leaves can be brewed into tea, while the male papaya flowers are often infused with honey to soothe sore throats. Green, unripe papaya is commonly used in vegetable soups&mdash;especially when slow-cooked with bone broth to help boost milk supply for nursing mothers. When just starting to ripen, the fruit is pickled to serve alongside various dishes, whereas fully ripe papayas are enjoyed fresh as a refreshing treat that aids digestion. Even the seeds are utilized, often becoming an ingredient in traditional herbal wine infusions for the elderly.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Papaya is a tropical fruit cherished for its gentle sweetness and rich supply of essential nutrients. Naturally high in vitamin A, vitamin C, potassium, lycopene, and papain, papaya supports eye health, digestion, heart function, and overall vitality.
+        </p>
+
+        <div className="space-y-5 pl-0 sm:pl-6">
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Support Healthy Vision
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Papaya is rich in carotenoids, including beta-carotene, which the body converts into vitamin A &mdash; an essential nutrient for maintaining good vision. Regular consumption of papaya helps protect the eyes from oxidative damage and supports clear, healthy eyesight.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Strengthen Immunity and Fight Disease
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              A single serving of papaya provides more than the daily requirement of vitamin C, which helps strengthen the immune system, promote collagen production, and accelerate wound healing. The combination of vitamin C, lycopene, and other phytonutrients contributes to overall cell protection and may help lower the risk of certain chronic diseases.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Reduce Inflammation
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Papaya contains papain, a natural enzyme that helps reduce oxidative stress and inflammation. Its antioxidants help protect cells from free radical damage, lowering the risk of chronic inflammatory conditions and supporting long-term health.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Promote Digestive Balance
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Papain and dietary fiber in papaya aid digestion and support a healthy gut environment. These compounds help break down proteins, improve nutrient absorption, and promote regularity, contributing to an overall balanced digestive system.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Support Heart Health
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              With its potassium, vitamin C, and lycopene content, papaya supports cardiovascular wellbeing. Potassium helps regulate blood pressure and circulation, while lycopene and antioxidants protect against oxidative stress, helping maintain healthy cholesterol levels and a strong heart.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Help Regulate Blood Sugar
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Papaya&rsquo;s natural fiber and phytonutrient content may help stabilize blood sugar by slowing glucose absorption. While more research is needed, papaya can be part of a balanced diet for maintaining healthy energy and metabolism.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function SoftDriedJackfruitFullContent({lang}: {lang: 'en' | 'vi'}) {
+  if (lang === 'vi') {
+    return (
+      <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            2. Quy cách đóng gói
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chúng tôi cung cấp giải pháp đóng gói linh hoạt, phù hợp với từng thị trường và mô hình phân phối:
+          </p>
+          <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói bán lẻ:</strong> Túi zipper, túi giấy kraft, v.v., tùy chỉnh theo thương hiệu riêng của bạn (hỗ trợ OEM/ODM).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói hàng xá (Bulk):</strong> Thùng carton 20 kg (8 túi PE &times; 2,5 kg; 4 túi PE &times; 5 kg).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">MOQ linh hoạt:</strong> Tùy theo từng thị trường xuất khẩu.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Hỗ trợ:</strong> Thiết kế bao bì, in ấn và nhãn phụ đa ngôn ngữ (EN/FR/JP/KR/AR/ES...).
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            3. Chứng nhận
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+          </p>
+        </section>
+
+        <section className="space-y-4">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            4. Thông tin vận chuyển
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Hỗ trợ vận chuyển toàn cầu.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên. Lê Trung Thiên với khát vọng phụng sự, nghiên cứu và ứng dụng tiến bộ khoa học công nghệ nhằm lưu giữ hương vị tự nhiên nhất của trái cây trong quá trình chế biến, góp phần nâng cao giá trị nông sản Việt Nam và thúc đẩy nền nông nghiệp bền vững trên quê hương.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            <strong className="text-[#1A261B]">Liên hệ:</strong> Để nhận báo giá, yêu cầu mẫu thử hoặc hợp tác OEM/nhãn hàng riêng.
+          </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+            {JACKFRUIT_GALLERY_META.slice(1).map((img) => (
+              <figure
+                key={img.src}
+                className="rounded-xl overflow-hidden border border-[#E5E8E0] bg-[#F7F8F4]"
+              >
+                <div className="aspect-[4/3]">
+                  <WatermarkedImage
+                    src={img.src}
+                    alt={img.viAlt}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              </figure>
+            ))}
+          </div>
+        </section>
+
+        <section className="space-y-5">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            5. Lợi ích của mít, thành phần chính của mít sấy dẻo
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Mít là loại trái cây nhiệt đới đặc trưng được yêu thích nhờ vị ngọt thanh dễ chịu, hương thơm nồng nàn và thành phần dinh dưỡng ấn tượng. Mít cung cấp vitamin C, kali, chất xơ cùng nhiều chất chống oxy hóa góp phần hỗ trợ sức khỏe tim mạch, cân bằng đường huyết và nâng cao thể trạng toàn diện.
+          </p>
+
+          <div className="space-y-5 pl-0 sm:pl-6">
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ sức khỏe tim mạch
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Sự kết hợp giữa kali, chất xơ và chất chống oxy hóa trong mít giúp duy trì hệ tim mạch khỏe mạnh. Kali hỗ trợ điều hòa huyết áp bằng cách cân bằng lượng natri, trong khi chất xơ thực phẩm giúp giảm cholesterol LDL, góp phần cải thiện tuần hoàn máu và giảm nguy cơ bệnh tim mạch.
+              </p>
+            </div>
+
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Giảm tình trạng viêm
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Mít giàu vitamin C tự nhiên, flavonoid và lignan &mdash; những hợp chất thực vật nổi bật với đặc tính kháng viêm và chống oxy hóa. Các dưỡng chất này bảo vệ tế bào khỏi stress oxy hóa và góp phần hạn chế phản ứng viêm mạn tính.
+              </p>
+            </div>
+
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ điều hòa đường huyết
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Mít có chỉ số đường huyết tương đối hợp lý nhờ hàm lượng chất xơ giúp giải phóng đường vào máu chậm hơn, hỗ trợ duy trì mức glucose ổn định và nguồn năng lượng bền bỉ trong chế độ ăn cân bằng.
+              </p>
+            </div>
+
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Thúc đẩy sức khỏe làn da và phục hồi mô
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Hàm lượng vitamin C và chất chống oxy hóa tự nhiên trong mít hỗ trợ tổng hợp collagen và tái tạo mô, góp phần bảo vệ làn da khỏe mạnh và hỗ trợ quá trình phục hồi tự nhiên của cơ thể.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          2. Packaging
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          We provide flexible packaging solutions, suitable for each market and distribution model:
+        </p>
+        <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+          <li>
+            <strong className="text-[#1A261B]">Retail packaging:</strong> Zipper bags, kraft paper bags, etc., customized under your own brand (OEM/ODM available).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Bulk packing:</strong> Carton 20 kg (2.5 kg &times; 8 PE bags; 5 kg &times; 4 PE bags).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Flexible MOQ:</strong> According to each export market.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Support:</strong> Multilingual packaging, printing, and sub-label design (EN/FR/JP/KR/AR/ES...).
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          3. Certifications
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+        </p>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          4. Shipping Information
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Worldwide shipping available.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Each product is a tribute to the Community and Nature. Le Trung Thien with a passion for serving, researching, and applying scientific and technological advances to preserve the most natural flavor of fruits in the processing process, contributing to raising the value of Vietnamese agricultural products and promoting sustainable agriculture in the homeland.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          <strong className="text-[#1A261B]">Contact us:</strong> For quotations, sample requests, or OEM/private label collaboration.
+        </p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          {JACKFRUIT_GALLERY_META.slice(1).map((img) => (
+            <figure
+              key={img.src}
+              className="rounded-xl overflow-hidden border border-[#E5E8E0] bg-[#F7F8F4]"
+            >
+              <div className="aspect-[4/3]">
+                <WatermarkedImage
+                  src={img.src}
+                  alt={img.enAlt}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-5">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          5. Benefits of jackfruit, main ingredient of soft dried jackfruit
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Jackfruit is a unique tropical fruit valued for its pleasant sweetness, rich aroma, and impressive nutrient composition. It contains vitamin C, potassium, fiber, and various antioxidants, all of which contribute to cardiovascular health, balanced blood sugar, and overall wellbeing.
+        </p>
+
+        <div className="space-y-5 pl-0 sm:pl-6">
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Ability to Support Heart Health
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              The combination of potassium, fiber, and antioxidants in jackfruit supports a healthy cardiovascular system. Potassium helps regulate blood pressure by counteracting the effects of sodium, while dietary fiber assists in lowering LDL cholesterol levels. Together, these nutrients contribute to improved circulation and a reduced risk of heart disease.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Reduce Inflammation
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Jackfruit is naturally rich in vitamin C, flavonoids, and lignans, plant compounds known for their anti-inflammatory and antioxidant properties. These nutrients protect body cells from oxidative stress and help minimize inflammation, supporting the prevention of chronic diseases such as Type 2 diabetes and arthritis.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Potential to Help Regulate Blood Sugar Levels
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Jackfruit has a relatively low glycemic index, meaning it releases sugar slowly into the bloodstream, helping maintain steady glucose levels. Research suggests that compounds found in jackfruit leaves and bark may further support healthy blood sugar regulation, making it a promising fruit for balanced energy management.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Ability to Promote Skin and Wound Healing
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              The natural vitamin C and antioxidant content in jackfruit support collagen production and tissue repair, aiding in wound healing and maintaining skin health. Its traditional use for antimicrobial and antifungal purposes also reflects its potential to protect the skin and promote natural recovery.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
 export function ProductDetailPage({
   product,
   relatedProducts,
@@ -1472,6 +2016,8 @@ export function ProductDetailPage({
   const isSoftDriedPassion = product.id === 'prod-chanh-day';
   const isSoftDriedPinkGuava = product.id === 'prod-oi-say-deo';
   const isSoftDriedOrange = product.id === 'prod-cam-say-deo';
+  const isSoftDriedPapaya = product.id === 'prod-du-du-say-deo';
+  const isSoftDriedJackfruit = product.id === 'prod-mit-say-deo';
 
   const galleryImages =
     displayProduct.galleryImages && displayProduct.galleryImages.length > 0
@@ -1491,6 +2037,8 @@ export function ProductDetailPage({
     ...MANGO_GALLERY_META,
     ...PINEAPPLE_GALLERY_META,
     ...PASSION_GALLERY_META,
+    ...PAPAYA_GALLERY_META,
+    ...JACKFRUIT_GALLERY_META,
   ];
 
   return (
@@ -1836,6 +2384,102 @@ export function ProductDetailPage({
                     </>
                   )}
                 </div>
+              ) : isSoftDriedPapaya ? (
+                <div className="mt-4 space-y-3 text-base text-[#465548] leading-relaxed">
+                  {lang === 'en' ? (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        Tree-ripened, juicy, and naturally sweet.
+                      </p>
+                      <p>
+                        Soft Dried Papaya is one of our best-selling products. This premium snack features a tender, melt-in-your-mouth texture with zero fibrous feel. Because the fruit is harvested at peak ripeness in rich tropical regions, it offers a beautifully balanced flavor that appeals to all age groups and consumers across global markets.
+                      </p>
+                      <p>
+                        From premium toppings for ice cream, pastries, and biscuits to nutrient-rich blends for breakfast cereals, yogurt, and tea infusions, our dried fruits can be cut into suitable sizes to fit your exact needs.
+                      </p>
+                      <p>
+                        Furthermore, our tropical dried papaya serves as an excellent ingredient for further food processing - perfect for coating or enrobing with chocolate, matcha, or ube, utilizing as a flavorful praline filling, or developing into entirely new applications.
+                      </p>
+                      <p>
+                        To support your market expansion, we provide bulk wholesale and custom private-label OEM solutions tailored to your business needs, as well as retail-ready bags for distribution partners.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        Chín cây, mọng nước và ngọt dịu tự nhiên.
+                      </p>
+                      <p>
+                        Đu đủ sấy dẻo là một trong những sản phẩm bán chạy nhất của chúng tôi. Sản phẩm cao cấp này sở hữu kết cấu mềm dẻo tan nhẹ trong miệng và hoàn toàn không bị xơ. Nhờ trái cây được thu hoạch khi đạt độ chín tối ưu tại các vùng trồng nhiệt đới màu mỡ, sản phẩm mang đến hương vị cân bằng hài hòa chinh phục mọi lứa tuổi và thị trường quốc tế.
+                      </p>
+                      <p>
+                        Từ topping cao cấp cho kem, bánh ngọt và bánh quy đến nguyên liệu giàu dinh dưỡng phối trộn cùng ngũ cốc ăn sáng, sữa chua và trà thảo mộc, sản phẩm có thể cắt theo kích thước phù hợp đúng nhu cầu của bạn.
+                      </p>
+                      <p>
+                        Ngoài ra, đu đủ sấy dẻo còn là nguyên liệu tuyệt vời cho chế biến thực phẩm tiếp theo &mdash; lý tưởng để phủ sô-cô-la, matcha hoặc khoai môn (ube), làm nhân praline đậm vị hoặc phát triển nhiều ứng dụng mới.
+                      </p>
+                      <p>
+                        Để đồng hành mở rộng thị trường cùng đối tác, chúng tôi cung cấp bán sỉ số lượng lớn, giải pháp gia công OEM nhãn hàng riêng và đóng gói túi bán lẻ hoàn chỉnh.
+                      </p>
+                    </>
+                  )}
+                </div>
+              ) : isSoftDriedJackfruit ? (
+                <div className="mt-4 space-y-3 text-base text-[#465548] leading-relaxed">
+                  {lang === 'en' ? (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        A Fragrant Gift from Heritage Gardens
+                      </p>
+                      <ul className="space-y-2 list-disc pl-5">
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Unique Aroma &amp; High Appeal:
+                          </strong>{' '}
+                          Features an unmistakable, rich fragrance and distinct flavor that drives exceptionally high consumer approval worldwide.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Trending Plant-Based Meat Alternative:
+                          </strong>{' '}
+                          Highly searched by international buyers as a premium, wholesome plant-based meat alternative in Western markets.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Premium Chewy Texture:
+                          </strong>{' '}
+                          Each golden, perfectly chewy slice delivers an authentic tropical taste, adding premium value to your snack portfolio.
+                        </li>
+                      </ul>
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        Món quà thơm lừng từ những khu vườn di sản
+                      </p>
+                      <ul className="space-y-2 list-disc pl-5">
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Hương thơm độc đáo &amp; sức hút cao:
+                          </strong>{' '}
+                          Sở hữu hương thơm đặc trưng đậm đà và vị ngọt hài hòa chinh phục đông đảo người tiêu dùng trên toàn cầu.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Xu hướng nguyên liệu thực vật thay thế thịt:
+                          </strong>{' '}
+                          Được đông đảo nhà mua hàng quốc tế tìm kiếm như nguồn nguyên liệu thực vật thuần tự nhiên cao cấp tại thị trường phương Tây.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Kết cấu dẻo mềm vàng ươm:
+                          </strong>{' '}
+                          Từng lát mít vàng óng dẻo thơm hoàn hảo mang trọn hương vị nhiệt đới đích thực, gia tăng giá trị cho danh mục sản phẩm.
+                        </li>
+                      </ul>
+                    </>
+                  )}
+                </div>
               ) : (
                 <p className="mt-4 text-base text-[#465548] leading-relaxed">
                   {displayProduct.fullDescription}
@@ -2094,6 +2738,112 @@ export function ProductDetailPage({
                   )}
                 </ul>
               </div>
+            ) : isSoftDriedPapaya ? (
+              <div className="border-y border-[#EAEDE4] py-5 space-y-3">
+                <h2 className="font-display text-xl font-bold text-[#1A261B]">
+                  {lang === 'en' ? '1. Product Information' : '1. Thông tin sản phẩm'}
+                </h2>
+                <ul className="space-y-2 text-sm text-[#4B5B4D] leading-relaxed list-disc pl-5">
+                  {lang === 'en' ? (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Product name:</strong>{' '}
+                        SOFT DRIED PAPAYA
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Ingredients:</strong>{' '}
+                        Papaya (95%), sugar (including white sugar and dextrose monohydrate), acidity regulator (citric acid &ndash; INS 330), and antioxidant (sodium metabisulfite &ndash; INS 223).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Shelf Life:</strong>{' '}
+                        18 months when stored at 16–25 &deg;C; 12 months when stored at 25–30 &deg;C.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Storage Conditions:</strong>{' '}
+                        Store in a cool, dry place and avoid direct sunlight.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Origin:</strong> Vietnam
+                      </li>
+                    </>
+                  ) : (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Tên sản phẩm:</strong>{' '}
+                        ĐU ĐỦ SẤY DẺO
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Thành phần:</strong>{' '}
+                        Đu đủ (95%), đường (bao gồm đường trắng và dextrose monohydrate), chất điều chỉnh độ acid (citric acid &ndash; INS 330), chất chống oxy hóa (sodium metabisulfite &ndash; INS 223).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Hạn sử dụng:</strong>{' '}
+                        18 tháng khi bảo quản ở 16–25 &deg;C; 12 tháng khi bảo quản ở 25–30 &deg;C.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Điều kiện bảo quản:</strong>{' '}
+                        Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Xuất xứ:</strong> Việt Nam
+                      </li>
+                    </>
+                  )}
+                </ul>
+              </div>
+            ) : isSoftDriedJackfruit ? (
+              <div className="border-y border-[#EAEDE4] py-5 space-y-3">
+                <h2 className="font-display text-xl font-bold text-[#1A261B]">
+                  {lang === 'en' ? '1. Product Information' : '1. Thông tin sản phẩm'}
+                </h2>
+                <ul className="space-y-2 text-sm text-[#4B5B4D] leading-relaxed list-disc pl-5">
+                  {lang === 'en' ? (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Product name:</strong>{' '}
+                        SOFT DRIED JACKFRUIT
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Ingredients:</strong>{' '}
+                        Jackfruit (95%), sugar (including white sugar and dextrose monohydrate), acidity regulator (citric acid &ndash; INS 330), and antioxidant (sodium metabisulfite &ndash; INS 223).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Shelf Life:</strong>{' '}
+                        18 months when stored at 16–25 &deg;C; 12 months when stored at 25–30 &deg;C.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Storage Conditions:</strong>{' '}
+                        Store in a cool, dry place and avoid direct sunlight.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Origin:</strong> Vietnam
+                      </li>
+                    </>
+                  ) : (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Tên sản phẩm:</strong>{' '}
+                        MÍT SẤY DẺO
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Thành phần:</strong>{' '}
+                        Mít (95%), đường (bao gồm đường trắng và dextrose monohydrate), chất điều chỉnh độ acid (citric acid &ndash; INS 330), chất chống oxy hóa (sodium metabisulfite &ndash; INS 223).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Hạn sử dụng:</strong>{' '}
+                        18 tháng khi bảo quản ở 16–25 &deg;C; 12 tháng khi bảo quản ở 25–30 &deg;C.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Điều kiện bảo quản:</strong>{' '}
+                        Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Xuất xứ:</strong> Việt Nam
+                      </li>
+                    </>
+                  )}
+                </ul>
+              </div>
             ) : (
               /* Structured Product Specifications for other SKUs */
               <div className="divide-y divide-[#EAEDE4] border-y border-[#EAEDE4]">
@@ -2163,12 +2913,14 @@ export function ProductDetailPage({
           </div>
         </div>
 
-        {/* Full Reference Content for Soft Dried Mango, Pineapple, Passion Fruit, Pink Guava, and Orange */}
+        {/* Full Reference Content for Soft Dried Mango, Pineapple, Passion Fruit, Pink Guava, Orange, Papaya, and Jackfruit */}
         {isSoftDriedMango && <SoftDriedMangoFullContent lang={lang} />}
         {isSoftDriedPineapple && <SoftDriedPineappleFullContent lang={lang} />}
         {isSoftDriedPassion && <SoftDriedPassionFruitFullContent lang={lang} />}
         {isSoftDriedPinkGuava && <SoftDriedPinkGuavaFullContent lang={lang} />}
         {isSoftDriedOrange && <SoftDriedOrangeFullContent lang={lang} />}
+        {isSoftDriedPapaya && <SoftDriedPapayaFullContent lang={lang} />}
+        {isSoftDriedJackfruit && <SoftDriedJackfruitFullContent lang={lang} />}
 
         {/* Related Products */}
         {relatedProducts.length > 0 && (

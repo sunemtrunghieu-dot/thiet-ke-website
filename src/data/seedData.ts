@@ -109,29 +109,37 @@ export const SEED_PRODUCTS: Product[] = [
   },
   {
     id: 'prod-mit-say-deo',
-    slug: 'mit-nghe-say-deo-tu-nhien',
-    name: 'Mít nghệ sấy dẻo tự nhiên',
+    slug: 'mit-say-deo',
+    name: 'Mít sấy dẻo',
     fruitCategory: 'Mít',
-    flavor: 'Nguyên bản',
+    flavor: 'Ít đường',
     shortDescription:
-      'Múi mít nghệ dày thịt, sắc vàng hổ phách óng ả, thơm nồng nàn và dẻo ngọt tự nhiên không chiên dầu.',
+      'Món quà thơm lừng từ những khu vườn di sản — hương thơm đặc trưng quyến rũ, độ dẻo mềm vàng ươm cùng nguồn chất xơ thực vật tự nhiên.',
     fullDescription:
-      'Khác với mít sấy giòn thông thường, Mít sấy dẻo Lê Trung Thiên giữ nguyên độ dai mềm và hương thơm ngào ngạt của múi mít chín cây tươi. Sản phẩm hoàn toàn không qua chiên dầu, hạn chế chất béo bão hòa, bảo toàn tối đa dưỡng chất tự nhiên.',
-    ingredients: '',
+      'Món quà thơm lừng từ những khu vườn di sản. Mít sấy dẻo sở hữu hương thơm đặc trưng khó quên và vị ngọt dẻo vàng óng tự nhiên, vừa là món ăn vặt nhiệt đới cao cấp vừa là lựa chọn thay thế thịt thực vật được thị trường phương Tây ưa chuộng.',
+    ingredients:
+      'Mít (95%), đường (bao gồm đường trắng và dextrose monohydrate), chất điều chỉnh độ acid (citric acid – INS 330), chất chống oxy hóa (sodium metabisulfite – INS 223).',
     highlights: [
-      'Không chiên dầu, không thêm đường tinh luyện',
-      'Múi mít dày cơm, dẻo thơm đặc trưng',
-      'Lý tưởng cho thực khách ăn vặt lành mạnh và xuất khẩu',
+      'Hương thơm độc đáo đặc trưng và sức hút cao tại nhiều thị trường quốc tế',
+      'Xu hướng nguyên liệu thực vật thay thế thịt được tìm kiếm mạnh tại thị trường phương Tây',
+      'Từng lát mít vàng ươm dẻo mềm giữ trọn vị ngọt nhiệt đới tự nhiên',
+      'Chứng nhận quốc tế BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA',
     ],
-    packagingSpecs: 'Túi zip 200g, 500g · Đóng xá 5kg hút chân không',
+    packagingSpecs:
+      'Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (8 túi PE × 2,5 kg; 4 túi PE × 5 kg)',
     storageInfo:
-      'Bảo quản kín khí ở nhiệt độ phòng hoặc ngăn mát tủ lạnh. Hạn sử dụng 09 tháng.',
-    origin: '',
+      '18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp.',
+    origin: 'Việt Nam',
     priceVnd: 145000,
     priceUnit: 'Túi 250g',
-    imageUrl: '/src/assets/images/product_mit_say_deo_1796193457306.jpg',
+    imageUrl: '/src/assets/images/jackfruit_bowl_clean_1797312731063.jpg',
+    galleryImages: [
+      '/src/assets/images/jackfruit_bowl_clean_1797312731063.jpg',
+      '/src/assets/images/jackfruit_racks_yellow_clean_1797312729152.jpg',
+      '/src/assets/images/jackfruit_racks_amber_clean_1797312729467.jpg',
+    ],
     isFeatured: true,
-    updatedAt: '2026-11-20T09:00:00.000Z',
+    updatedAt: '2026-12-14T21:30:00.000Z',
   },
   {
     id: 'prod-thom-say-deo',
@@ -311,6 +319,40 @@ export const SEED_PRODUCTS: Product[] = [
     galleryImages: ['/src/assets/images/orange_bowl_clean_1797303604660.jpg'],
     isFeatured: true,
     updatedAt: '2026-12-14T19:00:00.000Z',
+  },
+  {
+    id: 'prod-du-du-say-deo',
+    slug: 'du-du-say-deo',
+    name: 'Đu đủ sấy dẻo',
+    fruitCategory: 'Đu đủ',
+    flavor: 'Ít đường',
+    shortDescription:
+      'Chín cây, mọng nước và ngọt dịu tự nhiên — từng lát đu đủ mềm dẻo tan nhẹ trong miệng, không xơ cứng, giữ trọn hương vị nhiệt đới hài hòa.',
+    fullDescription:
+      'Chín cây, mọng nước và ngọt dịu tự nhiên. Đu đủ sấy dẻo là một trong những sản phẩm bán chạy nhất của chúng tôi với kết cấu mềm dẻo tan nhẹ trong miệng, hoàn toàn không xơ. Thu hoạch khi đạt độ chín tối ưu tại các vùng trồng nhiệt đới màu mỡ, sản phẩm mang lại hương vị cân bằng tinh tế phù hợp mọi lứa tuổi.',
+    ingredients:
+      'Đu đủ (95%), đường (bao gồm đường trắng và dextrose monohydrate), chất điều chỉnh độ acid (citric acid – INS 330), chất chống oxy hóa (sodium metabisulfite – INS 223).',
+    highlights: [
+      'Đu đủ chín cây tuyển chọn, kết cấu dẻo mềm tan trong miệng, không xơ',
+      'Thích hợp làm topping kem, bánh ngọt, ngũ cốc, sữa chua và pha trà',
+      'Hỗ trợ đóng gói bán lẻ OEM/ODM hoặc thùng sỉ 20 kg xuất khẩu',
+      'Đạt tiêu chuẩn BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA',
+    ],
+    packagingSpecs:
+      'Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (8 túi PE × 2,5 kg; 4 túi PE × 5 kg)',
+    storageInfo:
+      '18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.',
+    origin: 'Việt Nam',
+    priceVnd: 128000,
+    priceUnit: 'Túi 250g',
+    imageUrl: '/src/assets/images/papaya_bowl_clean_1797312262501.jpg',
+    galleryImages: [
+      '/src/assets/images/papaya_bowl_clean_1797312262501.jpg',
+      '/src/assets/images/papaya_pile_clean_1797312265901.jpg',
+      '/src/assets/images/papaya_tray_clean_1797312263882.jpg',
+    ],
+    isFeatured: true,
+    updatedAt: '2026-12-14T21:25:00.000Z',
   },
   {
     id: 'prod-mix-nhiet-doi',

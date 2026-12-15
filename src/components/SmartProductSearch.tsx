@@ -29,6 +29,7 @@ const FRUIT_CATEGORIES: Array<'Tất cả' | FruitCategory> = [
   'Thơm (Dứa)',
   'Ổi',
   'Cam',
+  'Đu đủ',
   'Khác',
 ];
 

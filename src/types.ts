@@ -8,6 +8,7 @@ export type FruitCategory =
   | 'Thơm (Dứa)'
   | 'Ổi'
   | 'Cam'
+  | 'Đu đủ'
   | 'Khác';
 
 export type FlavorProfile =

@@ -24,6 +24,7 @@ const FRUIT_CATEGORIES: FruitCategory[] = [
   'Thơm (Dứa)',
   'Ổi',
   'Cam',
+  'Đu đủ',
   'Khác',
 ];
 
@@ -37,13 +38,14 @@ const FLAVORS: FlavorProfile[] = [
 const CATEGORY_IMAGE_DEFAULTS: Record<FruitCategory, string> = {
   Xoài: '/src/assets/images/product_xoai_say_deo_1796193455999.jpg',
   'Thanh long': '/src/assets/images/product_thanh_long_say_deo_1796193456071.jpg',
-  Mít: '/src/assets/images/product_mit_say_deo_1796193457306.jpg',
+  Mít: '/src/assets/images/jackfruit_bowl_clean_1797312731063.jpg',
   'Thơm (Dứa)': '/src/assets/images/product_thom_say_deo_1796193457481.jpg',
   'Chanh dây': 'botanical:chanh-day',
   'Vỏ bưởi': 'botanical:vo-buoi',
   'Mãng cầu': 'botanical:mang-cau',
   'Ổi': '/assets/aistudio/image_78bbfaaf.png',
   'Cam': '/src/assets/images/orange_bowl_clean_1797303604660.jpg',
+  'Đu đủ': '/src/assets/images/papaya_bowl_clean_1797312262501.jpg',
   Khác: 'botanical:default',
 };
 
