@@ -79,6 +79,10 @@
           "minLength": 1,
           "maxLength": 140
         },
+        "nameEn": {
+          "type": "string",
+          "maxLength": 140
+        },
         "fruitCategory": {
           "type": "string",
           "enum": [
@@ -108,7 +112,15 @@
           "type": "string",
           "maxLength": 400
         },
+        "shortDescriptionEn": {
+          "type": "string",
+          "maxLength": 400
+        },
         "fullDescription": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "fullDescriptionEn": {
           "type": "string",
           "maxLength": 2000
         },
@@ -116,10 +128,21 @@
           "type": "string",
           "maxLength": 400
         },
+        "ingredientsEn": {
+          "type": "string",
+          "maxLength": 400
+        },
         "highlights": {
           "type": "array"
         },
+        "highlightsEn": {
+          "type": "array"
+        },
         "packagingSpecs": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "packagingSpecsEn": {
           "type": "string",
           "maxLength": 300
         },
@@ -127,11 +150,23 @@
           "type": "string",
           "maxLength": 300
         },
+        "storageInfoEn": {
+          "type": "string",
+          "maxLength": 300
+        },
         "origin": {
           "type": "string",
           "maxLength": 200
         },
+        "originEn": {
+          "type": "string",
+          "maxLength": 200
+        },
         "priceUnit": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "priceUnitEn": {
           "type": "string",
           "maxLength": 80
         },
@@ -853,6 +888,99 @@
         "updatedBy",
         "updatedAt"
       ]
+    },
+    "NewsArticle": {
+      "title": "NewsArticle",
+      "description": "Bilingual Vietnamese and English news and event articles displayed on the main website.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "events",
+            "science",
+            "market"
+          ]
+        },
+        "date": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "readTimeMinutes": {
+          "type": "number"
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 350000
+        },
+        "viAlt": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "enAlt": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "viTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "enTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "viExcerpt": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "enExcerpt": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "viBody": {
+          "type": "array"
+        },
+        "enBody": {
+          "type": "array"
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "category",
+        "date",
+        "readTimeMinutes",
+        "imageUrl",
+        "viAlt",
+        "enAlt",
+        "viTitle",
+        "enTitle",
+        "viExcerpt",
+        "enExcerpt",
+        "viBody",
+        "enBody",
+        "isPublished",
+        "updatedBy",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -927,6 +1055,12 @@
         "$ref": "#/entities/SiteContent"
       },
       "description": "Admin-editable website homepage banner, story copy, and factory showcase images at /site_content/main."
+    },
+    "/news/{articleId}": {
+      "schema": {
+        "$ref": "#/entities/NewsArticle"
+      },
+      "description": "Bilingual news articles managed in /admin and displayed publicly when published."
     }
   }
 }

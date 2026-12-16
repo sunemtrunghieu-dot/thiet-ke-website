@@ -478,28 +478,30 @@ function getCategoryFallbackId(product: Product): string | undefined {
 }
 
 export function getLocalizedProduct(product: Product, lang: Language): Product {
-  const isPineapple = isPineappleProductRecord(product);
-  const isJackfruit = isJackfruitProductRecord(product);
-  const categoryFallbackId = getCategoryFallbackId(product);
-  const seed =
-    SEED_PRODUCTS_BY_ID[product.id] ||
-    (categoryFallbackId ? SEED_PRODUCTS_BY_ID[categoryFallbackId] : undefined);
-  const defaultGallery =
-    product.id === 'prod-xoai-nguyen-ban'
+  const seed = SEED_PRODUCTS_BY_ID[product.id];
+  const isSeededProduct = Boolean(seed);
+  const isPineapple = isSeededProduct && isPineappleProductRecord(product);
+  const isJackfruit = isSeededProduct && isJackfruitProductRecord(product);
+  const categoryFallbackId = isSeededProduct
+    ? getCategoryFallbackId(product)
+    : undefined;
+  const defaultGallery = isSeededProduct
+    ? product.id === 'prod-xoai-nguyen-ban'
       ? SOFT_DRIED_MANGO_GALLERY
       : isPineapple
         ? SOFT_DRIED_PINEAPPLE_GALLERY
-        : product.id === 'prod-chanh-day' || product.fruitCategory === 'Chanh dây'
+        : product.id === 'prod-chanh-day'
           ? SOFT_DRIED_PASSION_GALLERY
-          : product.id === 'prod-oi-say-deo' || product.fruitCategory === 'Ổi'
+          : product.id === 'prod-oi-say-deo'
             ? [SOFT_DRIED_PINK_GUAVA_IMAGE]
-            : product.id === 'prod-cam-say-deo' || product.fruitCategory === 'Cam'
+            : product.id === 'prod-cam-say-deo'
               ? [SOFT_DRIED_ORANGE_IMAGE]
-              : product.id === 'prod-du-du-say-deo' || product.fruitCategory === 'Đu đủ'
+              : product.id === 'prod-du-du-say-deo'
                 ? SOFT_DRIED_PAPAYA_GALLERY
                 : isJackfruit
                   ? SOFT_DRIED_JACKFRUIT_GALLERY
-                  : undefined;
+                  : undefined
+    : undefined;
 
   const isLegacyMangoRecord =
     product.id === 'prod-xoai-nguyen-ban' &&
@@ -547,13 +549,13 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
       ));
 
   const hasCustomImage = Boolean(
-    seed &&
-      product.imageUrl &&
-      product.imageUrl !== seed.imageUrl &&
-      !isLegacyPineappleImg &&
-      !isLegacyMangoImg &&
-      !isLegacyJackfruitImg &&
-      product.imageUrl !== 'botanical:default',
+    !seed ||
+      (product.imageUrl &&
+        product.imageUrl !== seed.imageUrl &&
+        !isLegacyPineappleImg &&
+        !isLegacyMangoImg &&
+        !isLegacyJackfruitImg &&
+        product.imageUrl !== 'botanical:default'),
   );
   const hasCustomGallery = Boolean(
     product.galleryImages &&
@@ -596,7 +598,7 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
   };
 
   const defaultOrigin =
-    product.id === 'prod-cam-say-deo' || product.fruitCategory === 'Cam'
+    isSeededProduct && product.id === 'prod-cam-say-deo'
       ? lang === 'en'
         ? 'Fresh oranges imported from Australia, made in Vietnam'
         : 'Cam tươi nhập khẩu từ Úc, sản xuất tại Việt Nam'
@@ -640,9 +642,10 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
     };
   }
 
-  const override =
-    PRODUCT_EN_OVERRIDES[product.id] ||
-    (categoryFallbackId ? PRODUCT_EN_OVERRIDES[categoryFallbackId] : undefined);
+  const override = isSeededProduct
+    ? PRODUCT_EN_OVERRIDES[product.id] ||
+      (categoryFallbackId ? PRODUCT_EN_OVERRIDES[categoryFallbackId] : undefined)
+    : undefined;
 
   const shouldUseEnglishText = (
     rawVal: string,
@@ -677,13 +680,33 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
       .replace(/Đồng bằng Sông Cửu Long/gi, 'Mekong Delta');
   };
 
+  const explicitNameEn = product.nameEn?.trim();
+  const explicitShortEn = product.shortDescriptionEn?.trim();
+  const explicitFullEn = product.fullDescriptionEn?.trim();
+  const explicitIngredientsEn = product.ingredientsEn?.trim();
+  const explicitHighlightsEn =
+    product.highlightsEn && product.highlightsEn.length > 0
+      ? product.highlightsEn
+      : undefined;
+  const explicitPackagingEn = product.packagingSpecsEn?.trim();
+  const explicitStorageEn = product.storageInfoEn?.trim();
+  const explicitOriginEn = product.originEn?.trim();
+  const explicitPriceUnitEn = product.priceUnitEn?.trim();
+
   if (!override) {
     return {
       ...product,
+      name: explicitNameEn || product.name,
+      shortDescription: explicitShortEn || product.shortDescription,
+      fullDescription: explicitFullEn || product.fullDescription,
+      ingredients: explicitIngredientsEn ?? product.ingredients,
+      highlights: explicitHighlightsEn || product.highlights,
+      packagingSpecs: explicitPackagingEn || product.packagingSpecs,
+      storageInfo: explicitStorageEn || product.storageInfo,
       imageUrl: resolvedImageUrl,
       galleryImages: resolvedGallery,
-      origin: translateOriginFallback(resolvedOrigin),
-      priceUnit: translatePriceUnit(product.priceUnit, 'en'),
+      origin: explicitOriginEn || translateOriginFallback(resolvedOrigin),
+      priceUnit: explicitPriceUnitEn || translatePriceUnit(product.priceUnit, 'en'),
     };
   }
 
@@ -695,42 +718,47 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
 
   return {
     ...product,
-    name: shouldUseEnglishText(product.name, 'name')
-      ? product.name
-      : override.name,
-    shortDescription: shouldUseEnglishText(
-      product.shortDescription,
-      'shortDescription',
-    )
-      ? product.shortDescription
-      : override.shortDescription,
-    fullDescription: shouldUseEnglishText(
-      product.fullDescription,
-      'fullDescription',
-    )
-      ? product.fullDescription
-      : override.fullDescription,
-    ingredients: shouldUseEnglishText(product.ingredients, 'ingredients')
-      ? product.ingredients
-      : (override.ingredients ?? ''),
-    highlights: hasCustomEnglishHighlights
-      ? product.highlights
-      : override.highlights,
-    packagingSpecs: shouldUseEnglishText(
-      product.packagingSpecs,
-      'packagingSpecs',
-    )
-      ? product.packagingSpecs
-      : override.packagingSpecs,
-    storageInfo: shouldUseEnglishText(product.storageInfo, 'storageInfo')
-      ? product.storageInfo
-      : override.storageInfo,
-    origin: shouldUseEnglishText(resolvedOrigin, 'origin')
-      ? resolvedOrigin
-      : override.origin || translateOriginFallback(resolvedOrigin),
+    name:
+      explicitNameEn ||
+      (shouldUseEnglishText(product.name, 'name')
+        ? product.name
+        : override.name),
+    shortDescription:
+      explicitShortEn ||
+      (shouldUseEnglishText(product.shortDescription, 'shortDescription')
+        ? product.shortDescription
+        : override.shortDescription),
+    fullDescription:
+      explicitFullEn ||
+      (shouldUseEnglishText(product.fullDescription, 'fullDescription')
+        ? product.fullDescription
+        : override.fullDescription),
+    ingredients:
+      explicitIngredientsEn ||
+      (shouldUseEnglishText(product.ingredients, 'ingredients')
+        ? product.ingredients
+        : (override.ingredients ?? '')),
+    highlights:
+      explicitHighlightsEn ||
+      (hasCustomEnglishHighlights ? product.highlights : override.highlights),
+    packagingSpecs:
+      explicitPackagingEn ||
+      (shouldUseEnglishText(product.packagingSpecs, 'packagingSpecs')
+        ? product.packagingSpecs
+        : override.packagingSpecs),
+    storageInfo:
+      explicitStorageEn ||
+      (shouldUseEnglishText(product.storageInfo, 'storageInfo')
+        ? product.storageInfo
+        : override.storageInfo),
+    origin:
+      explicitOriginEn ||
+      (shouldUseEnglishText(resolvedOrigin, 'origin')
+        ? resolvedOrigin
+        : override.origin || translateOriginFallback(resolvedOrigin)),
     imageUrl: resolvedImageUrl,
     galleryImages: resolvedGallery,
-    priceUnit: translatePriceUnit(product.priceUnit, 'en'),
+    priceUnit: explicitPriceUnitEn || translatePriceUnit(product.priceUnit, 'en'),
   };
 }
 

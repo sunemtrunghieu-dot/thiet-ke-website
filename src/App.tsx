@@ -1,9 +1,11 @@
+import {onAuthStateChanged, signOut} from 'firebase/auth';
 import {ArrowRight, Leaf} from 'lucide-react';
 import {useEffect, useMemo, useState} from 'react';
 import {AboutPage} from './components/AboutPage';
 import {CertificationsSection} from './components/CertificationsSection';
 import {ContactPage} from './components/ContactPage';
 import {Footer} from './components/Footer';
+import {InternalPortal} from './components/InternalPortal';
 import {Navbar} from './components/Navbar';
 import type {PageRoute} from './components/Navbar';
 import {NewsSection} from './components/NewsSection';
@@ -12,18 +14,42 @@ import {ProductDetailPage} from './components/ProductDetailPage';
 import {ResearchPage} from './components/ResearchPage';
 import {SmartProductSearch} from './components/SmartProductSearch';
 import {WatermarkedImage} from './components/WatermarkedImage';
-import {DEFAULT_COMPANY} from './data/seedData';
+import {
+  DEFAULT_COMPANY,
+  DEFAULT_SITE_CONTENT,
+  SEED_NEWS_ARTICLES,
+} from './data/seedData';
+import {auth} from './firebase';
 import {getLocalizedCompany, useLanguage} from './i18n';
 import {
+  ensureInitialFirestoreSeed,
+  resolvePortalUser,
+  subscribeInternalProductPrices,
   subscribePublicCompany,
+  subscribePublicNews,
   subscribePublicProducts,
+  subscribePublicSiteContent,
+  userCanAccessModule,
+  type ProductPriceRecord,
 } from './services/firestoreStore';
-import type {CompanyInfo, Product} from './types';
+import type {
+  CompanyInfo,
+  NewsArticle,
+  Product,
+  PublicUser,
+  SiteContent,
+} from './types';
+
+function resolveRouteFromPathname(pathname: string): PageRoute {
+  const p = pathname.replace(/\/+$/, '').toLowerCase();
+  if (p === '/admin' || p.startsWith('/admin/')) return 'admin';
+  if (p === '/pg/rd' || p === '/rd') return 'rd';
+  return 'home';
+}
 
 function getInitialRoute(): PageRoute {
   if (typeof window !== 'undefined') {
-    const p = window.location.pathname.replace(/\/+$/, '').toLowerCase();
-    if (p === '/pg/rd' || p === '/rd') return 'rd';
+    return resolveRouteFromPathname(window.location.pathname);
   }
   return 'home';
 }
@@ -33,8 +59,23 @@ export default function App() {
   const [activePage, setActivePage] = useState<PageRoute>(getInitialRoute);
   const [publicProducts, setPublicProducts] = useState<Product[]>([]);
   const [productsLoading, setProductsLoading] = useState(true);
+  const [publicNews, setPublicNews] =
+    useState<NewsArticle[]>(SEED_NEWS_ARTICLES);
   const [company, setCompany] = useState<CompanyInfo>(DEFAULT_COMPANY);
+  const [siteContent, setSiteContent] =
+    useState<SiteContent>(DEFAULT_SITE_CONTENT);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+
+  // Admin / Internal Portal Auth & Internal Prices
+  const [authLoading, setAuthLoading] = useState(true);
+  const [currentUser, setCurrentUser] = useState<PublicUser | null>(null);
+  const [unauthorizedEmail, setUnauthorizedEmail] = useState<string | null>(
+    null,
+  );
+  const [internalPriceMap, setInternalPriceMap] = useState<
+    Record<string, ProductPriceRecord>
+  >({});
+
   const displayCompany = useMemo(
     () => getLocalizedCompany(company, lang),
     [company, lang],
@@ -45,6 +86,19 @@ export default function App() {
       publicProducts.find((p) => p.id === selectedProduct.id) ?? selectedProduct
     );
   }, [publicProducts, selectedProduct]);
+
+  const adminProducts = useMemo(() => {
+    return publicProducts.map((p) => {
+      const priceRec = internalPriceMap[p.id];
+      return priceRec
+        ? {
+            ...p,
+            priceVnd: priceRec.priceVnd,
+            priceUnit: priceRec.priceUnit || p.priceUnit,
+          }
+        : p;
+    });
+  }, [publicProducts, internalPriceMap]);
 
   const [quoteSubject, setQuoteSubject] = useState<
     {type: 'general'} | {type: 'partner'; viTitle: string; enTitle: string}
@@ -67,7 +121,7 @@ export default function App() {
       : `Tôi muốn trao đổi hợp tác về: ${label}.`;
   }, [quoteSubject, lang]);
 
-  // Public real-time Firestore listeners (Company & Public Catalog without prices)
+  // Public real-time Firestore listeners (Company, Products, News, Homepage Content)
   useEffect(() => {
     const unsubCompany = subscribePublicCompany((nextCompany) => {
       setCompany(nextCompany);
@@ -76,14 +130,97 @@ export default function App() {
       setPublicProducts(items);
       setProductsLoading(false);
     });
+    const unsubNews = subscribePublicNews((articles) => {
+      setPublicNews(articles);
+    });
+    const unsubSiteContent = subscribePublicSiteContent((content) => {
+      setSiteContent(content);
+    });
     return () => {
       unsubCompany();
       unsubProducts();
+      unsubNews();
+      unsubSiteContent();
     };
   }, []);
 
+  // Browser URL history sync (/admin, /rd, /)
+  useEffect(() => {
+    const onPopState = () => {
+      setActivePage(resolveRouteFromPathname(window.location.pathname));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  // Firebase Auth listener for /admin portal
+  useEffect(() => {
+    const unsubAuth = onAuthStateChanged(auth, async (fbUser) => {
+      if (!fbUser) {
+        setCurrentUser(null);
+        setUnauthorizedEmail(null);
+        setAuthLoading(false);
+        return;
+      }
+      setAuthLoading(true);
+      try {
+        const portalUser = await resolvePortalUser(fbUser);
+        if (portalUser) {
+          setCurrentUser(portalUser);
+          setUnauthorizedEmail(null);
+          ensureInitialFirestoreSeed(portalUser).catch(() => {});
+        } else {
+          setCurrentUser(null);
+          setUnauthorizedEmail(fbUser.email || fbUser.uid);
+        }
+      } catch {
+        setCurrentUser(null);
+        setUnauthorizedEmail(fbUser.email || null);
+      } finally {
+        setAuthLoading(false);
+      }
+    });
+    return () => unsubAuth();
+  }, []);
+
+  // Internal product prices subscription (authenticated staff/admin only)
+  useEffect(() => {
+    if (
+      !currentUser ||
+      (!userCanAccessModule(currentUser, 'products') &&
+        !userCanAccessModule(currentUser, 'costing'))
+    ) {
+      setInternalPriceMap({});
+      return;
+    }
+    const unsubPrices = subscribeInternalProductPrices((priceMap) => {
+      setInternalPriceMap(priceMap);
+    });
+    return () => unsubPrices();
+  }, [currentUser]);
+
+  const handleLogout = async () => {
+    await signOut(auth);
+    setCurrentUser(null);
+    setUnauthorizedEmail(null);
+  };
+
   const navigate = (page: PageRoute) => {
     setActivePage(page);
+    if (typeof window !== 'undefined') {
+      const curPath = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+      if (page === 'admin' && curPath !== '/admin') {
+        window.history.pushState(null, '', '/admin');
+      } else if (page === 'rd' && curPath !== '/rd') {
+        window.history.pushState(null, '', '/rd');
+      } else if (
+        page !== 'admin' &&
+        page !== 'rd' &&
+        (curPath === '/admin' || curPath.startsWith('/admin/') || curPath === '/rd' || curPath === '/pg/rd')
+      ) {
+        window.history.pushState(null, '', '/');
+      }
+    }
     window.scrollTo({top: 0, behavior: 'smooth'});
   };
 
@@ -116,7 +253,10 @@ export default function App() {
             {/* Storefront Opening Showcase Banner (vietnamdriedfruits.vn style) */}
             <section className="relative overflow-hidden bg-[#172C18] border-b border-[#29472A]">
               <img
-                src="/src/assets/images/hero_le_trung_thien_1796193456495.jpg"
+                src={
+                  siteContent.heroImageUrl ||
+                  DEFAULT_SITE_CONTENT.heroImageUrl
+                }
                 alt={
                   lang === 'en'
                     ? 'Vietnamese tropical fruits and Le Trung Thien soft-dried fruit products'
@@ -138,13 +278,20 @@ export default function App() {
                   </div>
 
                   <h1 className="font-display text-3xl sm:text-5xl lg:text-[56px] font-bold text-white leading-[1.12] tracking-tight">
-                    {displayCompany.slogan}
+                    {lang === 'en'
+                      ? siteContent.heroTitleEn || displayCompany.slogan
+                      : siteContent.heroTitleVi !==
+                          DEFAULT_SITE_CONTENT.heroTitleVi
+                        ? siteContent.heroTitleVi
+                        : displayCompany.slogan}
                   </h1>
 
                   <p className="text-base sm:text-lg font-medium text-[#EEF4E8] leading-relaxed">
                     {lang === 'en'
-                      ? 'Le Trung Thien — letrungthien.com is the official website of the manufacturer Le Trung Thien Ltd., Co.'
-                      : 'Lê Trung Thiên — letrungthien.com là trang web chính thức của nhà sản xuất Công ty TNHH Lê Trung Thiên.'}
+                      ? siteContent.heroSubtitleEn ||
+                        DEFAULT_SITE_CONTENT.heroSubtitleEn
+                      : siteContent.heroSubtitleVi ||
+                        DEFAULT_SITE_CONTENT.heroSubtitleVi}
                   </p>
 
                   <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -173,138 +320,49 @@ export default function App() {
               </div>
             </section>
 
-            {/* Manufacturer Story Section (Preserving exact user-designed wording) */}
+            {/* Manufacturer Story Section */}
             <section className="relative bg-[#FAF9F4] border-b border-[#E7EBE0]">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
                   <div className="lg:col-span-7 flex flex-col justify-center">
                     <p className="w-full text-sm sm:text-[15px] text-[#465548] leading-relaxed text-justify space-y-3">
-                      {lang === 'en' ? (
-                        <>
-                          <span className="block text-left font-semibold text-[#1A261B]">
-                            Le Trung Thien — letrungthien.com is the official
-                            website of the manufacturer Le Trung Thien Co., Ltd.
+                      <span className="block text-left font-semibold text-[#1A261B]">
+                        {lang === 'en'
+                          ? siteContent.storyTitleEn
+                          : siteContent.storyTitleVi}
+                      </span>
+                      {(lang === 'en'
+                        ? siteContent.storyBodyEn
+                        : siteContent.storyBodyVi
+                      )
+                        .split(/\n{2,}/)
+                        .map((para) => para.trim())
+                        .filter(Boolean)
+                        .map((para, idx) => (
+                          <span key={idx} className="block">
+                            {para}
                           </span>
-                          <span className="block">
-                            Our team was founded by Assoc. Prof. Dr. Lê Trung
-                            Thiên, a lecturer in the Faculty of Food Technology
-                            at Nong Lam University – Ho Chi Minh City. Our
-                            journey began with a collaborative research project
-                            with Prof. Dr. ir. Katleen Raes and other Food
-                            Technology professors at Ghent University, Belgium,
-                            sponsored by VLIR-UOS. The project focused on
-                            increasing the value of fruit and supporting a more
-                            sustainable fruit industry through the use of fruit
-                            by-products. From this effort, our first two
-                            products were dried pomelo peel and dried passion
-                            fruit.
-                          </span>
-                          <span className="block">
-                            Guided by our mission to research and develop
-                            healthier products while offering greater
-                            convenience for modern lifestyles, we continue to
-                            expand our production capacity and broaden our
-                            product range to cover almost all dried fruits
-                            grown in Vietnam. We serve both customers in Vietnam
-                            and international markets with products that are
-                            natural, distinctive, and more nutritious.
-                          </span>
-                          <span className="block">
-                            With our core value of passion to serve, we are
-                            always open to collaboration. Together, we work with
-                            our partners to generate the most suitable
-                            solutions—helping bring our products closer to
-                            consumers.
-                          </span>
-                        </>
-                      ) : (
-                        <>
-                          <span className="block text-left font-semibold text-[#1A261B]">
-                            Lê Trung Thiên — letrungthien.com là trang web chính
-                            thức của nhà sản xuất Công ty TNHH Lê Trung Thiên.
-                          </span>
-                          <span className="block">
-                            Đội ngũ của chúng tôi được sáng lập bởi PGS.TS. Lê
-                            Trung Thiên, giảng viên Khoa Công nghệ Thực phẩm tại
-                            Trường Đại học Nông Lâm TP. Hồ Chí Minh. Hành trình
-                            bắt đầu từ dự án nghiên cứu hợp tác với GS.TS.
-                            Katleen Raes và các giáo sư Công nghệ Thực phẩm tại
-                            Đại học Ghent (Bỉ), do VLIR-UOS tài trợ, tập trung
-                            gia tăng giá trị và phát triển bền vững ngành trái
-                            cây thông qua tận dụng phụ phẩm từ quả. Hai sản phẩm
-                            đầu tiên từ nỗ lực này là vỏ bưởi sấy và chanh dây
-                            sấy.
-                          </span>
-                          <span className="block">
-                            Với sứ mệnh nghiên cứu phát triển các sản phẩm lành
-                            mạnh và tiện lợi hơn cho lối sống hiện đại, chúng
-                            tôi tiếp tục mở rộng năng lực sản xuất và đa dạng hóa
-                            danh mục bao phủ hầu hết các loại trái cây sấy tại
-                            Việt Nam, phục vụ cả thị trường trong nước và quốc
-                            tế bằng những sản phẩm tự nhiên, đặc trưng và giàu
-                            dinh dưỡng hơn.
-                          </span>
-                          <span className="block">
-                            Với giá trị cốt lõi là đam mê phục vụ, chúng tôi
-                            luôn cởi mở hợp tác cùng các đối tác để tạo ra những
-                            giải pháp phù hợp nhất, đưa sản phẩm đến gần hơn với
-                            người tiêu dùng.
-                          </span>
-                        </>
-                      )}
+                        ))}
                     </p>
                   </div>
 
                   <div className="lg:col-span-5 flex flex-col justify-center">
                     <div className="grid grid-cols-2 gap-3">
-                      <figure className="aspect-[4/3] rounded-xl overflow-hidden border border-[#E2E6DA] bg-[#F3F5EE]">
-                        <WatermarkedImage
-                          src="/assets/aistudio/image_b9306f1c.png"
-                          alt={
-                            lang === 'en'
-                              ? 'Fresh harvested mangoes arriving at Le Trung Thien receiving area'
-                              : 'Nguyên liệu xoài tươi tuyển chọn tại khu tiếp nhận nhà máy Lê Trung Thiên'
-                          }
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover"
-                        />
-                      </figure>
-                      <figure className="aspect-[4/3] rounded-xl overflow-hidden border border-[#E2E6DA] bg-[#F3F5EE]">
-                        <WatermarkedImage
-                          src="/assets/aistudio/image_820519a1.png"
-                          alt={
-                            lang === 'en'
-                              ? 'Fresh pineapple crates at Le Trung Thien raw material warehouse'
-                              : 'Kho tập kết thơm (dứa) tươi phục vụ chế biến trái cây sấy dẻo'
-                          }
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover"
-                        />
-                      </figure>
-                      <figure className="aspect-[4/3] rounded-xl overflow-hidden border border-[#E2E6DA] bg-[#F3F5EE]">
-                        <WatermarkedImage
-                          src="/assets/aistudio/image_f963ae3f.png"
-                          alt={
-                            lang === 'en'
-                              ? 'Stainless-steel drying racks loaded with golden mango slices'
-                              : 'Hệ thống khay sấy inox chứa lát xoài vàng trong phòng sấy nhà máy'
-                          }
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover"
-                        />
-                      </figure>
-                      <figure className="aspect-[4/3] rounded-xl overflow-hidden border border-[#E2E6DA] bg-[#F3F5EE]">
-                        <WatermarkedImage
-                          src="/assets/aistudio/image_3123b564.png"
-                          alt={
-                            lang === 'en'
-                              ? 'Clean hygienic packaging and quality inspection line at Le Trung Thien Co., Ltd'
-                              : 'Phòng đóng gói sạch và kiểm tra thành phẩm đạt chuẩn an toàn thực phẩm'
-                          }
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover"
-                        />
-                      </figure>
+                      {siteContent.factoryPhotos.map((photo, idx) => (
+                        <figure
+                          key={`${photo.imageUrl.slice(0, 24)}-${idx}`}
+                          className="aspect-[4/3] rounded-xl overflow-hidden border border-[#E2E6DA] bg-[#F3F5EE]"
+                        >
+                          <WatermarkedImage
+                            src={photo.imageUrl}
+                            alt={
+                              lang === 'en' ? photo.captionEn : photo.captionVi
+                            }
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover"
+                          />
+                        </figure>
+                      ))}
                     </div>
                   </div>
                 </div>
@@ -323,7 +381,7 @@ export default function App() {
             />
 
             {/* News & Events Layout */}
-            <NewsSection />
+            <NewsSection articles={publicNews} />
 
             {/* B2B & Sourcing Quick Action Strip */}
             <section className="py-16 bg-white">
@@ -424,6 +482,20 @@ export default function App() {
             products={publicProducts}
             prefilledProduct={quoteProduct}
             prefilledMessage={quoteMessage}
+          />
+        )}
+
+        {activePage === 'admin' && (
+          <InternalPortal
+            initialTab="products"
+            authLoading={authLoading}
+            currentUser={currentUser}
+            unauthorizedEmail={unauthorizedEmail}
+            products={adminProducts}
+            company={company}
+            siteContent={siteContent}
+            onLogout={handleLogout}
+            onBackToWebsite={() => navigate('home')}
           />
         )}
       </main>

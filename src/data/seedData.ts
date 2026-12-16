@@ -1,6 +1,7 @@
 import {drawCompanyWatermarkOnCanvas} from '../utils/watermark';
 import type {
   CompanyInfo,
+  NewsArticle,
   ProcurementFruit,
   Product,
   ProductCostSheet,
@@ -730,6 +731,132 @@ export const SEED_PROCUREMENT_FRUITS: ProcurementFruit[] = [
 export const SEED_PRODUCTS_BY_ID: Record<string, Product> = Object.fromEntries(
   SEED_PRODUCTS.map((p) => [p.id, p]),
 );
+
+export const SEED_NEWS_ARTICLES: NewsArticle[] = [
+  {
+    id: 'exhibition-asia-trade',
+    category: 'events',
+    date: '18/05/2025',
+    readTimeMinutes: 4,
+    imageUrl: '/src/assets/images/news_trade_exhibition_1796783275008.jpg',
+    viAlt: 'Gian hàng triển lãm giới thiệu trái cây sấy dẻo Việt Nam',
+    enAlt:
+      'International food trade exhibition booth presenting Vietnamese dried fruits',
+    viTitle:
+      'Kết nối giao thương quốc tế tại các hội chợ thực phẩm châu Á & Việt Nam',
+    enTitle:
+      'Connecting Global Buyers at Major Asian & Vietnamese Food Trade Exhibitions',
+    viExcerpt:
+      'Giới thiệu các dòng xoài, chanh dây, vỏ bưởi và thanh long sấy dẻo sản xuất theo tiêu chuẩn xuất khẩu đến đối tác bán lẻ và nhà nhập khẩu quốc tế.',
+    enExcerpt:
+      'Presenting export-ready soft-dried mango, passion fruit, pomelo peel, and dragon fruit collections to international retail chains and distributors.',
+    viBody: [
+      'Trong khuôn khổ các triển lãm thực phẩm quốc tế thường niên như THAIFEX – Anuga Asia và VIPREMIUM, đội ngũ Công ty TNHH Lê Trung Thiên đã trực tiếp trưng bày danh mục trái cây sấy dẻo nhiệt đới và giải pháp gia công OEM nhãn hiệu riêng.',
+      'Các nhà nhập khẩu từ châu Âu, Nhật Bản, Hàn Quốc và khu vực ASEAN đặc biệt quan tâm đến dòng sản phẩm ít đường bổ sung, giữ được cấu trúc dẻo mềm tự nhiên cùng nguồn nguyên liệu truy xuất rõ ràng từ các vùng trồng trọng điểm tại Việt Nam.',
+      'Thông qua đối thoại trực tiếp tại gian hàng, doanh nghiệp tiếp tục mở rộng mạng lưới phân phối bán lẻ và đồng phát triển công thức phù hợp khẩu vị riêng của từng thị trường.',
+    ],
+    enBody: [
+      'At leading annual trade exhibitions including THAIFEX – Anuga Asia and VIPREMIUM, the Le Trung Thien Co., Ltd. team showcased our tropical soft-dried fruit portfolio and private-label OEM manufacturing solutions.',
+      'Importers from Europe, Japan, South Korea, and ASEAN expressed strong interest in clean-label, low-sugar formulations that retain natural chewiness and traceable sourcing from key Vietnamese growing regions.',
+      'Direct buyer sessions at the booth helped expand wholesale partnerships and initiate custom R&D collaborations tailored to regional taste preferences.',
+    ],
+    isPublished: true,
+    updatedBy: 'Hệ thống',
+    updatedAt: '2025-05-18T08:00:00.000Z',
+  },
+  {
+    id: 'heat-pump-drying-science',
+    category: 'science',
+    date: '09/04/2025',
+    readTimeMinutes: 5,
+    imageUrl: '/src/assets/images/news_food_science_lab_1796783279166.jpg',
+    viAlt: 'Kiểm tra độ ẩm và chất lượng lát xoài sấy dẻo trong phòng thí nghiệm',
+    enAlt:
+      'Food scientist checking dried mango moisture and quality in the lab',
+    viTitle:
+      'Kiểm soát chất lượng xoài sấy dẻo: Bảo toàn màu sắc và vitamin tự nhiên',
+    enTitle:
+      'Quality Benchmarks for Soft-Dried Mango: Preserving Natural Color & Nutrients',
+    viExcerpt:
+      'Quy trình kiểm tra độ ẩm chuẩn 14–18% kết hợp công nghệ sấy lạnh bơm nhiệt giúp lát xoài giữ trọn hương thơm chín tự nhiên và hàm lượng dưỡng chất.',
+    enExcerpt:
+      'Maintaining target 14–18% moisture alongside low-temperature heat-pump drying locks in ripe tropical aroma, vibrant color, and sensitive vitamins.',
+    viBody: [
+      'Chất lượng của trái cây sấy dẻo không chỉ nằm ở hương vị mà còn thể hiện qua độ đồng đều về màu sắc, độ ẩm ổn định và khả năng bảo toàn vitamin nhạy cảm với nhiệt.',
+      'Xuất phát từ nền tảng nghiên cứu Khoa học & Công nghệ Thực phẩm, đội ngũ kỹ thuật áp dụng quy trình sấy hai giai đoạn: tách nhanh nước tự do ở giai đoạn đầu rồi chuyển sang sấy bơm nhiệt nhiệt độ thấp (25–30°C) để làm khô nhẹ nhàng phần ẩm liên kết.',
+      'Trước khi đóng gói, mỗi mẻ thành phẩm đều được kiểm nghiệm cảm quan, đo độ ẩm và sàng lọc kích thước nghiêm ngặt nhằm đảm bảo sự ổn định cho cả kênh bán lẻ lẫn xuất khẩu.',
+    ],
+    enBody: [
+      'Premium soft-dried fruit quality depends on consistent visual color, balanced residual moisture, and protection of heat-sensitive bioactive compounds.',
+      'Grounded in Food Science and Technology research, our engineering team applies a two-stage drying curve: initial free-moisture evaporation followed by gentle 25–30°C heat-pump dehumidification.',
+      'Prior to sealing, every batch undergoes sensory evaluation, moisture verification, and visual grading to ensure uniform shelf performance for both retail and export partners.',
+    ],
+    isPublished: true,
+    updatedBy: 'Hệ thống',
+    updatedAt: '2025-04-09T08:00:00.000Z',
+  },
+  {
+    id: 'clean-label-export-trends',
+    category: 'market',
+    date: '26/03/2025',
+    readTimeMinutes: 4,
+    imageUrl: '/src/assets/images/news_export_assortment_1796783291690.jpg',
+    viAlt: 'Các dòng trái cây sấy dẻo xuất khẩu và bao bì túi giấy kraft hiện đại',
+    enAlt: 'Export-grade tropical dried fruits alongside retail pouches',
+    viTitle:
+      'Xu hướng thực phẩm nhãn sạch (Clean-Label) và cơ hội cho nông sản Việt',
+    enTitle:
+      'Clean-Label Snacking Trends & Global Demand for Vietnamese Tropical Fruits',
+    viExcerpt:
+      'Người tiêu dùng tại Châu Âu và Bắc Mỹ ngày càng ưu tiên các sản phẩm trái cây sấy tự nhiên, minh bạch thành phần và không sử dụng phẩm màu tổng hợp.',
+    enExcerpt:
+      'Buyers across Europe and North America increasingly favor natural dried fruit snacks with transparent labels and zero synthetic colorants.',
+    viBody: [
+      'Thị trường đồ ăn nhẹ lành mạnh toàn cầu ghi nhận mức tăng trưởng ổn định đối với các sản phẩm có nguồn gốc thực vật, ít đường bổ sung và minh bạch thông tin bao bì.',
+      'Việt Nam sở hữu lợi thế đa dạng trái cây nhiệt đới quanh năm như xoài, thanh long ruột đỏ, mít, chanh dây, thơm và bưởi — nguồn nguyên liệu giàu bản sắc cho cả dòng bán lẻ lẫn nguyên liệu công nghiệp.',
+      'Với sự chuẩn bị bài bản về hệ thống chứng nhận quốc tế và năng lực đóng gói linh hoạt từ quy cách sỉ đến túi lẻ, doanh nghiệp Việt có thể tham gia sâu hơn vào chuỗi giá trị thực phẩm toàn cầu.',
+    ],
+    enBody: [
+      'Global healthy-snacking demand continues to shift toward plant-based options with reduced added sugar and straightforward ingredient declarations.',
+      'Vietnam offers year-round tropical diversity—from ripe mango and ruby dragon fruit to jackfruit, passion fruit, pineapple, and pomelo—providing distinctive flavor profiles for retail and foodservice buyers.',
+      'Backed by internationally audited safety certifications and flexible bulk-to-retail packaging lines, Vietnamese manufacturers are well positioned to serve high-standard export markets.',
+    ],
+    isPublished: true,
+    updatedBy: 'Hệ thống',
+    updatedAt: '2025-03-26T08:00:00.000Z',
+  },
+  {
+    id: 'sustainable-byproduct-rd',
+    category: 'science',
+    date: '12/02/2025',
+    readTimeMinutes: 4,
+    imageUrl: '/assets/aistudio/image_f963ae3f.png',
+    viAlt: 'Khay sấy inox chứa lát xoài vàng trong xưởng chế biến Lê Trung Thiên',
+    enAlt:
+      'Stainless-steel drying racks loaded with golden mango slices in the factory',
+    viTitle:
+      'Từ dự án nghiên cứu hợp tác Bỉ – Việt Nam đến giải pháp gia tăng giá trị phụ phẩm quả',
+    enTitle:
+      'From Belgium–Vietnam Research Collaboration to Sustainable Fruit By-Product Innovation',
+    viExcerpt:
+      'Hành trình biến vỏ bưởi và chanh dây thành sản phẩm dinh dưỡng giá trị cao, góp phần giảm thất thoát sau thu hoạch và tăng thu nhập cho nhà vườn.',
+    enExcerpt:
+      'Transforming pomelo peel and passion fruit into high-value nutritious snacks while reducing agricultural waste and supporting local farmers.',
+    viBody: [
+      'Khởi nguồn từ dự án nghiên cứu hợp tác giữa các giảng viên Trường Đại học Nông Lâm TP.HCM và Đại học Ghent (Bỉ) do VLIR-UOS tài trợ, nhóm nghiên cứu đã tập trung tìm lời giải nâng cao giá trị kinh tế cho trái cây Việt Nam.',
+      'Thay vì để phần vỏ bưởi giàu tinh dầu và chất xơ bị bỏ phí sau chế biến, công nghệ xử lý phù hợp đã tạo nên dòng vỏ bưởi sấy và chanh dây sấy vừa giữ hương vị đặc trưng vừa thân thiện với sức khỏe.',
+      'Định hướng phát triển bền vững này tiếp tục là kim chỉ nam trong mọi hoạt động hợp tác thu mua cùng hợp tác xã và nghiên cứu phát triển sản phẩm mới của công ty.',
+    ],
+    enBody: [
+      'Originated from a joint research initiative between Nong Lam University – Ho Chi Minh City and Ghent University (Belgium) supported by VLIR-UOS, our team focused on adding value to Vietnamese fruit chains.',
+      'Rather than letting fiber- and bio-compound-rich fruit parts go unused, tailored processing technology turned dried pomelo peel and passion fruit into our pioneering signature products.',
+      'This sustainability commitment continues to guide our sourcing partnerships with local orchards and ongoing new-product R&D.',
+    ],
+    isPublished: true,
+    updatedBy: 'Hệ thống',
+    updatedAt: '2025-02-12T08:00:00.000Z',
+  },
+];
 
 export function compressImageFileToDataUrl(
   file: File,

@@ -1,5 +1,6 @@
 import {ArrowLeft, Check, Package} from 'lucide-react';
 import {useEffect, useState} from 'react';
+import {SEED_PRODUCTS_BY_ID} from '../data/seedData';
 import {
   getLocalizedProduct,
   translateCategory,
@@ -2022,19 +2023,28 @@ export function ProductDetailPage({
 }: ProductDetailPageProps) {
   const {lang} = useLanguage();
   const displayProduct = getLocalizedProduct(product, lang);
-  const isSoftDriedMango = product.id === 'prod-xoai-nguyen-ban';
+  const seed = SEED_PRODUCTS_BY_ID[product.id];
+  const hasCustomContent = Boolean(
+    seed &&
+      (product.fullDescription.trim() !== seed.fullDescription.trim() ||
+        product.ingredients.trim() !== seed.ingredients.trim() ||
+        Boolean(product.fullDescriptionEn?.trim()) ||
+        Boolean(product.ingredientsEn?.trim())),
+  );
+  const isSoftDriedMango =
+    product.id === 'prod-xoai-nguyen-ban' && !hasCustomContent;
   const isSoftDriedPineapple =
-    product.id === 'prod-thom-say-deo' || product.fruitCategory === 'Thơm (Dứa)';
+    product.id === 'prod-thom-say-deo' && !hasCustomContent;
   const isSoftDriedPassion =
-    product.id === 'prod-chanh-day' || product.fruitCategory === 'Chanh dây';
+    product.id === 'prod-chanh-day' && !hasCustomContent;
   const isSoftDriedPinkGuava =
-    product.id === 'prod-oi-say-deo' || product.fruitCategory === 'Ổi';
+    product.id === 'prod-oi-say-deo' && !hasCustomContent;
   const isSoftDriedOrange =
-    product.id === 'prod-cam-say-deo' || product.fruitCategory === 'Cam';
+    product.id === 'prod-cam-say-deo' && !hasCustomContent;
   const isSoftDriedPapaya =
-    product.id === 'prod-du-du-say-deo' || product.fruitCategory === 'Đu đủ';
+    product.id === 'prod-du-du-say-deo' && !hasCustomContent;
   const isSoftDriedJackfruit =
-    product.id === 'prod-mit-say-deo' || product.fruitCategory === 'Mít';
+    product.id === 'prod-mit-say-deo' && !hasCustomContent;
 
   const galleryImages =
     displayProduct.galleryImages && displayProduct.galleryImages.length > 0
@@ -2500,9 +2510,14 @@ export function ProductDetailPage({
                   )}
                 </div>
               ) : (
-                <p className="mt-4 text-base text-[#465548] leading-relaxed">
-                  {displayProduct.fullDescription}
-                </p>
+                <div className="mt-4 space-y-3 text-base text-[#465548] leading-relaxed">
+                  {displayProduct.fullDescription
+                    .split(/\n+/)
+                    .filter((line) => line.trim())
+                    .map((para, idx) => (
+                      <p key={idx}>{para}</p>
+                    ))}
+                </div>
               )}
             </div>
 
@@ -2938,6 +2953,17 @@ export function ProductDetailPage({
                     </h2>
                     <p className="text-sm text-[#4B5B4D] leading-relaxed">
                       {displayProduct.storageInfo}
+                    </p>
+                  </div>
+                )}
+
+                {displayProduct.origin.trim() && (
+                  <div className="py-4">
+                    <h2 className="text-sm font-semibold text-[#1A261B] mb-1.5">
+                      {lang === 'en' ? 'Origin' : 'Xuất xứ'}
+                    </h2>
+                    <p className="text-sm text-[#4B5B4D] leading-relaxed">
+                      {displayProduct.origin}
                     </p>
                   </div>
                 )}

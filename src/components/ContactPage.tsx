@@ -55,6 +55,7 @@ export function ContactPage({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [submittedId, setSubmittedId] = useState<string | null>(null);
+  const [emailForwarded, setEmailForwarded] = useState(false);
 
   useEffect(() => {
     setInterestedProduct(normalizedPrefilledProduct);
@@ -76,6 +77,7 @@ export function ContactPage({
       return;
     }
     setSubmitting(true);
+    setEmailForwarded(false);
     try {
       const created = await submitPublicInquiry({
         customerName,
@@ -85,6 +87,31 @@ export function ContactPage({
         interestedProduct,
         message,
       });
+
+      try {
+        const mailResp = await fetch('/api/send-inquiry-email', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            inquiryId: created.id,
+            customerName,
+            phone,
+            email,
+            inquiryType,
+            interestedProduct,
+            message,
+          }),
+        });
+        if (mailResp.ok) {
+          const mailData = (await mailResp.json()) as {ok?: boolean};
+          if (mailData.ok) {
+            setEmailForwarded(true);
+          }
+        }
+      } catch {
+        // Inquiry is already persisted in Firestore; avoid blocking confirmation
+      }
+
       setSubmittedId(created.id);
       setCustomerName('');
       setPhone('');
@@ -210,22 +237,31 @@ export function ContactPage({
                     <>
                       Reference ID{' '}
                       <span className="font-mono font-medium">{submittedId}</span>{' '}
-                      has been recorded in Le Trung Thien Co., Ltd&apos;s system.
-                      Our sales team will get back to you shortly.
+                      has been recorded in Le Trung Thien Co., Ltd&apos;s system
+                      {emailForwarded
+                        ? ' and forwarded via email to our sales team'
+                        : ''}
+                      . Our team will get back to you shortly.
                     </>
                   ) : (
                     <>
                       Mã yêu cầu{' '}
                       <span className="font-mono font-medium">{submittedId}</span>{' '}
-                      đã được lưu vào hệ thống của Công ty TNHH Lê Trung Thiên.
-                      Bộ phận kinh doanh sẽ liên hệ phản hồi trong thời gian sớm
-                      nhất.
+                      đã được lưu vào hệ thống của Công ty TNHH Lê Trung Thiên
+                      {emailForwarded
+                        ? ' và chuyển tiếp qua email tới bộ phận phụ trách'
+                        : ''}
+                      . Bộ phận kinh doanh sẽ liên hệ phản hồi trong thời gian
+                      sớm nhất.
                     </>
                   )}
                 </p>
                 <button
                   type="button"
-                  onClick={() => setSubmittedId(null)}
+                  onClick={() => {
+                    setSubmittedId(null);
+                    setEmailForwarded(false);
+                  }}
                   className="px-5 py-2.5 text-sm font-semibold text-white bg-[#315C32] hover:bg-[#254726] rounded-lg cursor-pointer"
                 >
                   {lang === 'en'

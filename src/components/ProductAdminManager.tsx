@@ -1,6 +1,15 @@
-import {Pencil, Plus, Trash2, Upload, X} from 'lucide-react';
-import {useState} from 'react';
+import {
+  CheckCircle2,
+  Link2,
+  Pencil,
+  Plus,
+  Trash2,
+  Upload,
+  X,
+} from 'lucide-react';
+import {useEffect, useState} from 'react';
 import {compressImageFileToDataUrl} from '../data/seedData';
+import {useLanguage} from '../i18n';
 import {
   deleteProductAndPrice,
   saveProductWithPrice,
@@ -43,43 +52,63 @@ const CATEGORY_IMAGE_DEFAULTS: Record<FruitCategory, string> = {
   'Chanh dây': 'botanical:chanh-day',
   'Vỏ bưởi': 'botanical:vo-buoi',
   'Mãng cầu': 'botanical:mang-cau',
-  'Ổi': '/assets/aistudio/image_78bbfaaf.png',
-  'Cam': '/src/assets/images/orange_bowl_clean_1797303604660.jpg',
+  Ổi: '/assets/aistudio/image_78bbfaaf.png',
+  Cam: '/src/assets/images/orange_bowl_clean_1797303604660.jpg',
   'Đu đủ': '/src/assets/images/papaya_bowl_clean_1797312262501.jpg',
   Khác: 'botanical:default',
 };
 
 interface ProductFormState {
   name: string;
+  nameEn: string;
   fruitCategory: FruitCategory;
   flavor: FlavorProfile;
   shortDescription: string;
+  shortDescriptionEn: string;
   fullDescription: string;
+  fullDescriptionEn: string;
   ingredients: string;
+  ingredientsEn: string;
   highlightsText: string;
+  highlightsEnText: string;
   packagingSpecs: string;
+  packagingSpecsEn: string;
   storageInfo: string;
+  storageInfoEn: string;
   origin: string;
+  originEn: string;
   priceVnd: string;
   priceUnit: string;
+  priceUnitEn: string;
   imageUrl: string;
+  galleryImages: string[];
   isFeatured: boolean;
 }
 
 const EMPTY_PRODUCT: ProductFormState = {
   name: '',
+  nameEn: '',
   fruitCategory: 'Xoài',
   flavor: 'Nguyên bản',
   shortDescription: '',
+  shortDescriptionEn: '',
   fullDescription: '',
+  fullDescriptionEn: '',
   ingredients: '',
+  ingredientsEn: '',
   highlightsText: '',
+  highlightsEnText: '',
   packagingSpecs: 'Túi zip 250g, 500g · Thùng sỉ 5kg',
+  packagingSpecsEn: 'Zipper pouch 250g, 500g · 5kg wholesale carton',
   storageInfo: 'Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp.',
-  origin: '',
+  storageInfoEn: 'Store in a cool, dry place away from direct sunlight.',
+  origin: 'Việt Nam',
+  originEn: 'Vietnam',
   priceVnd: '',
   priceUnit: 'Túi 250g',
+  priceUnitEn: '250g Pouch',
   imageUrl: CATEGORY_IMAGE_DEFAULTS['Xoài'],
+  galleryImages: [],
   isFeatured: false,
 };
 
@@ -87,16 +116,33 @@ export function ProductAdminManager({
   products,
   currentUser,
 }: ProductAdminManagerProps) {
+  const {lang} = useLanguage();
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [formLangTab, setFormLangTab] = useState<'vi' | 'en'>('vi');
   const [form, setForm] = useState<ProductFormState>(EMPTY_PRODUCT);
+  const [galleryUrlInput, setGalleryUrlInput] = useState('');
   const [error, setError] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
   const [saving, setSaving] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!modalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [modalOpen]);
 
   const openCreate = () => {
     setEditingId(null);
     setForm(EMPTY_PRODUCT);
+    setFormLangTab('vi');
+    setGalleryUrlInput('');
     setError('');
     setModalOpen(true);
   };
@@ -105,20 +151,32 @@ export function ProductAdminManager({
     setEditingId(p.id);
     setForm({
       name: p.name,
+      nameEn: p.nameEn || '',
       fruitCategory: p.fruitCategory,
       flavor: p.flavor,
       shortDescription: p.shortDescription,
+      shortDescriptionEn: p.shortDescriptionEn || '',
       fullDescription: p.fullDescription,
+      fullDescriptionEn: p.fullDescriptionEn || '',
       ingredients: p.ingredients,
+      ingredientsEn: p.ingredientsEn || '',
       highlightsText: p.highlights.join('\n'),
+      highlightsEnText: (p.highlightsEn || []).join('\n'),
       packagingSpecs: p.packagingSpecs,
+      packagingSpecsEn: p.packagingSpecsEn || '',
       storageInfo: p.storageInfo,
+      storageInfoEn: p.storageInfoEn || '',
       origin: p.origin,
+      originEn: p.originEn || '',
       priceVnd: p.priceVnd !== null ? String(p.priceVnd) : '',
       priceUnit: p.priceUnit,
+      priceUnitEn: p.priceUnitEn || '',
       imageUrl: p.imageUrl,
+      galleryImages: p.galleryImages ? [...p.galleryImages] : [],
       isFeatured: p.isFeatured,
     });
+    setFormLangTab('vi');
+    setGalleryUrlInput('');
     setError('');
     setModalOpen(true);
   };
@@ -127,58 +185,172 @@ export function ProductAdminManager({
     const file = e.target.files?.[0];
     if (!file) return;
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      setError('Chỉ hỗ trợ ảnh JPG, PNG hoặc WebP.');
+      setError(
+        lang === 'en'
+          ? 'Only JPG, PNG, or WebP images are supported.'
+          : 'Chỉ hỗ trợ ảnh JPG, PNG hoặc WebP.',
+      );
       return;
     }
     try {
-      const compressed = await compressImageFileToDataUrl(file);
+      const compressed = await compressImageFileToDataUrl(file, 140_000);
       setForm((prev) => ({...prev, imageUrl: compressed}));
       setError('');
     } catch {
-      setError('Không thể xử lý tệp ảnh đã chọn.');
+      setError(
+        lang === 'en'
+          ? 'Could not process the selected image file.'
+          : 'Không thể xử lý tệp ảnh đã chọn.',
+      );
     }
+  };
+
+  const handleAddGalleryFile = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (form.galleryImages.length >= 6) {
+      setError(
+        lang === 'en'
+          ? 'Maximum 6 gallery photos per product.'
+          : 'Tối đa 6 ảnh phụ trong bộ sưu tập sản phẩm.',
+      );
+      return;
+    }
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setError(
+        lang === 'en'
+          ? 'Only JPG, PNG, or WebP images are supported.'
+          : 'Chỉ hỗ trợ ảnh JPG, PNG hoặc WebP.',
+      );
+      return;
+    }
+    try {
+      const compressed = await compressImageFileToDataUrl(file, 95_000);
+      setForm((prev) => ({
+        ...prev,
+        galleryImages: [...prev.galleryImages, compressed].slice(0, 6),
+      }));
+      setError('');
+    } catch {
+      setError(
+        lang === 'en'
+          ? 'Could not process gallery image.'
+          : 'Không thể xử lý ảnh phụ đã chọn.',
+      );
+    }
+  };
+
+  const handleAddGalleryUrl = () => {
+    const clean = galleryUrlInput.trim();
+    if (!clean) return;
+    if (form.galleryImages.length >= 6) {
+      setError(
+        lang === 'en'
+          ? 'Maximum 6 gallery photos per product.'
+          : 'Tối đa 6 ảnh phụ trong bộ sưu tập sản phẩm.',
+      );
+      return;
+    }
+    setForm((prev) => ({
+      ...prev,
+      galleryImages: prev.galleryImages.includes(clean)
+        ? prev.galleryImages
+        : [...prev.galleryImages, clean].slice(0, 6),
+    }));
+    setGalleryUrlInput('');
+    setError('');
+  };
+
+  const handleRemoveGalleryImage = (idx: number) => {
+    setForm((prev) => ({
+      ...prev,
+      galleryImages: prev.galleryImages.filter((_, i) => i !== idx),
+    }));
   };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (!form.name.trim()) {
-      setError('Tên sản phẩm không được để trống.');
+    setSuccessMsg('');
+    if (!form.name.trim() && !form.nameEn.trim()) {
+      setError(
+        lang === 'en'
+          ? 'Product name is required.'
+          : 'Tên sản phẩm không được để trống.',
+      );
       return;
     }
     setSaving(true);
     try {
+      const viName = form.name.trim() || form.nameEn.trim();
       const payload = {
-        name: form.name,
+        name: viName,
+        nameEn: form.nameEn.trim(),
         fruitCategory: form.fruitCategory,
         flavor: form.flavor,
         shortDescription: form.shortDescription,
+        shortDescriptionEn: form.shortDescriptionEn.trim(),
         fullDescription: form.fullDescription,
+        fullDescriptionEn: form.fullDescriptionEn.trim(),
         ingredients: form.ingredients,
+        ingredientsEn: form.ingredientsEn.trim(),
         highlights: form.highlightsText
           .split('\n')
           .map((s) => s.trim())
           .filter(Boolean),
+        highlightsEn: form.highlightsEnText
+          .split('\n')
+          .map((s) => s.trim())
+          .filter(Boolean),
         packagingSpecs: form.packagingSpecs,
+        packagingSpecsEn: form.packagingSpecsEn.trim(),
         storageInfo: form.storageInfo,
+        storageInfoEn: form.storageInfoEn.trim(),
         origin: form.origin,
+        originEn: form.originEn.trim(),
         priceVnd: form.priceVnd.trim() === '' ? null : Number(form.priceVnd),
         priceUnit: form.priceUnit,
-        imageUrl: form.imageUrl,
+        priceUnitEn: form.priceUnitEn.trim(),
+        imageUrl: form.imageUrl.trim() || CATEGORY_IMAGE_DEFAULTS[form.fruitCategory],
+        galleryImages: form.galleryImages,
         isFeatured: form.isFeatured,
       };
-      await saveProductWithPrice(payload, editingId, currentUser.displayName);
+      await saveProductWithPrice(
+        payload,
+        editingId,
+        currentUser.displayName || currentUser.email,
+      );
       setModalOpen(false);
-    } catch {
-      setError('Không thể lưu sản phẩm lên cơ sở dữ liệu.');
+      setSuccessMsg(
+        lang === 'en'
+          ? 'Product saved and updated live on the main website.'
+          : 'Đã lưu sản phẩm và cập nhật ngay lên website chính.',
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error && err.message
+          ? err.message
+          : lang === 'en'
+            ? 'Unable to save product to database.'
+            : 'Không thể lưu sản phẩm lên cơ sở dữ liệu.',
+      );
     } finally {
       setSaving(false);
     }
   };
 
   const handleDelete = async (id: string) => {
+    setSuccessMsg('');
     await deleteProductAndPrice(id);
     setConfirmDeleteId(null);
+    setSuccessMsg(
+      lang === 'en'
+        ? 'Product deleted from the website.'
+        : 'Đã xóa sản phẩm khỏi website.',
+    );
   };
 
   return (
@@ -186,11 +358,14 @@ export function ProductAdminManager({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="font-display text-2xl font-bold text-[#1A261B]">
-            Quản lý danh mục sản phẩm sấy dẻo
+            {lang === 'en'
+              ? 'Soft-Dried Fruit Catalog Management (VI / EN)'
+              : 'Quản lý danh mục sản phẩm sấy dẻo (Tiếng Việt & Tiếng Anh)'}
           </h2>
           <p className="text-sm text-[#556457] mt-1">
-            Thêm mới, chỉnh sửa thông số kỹ thuật, cập nhật giá bán hoặc xóa sản
-            phẩm hiển thị trên website.
+            {lang === 'en'
+              ? 'Add, edit, upload or link product photos, set bilingual VI/EN copy, or remove items. Saving updates the public storefront immediately.'
+              : 'Thêm mới, chỉnh sửa thông tin song ngữ Việt – Anh, tải ảnh lên hoặc dán URL và bấm Lưu để cập nhật ngay lên website chính.'}
           </p>
         </div>
 
@@ -200,21 +375,51 @@ export function ProductAdminManager({
           className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#315C32] hover:bg-[#254726] rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
-          <span>Thêm sản phẩm mới</span>
+          <span>
+            {lang === 'en' ? 'Add New Product' : 'Thêm sản phẩm mới'}
+          </span>
         </button>
       </div>
+
+      {successMsg && (
+        <div className="p-3.5 rounded-xl bg-[#F2F7EA] border border-[#CFE0B8] flex items-center justify-between gap-3 text-sm font-medium text-[#315C32]">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{successMsg}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSuccessMsg('')}
+            className="p-1 text-[#475548] hover:text-[#1A261B] cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
 
       <div className="bg-white border border-[#E5E8E0] rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-[#F7F8F4] border-b border-[#E5E8E0] text-xs font-semibold text-[#475548]">
-                <th className="py-3 px-4">Sản phẩm</th>
-                <th className="py-3 px-3">Nhóm trái cây</th>
-                <th className="py-3 px-3">Hương vị</th>
-                <th className="py-3 px-3">Quy cách</th>
-                <th className="py-3 px-3 text-right">Giá bán</th>
-                <th className="py-3 px-4 text-right">Thao tác</th>
+                <th className="py-3 px-4">
+                  {lang === 'en' ? 'Product' : 'Sản phẩm'}
+                </th>
+                <th className="py-3 px-3">
+                  {lang === 'en' ? 'Fruit Group' : 'Nhóm trái cây'}
+                </th>
+                <th className="py-3 px-3">
+                  {lang === 'en' ? 'Flavor' : 'Hương vị'}
+                </th>
+                <th className="py-3 px-3">
+                  {lang === 'en' ? 'Packaging' : 'Quy cách'}
+                </th>
+                <th className="py-3 px-3 text-right">
+                  {lang === 'en' ? 'Internal Price' : 'Giá bán'}
+                </th>
+                <th className="py-3 px-4 text-right">
+                  {lang === 'en' ? 'Actions' : 'Thao tác'}
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EEF0EA] text-sm">
@@ -225,12 +430,18 @@ export function ProductAdminManager({
                       <div className="w-14 h-10 rounded-lg overflow-hidden border border-[#E5E8E0] shrink-0">
                         <ProductVisual imageUrl={p.imageUrl} alt={p.name} />
                       </div>
-                      <div>
-                        <div className="font-semibold text-[#1A261B]">{p.name}</div>
+                      <div className="min-w-0">
+                        <div className="font-semibold text-[#1A261B] truncate max-w-[280px]">
+                          {p.name}
+                        </div>
                         <div className="text-xs text-[#647366] max-w-[280px] truncate">
-                          {p.ingredients.trim()
-                            ? `Thành phần: ${p.ingredients}`
-                            : 'Thành phần: Chưa nhập (đang ẩn)'}
+                          {p.nameEn
+                            ? `EN: ${p.nameEn}`
+                            : p.ingredients.trim()
+                              ? `Thành phần: ${p.ingredients}`
+                              : lang === 'en'
+                                ? 'No custom EN name yet'
+                                : 'Chưa nhập tên tiếng Anh riêng'}
                         </div>
                       </div>
                     </div>
@@ -238,7 +449,9 @@ export function ProductAdminManager({
                   <td className="py-3 px-3 whitespace-nowrap text-[#315C32] font-medium">
                     {p.fruitCategory}
                   </td>
-                  <td className="py-3 px-3 whitespace-nowrap text-[#415042]">{p.flavor}</td>
+                  <td className="py-3 px-3 whitespace-nowrap text-[#415042]">
+                    {p.flavor}
+                  </td>
                   <td className="py-3 px-3 text-xs text-[#556457] max-w-[220px] truncate">
                     {p.packagingSpecs}
                   </td>
@@ -253,14 +466,14 @@ export function ProductAdminManager({
                           onClick={() => handleDelete(p.id)}
                           className="px-2.5 py-1 text-xs font-semibold text-white bg-[#DC2626] rounded cursor-pointer"
                         >
-                          Xác nhận xóa
+                          {lang === 'en' ? 'Confirm' : 'Xác nhận xóa'}
                         </button>
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteId(null)}
                           className="px-2.5 py-1 text-xs font-medium text-[#475548] bg-[#F1F3ED] rounded cursor-pointer"
                         >
-                          Hủy
+                          {lang === 'en' ? 'Cancel' : 'Hủy'}
                         </button>
                       </div>
                     ) : (
@@ -268,7 +481,11 @@ export function ProductAdminManager({
                         <button
                           type="button"
                           onClick={() => openEdit(p)}
-                          title="Chỉnh sửa sản phẩm"
+                          title={
+                            lang === 'en'
+                              ? 'Edit product'
+                              : 'Chỉnh sửa sản phẩm'
+                          }
                           className="p-2 text-[#475548] hover:text-[#315C32] hover:bg-[#EEF4E4] rounded-lg cursor-pointer"
                         >
                           <Pencil className="w-4 h-4" />
@@ -276,7 +493,9 @@ export function ProductAdminManager({
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteId(p.id)}
-                          title="Xóa sản phẩm"
+                          title={
+                            lang === 'en' ? 'Delete product' : 'Xóa sản phẩm'
+                          }
                           className="p-2 text-[#475548] hover:text-[#DC2626] hover:bg-[#FEF2F2] rounded-lg cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -296,11 +515,20 @@ export function ProductAdminManager({
           className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 overflow-y-auto"
           role="dialog"
           aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setModalOpen(false);
+          }}
         >
-          <div className="bg-white rounded-2xl border border-[#E5E8E0] max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-2xl border border-[#E5E8E0] max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-xl">
             <div className="sticky top-0 bg-white border-b border-[#E5E8E0] px-6 py-4 flex items-center justify-between z-10">
               <h3 className="font-display text-xl font-bold text-[#1A261B]">
-                {editingId ? 'Cập nhật sản phẩm sấy dẻo' : 'Thêm sản phẩm trái cây sấy dẻo'}
+                {editingId
+                  ? lang === 'en'
+                    ? 'Edit Soft-Dried Fruit Product'
+                    : 'Cập nhật sản phẩm sấy dẻo'
+                  : lang === 'en'
+                    ? 'Add New Soft-Dried Fruit Product'
+                    : 'Thêm sản phẩm trái cây sấy dẻo'}
               </h3>
               <button
                 type="button"
@@ -311,40 +539,36 @@ export function ProductAdminManager({
               </button>
             </div>
 
-            <form onSubmit={handleSave} className="p-6 space-y-4">
+            <form onSubmit={handleSave} className="p-6 space-y-5">
               {error && (
                 <div className="p-3 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-sm text-[#991B1B]">
                   {error}
                 </div>
               )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-[#334134] mb-1">
-                    Tên sản phẩm *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={form.name}
-                    onChange={(e) => setForm({...form, name: e.target.value})}
-                    placeholder="VD: Xoài sấy dẻo ít đường"
-                    className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
-                  />
-                </div>
-
+              {/* Shared Settings */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                 <div>
                   <label className="block text-xs font-semibold text-[#334134] mb-1">
-                    Nhóm trái cây
+                    {lang === 'en' ? 'Fruit Group' : 'Nhóm trái cây'}
                   </label>
                   <select
                     value={form.fruitCategory}
                     onChange={(e) => {
                       const nextCat = e.target.value as FruitCategory;
-                      setForm({
-                        ...form,
-                        fruitCategory: nextCat,
-                        imageUrl: CATEGORY_IMAGE_DEFAULTS[nextCat] || form.imageUrl,
+                      setForm((prev) => {
+                        const prevDefault =
+                          CATEGORY_IMAGE_DEFAULTS[prev.fruitCategory];
+                        const shouldAutoSwap =
+                          !editingId &&
+                          (!prev.imageUrl || prev.imageUrl === prevDefault);
+                        return {
+                          ...prev,
+                          fruitCategory: nextCat,
+                          imageUrl: shouldAutoSwap
+                            ? CATEGORY_IMAGE_DEFAULTS[nextCat] || prev.imageUrl
+                            : prev.imageUrl,
+                        };
                       });
                     }}
                     className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg bg-white"
@@ -359,11 +583,13 @@ export function ProductAdminManager({
 
                 <div>
                   <label className="block text-xs font-semibold text-[#334134] mb-1">
-                    Hương vị
+                    {lang === 'en' ? 'Flavor Profile' : 'Hương vị'}
                   </label>
                   <select
                     value={form.flavor}
-                    onChange={(e) => setForm({...form, flavor: e.target.value as FlavorProfile})}
+                    onChange={(e) =>
+                      setForm({...form, flavor: e.target.value as FlavorProfile})
+                    }
                     className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg bg-white"
                   >
                     {FLAVORS.map((f) => (
@@ -376,7 +602,9 @@ export function ProductAdminManager({
 
                 <div>
                   <label className="block text-xs font-semibold text-[#334134] mb-1">
-                    Giá bán nội bộ (VNĐ — có thể để trống)
+                    {lang === 'en'
+                      ? 'Internal Price (VND)'
+                      : 'Giá nội bộ (VNĐ)'}
                   </label>
                   <input
                     type="number"
@@ -389,125 +617,465 @@ export function ProductAdminManager({
                   />
                 </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-[#334134] mb-1">
-                    Đơn vị tính giá
-                  </label>
-                  <input
-                    type="text"
-                    value={form.priceUnit}
-                    onChange={(e) => setForm({...form, priceUnit: e.target.value})}
-                    placeholder="Túi 250g"
-                    className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
-                  />
-                </div>
-
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-[#334134] mb-1">
-                    Mô tả ngắn
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={form.shortDescription}
-                    onChange={(e) => setForm({...form, shortDescription: e.target.value})}
-                    className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
-                  />
-                </div>
-
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-[#334134] mb-1">
-                    Giới thiệu chi tiết
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={form.fullDescription}
-                    onChange={(e) => setForm({...form, fullDescription: e.target.value})}
-                    className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
-                  />
-                </div>
-
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-[#334134] mb-1">
-                    Thành phần nguyên liệu{' '}
-                    <span className="font-normal text-[#647366]">
-                      (để trống sẽ ẩn trên web; nhập để hiển thị)
+                <div className="flex items-end pb-2">
+                  <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#334134] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={form.isFeatured}
+                      onChange={(e) =>
+                        setForm({...form, isFeatured: e.target.checked})
+                      }
+                      className="rounded border-[#CFE0B8] text-[#315C32]"
+                    />
+                    <span>
+                      {lang === 'en' ? 'Featured item' : 'Sản phẩm nổi bật'}
                     </span>
                   </label>
-                  <input
-                    type="text"
-                    value={form.ingredients}
-                    onChange={(e) => setForm({...form, ingredients: e.target.value})}
-                    placeholder="VD: 100% xoài tươi tuyển chọn (để trống nếu chưa hiển thị)"
-                    className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
-                  />
                 </div>
+              </div>
 
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-[#334134] mb-1">
-                    Đặc điểm nổi bật (mỗi dòng 1 ý)
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={form.highlightsText}
-                    onChange={(e) => setForm({...form, highlightsText: e.target.value})}
-                    className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
-                  />
-                </div>
-
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-[#334134] mb-1">
-                    Quy cách đóng gói
-                  </label>
-                  <input
-                    type="text"
-                    value={form.packagingSpecs}
-                    onChange={(e) => setForm({...form, packagingSpecs: e.target.value})}
-                    className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
-                  />
-                </div>
-
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-[#334134] mb-1">
-                    Thông tin bảo quản
-                  </label>
-                  <input
-                    type="text"
-                    value={form.storageInfo}
-                    onChange={(e) => setForm({...form, storageInfo: e.target.value})}
-                    className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
-                  />
-                </div>
-
-                <div className="sm:col-span-2 space-y-2">
-                  <label className="block text-xs font-semibold text-[#334134]">
-                    Hình ảnh sản phẩm
+              {/* Image Upload & URL Section */}
+              <div className="p-4 rounded-xl bg-[#FAFBF7] border border-[#E5E8E0] space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-[#334134] mb-2">
+                    {lang === 'en'
+                      ? 'Main Product Photo (Upload or Paste URL)'
+                      : 'Hình ảnh chính sản phẩm (Tải ảnh từ máy hoặc dán URL)'}
                   </label>
                   <div className="flex flex-wrap items-center gap-4">
-                    <div className="w-24 h-18 rounded-lg overflow-hidden border border-[#E5E8E0]">
-                      <ProductVisual imageUrl={form.imageUrl} alt={form.name || 'Sản phẩm'} />
+                    <div className="w-24 h-20 rounded-lg overflow-hidden border border-[#E5E8E0] bg-white shrink-0">
+                      <ProductVisual
+                        imageUrl={form.imageUrl}
+                        alt={form.name || 'Sản phẩm'}
+                      />
                     </div>
-                    <div className="flex-1 min-w-[200px] space-y-2">
-                      <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold text-[#315C32] bg-[#F2F7EA] hover:bg-[#E7F0D9] rounded-lg cursor-pointer">
-                        <Upload className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Tải ảnh sản phẩm mới</span>
-                        <input
-                          type="file"
-                          accept="image/png,image/jpeg,image/webp"
-                          onChange={handleImageFile}
-                          className="sr-only"
-                        />
-                      </label>
+                    <div className="flex-1 min-w-[220px] space-y-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold text-[#315C32] bg-[#F2F7EA] hover:bg-[#E7F0D9] border border-[#CFE0B8] rounded-lg cursor-pointer">
+                          <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>
+                            {lang === 'en'
+                              ? 'Upload Main Photo'
+                              : 'Tải ảnh sản phẩm mới'}
+                          </span>
+                          <input
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp"
+                            onChange={handleImageFile}
+                            className="sr-only"
+                          />
+                        </label>
+                        {form.imageUrl.startsWith('data:') && (
+                          <span className="text-[11px] font-medium text-[#315C32]">
+                            {lang === 'en'
+                              ? 'Uploaded photo ready'
+                              : 'Đã tải ảnh lên sẵn sàng'}
+                          </span>
+                        )}
+                      </div>
                       <input
                         type="text"
-                        value={form.imageUrl.startsWith('data:') ? '' : form.imageUrl}
-                        onChange={(e) => setForm({...form, imageUrl: e.target.value})}
-                        placeholder="Hoặc dán URL hình ảnh"
-                        className="w-full px-3 py-1.5 text-xs border border-[#D8DFCE] rounded-lg"
+                        value={
+                          form.imageUrl.startsWith('data:') ? '' : form.imageUrl
+                        }
+                        onChange={(e) =>
+                          setForm({...form, imageUrl: e.target.value})
+                        }
+                        placeholder={
+                          lang === 'en'
+                            ? 'Or paste image URL (https://...)'
+                            : 'Hoặc dán đường dẫn hình ảnh (https://...)'
+                        }
+                        className="w-full px-3 py-1.5 text-xs bg-white border border-[#D8DFCE] rounded-lg"
                       />
                     </div>
                   </div>
                 </div>
+
+                {/* Optional Gallery Photos */}
+                <div className="pt-3 border-t border-[#E5E8E0] space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[#334134]">
+                      {lang === 'en'
+                        ? `Gallery Photos (${form.galleryImages.length}/6, optional)`
+                        : `Ảnh chi tiết bổ sung (${form.galleryImages.length}/6, tùy chọn)`}
+                    </span>
+                    {form.galleryImages.length < 6 && (
+                      <label className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-[#315C32] bg-white border border-[#CFE0B8] hover:bg-[#F2F7EA] rounded-md cursor-pointer">
+                        <Upload className="w-3 h-3" aria-hidden="true" />
+                        <span>
+                          {lang === 'en' ? '+ Upload gallery photo' : '+ Tải thêm ảnh'}
+                        </span>
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp"
+                          onChange={handleAddGalleryFile}
+                          className="sr-only"
+                        />
+                      </label>
+                    )}
+                  </div>
+
+                  {form.galleryImages.length > 0 && (
+                    <div className="flex flex-wrap gap-2.5">
+                      {form.galleryImages.map((img, idx) => (
+                        <div
+                          key={`${img.slice(0, 24)}-${idx}`}
+                          className="relative w-16 h-16 rounded-lg overflow-hidden border border-[#D8DFCE] bg-white"
+                        >
+                          <ProductVisual
+                            imageUrl={img}
+                            alt={`Gallery ${idx + 1}`}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveGalleryImage(idx)}
+                            title={lang === 'en' ? 'Remove photo' : 'Xóa ảnh'}
+                            className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/70 text-white flex items-center justify-center cursor-pointer"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {form.galleryImages.length < 6 && (
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={galleryUrlInput}
+                        onChange={(e) => setGalleryUrlInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleAddGalleryUrl();
+                          }
+                        }}
+                        placeholder={
+                          lang === 'en'
+                            ? 'Paste additional photo URL and press Add...'
+                            : 'Dán thêm đường dẫn URL ảnh chi tiết rồi bấm Thêm...'
+                        }
+                        className="flex-1 px-3 py-1.5 text-xs bg-white border border-[#D8DFCE] rounded-lg"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleAddGalleryUrl}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-[#315C32] bg-[#F2F7EA] hover:bg-[#E7F0D9] border border-[#CFE0B8] rounded-lg cursor-pointer"
+                      >
+                        <Link2 className="w-3 h-3" aria-hidden="true" />
+                        <span>{lang === 'en' ? 'Add' : 'Thêm ảnh'}</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
+
+              {/* Language Tabs: Vietnamese / English */}
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E8E0] pb-3">
+                <div className="inline-flex p-1 rounded-lg bg-[#F4F6F0] border border-[#E2E6DC]">
+                  <button
+                    type="button"
+                    onClick={() => setFormLangTab('vi')}
+                    className={`px-3.5 py-1.5 text-xs font-semibold rounded-md cursor-pointer transition-colors ${
+                      formLangTab === 'vi'
+                        ? 'bg-white text-[#315C32] shadow-xs'
+                        : 'text-[#556457] hover:text-[#1A261B]'
+                    }`}
+                  >
+                    Thông tin Tiếng Việt
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFormLangTab('en')}
+                    className={`px-3.5 py-1.5 text-xs font-semibold rounded-md cursor-pointer transition-colors ${
+                      formLangTab === 'en'
+                        ? 'bg-white text-[#315C32] shadow-xs'
+                        : 'text-[#556457] hover:text-[#1A261B]'
+                    }`}
+                  >
+                    English Version
+                  </button>
+                </div>
+                <span className="text-[11px] text-[#647366]">
+                  {lang === 'en'
+                    ? 'Fill both tabs for full bilingual website sync'
+                    : 'Nhập đủ cả 2 tab để tự động đồng bộ song ngữ Việt – Anh'}
+                </span>
+              </div>
+
+              {formLangTab === 'vi' ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-[#334134] mb-1">
+                      Tên sản phẩm (Tiếng Việt) *
+                    </label>
+                    <input
+                      type="text"
+                      value={form.name}
+                      onChange={(e) => setForm({...form, name: e.target.value})}
+                      placeholder="VD: Xoài sấy dẻo ít đường"
+                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-[#334134] mb-1">
+                      Đơn vị tính giá (Tiếng Việt)
+                    </label>
+                    <input
+                      type="text"
+                      value={form.priceUnit}
+                      onChange={(e) =>
+                        setForm({...form, priceUnit: e.target.value})
+                      }
+                      placeholder="Túi 250g"
+                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-[#334134] mb-1">
+                      Xuất xứ (Tiếng Việt)
+                    </label>
+                    <input
+                      type="text"
+                      value={form.origin}
+                      onChange={(e) =>
+                        setForm({...form, origin: e.target.value})
+                      }
+                      placeholder="Việt Nam"
+                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-[#334134] mb-1">
+                      Mô tả ngắn (Tiếng Việt)
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={form.shortDescription}
+                      onChange={(e) =>
+                        setForm({...form, shortDescription: e.target.value})
+                      }
+                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-[#334134] mb-1">
+                      Giới thiệu chi tiết (Tiếng Việt)
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={form.fullDescription}
+                      onChange={(e) =>
+                        setForm({...form, fullDescription: e.target.value})
+                      }
+                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-[#334134] mb-1">
+                      Thành phần nguyên liệu{' '}
+                      <span className="font-normal text-[#647366]">
+                        (để trống sẽ ẩn trên web; nhập để hiển thị)
+                      </span>
+                    </label>
+                    <input
+                      type="text"
+                      value={form.ingredients}
+                      onChange={(e) =>
+                        setForm({...form, ingredients: e.target.value})
+                      }
+                      placeholder="VD: 100% xoài tươi tuyển chọn (để trống nếu chưa hiển thị)"
+                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-[#334134] mb-1">
+                      Đặc điểm nổi bật (mỗi dòng 1 ý)
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={form.highlightsText}
+                      onChange={(e) =>
+                        setForm({...form, highlightsText: e.target.value})
+                      }
+                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-[#334134] mb-1">
+                      Quy cách đóng gói (Tiếng Việt)
+                    </label>
+                    <input
+                      type="text"
+                      value={form.packagingSpecs}
+                      onChange={(e) =>
+                        setForm({...form, packagingSpecs: e.target.value})
+                      }
+                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-[#334134] mb-1">
+                      Thông tin bảo quản (Tiếng Việt)
+                    </label>
+                    <input
+                      type="text"
+                      value={form.storageInfo}
+                      onChange={(e) =>
+                        setForm({...form, storageInfo: e.target.value})
+                      }
+                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-[#334134] mb-1">
+                      Product Name (English)
+                    </label>
+                    <input
+                      type="text"
+                      value={form.nameEn}
+                      onChange={(e) =>
+                        setForm({...form, nameEn: e.target.value})
+                      }
+                      placeholder="e.g. Low-Sugar Soft Dried Mango"
+                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-[#334134] mb-1">
+                      Pricing Unit (English)
+                    </label>
+                    <input
+                      type="text"
+                      value={form.priceUnitEn}
+                      onChange={(e) =>
+                        setForm({...form, priceUnitEn: e.target.value})
+                      }
+                      placeholder="250g Pouch"
+                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-[#334134] mb-1">
+                      Origin (English)
+                    </label>
+                    <input
+                      type="text"
+                      value={form.originEn}
+                      onChange={(e) =>
+                        setForm({...form, originEn: e.target.value})
+                      }
+                      placeholder="Vietnam"
+                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-[#334134] mb-1">
+                      Short Description (English)
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={form.shortDescriptionEn}
+                      onChange={(e) =>
+                        setForm({...form, shortDescriptionEn: e.target.value})
+                      }
+                      placeholder="Summary displayed on the English product card..."
+                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-[#334134] mb-1">
+                      Full Description (English)
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={form.fullDescriptionEn}
+                      onChange={(e) =>
+                        setForm({...form, fullDescriptionEn: e.target.value})
+                      }
+                      placeholder="Detailed English overview on the product page..."
+                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-[#334134] mb-1">
+                      Ingredients (English — leave empty to hide)
+                    </label>
+                    <input
+                      type="text"
+                      value={form.ingredientsEn}
+                      onChange={(e) =>
+                        setForm({...form, ingredientsEn: e.target.value})
+                      }
+                      placeholder="e.g. Fresh selected mangoes, cane sugar"
+                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-[#334134] mb-1">
+                      Key Highlights (English — one point per line)
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={form.highlightsEnText}
+                      onChange={(e) =>
+                        setForm({...form, highlightsEnText: e.target.value})
+                      }
+                      placeholder="Soft chewy texture&#10;No artificial coloring"
+                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-[#334134] mb-1">
+                      Packaging Specifications (English)
+                    </label>
+                    <input
+                      type="text"
+                      value={form.packagingSpecsEn}
+                      onChange={(e) =>
+                        setForm({...form, packagingSpecsEn: e.target.value})
+                      }
+                      placeholder="Zipper bag 250g, 500g · Bulk carton 20 kg"
+                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-[#334134] mb-1">
+                      Storage Information (English)
+                    </label>
+                    <input
+                      type="text"
+                      value={form.storageInfoEn}
+                      onChange={(e) =>
+                        setForm({...form, storageInfoEn: e.target.value})
+                      }
+                      placeholder="Store in a cool, dry place away from direct sunlight."
+                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
+                    />
+                  </div>
+                </div>
+              )}
 
               <div className="pt-4 border-t border-[#E5E8E0] flex items-center justify-end gap-3">
                 <button
@@ -515,14 +1083,20 @@ export function ProductAdminManager({
                   onClick={() => setModalOpen(false)}
                   className="px-4 py-2 text-sm font-medium text-[#475548] bg-[#F3F5EE] rounded-lg cursor-pointer"
                 >
-                  Hủy
+                  {lang === 'en' ? 'Cancel' : 'Hủy'}
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
                   className="px-5 py-2 text-sm font-semibold text-white bg-[#315C32] hover:bg-[#254726] rounded-lg cursor-pointer"
                 >
-                  {saving ? 'Đang lưu...' : 'Lưu sản phẩm'}
+                  {saving
+                    ? lang === 'en'
+                      ? 'Saving...'
+                      : 'Đang lưu...'
+                    : lang === 'en'
+                      ? 'Save & Sync Live'
+                      : 'Lưu sản phẩm'}
                 </button>
               </div>
             </form>

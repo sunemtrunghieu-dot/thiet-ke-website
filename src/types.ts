@@ -21,21 +21,51 @@ export interface Product {
   id: string;
   slug: string;
   name: string;
+  nameEn?: string;
   fruitCategory: FruitCategory;
   flavor: FlavorProfile;
   shortDescription: string;
+  shortDescriptionEn?: string;
   fullDescription: string;
+  fullDescriptionEn?: string;
   ingredients: string;
+  ingredientsEn?: string;
   highlights: string[];
+  highlightsEn?: string[];
   packagingSpecs: string;
+  packagingSpecsEn?: string;
   storageInfo: string;
+  storageInfoEn?: string;
   origin: string;
+  originEn?: string;
   priceVnd: number | null;
   priceUnit: string;
+  priceUnitEn?: string;
   imageUrl: string;
   galleryImages?: string[];
   isFeatured: boolean;
   updatedAt: string;
+}
+
+export type NewsCategoryId = 'events' | 'science' | 'market';
+
+export interface NewsArticle {
+  id: string;
+  category: NewsCategoryId;
+  date: string;
+  readTimeMinutes: number;
+  imageUrl: string;
+  viAlt: string;
+  enAlt: string;
+  viTitle: string;
+  enTitle: string;
+  viExcerpt: string;
+  enExcerpt: string;
+  viBody: string[];
+  enBody: string[];
+  isPublished: boolean;
+  updatedBy?: string;
+  updatedAt?: string;
 }
 
 export type SupplierType =
@@ -132,9 +162,10 @@ export interface SiteContent {
 export type UserRole = 'admin' | 'staff';
 
 export type PortalModule =
+  | 'products'
+  | 'news'
   | 'suppliers'
   | 'procurement'
-  | 'products'
   | 'costing'
   | 'sales'
   | 'inquiries';

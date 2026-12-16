@@ -10,17 +10,22 @@ import {
   doc,
   getDoc,
   getDocs,
+  limit,
   onSnapshot,
+  query,
   serverTimestamp,
   setDoc,
   Timestamp,
   updateDoc,
+  where,
   writeBatch,
+  type QueryDocumentSnapshot,
 } from 'firebase/firestore';
 import {
   DEFAULT_COMPANY,
   DEFAULT_SITE_CONTENT,
   SEED_COST_SHEETS,
+  SEED_NEWS_ARTICLES,
   SEED_PROCUREMENT_FRUITS,
   SEED_PRODUCTS,
   SEED_PRODUCTS_BY_ID,
@@ -31,6 +36,7 @@ import {
   db,
   emailToKey,
   handleFirestoreError,
+  isBootstrappedAdminEmail,
   OperationType,
   secondaryAuth,
   toAccountAuthEmail,
@@ -41,6 +47,8 @@ import type {
   ContactInquiry,
   InquiryStatus,
   InquiryType,
+  NewsArticle,
+  NewsCategoryId,
   PortalModule,
   PrimaryAdminConfig,
   ProcurementFruit,
@@ -58,9 +66,10 @@ import type {
 } from '../types';
 
 export const ALL_PORTAL_MODULES: PortalModule[] = [
+  'products',
+  'news',
   'suppliers',
   'procurement',
-  'products',
   'costing',
   'sales',
   'inquiries',
@@ -166,7 +175,7 @@ export async function resolvePortalUser(
     return null;
   }
   const email = (fbUser.email || '').trim().toLowerCase();
-  if (fbUser.emailVerified && email === BOOTSTRAPPED_ADMIN_EMAIL) {
+  if (fbUser.emailVerified && isBootstrappedAdminEmail(email)) {
     let primaryDisplayName =
       fbUser.displayName || 'Quản trị viên chính (Lê Trung Thiên)';
     let isRevoked = false;
@@ -182,7 +191,10 @@ export async function resolvePortalUser(
           primaryDisplayName =
             String(cfg.displayName || '') || primaryDisplayName;
           primaryCreatedAt = toIsoString(cfg.updatedAt, primaryCreatedAt);
-        } else if (cfg.revokeOriginalBootstrap === true) {
+        } else if (
+          email === BOOTSTRAPPED_ADMIN_EMAIL &&
+          cfg.revokeOriginalBootstrap === true
+        ) {
           isRevoked = true;
         }
       }
@@ -266,12 +278,14 @@ export async function ensureInitialFirestoreSeed(
       const [
         companySnap,
         productsSnap,
+        newsSnap,
         suppliersSnap,
         costSnap,
         procurementSnap,
       ] = await Promise.all([
         getDoc(doc(db, 'company', 'main')),
         getDocs(collection(db, 'products')),
+        getDocs(query(collection(db, 'news'), limit(1))),
         getDocs(collection(db, 'suppliers')),
         getDocs(collection(db, 'cost_sheets')),
         getDocs(collection(db, 'procurement_fruits')),
@@ -415,6 +429,18 @@ export async function ensureInitialFirestoreSeed(
             hasWrites = true;
           }
         }
+      }
+
+      if (newsSnap.empty) {
+        for (const art of SEED_NEWS_ARTICLES) {
+          const {updatedAt: _u, ...rest} = art;
+          batch.set(doc(db, 'news', art.id), {
+            ...rest,
+            updatedBy: 'Hệ thống',
+            updatedAt: serverTimestamp(),
+          });
+        }
+        hasWrites = true;
       }
 
       if (suppliersSnap.empty) {
@@ -588,44 +614,255 @@ export function subscribePublicProducts(
         );
         return;
       }
-      const items: Product[] = snap.docs.map((d) => {
-        const raw = d.data();
-        const gallery = Array.isArray(raw.galleryImages)
-          ? raw.galleryImages.map(String).filter(Boolean).slice(0, 6)
-          : undefined;
-        return {
-          id: String(raw.id || d.id),
-          slug: String(raw.slug || d.id),
-          name: String(raw.name || ''),
-          fruitCategory: raw.fruitCategory || 'Khác',
-          flavor: raw.flavor || 'Nguyên bản',
-          shortDescription: String(raw.shortDescription || ''),
-          fullDescription: String(raw.fullDescription || ''),
-          ingredients: String(raw.ingredients || ''),
-          highlights: Array.isArray(raw.highlights)
-            ? raw.highlights.map(String)
-            : [],
-          packagingSpecs: String(raw.packagingSpecs || ''),
-          storageInfo: String(raw.storageInfo || ''),
-          origin: String(raw.origin || ''),
-          priceVnd: null,
-          priceUnit: String(raw.priceUnit || 'Túi 250g'),
-          imageUrl: String(raw.imageUrl || 'botanical:default'),
-          galleryImages: gallery && gallery.length > 0 ? gallery : undefined,
-          isFeatured: Boolean(raw.isFeatured),
-          updatedAt: toIsoString(raw.updatedAt),
-        };
-      });
-      const existingIds = new Set(items.map((p) => p.id));
-      const missingSeeds = SEED_PRODUCTS.filter((p) => !existingIds.has(p.id)).map(
-        (p) => ({...p, priceVnd: null}),
-      );
-      onData([...items, ...missingSeeds], false);
+      const items: Product[] = snap.docs
+        .map((d) => {
+          const raw = d.data();
+          const gallery = Array.isArray(raw.galleryImages)
+            ? raw.galleryImages.map(String).filter(Boolean).slice(0, 6)
+            : undefined;
+          const highlightsEn = Array.isArray(raw.highlightsEn)
+            ? raw.highlightsEn.map(String).filter(Boolean)
+            : undefined;
+          return {
+            id: String(raw.id || d.id),
+            slug: String(raw.slug || d.id),
+            name: String(raw.name || ''),
+            nameEn:
+              typeof raw.nameEn === 'string' && raw.nameEn.trim()
+                ? raw.nameEn
+                : undefined,
+            fruitCategory: raw.fruitCategory || 'Khác',
+            flavor: raw.flavor || 'Nguyên bản',
+            shortDescription: String(raw.shortDescription || ''),
+            shortDescriptionEn:
+              typeof raw.shortDescriptionEn === 'string' &&
+              raw.shortDescriptionEn.trim()
+                ? raw.shortDescriptionEn
+                : undefined,
+            fullDescription: String(raw.fullDescription || ''),
+            fullDescriptionEn:
+              typeof raw.fullDescriptionEn === 'string' &&
+              raw.fullDescriptionEn.trim()
+                ? raw.fullDescriptionEn
+                : undefined,
+            ingredients: String(raw.ingredients || ''),
+            ingredientsEn:
+              typeof raw.ingredientsEn === 'string' && raw.ingredientsEn.trim()
+                ? raw.ingredientsEn
+                : undefined,
+            highlights: Array.isArray(raw.highlights)
+              ? raw.highlights.map(String)
+              : [],
+            highlightsEn:
+              highlightsEn && highlightsEn.length > 0 ? highlightsEn : undefined,
+            packagingSpecs: String(raw.packagingSpecs || ''),
+            packagingSpecsEn:
+              typeof raw.packagingSpecsEn === 'string' &&
+              raw.packagingSpecsEn.trim()
+                ? raw.packagingSpecsEn
+                : undefined,
+            storageInfo: String(raw.storageInfo || ''),
+            storageInfoEn:
+              typeof raw.storageInfoEn === 'string' && raw.storageInfoEn.trim()
+                ? raw.storageInfoEn
+                : undefined,
+            origin: String(raw.origin || ''),
+            originEn:
+              typeof raw.originEn === 'string' && raw.originEn.trim()
+                ? raw.originEn
+                : undefined,
+            priceVnd: null,
+            priceUnit: String(raw.priceUnit || 'Túi 250g'),
+            priceUnitEn:
+              typeof raw.priceUnitEn === 'string' && raw.priceUnitEn.trim()
+                ? raw.priceUnitEn
+                : undefined,
+            imageUrl: String(raw.imageUrl || 'botanical:default'),
+            galleryImages: gallery && gallery.length > 0 ? gallery : undefined,
+            isFeatured: Boolean(raw.isFeatured),
+            updatedAt: toIsoString(raw.updatedAt),
+          };
+        })
+        .sort(
+          (a, b) =>
+            new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
+        );
+      onData(items, false);
     },
     (error) => {
       handleFirestoreError(error, OperationType.LIST, path);
     },
   );
+}
+
+function parseNewsDoc(d: QueryDocumentSnapshot): NewsArticle {
+  const raw = d.data();
+  const catRaw = String(raw.category || 'events');
+  const category: NewsCategoryId =
+    catRaw === 'science' || catRaw === 'market' ? catRaw : 'events';
+  return {
+    id: String(raw.id || d.id),
+    category,
+    date: String(raw.date || ''),
+    readTimeMinutes: Math.max(
+      1,
+      Math.min(120, Number(raw.readTimeMinutes) || 4),
+    ),
+    imageUrl: String(
+      raw.imageUrl || '/src/assets/images/news_trade_exhibition_1796783275008.jpg',
+    ),
+    viAlt: String(raw.viAlt || raw.viTitle || ''),
+    enAlt: String(raw.enAlt || raw.enTitle || ''),
+    viTitle: String(raw.viTitle || ''),
+    enTitle: String(raw.enTitle || ''),
+    viExcerpt: String(raw.viExcerpt || ''),
+    enExcerpt: String(raw.enExcerpt || ''),
+    viBody: Array.isArray(raw.viBody) ? raw.viBody.map(String) : [],
+    enBody: Array.isArray(raw.enBody) ? raw.enBody.map(String) : [],
+    isPublished: raw.isPublished !== false,
+    updatedBy: typeof raw.updatedBy === 'string' ? raw.updatedBy : undefined,
+    updatedAt: raw.updatedAt ? toIsoString(raw.updatedAt) : undefined,
+  };
+}
+
+function parseArticleSortKey(article: NewsArticle): number {
+  const parts = article.date.split('/');
+  if (parts.length === 3) {
+    const day = Number(parts[0]);
+    const month = Number(parts[1]) - 1;
+    const year = Number(parts[2]);
+    const dt = new Date(year, month, day).getTime();
+    if (!Number.isNaN(dt)) return dt;
+  }
+  if (article.updatedAt) {
+    const ts = Date.parse(article.updatedAt);
+    if (!Number.isNaN(ts)) return ts;
+  }
+  return 0;
+}
+
+export function subscribePublicNews(
+  onData: (articles: NewsArticle[]) => void,
+): () => void {
+  const path = 'news';
+  const q = query(
+    collection(db, 'news'),
+    where('isPublished', '==', true),
+    limit(50),
+  );
+  return onSnapshot(
+    q,
+    (snap) => {
+      if (snap.empty) {
+        onData(SEED_NEWS_ARTICLES);
+        return;
+      }
+      const list = snap.docs
+        .map(parseNewsDoc)
+        .sort((a, b) => parseArticleSortKey(b) - parseArticleSortKey(a));
+      onData(list);
+    },
+    (error) => {
+      handleFirestoreError(error, OperationType.LIST, path);
+    },
+  );
+}
+
+export function subscribeAdminNews(
+  onData: (articles: NewsArticle[]) => void,
+): () => void {
+  const path = 'news';
+  return onSnapshot(
+    query(collection(db, 'news'), limit(100)),
+    (snap) => {
+      if (snap.empty) {
+        onData([]);
+        return;
+      }
+      const list = snap.docs
+        .map(parseNewsDoc)
+        .sort((a, b) => parseArticleSortKey(b) - parseArticleSortKey(a));
+      onData(list);
+    },
+    (error) => {
+      handleFirestoreError(error, OperationType.LIST, path);
+    },
+  );
+}
+
+export async function saveNewsArticle(
+  input: Omit<NewsArticle, 'id' | 'updatedBy' | 'updatedAt'>,
+  editingId: string | null,
+  actorName: string,
+): Promise<void> {
+  const id = editingId || generateDocId('news');
+  const path = `news/${id}`;
+  const cleanViTitle = input.viTitle.trim().slice(0, 240);
+  const cleanEnTitle = (input.enTitle.trim() || cleanViTitle).slice(0, 240);
+  const imageUrl = sanitizeImageForFirestore(
+    input.imageUrl,
+    '/src/assets/images/news_trade_exhibition_1796783275008.jpg',
+    345_000,
+  );
+  const viBody = input.viBody
+    .map((p) => p.trim().slice(0, 4000))
+    .filter(Boolean)
+    .slice(0, 30);
+  const enBodyRaw = input.enBody
+    .map((p) => p.trim().slice(0, 4000))
+    .filter(Boolean)
+    .slice(0, 30);
+  const enBody = enBodyRaw.length > 0 ? enBodyRaw : viBody;
+
+  const payload = {
+    id,
+    category: input.category,
+    date: input.date.trim().slice(0, 32) || '01/01/2026',
+    readTimeMinutes: Math.max(
+      1,
+      Math.min(120, Math.round(Number(input.readTimeMinutes) || 4)),
+    ),
+    imageUrl,
+    viAlt: (input.viAlt.trim() || cleanViTitle).slice(0, 240),
+    enAlt: (input.enAlt.trim() || cleanEnTitle).slice(0, 240),
+    viTitle: cleanViTitle,
+    enTitle: cleanEnTitle,
+    viExcerpt: input.viExcerpt.trim().slice(0, 600),
+    enExcerpt: (input.enExcerpt.trim() || input.viExcerpt.trim()).slice(0, 600),
+    viBody,
+    enBody,
+    isPublished: Boolean(input.isPublished),
+    updatedBy: actorName.trim().slice(0, 100) || 'Admin',
+    updatedAt: serverTimestamp(),
+  };
+
+  try {
+    if (editingId) {
+      const existingSnap = await getDoc(doc(db, 'news', id));
+      if (existingSnap.exists()) {
+        const {id: _keepId, ...updateFields} = payload;
+        await updateDoc(doc(db, 'news', id), updateFields);
+      } else {
+        await setDoc(doc(db, 'news', id), payload);
+      }
+    } else {
+      await setDoc(doc(db, 'news', id), payload);
+    }
+  } catch (error) {
+    handleFirestoreError(
+      error,
+      editingId ? OperationType.UPDATE : OperationType.CREATE,
+      path,
+    );
+  }
+}
+
+export async function deleteNewsArticle(articleId: string): Promise<void> {
+  try {
+    await deleteDoc(doc(db, 'news', articleId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `news/${articleId}`);
+  }
 }
 
 export async function submitPublicInquiry(input: {
@@ -1114,28 +1351,40 @@ export async function saveProductWithPrice(
     id,
     slug: slug.slice(0, 180),
     name: input.name.trim().slice(0, 140),
+    nameEn: (input.nameEn || '').trim().slice(0, 140),
     fruitCategory: input.fruitCategory,
     flavor: input.flavor,
     shortDescription:
       input.shortDescription.trim().slice(0, 400) ||
       `${input.name.trim()} được sản xuất từ nguồn trái cây tươi tuyển chọn Việt Nam.`,
+    shortDescriptionEn: (input.shortDescriptionEn || '').trim().slice(0, 400),
     fullDescription:
       input.fullDescription.trim().slice(0, 2000) ||
       input.shortDescription.trim().slice(0, 400) ||
       `${input.name.trim()} giữ trọn hương vị và kết cấu dẻo tự nhiên.`,
+    fullDescriptionEn: (input.fullDescriptionEn || '').trim().slice(0, 2000),
     ingredients: input.ingredients.trim().slice(0, 400),
+    ingredientsEn: (input.ingredientsEn || '').trim().slice(0, 400),
     highlights: input.highlights
+      .map((h) => h.trim().slice(0, 200))
+      .filter(Boolean)
+      .slice(0, 8),
+    highlightsEn: (input.highlightsEn || [])
       .map((h) => h.trim().slice(0, 200))
       .filter(Boolean)
       .slice(0, 8),
     packagingSpecs:
       input.packagingSpecs.trim().slice(0, 300) ||
       'Túi zip 250g, 500g · Thùng sỉ 5kg',
+    packagingSpecsEn: (input.packagingSpecsEn || '').trim().slice(0, 300),
     storageInfo:
       input.storageInfo.trim().slice(0, 300) ||
       'Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp.',
+    storageInfoEn: (input.storageInfoEn || '').trim().slice(0, 300),
     origin: input.origin.trim().slice(0, 200),
+    originEn: (input.originEn || '').trim().slice(0, 200),
     priceUnit: input.priceUnit.trim().slice(0, 80) || 'Túi 250g',
+    priceUnitEn: (input.priceUnitEn || '').trim().slice(0, 80),
     imageUrl: primaryImage,
     galleryImages: dedupedGallery,
     isFeatured: Boolean(input.isFeatured),

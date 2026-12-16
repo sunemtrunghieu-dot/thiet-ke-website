@@ -2,8 +2,9 @@ import {
   signInWithEmailAndPassword,
   signInWithPopup,
 } from 'firebase/auth';
-import {Lock, LogOut, Mail, Pencil, Shield, Trash2, UserPlus, X} from 'lucide-react';
+import {ArrowLeft, Lock, LogOut, Mail, Pencil, Shield, Trash2, UserPlus, X} from 'lucide-react';
 import {useEffect, useState} from 'react';
+import {DEFAULT_SITE_CONTENT} from '../data/seedData';
 import {useLanguage} from '../i18n';
 import {
   auth,
@@ -21,6 +22,7 @@ import {
   removeAuthorizedUser,
   saveCompanyInfo,
   savePrimaryAdminConfig,
+  subscribeAdminNews,
   subscribeAuthorizedEmails,
   subscribeAuthorizedUsers,
   subscribeInquiries,
@@ -37,36 +39,46 @@ import type {
   CompanyInfo,
   ContactInquiry,
   InquiryStatus,
+  NewsArticle,
   PortalModule,
   PrimaryAdminConfig,
   ProcurementFruit,
   Product,
   PublicUser,
+  SiteContent,
   Supplier,
   UserRole,
 } from '../types';
 import {CostCalculatorManager} from './CostCalculatorManager';
+import {NewsAdminManager} from './NewsAdminManager';
 import {ProcurementManager} from './ProcurementManager';
 import {ProductAdminManager} from './ProductAdminManager';
 import {SalesQuoteManager} from './SalesQuoteManager';
+import {SiteContentAdminManager} from './SiteContentAdminManager';
 import {SupplierManager} from './SupplierManager';
 
+type AdminPortalTab =
+  | 'products'
+  | 'news'
+  | 'siteContent'
+  | 'suppliers'
+  | 'procurement'
+  | 'costing'
+  | 'sales'
+  | 'inquiries'
+  | 'accounts'
+  | 'settings';
+
 interface InternalPortalProps {
-  initialTab?:
-    | 'suppliers'
-    | 'procurement'
-    | 'products'
-    | 'costing'
-    | 'sales'
-    | 'inquiries'
-    | 'accounts'
-    | 'settings';
+  initialTab?: AdminPortalTab;
   authLoading: boolean;
   currentUser: PublicUser | null;
   unauthorizedEmail: string | null;
   products: Product[];
   company: CompanyInfo;
+  siteContent?: SiteContent;
   onLogout: () => Promise<void>;
+  onBackToWebsite?: () => void;
 }
 
 const INQUIRY_STATUSES: InquiryStatus[] = [
@@ -81,6 +93,16 @@ const PORTAL_MODULE_OPTIONS: Array<{
   shortLabel: string;
 }> = [
   {
+    id: 'products',
+    label: 'Quản lý Sản phẩm & Giá nội bộ',
+    shortLabel: 'Sản phẩm & Giá',
+  },
+  {
+    id: 'news',
+    label: 'Quản lý Tin tức & Sự kiện',
+    shortLabel: 'Tin tức',
+  },
+  {
     id: 'suppliers',
     label: 'Nguồn cung ứng trái cây tươi',
     shortLabel: 'Nguồn cung ứng',
@@ -89,11 +111,6 @@ const PORTAL_MODULE_OPTIONS: Array<{
     id: 'procurement',
     label: 'Thu mua trái cây & Giá thu mua',
     shortLabel: 'Thu mua',
-  },
-  {
-    id: 'products',
-    label: 'Quản lý Sản phẩm & Giá nội bộ',
-    shortLabel: 'Sản phẩm & Giá',
   },
   {
     id: 'costing',
@@ -143,31 +160,25 @@ function extractAuthErrorCode(err: unknown): string {
 }
 
 export function InternalPortal({
-  initialTab = 'suppliers',
+  initialTab = 'products',
   authLoading,
   currentUser,
   unauthorizedEmail,
   products,
   company,
+  siteContent,
   onLogout,
+  onBackToWebsite,
 }: InternalPortalProps) {
   const {lang} = useLanguage();
-  const [activeTab, setActiveTab] = useState<
-    | 'suppliers'
-    | 'procurement'
-    | 'products'
-    | 'costing'
-    | 'sales'
-    | 'inquiries'
-    | 'accounts'
-    | 'settings'
-  >(initialTab);
+  const [activeTab, setActiveTab] = useState<AdminPortalTab>(initialTab);
   const [loginUsername, setLoginUsername] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [authError, setAuthError] = useState('');
   const [signingIn, setSigningIn] = useState(false);
 
   // Protected Workspace Data (Live Firestore Subscriptions)
+  const [newsArticles, setNewsArticles] = useState<NewsArticle[]>([]);
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [suppliersLoading, setSuppliersLoading] = useState(true);
   const [procurementFruits, setProcurementFruits] = useState<
@@ -236,9 +247,10 @@ export function InternalPortal({
   const [userMsg, setUserMsg] = useState('');
   const [userErr, setUserErr] = useState('');
 
+  const canProducts = userCanAccessModule(currentUser, 'products');
+  const canNews = userCanAccessModule(currentUser, 'news');
   const canSuppliers = userCanAccessModule(currentUser, 'suppliers');
   const canProcurement = userCanAccessModule(currentUser, 'procurement');
-  const canProducts = userCanAccessModule(currentUser, 'products');
   const canCosting = userCanAccessModule(currentUser, 'costing');
   const canSales = userCanAccessModule(currentUser, 'sales');
   const canInquiries = userCanAccessModule(currentUser, 'inquiries');
@@ -274,18 +286,22 @@ export function InternalPortal({
   useEffect(() => {
     if (!currentUser) return;
     const isAllowed =
+      (activeTab === 'products' && canProducts) ||
+      (activeTab === 'news' && canNews) ||
       (activeTab === 'suppliers' && canSuppliers) ||
       (activeTab === 'procurement' && canProcurement) ||
-      (activeTab === 'products' && canProducts) ||
       (activeTab === 'costing' && canCosting) ||
       (activeTab === 'sales' && canSales) ||
       (activeTab === 'inquiries' && canInquiries) ||
-      ((activeTab === 'accounts' || activeTab === 'settings') &&
+      ((activeTab === 'siteContent' ||
+        activeTab === 'accounts' ||
+        activeTab === 'settings') &&
         currentUser.role === 'admin');
     if (!isAllowed) {
-      if (canSuppliers) setActiveTab('suppliers');
+      if (canProducts) setActiveTab('products');
+      else if (canNews) setActiveTab('news');
+      else if (canSuppliers) setActiveTab('suppliers');
       else if (canProcurement) setActiveTab('procurement');
-      else if (canProducts) setActiveTab('products');
       else if (canCosting) setActiveTab('costing');
       else if (canSales) setActiveTab('sales');
       else if (canInquiries) setActiveTab('inquiries');
@@ -295,6 +311,7 @@ export function InternalPortal({
     activeTab,
     canCosting,
     canInquiries,
+    canNews,
     canProcurement,
     canProducts,
     canSales,
@@ -308,6 +325,7 @@ export function InternalPortal({
 
   useEffect(() => {
     if (!currentUser) {
+      setNewsArticles([]);
       setSuppliers([]);
       setProcurementFruits([]);
       setInquiries([]);
@@ -315,6 +333,15 @@ export function InternalPortal({
       setEmailUsers([]);
       setPrimaryAdminConfig(null);
       return;
+    }
+
+    let unsubNews = () => {};
+    if (canNews) {
+      unsubNews = subscribeAdminNews((list) => {
+        setNewsArticles(list);
+      });
+    } else {
+      setNewsArticles([]);
     }
 
     let unsubSuppliers = () => {};
@@ -366,6 +393,7 @@ export function InternalPortal({
     }
 
     return () => {
+      unsubNews();
       unsubSuppliers();
       unsubProcurement();
       unsubInquiries();
@@ -373,7 +401,14 @@ export function InternalPortal({
       unsubEmails();
       unsubPrimaryAdmin();
     };
-  }, [canCosting, canInquiries, canProcurement, canSuppliers, currentUser]);
+  }, [
+    canCosting,
+    canInquiries,
+    canNews,
+    canProcurement,
+    canSuppliers,
+    currentUser,
+  ]);
 
   const handlePasswordSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -693,13 +728,13 @@ export function InternalPortal({
               </div>
               <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#1A261B]">
                 {lang === 'en'
-                  ? 'Internal Management Portal Sign In'
-                  : 'Đăng nhập Khu vực Quản lý Nội bộ'}
+                  ? 'Website Admin Portal (/admin) — Secure Sign In'
+                  : 'Trang Quản Trị Website (/admin) — Đăng nhập bảo mật'}
               </h1>
               <p className="text-sm text-[#556457] leading-relaxed">
                 {lang === 'en'
-                  ? 'Sign in with an authorized Gmail or internal account to access fruit sourcing, product catalog, costing, and sales quoting.'
-                  : 'Đăng nhập bằng tài khoản Gmail đã được cấp quyền hoặc tài khoản nội bộ để truy cập nguồn cung ứng, danh mục sản phẩm và bảng tính giá thành.'}
+                  ? 'Sign in with an authorized Google account or internal credentials to add, edit, or delete products, news, and homepage visuals live.'
+                  : 'Đăng nhập bằng tài khoản Google Quản trị viên hoặc tài khoản nội bộ để thêm, sửa, xóa sản phẩm, tin tức và cập nhật trực tiếp lên website chính.'}
               </p>
             </div>
 
@@ -868,6 +903,49 @@ export function InternalPortal({
         {/* Top Workspace Bar */}
         <div className="bg-white border border-[#E5E8E0] rounded-xl px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2">
+            {canProducts && (
+              <button
+                type="button"
+                onClick={() => setActiveTab('products')}
+                className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  activeTab === 'products'
+                    ? 'bg-[#315C32] text-white'
+                    : 'bg-[#F4F6F0] text-[#415042] hover:bg-[#E7EFE0]'
+                }`}
+              >
+                {lang === 'en'
+                  ? `Products (${products.length})`
+                  : `Sản phẩm (${products.length})`}
+              </button>
+            )}
+            {canNews && (
+              <button
+                type="button"
+                onClick={() => setActiveTab('news')}
+                className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  activeTab === 'news'
+                    ? 'bg-[#315C32] text-white'
+                    : 'bg-[#F4F6F0] text-[#415042] hover:bg-[#E7EFE0]'
+                }`}
+              >
+                {lang === 'en'
+                  ? `News (${newsArticles.length})`
+                  : `Tin tức (${newsArticles.length})`}
+              </button>
+            )}
+            {currentUser.role === 'admin' && (
+              <button
+                type="button"
+                onClick={() => setActiveTab('siteContent')}
+                className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  activeTab === 'siteContent'
+                    ? 'bg-[#315C32] text-white'
+                    : 'bg-[#F4F6F0] text-[#415042] hover:bg-[#E7EFE0]'
+                }`}
+              >
+                {lang === 'en' ? 'Homepage & Photos' : 'Trang chủ & Ảnh'}
+              </button>
+            )}
             {canSuppliers && (
               <button
                 type="button"
@@ -896,19 +974,6 @@ export function InternalPortal({
                 {lang === 'en'
                   ? `Procurement (${procurementFruits.length})`
                   : `Thu mua (${procurementFruits.length})`}
-              </button>
-            )}
-            {canProducts && (
-              <button
-                type="button"
-                onClick={() => setActiveTab('products')}
-                className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  activeTab === 'products'
-                    ? 'bg-[#315C32] text-white'
-                    : 'bg-[#F4F6F0] text-[#415042] hover:bg-[#E7EFE0]'
-                }`}
-              >
-                {lang === 'en' ? 'Product Catalog' : 'Quản lý Sản phẩm'}
               </button>
             )}
             {canCosting && (
@@ -985,6 +1050,16 @@ export function InternalPortal({
           </div>
 
           <div className="flex flex-wrap items-center justify-between md:justify-end gap-3 text-xs">
+            {onBackToWebsite && (
+              <button
+                type="button"
+                onClick={onBackToWebsite}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 font-semibold text-[#315C32] bg-[#F2F7EA] hover:bg-[#E7F0D9] border border-[#CFE0B8] rounded-lg cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{lang === 'en' ? 'Main Website' : 'Xem website chính'}</span>
+              </button>
+            )}
             {currentUser.role === 'admin' && (
               <button
                 type="button"
@@ -1026,6 +1101,27 @@ export function InternalPortal({
         </div>
 
         {/* Active Tab Content */}
+        {activeTab === 'products' && canProducts && (
+          <ProductAdminManager
+            products={products}
+            currentUser={currentUser}
+          />
+        )}
+
+        {activeTab === 'news' && canNews && (
+          <NewsAdminManager
+            articles={newsArticles}
+            currentUser={currentUser}
+          />
+        )}
+
+        {activeTab === 'siteContent' && currentUser.role === 'admin' && (
+          <SiteContentAdminManager
+            siteContent={siteContent || DEFAULT_SITE_CONTENT}
+            currentUser={currentUser}
+          />
+        )}
+
         {activeTab === 'suppliers' && canSuppliers && (
           <SupplierManager
             suppliers={suppliers}
@@ -1038,13 +1134,6 @@ export function InternalPortal({
           <ProcurementManager
             items={procurementFruits}
             loading={procurementLoading}
-            currentUser={currentUser}
-          />
-        )}
-
-        {activeTab === 'products' && canProducts && (
-          <ProductAdminManager
-            products={products}
             currentUser={currentUser}
           />
         )}

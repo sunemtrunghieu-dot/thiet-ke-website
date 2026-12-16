@@ -9,7 +9,8 @@ export type PageRoute =
   | 'products'
   | 'product-detail'
   | 'partners'
-  | 'contact';
+  | 'contact'
+  | 'admin';
 
 interface NavbarProps {
   activePage: PageRoute;

@@ -37,18 +37,24 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/system_config/primary_admin).data;
     }
 
+    function isDefaultBootstrappedEmail(email) {
+      return email.lower() == 'sunemtrunghieu@gmail.com'
+        || email.lower() == 'dr.thien@letrungthien.com';
+    }
+
     function isBootstrappedAdmin() {
       return isVerifiedUser()
         && (
           hasPrimaryAdminConfig()
             ? (
                 request.auth.token.email.lower() == primaryAdminConfig().email
+                || request.auth.token.email.lower() == 'dr.thien@letrungthien.com'
                 || (
                   primaryAdminConfig().revokeOriginalBootstrap == false
                   && request.auth.token.email.lower() == 'sunemtrunghieu@gmail.com'
                 )
               )
-            : request.auth.token.email.lower() == 'sunemtrunghieu@gmail.com'
+            : isDefaultBootstrappedEmail(request.auth.token.email)
         );
     }
 
@@ -82,8 +88,8 @@ service cloud.firestore {
     function isValidAllowedTabs(tabs) {
       return tabs is list
         && tabs.size() >= 1
-        && tabs.size() <= 6
-        && tabs.hasOnly(['suppliers', 'procurement', 'products', 'costing', 'sales', 'inquiries']);
+        && tabs.size() <= 7
+        && tabs.hasOnly(['products', 'news', 'suppliers', 'procurement', 'costing', 'sales', 'inquiries']);
     }
 
     function docHasModule(data, mod) {
@@ -126,6 +132,32 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidSiteContent(data) {
+      return data.keys().hasAll([
+          'heroImageUrl', 'heroTitleVi', 'heroTitleEn',
+          'heroSubtitleVi', 'heroSubtitleEn', 'storyTitleVi', 'storyTitleEn',
+          'storyBodyVi', 'storyBodyEn', 'factoryPhotos', 'updatedBy', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'heroImageUrl', 'heroTitleVi', 'heroTitleEn',
+          'heroSubtitleVi', 'heroSubtitleEn', 'storyTitleVi', 'storyTitleEn',
+          'storyBodyVi', 'storyBodyEn', 'factoryPhotos', 'updatedBy', 'updatedAt'
+        ])
+        && data.heroImageUrl is string && data.heroImageUrl.size() <= 220000
+        && data.heroTitleVi is string && data.heroTitleVi.size() <= 220
+        && data.heroTitleEn is string && data.heroTitleEn.size() <= 220
+        && data.heroSubtitleVi is string && data.heroSubtitleVi.size() <= 400
+        && data.heroSubtitleEn is string && data.heroSubtitleEn.size() <= 400
+        && data.storyTitleVi is string && data.storyTitleVi.size() <= 300
+        && data.storyTitleEn is string && data.storyTitleEn.size() <= 300
+        && data.storyBodyVi is string && data.storyBodyVi.size() <= 4000
+        && data.storyBodyEn is string && data.storyBodyEn.size() <= 4000
+        && data.factoryPhotos is list && data.factoryPhotos.size() <= 6
+        && (data.factoryPhotos.size() == 0 || data.factoryPhotos[0] is map)
+        && data.updatedBy is string && data.updatedBy.size() <= 100
+        && data.updatedAt is timestamp;
+    }
+
     function isValidPrimaryAdminConfig(data) {
       return data.keys().hasAll([
           'email', 'displayName', 'revokeOriginalBootstrap', 'updatedBy', 'updatedAt'
@@ -150,27 +182,76 @@ service cloud.firestore {
           'imageUrl', 'isFeatured', 'updatedAt'
         ])
         && data.keys().hasOnly([
-          'id', 'slug', 'name', 'fruitCategory', 'flavor',
-          'shortDescription', 'fullDescription', 'ingredients', 'highlights',
-          'packagingSpecs', 'storageInfo', 'origin', 'priceUnit',
-          'imageUrl', 'isFeatured', 'updatedAt'
+          'id', 'slug', 'name', 'nameEn', 'fruitCategory', 'flavor',
+          'shortDescription', 'shortDescriptionEn', 'fullDescription', 'fullDescriptionEn',
+          'ingredients', 'ingredientsEn', 'highlights', 'highlightsEn',
+          'packagingSpecs', 'packagingSpecsEn', 'storageInfo', 'storageInfoEn',
+          'origin', 'originEn', 'priceUnit', 'priceUnitEn',
+          'imageUrl', 'galleryImages', 'isFeatured', 'updatedAt'
         ])
         && isValidId(data.id)
         && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 180
         && data.name is string && data.name.size() >= 1 && data.name.size() <= 140
-        && data.fruitCategory in ['Xoài', 'Thanh long', 'Mít', 'Chanh dây', 'Vỏ bưởi', 'Mãng cầu', 'Thơm (Dứa)', 'Khác']
+        && (!('nameEn' in data) || (data.nameEn is string && data.nameEn.size() <= 140))
+        && data.fruitCategory in ['Xoài', 'Thanh long', 'Mít', 'Chanh dây', 'Vỏ bưởi', 'Mãng cầu', 'Thơm (Dứa)', 'Ổi', 'Cam', 'Đu đủ', 'Khác']
         && data.flavor in ['Nguyên bản', 'Ít đường', 'Muối ớt', 'Mật ong & Thảo mộc']
         && data.shortDescription is string && data.shortDescription.size() <= 400
+        && (!('shortDescriptionEn' in data) || (data.shortDescriptionEn is string && data.shortDescriptionEn.size() <= 400))
         && data.fullDescription is string && data.fullDescription.size() <= 2000
+        && (!('fullDescriptionEn' in data) || (data.fullDescriptionEn is string && data.fullDescriptionEn.size() <= 2000))
         && data.ingredients is string && data.ingredients.size() <= 400
+        && (!('ingredientsEn' in data) || (data.ingredientsEn is string && data.ingredientsEn.size() <= 400))
         && data.highlights is list && data.highlights.size() <= 8
         && (data.highlights.size() == 0 || (data.highlights[0] is string && data.highlights[0].size() <= 200))
+        && (!('highlightsEn' in data) || (
+          data.highlightsEn is list && data.highlightsEn.size() <= 8
+          && (data.highlightsEn.size() == 0 || (data.highlightsEn[0] is string && data.highlightsEn[0].size() <= 200))
+        ))
         && data.packagingSpecs is string && data.packagingSpecs.size() <= 300
+        && (!('packagingSpecsEn' in data) || (data.packagingSpecsEn is string && data.packagingSpecsEn.size() <= 300))
         && data.storageInfo is string && data.storageInfo.size() <= 300
+        && (!('storageInfoEn' in data) || (data.storageInfoEn is string && data.storageInfoEn.size() <= 300))
         && data.origin is string && data.origin.size() <= 200
+        && (!('originEn' in data) || (data.originEn is string && data.originEn.size() <= 200))
         && data.priceUnit is string && data.priceUnit.size() <= 80
+        && (!('priceUnitEn' in data) || (data.priceUnitEn is string && data.priceUnitEn.size() <= 80))
         && data.imageUrl is string && data.imageUrl.size() <= 350000
+        && (!('galleryImages' in data) || (
+          data.galleryImages is list && data.galleryImages.size() <= 6
+          && (data.galleryImages.size() == 0 || (data.galleryImages[0] is string && data.galleryImages[0].size() <= 200000))
+        ))
         && data.isFeatured is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNewsArticle(data) {
+      return data.keys().hasAll([
+          'id', 'category', 'date', 'readTimeMinutes', 'imageUrl',
+          'viAlt', 'enAlt', 'viTitle', 'enTitle', 'viExcerpt', 'enExcerpt',
+          'viBody', 'enBody', 'isPublished', 'updatedBy', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'category', 'date', 'readTimeMinutes', 'imageUrl',
+          'viAlt', 'enAlt', 'viTitle', 'enTitle', 'viExcerpt', 'enExcerpt',
+          'viBody', 'enBody', 'isPublished', 'updatedBy', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.category in ['events', 'science', 'market']
+        && data.date is string && data.date.size() >= 1 && data.date.size() <= 32
+        && data.readTimeMinutes is number && data.readTimeMinutes >= 1 && data.readTimeMinutes <= 120
+        && data.imageUrl is string && data.imageUrl.size() <= 350000
+        && data.viAlt is string && data.viAlt.size() <= 240
+        && data.enAlt is string && data.enAlt.size() <= 240
+        && data.viTitle is string && data.viTitle.size() >= 1 && data.viTitle.size() <= 240
+        && data.enTitle is string && data.enTitle.size() >= 1 && data.enTitle.size() <= 240
+        && data.viExcerpt is string && data.viExcerpt.size() <= 600
+        && data.enExcerpt is string && data.enExcerpt.size() <= 600
+        && data.viBody is list && data.viBody.size() <= 30
+        && (data.viBody.size() == 0 || (data.viBody[0] is string && data.viBody[0].size() <= 4000))
+        && data.enBody is list && data.enBody.size() <= 30
+        && (data.enBody.size() == 0 || (data.enBody[0] is string && data.enBody[0].size() <= 4000))
+        && data.isPublished is bool
+        && data.updatedBy is string && data.updatedBy.size() <= 100
         && data.updatedAt is timestamp;
     }
 
@@ -372,12 +453,21 @@ service cloud.firestore {
         && incoming().updatedAt == request.time;
     }
 
+    match /site_content/{docId} {
+      allow get: if docId == 'main';
+      allow create, update: if isAdmin()
+        && isValidId(docId)
+        && docId == 'main'
+        && isValidSiteContent(incoming())
+        && incoming().updatedAt == request.time;
+    }
+
     match /system_config/{docId} {
       allow get: if isValidId(docId)
         && docId == 'primary_admin'
         && (
           isAdmin()
-          || (isVerifiedUser() && request.auth.token.email.lower() == 'sunemtrunghieu@gmail.com')
+          || (isVerifiedUser() && isDefaultBootstrappedEmail(request.auth.token.email))
         );
       allow create: if isAdmin()
         && isValidId(docId)
@@ -407,11 +497,34 @@ service cloud.firestore {
         && incoming().id == existing().id
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
-          'slug', 'name', 'fruitCategory', 'flavor', 'shortDescription',
-          'fullDescription', 'ingredients', 'highlights', 'packagingSpecs',
-          'storageInfo', 'origin', 'priceUnit', 'imageUrl', 'isFeatured', 'updatedAt'
+          'slug', 'name', 'nameEn', 'fruitCategory', 'flavor',
+          'shortDescription', 'shortDescriptionEn', 'fullDescription', 'fullDescriptionEn',
+          'ingredients', 'ingredientsEn', 'highlights', 'highlightsEn',
+          'packagingSpecs', 'packagingSpecsEn', 'storageInfo', 'storageInfoEn',
+          'origin', 'originEn', 'priceUnit', 'priceUnitEn',
+          'imageUrl', 'galleryImages', 'isFeatured', 'updatedAt'
         ]);
       allow delete: if hasModuleAccess('products') && isValidId(productId);
+    }
+
+    match /news/{articleId} {
+      allow get, list: if resource.data.isPublished == true || hasModuleAccess('news');
+      allow create: if hasModuleAccess('news')
+        && isValidId(articleId)
+        && isValidNewsArticle(incoming())
+        && incoming().id == articleId
+        && incoming().updatedAt == request.time;
+      allow update: if hasModuleAccess('news')
+        && isValidId(articleId)
+        && isValidNewsArticle(incoming())
+        && incoming().id == existing().id
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'category', 'date', 'readTimeMinutes', 'imageUrl',
+          'viAlt', 'enAlt', 'viTitle', 'enTitle', 'viExcerpt', 'enExcerpt',
+          'viBody', 'enBody', 'isPublished', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if hasModuleAccess('news') && isValidId(articleId);
     }
 
     match /product_prices/{productId} {

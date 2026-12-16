@@ -238,6 +238,7 @@ export async function sendInquiryNotificationEmail(
           Authorization: `Bearer ${resendApiKey}`,
           'Content-Type': 'application/json',
         },
+        signal: AbortSignal.timeout(10000),
         body: JSON.stringify({
           from: resendFrom,
           to: [...INQUIRY_RECIPIENTS],
@@ -284,6 +285,9 @@ export async function sendInquiryNotificationEmail(
     try {
       const transporter = nodemailer.createTransport({
         service: 'gmail',
+        connectionTimeout: 10000,
+        greetingTimeout: 10000,
+        socketTimeout: 15000,
         auth: {
           user: gmailUser,
           pass: gmailPass,

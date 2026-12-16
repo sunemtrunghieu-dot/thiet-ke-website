@@ -4,6 +4,7 @@ import dotenv from 'dotenv';
 import express from 'express';
 import type {NextFunction, Request, Response} from 'express';
 import {createServer as createViteServer} from 'vite';
+import {sendInquiryNotificationEmail} from './server/inquiryMailer.ts';
 import {
   hashPassword,
   isValidRole,
@@ -256,6 +257,7 @@ const INQUIRY_STATUSES: InquiryStatus[] = [
 
 async function startServer() {
   const app = express();
+  app.set('trust proxy', 1);
   app.use(express.json({limit: '4mb'}));
 
   // Public: Company Info
@@ -889,6 +891,13 @@ async function startServer() {
     });
 
     res.status(201).json(created);
+  });
+
+  // Public: Forward Contact Inquiry Notification Email to Company Recipients
+  app.post('/api/send-inquiry-email', async (req, res) => {
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    const result = await sendInquiryNotificationEmail(req.body, clientIp);
+    res.status(result.status).json(result.body);
   });
 
   // Protected: View & Update Inquiries
