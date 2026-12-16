@@ -41,6 +41,14 @@ import {
   secondaryAuth,
   toAccountAuthEmail,
 } from '../firebase';
+import {
+  deleteProductOverride,
+  persistNewsOverrides,
+  persistProductOverride,
+  persistSiteContentOverride,
+  readLocalCmsOverrides,
+  type SaveSyncResult,
+} from './cmsSync';
 import type {
   AuthorizedEmailEntry,
   CompanyInfo,
@@ -216,7 +224,7 @@ export async function resolvePortalUser(
       }
     } catch (error) {
       if (isPermissionDeniedError(error)) {
-        if (email !== BOOTSTRAPPED_ADMIN_EMAIL) {
+        if (!isBootstrappedAdminEmail(email)) {
           isRevoked = true;
         }
       } else {
@@ -551,14 +559,14 @@ export function subscribePublicCompany(
 }
 
 export function subscribePublicSiteContent(
-  onData: (content: SiteContent) => void,
+  onData: (content: SiteContent, isLiveFromFirestore?: boolean) => void,
 ): () => void {
   const path = 'site_content/main';
   return onSnapshot(
     doc(db, 'site_content', 'main'),
     (snap) => {
       if (!snap.exists()) {
-        onData(DEFAULT_SITE_CONTENT);
+        onData(DEFAULT_SITE_CONTENT, false);
         return;
       }
       const d = snap.data();
@@ -577,53 +585,56 @@ export function subscribePublicSiteContent(
             })
           : DEFAULT_SITE_CONTENT.factoryPhotos;
 
-      onData({
-        heroImageUrl: String(
-          d.heroImageUrl || DEFAULT_SITE_CONTENT.heroImageUrl,
-        ),
-        heroTitleVi:
-          typeof d.heroTitleVi === 'string' && d.heroTitleVi.trim()
-            ? d.heroTitleVi
-            : DEFAULT_SITE_CONTENT.heroTitleVi,
-        heroTitleEn:
-          typeof d.heroTitleEn === 'string' && d.heroTitleEn.trim()
-            ? d.heroTitleEn
-            : DEFAULT_SITE_CONTENT.heroTitleEn,
-        heroSubtitleVi:
-          typeof d.heroSubtitleVi === 'string'
-            ? d.heroSubtitleVi
-            : DEFAULT_SITE_CONTENT.heroSubtitleVi,
-        heroSubtitleEn:
-          typeof d.heroSubtitleEn === 'string'
-            ? d.heroSubtitleEn
-            : DEFAULT_SITE_CONTENT.heroSubtitleEn,
-        storyTitleVi:
-          typeof d.storyTitleVi === 'string'
-            ? d.storyTitleVi
-            : DEFAULT_SITE_CONTENT.storyTitleVi,
-        storyTitleEn:
-          typeof d.storyTitleEn === 'string'
-            ? d.storyTitleEn
-            : DEFAULT_SITE_CONTENT.storyTitleEn,
-        storyBodyVi:
-          typeof d.storyBodyVi === 'string'
-            ? d.storyBodyVi
-            : DEFAULT_SITE_CONTENT.storyBodyVi,
-        storyBodyEn:
-          typeof d.storyBodyEn === 'string'
-            ? d.storyBodyEn
-            : DEFAULT_SITE_CONTENT.storyBodyEn,
-        factoryPhotos,
-        updatedBy: typeof d.updatedBy === 'string' ? d.updatedBy : undefined,
-        updatedAt: d.updatedAt ? toIsoString(d.updatedAt) : undefined,
-      });
+      onData(
+        {
+          heroImageUrl: String(
+            d.heroImageUrl || DEFAULT_SITE_CONTENT.heroImageUrl,
+          ),
+          heroTitleVi:
+            typeof d.heroTitleVi === 'string' && d.heroTitleVi.trim()
+              ? d.heroTitleVi
+              : DEFAULT_SITE_CONTENT.heroTitleVi,
+          heroTitleEn:
+            typeof d.heroTitleEn === 'string' && d.heroTitleEn.trim()
+              ? d.heroTitleEn
+              : DEFAULT_SITE_CONTENT.heroTitleEn,
+          heroSubtitleVi:
+            typeof d.heroSubtitleVi === 'string'
+              ? d.heroSubtitleVi
+              : DEFAULT_SITE_CONTENT.heroSubtitleVi,
+          heroSubtitleEn:
+            typeof d.heroSubtitleEn === 'string'
+              ? d.heroSubtitleEn
+              : DEFAULT_SITE_CONTENT.heroSubtitleEn,
+          storyTitleVi:
+            typeof d.storyTitleVi === 'string'
+              ? d.storyTitleVi
+              : DEFAULT_SITE_CONTENT.storyTitleVi,
+          storyTitleEn:
+            typeof d.storyTitleEn === 'string'
+              ? d.storyTitleEn
+              : DEFAULT_SITE_CONTENT.storyTitleEn,
+          storyBodyVi:
+            typeof d.storyBodyVi === 'string'
+              ? d.storyBodyVi
+              : DEFAULT_SITE_CONTENT.storyBodyVi,
+          storyBodyEn:
+            typeof d.storyBodyEn === 'string'
+              ? d.storyBodyEn
+              : DEFAULT_SITE_CONTENT.storyBodyEn,
+          factoryPhotos,
+          updatedBy: typeof d.updatedBy === 'string' ? d.updatedBy : undefined,
+          updatedAt: d.updatedAt ? toIsoString(d.updatedAt) : undefined,
+        },
+        true,
+      );
     },
     (error) => {
       if (isPermissionDeniedError(error)) {
         console.warn(
-          'Firestore rules for site_content/main are not yet deployed; falling back to default homepage content.',
+          'Firestore rules for site_content/main are not yet deployed; falling back to saved/default homepage content.',
         );
-        onData(DEFAULT_SITE_CONTENT);
+        onData(DEFAULT_SITE_CONTENT, false);
         return;
       }
       handleFirestoreError(error, OperationType.GET, path);
@@ -773,7 +784,7 @@ function parseArticleSortKey(article: NewsArticle): number {
 }
 
 export function subscribePublicNews(
-  onData: (articles: NewsArticle[]) => void,
+  onData: (articles: NewsArticle[], isLiveFromFirestore?: boolean) => void,
 ): () => void {
   const path = 'news';
   const q = query(
@@ -785,20 +796,20 @@ export function subscribePublicNews(
     q,
     (snap) => {
       if (snap.empty) {
-        onData(SEED_NEWS_ARTICLES);
+        onData(SEED_NEWS_ARTICLES, false);
         return;
       }
       const list = snap.docs
         .map(parseNewsDoc)
         .sort((a, b) => parseArticleSortKey(b) - parseArticleSortKey(a));
-      onData(list);
+      onData(list, true);
     },
     (error) => {
       if (isPermissionDeniedError(error)) {
         console.warn(
-          'Firestore rules for news are not yet deployed; falling back to bundled news articles.',
+          'Firestore rules for news are not yet deployed; falling back to saved/bundled news articles.',
         );
-        onData(SEED_NEWS_ARTICLES);
+        onData(SEED_NEWS_ARTICLES, false);
         return;
       }
       handleFirestoreError(error, OperationType.LIST, path);
@@ -814,7 +825,8 @@ export function subscribeAdminNews(
     query(collection(db, 'news'), limit(100)),
     (snap) => {
       if (snap.empty) {
-        onData([], false);
+        const localOv = readLocalCmsOverrides().news;
+        onData(localOv || SEED_NEWS_ARTICLES, false);
         return;
       }
       const list = snap.docs
@@ -825,9 +837,10 @@ export function subscribeAdminNews(
     (error) => {
       if (isPermissionDeniedError(error)) {
         console.warn(
-          'Firestore rules for news are not yet deployed; displaying local seed articles in admin.',
+          'Firestore rules for news are not yet deployed; displaying saved/seed articles in admin.',
         );
-        onData(SEED_NEWS_ARTICLES, true);
+        const localOv = readLocalCmsOverrides().news;
+        onData(localOv || SEED_NEWS_ARTICLES, true);
         return;
       }
       handleFirestoreError(error, OperationType.LIST, path);
@@ -839,7 +852,8 @@ export async function saveNewsArticle(
   input: Omit<NewsArticle, 'id' | 'updatedBy' | 'updatedAt'>,
   editingId: string | null,
   actorName: string,
-): Promise<void> {
+  currentArticles?: NewsArticle[],
+): Promise<SaveSyncResult> {
   const id = editingId || generateDocId('news');
   const path = `news/${id}`;
   const cleanViTitle = input.viTitle.trim().slice(0, 240);
@@ -859,7 +873,7 @@ export async function saveNewsArticle(
     .slice(0, 30);
   const enBody = enBodyRaw.length > 0 ? enBodyRaw : viBody;
 
-  const payload = {
+  const baseArticle: Omit<NewsArticle, 'updatedAt'> = {
     id,
     category: input.category,
     date: input.date.trim().slice(0, 32) || '01/01/2026',
@@ -878,6 +892,25 @@ export async function saveNewsArticle(
     enBody,
     isPublished: Boolean(input.isPublished),
     updatedBy: actorName.trim().slice(0, 100) || 'Admin',
+  };
+
+  const stampedArticle: NewsArticle = {
+    ...baseArticle,
+    updatedAt: new Date().toISOString(),
+  };
+
+  const existingList =
+    currentArticles && currentArticles.length > 0
+      ? currentArticles
+      : readLocalCmsOverrides().news || SEED_NEWS_ARTICLES;
+  const nextList = existingList.some((a) => a.id === id)
+    ? existingList.map((a) => (a.id === id ? stampedArticle : a))
+    : [stampedArticle, ...existingList];
+
+  const savedToServer = await persistNewsOverrides(nextList);
+
+  const payload = {
+    ...baseArticle,
     updatedAt: serverTimestamp(),
   };
 
@@ -893,11 +926,10 @@ export async function saveNewsArticle(
     } else {
       await setDoc(doc(db, 'news', id), payload);
     }
+    return {savedToCloud: true, savedToServer};
   } catch (error) {
     if (isPermissionDeniedError(error)) {
-      throw new Error(
-        'Quy tắc bảo mật Firestore cho mục Tin tức chưa được Publish lên Firebase Console. Vui lòng cập nhật firestore.rules trong dự án Firebase rồi thử lưu lại.',
-      );
+      return {savedToCloud: false, savedToServer};
     }
     handleFirestoreError(
       error,
@@ -907,14 +939,23 @@ export async function saveNewsArticle(
   }
 }
 
-export async function deleteNewsArticle(articleId: string): Promise<void> {
+export async function deleteNewsArticle(
+  articleId: string,
+  currentArticles?: NewsArticle[],
+): Promise<SaveSyncResult> {
+  const existingList =
+    currentArticles && currentArticles.length > 0
+      ? currentArticles
+      : readLocalCmsOverrides().news || SEED_NEWS_ARTICLES;
+  const nextList = existingList.filter((a) => a.id !== articleId);
+  const savedToServer = await persistNewsOverrides(nextList);
+
   try {
     await deleteDoc(doc(db, 'news', articleId));
+    return {savedToCloud: true, savedToServer};
   } catch (error) {
     if (isPermissionDeniedError(error)) {
-      throw new Error(
-        'Quy tắc bảo mật Firestore cho mục Tin tức chưa được Publish lên Firebase Console.',
-      );
+      return {savedToCloud: false, savedToServer};
     }
     handleFirestoreError(error, OperationType.DELETE, `news/${articleId}`);
   }
@@ -1378,7 +1419,7 @@ export async function saveProductWithPrice(
   input: Omit<Product, 'id' | 'slug' | 'updatedAt'> & {slug?: string},
   editingId: string | null,
   actorName: string,
-): Promise<void> {
+): Promise<SaveSyncResult> {
   const id = editingId || generateDocId('prod');
   const slug =
     input.slug || `${makeSlug(input.name)}-${Date.now().toString().slice(-4)}`;
@@ -1415,7 +1456,7 @@ export async function saveProductWithPrice(
   const cleanOriginEn = (input.originEn || '').trim().slice(0, 200);
   const cleanPriceUnitEn = (input.priceUnitEn || '').trim().slice(0, 80);
 
-  const publicDoc: Record<string, unknown> = {
+  const publicFieldsBase = {
     id,
     slug: slug.slice(0, 180),
     name: input.name.trim().slice(0, 140),
@@ -1443,19 +1484,40 @@ export async function saveProductWithPrice(
     priceUnit: input.priceUnit.trim().slice(0, 80) || 'Túi 250g',
     imageUrl: primaryImage,
     isFeatured: Boolean(input.isFeatured),
-    updatedAt: serverTimestamp(),
   };
 
-  if (cleanNameEn) publicDoc.nameEn = cleanNameEn;
-  if (cleanShortEn) publicDoc.shortDescriptionEn = cleanShortEn;
-  if (cleanFullEn) publicDoc.fullDescriptionEn = cleanFullEn;
-  if (cleanIngEn) publicDoc.ingredientsEn = cleanIngEn;
-  if (cleanHighlightsEn.length > 0) publicDoc.highlightsEn = cleanHighlightsEn;
-  if (cleanPkgEn) publicDoc.packagingSpecsEn = cleanPkgEn;
-  if (cleanStorageEn) publicDoc.storageInfoEn = cleanStorageEn;
-  if (cleanOriginEn) publicDoc.originEn = cleanOriginEn;
-  if (cleanPriceUnitEn) publicDoc.priceUnitEn = cleanPriceUnitEn;
-  if (dedupedGallery.length > 0) publicDoc.galleryImages = dedupedGallery;
+  const overrideProduct: Product = {
+    ...publicFieldsBase,
+    ...(cleanNameEn ? {nameEn: cleanNameEn} : {}),
+    ...(cleanShortEn ? {shortDescriptionEn: cleanShortEn} : {}),
+    ...(cleanFullEn ? {fullDescriptionEn: cleanFullEn} : {}),
+    ...(cleanIngEn ? {ingredientsEn: cleanIngEn} : {}),
+    ...(cleanHighlightsEn.length > 0 ? {highlightsEn: cleanHighlightsEn} : {}),
+    ...(cleanPkgEn ? {packagingSpecsEn: cleanPkgEn} : {}),
+    ...(cleanStorageEn ? {storageInfoEn: cleanStorageEn} : {}),
+    ...(cleanOriginEn ? {originEn: cleanOriginEn} : {}),
+    ...(cleanPriceUnitEn ? {priceUnitEn: cleanPriceUnitEn} : {}),
+    ...(dedupedGallery.length > 0 ? {galleryImages: dedupedGallery} : {}),
+    priceVnd: null,
+    updatedAt: new Date().toISOString(),
+  };
+
+  const savedToServer = await persistProductOverride(overrideProduct);
+
+  const publicDoc: Record<string, unknown> = {
+    ...publicFieldsBase,
+    ...(cleanNameEn ? {nameEn: cleanNameEn} : {}),
+    ...(cleanShortEn ? {shortDescriptionEn: cleanShortEn} : {}),
+    ...(cleanFullEn ? {fullDescriptionEn: cleanFullEn} : {}),
+    ...(cleanIngEn ? {ingredientsEn: cleanIngEn} : {}),
+    ...(cleanHighlightsEn.length > 0 ? {highlightsEn: cleanHighlightsEn} : {}),
+    ...(cleanPkgEn ? {packagingSpecsEn: cleanPkgEn} : {}),
+    ...(cleanStorageEn ? {storageInfoEn: cleanStorageEn} : {}),
+    ...(cleanOriginEn ? {originEn: cleanOriginEn} : {}),
+    ...(cleanPriceUnitEn ? {priceUnitEn: cleanPriceUnitEn} : {}),
+    ...(dedupedGallery.length > 0 ? {galleryImages: dedupedGallery} : {}),
+    updatedAt: serverTimestamp(),
+  };
 
   const priceDoc = {
     productId: id,
@@ -1494,11 +1556,10 @@ export async function saveProductWithPrice(
       batch.set(doc(db, 'product_prices', id), priceDoc);
     }
     await batch.commit();
+    return {savedToCloud: true, savedToServer};
   } catch (error) {
     if (isPermissionDeniedError(error)) {
-      throw new Error(
-        'Không đủ quyền lưu lên Firestore (vui lòng Publish file firestore.rules mới nhất trong Firebase Console hoặc kiểm tra quyền tài khoản).',
-      );
+      return {savedToCloud: false, savedToServer};
     }
     handleFirestoreError(
       error,
@@ -1553,13 +1614,20 @@ export async function updateProductPriceOnly(
   }
 }
 
-export async function deleteProductAndPrice(productId: string): Promise<void> {
+export async function deleteProductAndPrice(
+  productId: string,
+): Promise<SaveSyncResult> {
+  const savedToServer = await deleteProductOverride(productId);
   try {
     const batch = writeBatch(db);
     batch.delete(doc(db, 'products', productId));
     batch.delete(doc(db, 'product_prices', productId));
     await batch.commit();
+    return {savedToCloud: true, savedToServer};
   } catch (error) {
+    if (isPermissionDeniedError(error)) {
+      return {savedToCloud: false, savedToServer};
+    }
     handleFirestoreError(
       error,
       OperationType.DELETE,
@@ -1949,7 +2017,7 @@ export async function deleteInquiryById(id: string): Promise<void> {
 export async function saveSiteContent(
   input: SiteContent,
   actorName: string,
-): Promise<void> {
+): Promise<SaveSyncResult> {
   const heroImageUrl = sanitizeImageForFirestore(
     input.heroImageUrl,
     DEFAULT_SITE_CONTENT.heroImageUrl,
@@ -1979,7 +2047,7 @@ export async function saveSiteContent(
     );
   }
 
-  const payload = {
+  const baseFields = {
     heroImageUrl,
     heroTitleVi: input.heroTitleVi.trim().slice(0, 220),
     heroTitleEn: input.heroTitleEn.trim().slice(0, 220),
@@ -1991,19 +2059,89 @@ export async function saveSiteContent(
     storyBodyEn: input.storyBodyEn.trim().slice(0, 4000),
     factoryPhotos,
     updatedBy: actorName.trim().slice(0, 100) || 'Admin',
+  };
+
+  const savedToServer = await persistSiteContentOverride({
+    ...baseFields,
+    updatedAt: new Date().toISOString(),
+  });
+
+  const payload = {
+    ...baseFields,
     updatedAt: serverTimestamp(),
   };
 
   try {
     await setDoc(doc(db, 'site_content', 'main'), payload);
+    return {savedToCloud: true, savedToServer};
   } catch (error) {
     if (isPermissionDeniedError(error)) {
-      throw new Error(
-        'Quy tắc bảo mật Firestore cho mục Trang chủ chưa được Publish lên Firebase Console. Vui lòng cập nhật firestore.rules trong dự án Firebase rồi thử lưu lại.',
-      );
+      return {savedToCloud: false, savedToServer};
     }
     handleFirestoreError(error, OperationType.WRITE, 'site_content/main');
   }
+}
+
+export async function testFirestorePublishStatus(): Promise<{
+  siteContentReady: boolean;
+  newsReady: boolean;
+}> {
+  const [scRes, newsRes] = await Promise.allSettled([
+    getDoc(doc(db, 'site_content', 'main')),
+    getDocs(query(collection(db, 'news'), limit(1))),
+  ]);
+  return {
+    siteContentReady: scRes.status === 'fulfilled',
+    newsReady: newsRes.status === 'fulfilled',
+  };
+}
+
+export async function syncAllOverridesToFirestore(
+  actorName: string,
+): Promise<{
+  siteContentSynced: boolean;
+  newsSyncedCount: number;
+  productsSyncedCount: number;
+}> {
+  const ov = readLocalCmsOverrides();
+  let siteContentSynced = false;
+  let newsSyncedCount = 0;
+  let productsSyncedCount = 0;
+
+  if (ov.siteContent) {
+    const res = await saveSiteContent(ov.siteContent, actorName);
+    if (res.savedToCloud) {
+      siteContentSynced = true;
+    }
+  }
+
+  if (ov.news && ov.news.length > 0) {
+    for (const art of ov.news) {
+      const {id: _id, updatedAt: _u, updatedBy: _by, ...rest} = art;
+      const res = await saveNewsArticle(rest, art.id, actorName, ov.news);
+      if (res.savedToCloud) {
+        newsSyncedCount += 1;
+      } else {
+        break;
+      }
+    }
+  }
+
+  const ovProducts = Object.values(ov.products || {});
+  for (const prod of ovProducts) {
+    const res = await saveProductWithPrice(prod, prod.id, actorName);
+    if (res.savedToCloud) {
+      productsSyncedCount += 1;
+    } else {
+      break;
+    }
+  }
+
+  for (const delId of ov.deletedProductIds || []) {
+    await deleteProductAndPrice(delId);
+  }
+
+  return {siteContentSynced, newsSyncedCount, productsSyncedCount};
 }
 
 export async function saveCompanyInfo(info: CompanyInfo): Promise<void> {

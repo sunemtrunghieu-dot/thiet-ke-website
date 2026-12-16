@@ -21,6 +21,7 @@ interface NewsAdminManagerProps {
   articles: NewsArticle[];
   currentUser: PublicUser;
   rulesPending?: boolean;
+  onOpenRulesModal?: () => void;
 }
 
 interface NewsFormState {
@@ -72,6 +73,7 @@ export function NewsAdminManager({
   articles,
   currentUser,
   rulesPending = false,
+  onOpenRulesModal,
 }: NewsAdminManagerProps) {
   const {lang} = useLanguage();
   const [modalOpen, setModalOpen] = useState(false);
@@ -174,7 +176,7 @@ export function NewsAdminManager({
 
     setSaving(true);
     try {
-      await saveNewsArticle(
+      const res = await saveNewsArticle(
         {
           category: form.category,
           date: form.date.trim() || getTodayDdMmYyyy(),
@@ -192,12 +194,17 @@ export function NewsAdminManager({
         },
         editingId,
         currentUser.displayName || currentUser.email,
+        articles,
       );
       setModalOpen(false);
       setSuccessMsg(
-        lang === 'en'
-          ? 'Article saved and synced live to the main website.'
-          : 'Đã lưu bài viết và cập nhật ngay lên website chính.',
+        res.savedToCloud
+          ? lang === 'en'
+            ? 'Article saved and synced live to the main website and Firebase Cloud.'
+            : 'Đã lưu bài viết và cập nhật ngay lên website chính & Firebase Cloud.'
+          : lang === 'en'
+            ? 'Article saved directly to the website server and updated live on the homepage (publish firestore.rules when ready for Firebase Cloud sync).'
+            : 'Đã lưu trực tiếp bài viết lên máy chủ website và hiển thị ngay trên trang chủ (không mất dữ liệu; bấm "Xuất bản Quy tắc Firestore" khi muốn đồng bộ lên Firebase).',
       );
     } catch (err) {
       setError(
@@ -216,12 +223,16 @@ export function NewsAdminManager({
     setSuccessMsg('');
     setError('');
     try {
-      await deleteNewsArticle(id);
+      const res = await deleteNewsArticle(id, articles);
       setConfirmDeleteId(null);
       setSuccessMsg(
-        lang === 'en'
-          ? 'Article deleted from the website.'
-          : 'Đã xóa bài viết khỏi website.',
+        res.savedToCloud
+          ? lang === 'en'
+            ? 'Article deleted from the website.'
+            : 'Đã xóa bài viết khỏi website.'
+          : lang === 'en'
+            ? 'Article removed directly on the website server.'
+            : 'Đã xóa bài viết trực tiếp trên máy chủ website.',
       );
     } catch (err) {
       setConfirmDeleteId(null);
@@ -264,10 +275,21 @@ export function NewsAdminManager({
       </div>
 
       {rulesPending && (
-        <div className="p-3.5 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-xs text-[#92400E] leading-relaxed">
-          {lang === 'en'
-            ? 'Note: Firestore security rules for the News collection have not been published in Firebase Console yet. Publish the updated firestore.rules file to save or delete news articles online.'
-            : 'Lưu ý: Quy tắc bảo mật Firestore cho mục Tin tức chưa được Publish trên Firebase Console. Bạn vui lòng cập nhật và Publish file firestore.rules trong dự án Firebase để lưu/xóa tin tức trực tuyến.'}
+        <div className="p-3.5 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#92400E] leading-relaxed">
+          <span>
+            {lang === 'en'
+              ? 'Local Server Mode: Changes save directly to the website server and display immediately. Publish firestore.rules in Firebase Console whenever you want two-way cloud sync.'
+              : 'Chế độ lưu trực tiếp máy chủ: Các thay đổi tin tức vẫn lưu an toàn và hiển thị ngay trên website. Nhấn nút bên cạnh để xuất bản Quy tắc Firestore lên Firebase Console khi cần đồng bộ đám mây.'}
+          </span>
+          {onOpenRulesModal && (
+            <button
+              type="button"
+              onClick={onOpenRulesModal}
+              className="px-3 py-1.5 text-xs font-semibold text-[#92400E] bg-white hover:bg-[#FEF3C7] border border-[#F59E0B] rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              {lang === 'en' ? 'Publish Firestore Rules' : 'Xuất bản Quy tắc Firestore'}
+            </button>
+          )}
         </div>
       )}
 

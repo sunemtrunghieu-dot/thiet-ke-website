@@ -11,11 +11,13 @@ import {WatermarkedImage} from './WatermarkedImage';
 interface SiteContentAdminManagerProps {
   siteContent: SiteContent;
   currentUser: PublicUser;
+  onOpenRulesModal?: () => void;
 }
 
 export function SiteContentAdminManager({
   siteContent,
   currentUser,
+  onOpenRulesModal,
 }: SiteContentAdminManagerProps) {
   const [form, setForm] = useState<SiteContent>(siteContent);
   const [saving, setSaving] = useState(false);
@@ -119,9 +121,14 @@ export function SiteContentAdminManager({
     setSavedMsg('');
     setSaving(true);
     try {
-      await saveSiteContent(form, currentUser.displayName || currentUser.email);
+      const res = await saveSiteContent(
+        form,
+        currentUser.displayName || currentUser.email,
+      );
       setSavedMsg(
-        'Đã lưu toàn bộ hình ảnh & nội dung trang chủ lên hệ thống. Khách truy cập sẽ thấy thay đổi ngay lập tức.',
+        res.savedToCloud
+          ? 'Đã lưu toàn bộ hình ảnh & nội dung trang chủ lên website và đồng bộ Firebase Cloud. Khách truy cập sẽ thấy thay đổi ngay lập tức.'
+          : 'Đã lưu trực tiếp hình ảnh & nội dung trang chủ lên máy chủ website (hiển thị ngay trên trang chủ). Để đồng bộ thêm lên Firebase Cloud, hãy xuất bản Quy tắc Firestore.',
       );
     } catch (err) {
       setError(
@@ -147,6 +154,15 @@ export function SiteContentAdminManager({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          {onOpenRulesModal && (
+            <button
+              type="button"
+              onClick={onOpenRulesModal}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#92400E] bg-[#FFFBEB] hover:bg-[#FEF3C7] border border-[#FDE68A] rounded-lg cursor-pointer"
+            >
+              <span>Xuất bản Quy tắc Firestore</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={handleResetDefault}

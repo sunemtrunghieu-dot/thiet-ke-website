@@ -318,16 +318,20 @@ export function ProductAdminManager({
         galleryImages: form.galleryImages,
         isFeatured: form.isFeatured,
       };
-      await saveProductWithPrice(
+      const res = await saveProductWithPrice(
         payload,
         editingId,
         currentUser.displayName || currentUser.email,
       );
       setModalOpen(false);
       setSuccessMsg(
-        lang === 'en'
-          ? 'Product saved and updated live on the main website.'
-          : 'Đã lưu sản phẩm và cập nhật ngay lên website chính.',
+        res.savedToCloud
+          ? lang === 'en'
+            ? 'Product saved and updated live on the main website & Firebase Cloud.'
+            : 'Đã lưu sản phẩm và cập nhật ngay lên website chính & Firebase Cloud.'
+          : lang === 'en'
+            ? 'Product saved directly to the website server and updated live on the main site.'
+            : 'Đã lưu trực tiếp sản phẩm lên máy chủ website và cập nhật ngay trên trang chủ (không mất dữ liệu).',
       );
     } catch (err) {
       setError(
@@ -346,12 +350,16 @@ export function ProductAdminManager({
     setError('');
     setSuccessMsg('');
     try {
-      await deleteProductAndPrice(id);
+      const res = await deleteProductAndPrice(id);
       setConfirmDeleteId(null);
       setSuccessMsg(
-        lang === 'en'
-          ? 'Product deleted from the website.'
-          : 'Đã xóa sản phẩm khỏi website.',
+        res.savedToCloud
+          ? lang === 'en'
+            ? 'Product deleted from the website.'
+            : 'Đã xóa sản phẩm khỏi website.'
+          : lang === 'en'
+            ? 'Product removed directly on the website server.'
+            : 'Đã xóa sản phẩm trực tiếp trên máy chủ website.',
       );
     } catch (err) {
       setConfirmDeleteId(null);

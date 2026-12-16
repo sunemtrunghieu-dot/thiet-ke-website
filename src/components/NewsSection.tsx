@@ -1,4 +1,4 @@
-import {ArrowRight, X} from 'lucide-react';
+import {ArrowRight, Pencil, Plus, X} from 'lucide-react';
 import {useEffect, useMemo, useState} from 'react';
 import {SEED_NEWS_ARTICLES} from '../data/seedData';
 import {useLanguage, type Language} from '../i18n';
@@ -46,9 +46,17 @@ export const NEWS_CATEGORY_LABELS: Record<
 
 interface NewsSectionProps {
   articles?: NewsArticle[];
+  editMode?: boolean;
+  onEditArticle?: (article: NewsArticle) => void;
+  onCreateArticle?: () => void;
 }
 
-export function NewsSection({articles}: NewsSectionProps) {
+export function NewsSection({
+  articles,
+  editMode = false,
+  onEditArticle,
+  onCreateArticle,
+}: NewsSectionProps) {
   const {lang} = useLanguage();
   const [activeCategory, setActiveCategory] = useState<NewsCategory>('all');
   const [selectedArticle, setSelectedArticle] = useState<NewsArticle | null>(
@@ -99,10 +107,22 @@ export function NewsSection({articles}: NewsSectionProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header + Category Filter */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
-          <div className="max-w-2xl">
-            <p className="text-xs font-semibold tracking-wider text-[#315C32] mb-2">
-              {lang === 'en' ? 'News & Insights' : 'Tin tức & Kiến thức'}
-            </p>
+          <div className="max-w-2xl space-y-2">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <p className="text-xs font-semibold tracking-wider text-[#315C32]">
+                {lang === 'en' ? 'News & Insights' : 'Tin tức & Kiến thức'}
+              </p>
+              {editMode && onCreateArticle && (
+                <button
+                  type="button"
+                  onClick={onCreateArticle}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-[#1A261B] bg-[#A7D65E] hover:bg-[#95C849] rounded-lg cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{lang === 'en' ? 'Add Article' : 'Thêm tin mới'}</span>
+                </button>
+              )}
+            </div>
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#1A261B] leading-tight">
               {lang === 'en'
                 ? 'Latest News, Trade Events & Food Technology'
@@ -190,7 +210,7 @@ export function NewsSection({articles}: NewsSectionProps) {
                   : leadArticle.viExcerpt}
               </p>
 
-              <div className="pt-2">
+              <div className="pt-2 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={() => setSelectedArticle(leadArticle)}
@@ -201,6 +221,16 @@ export function NewsSection({articles}: NewsSectionProps) {
                   </span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </button>
+                {editMode && onEditArticle && (
+                  <button
+                    type="button"
+                    onClick={() => onEditArticle(leadArticle)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-[#1A261B] bg-[#A7D65E] hover:bg-[#95C849] rounded-lg cursor-pointer"
+                  >
+                    <Pencil className="w-3 h-3" aria-hidden="true" />
+                    <span>{lang === 'en' ? 'Edit' : 'Sửa bài'}</span>
+                  </button>
+                )}
               </div>
             </div>
           </article>
@@ -264,7 +294,7 @@ export function NewsSection({articles}: NewsSectionProps) {
                       : article.viExcerpt}
                   </p>
 
-                  <div className="mt-auto pt-3 border-t border-[#F0F2EC]">
+                  <div className="mt-auto pt-3 border-t border-[#F0F2EC] flex items-center justify-between gap-2">
                     <button
                       type="button"
                       onClick={() => setSelectedArticle(article)}
@@ -275,6 +305,16 @@ export function NewsSection({articles}: NewsSectionProps) {
                       </span>
                       <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
+                    {editMode && onEditArticle && (
+                      <button
+                        type="button"
+                        onClick={() => onEditArticle(article)}
+                        className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold text-[#1A261B] bg-[#A7D65E] hover:bg-[#95C849] rounded cursor-pointer"
+                      >
+                        <Pencil className="w-3 h-3" aria-hidden="true" />
+                        <span>{lang === 'en' ? 'Edit' : 'Sửa bài'}</span>
+                      </button>
+                    )}
                   </div>
                 </div>
               </article>

@@ -1,10 +1,23 @@
 import {onAuthStateChanged, signOut} from 'firebase/auth';
-import {ArrowRight, Leaf} from 'lucide-react';
+import {
+  ArrowRight,
+  CheckCircle2,
+  Leaf,
+  Pencil,
+  Settings,
+  ShieldCheck,
+  X,
+} from 'lucide-react';
 import {useEffect, useMemo, useState} from 'react';
 import {AboutPage} from './components/AboutPage';
 import {CertificationsSection} from './components/CertificationsSection';
 import {ContactPage} from './components/ContactPage';
+import {FirestoreRulesModal} from './components/FirestoreRulesModal';
 import {Footer} from './components/Footer';
+import {
+  InlineQuickEditorModal,
+  type InlineEditTarget,
+} from './components/InlineQuickEditorModal';
 import {InternalPortal} from './components/InternalPortal';
 import {Navbar} from './components/Navbar';
 import type {PageRoute} from './components/Navbar';
@@ -21,6 +34,15 @@ import {
 } from './data/seedData';
 import {auth} from './firebase';
 import {getLocalizedCompany, useLanguage} from './i18n';
+import {
+  CMS_UPDATED_EVENT,
+  fetchServerCmsOverrides,
+  mergeNewsWithOverrides,
+  mergeProductsWithOverrides,
+  mergeSiteContentWithOverrides,
+  readLocalCmsOverrides,
+  type CmsOverridesState,
+} from './services/cmsSync';
 import {
   ensureInitialFirestoreSeed,
   resolvePortalUser,
@@ -61,12 +83,17 @@ export default function App() {
   const [productsLoading, setProductsLoading] = useState(true);
   const [publicNews, setPublicNews] =
     useState<NewsArticle[]>(SEED_NEWS_ARTICLES);
+  const [newsIsLive, setNewsIsLive] = useState(false);
   const [company, setCompany] = useState<CompanyInfo>(DEFAULT_COMPANY);
   const [siteContent, setSiteContent] =
     useState<SiteContent>(DEFAULT_SITE_CONTENT);
+  const [siteContentIsLive, setSiteContentIsLive] = useState(false);
+  const [cmsOverrides, setCmsOverrides] = useState<CmsOverridesState>(() =>
+    readLocalCmsOverrides(),
+  );
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
-  // Admin / Internal Portal Auth & Internal Prices
+  // Admin / Internal Portal Auth & Internal Prices & Inline Edit Mode
   const [authLoading, setAuthLoading] = useState(true);
   const [currentUser, setCurrentUser] = useState<PublicUser | null>(null);
   const [unauthorizedEmail, setUnauthorizedEmail] = useState<string | null>(
@@ -75,6 +102,62 @@ export default function App() {
   const [internalPriceMap, setInternalPriceMap] = useState<
     Record<string, ProductPriceRecord>
   >({});
+  const [editMode, setEditMode] = useState(false);
+  const [inlineEditTarget, setInlineEditTarget] =
+    useState<InlineEditTarget | null>(null);
+  const [inlineSavedMsg, setInlineSavedMsg] = useState('');
+  const [rulesModalOpen, setRulesModalOpen] = useState(false);
+
+  const isAdminUser = currentUser?.role === 'admin';
+
+  useEffect(() => {
+    if (!isAdminUser) {
+      setEditMode(false);
+      setInlineEditTarget(null);
+      setRulesModalOpen(false);
+    }
+  }, [isAdminUser]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchServerCmsOverrides()
+      .then((serverOverrides) => {
+        if (!cancelled) {
+          setCmsOverrides(serverOverrides);
+        }
+      })
+      .catch(() => {});
+
+    const handleCmsUpdate = (e: Event) => {
+      const detail = (e as CustomEvent<CmsOverridesState>).detail;
+      setCmsOverrides(detail || readLocalCmsOverrides());
+    };
+    window.addEventListener(CMS_UPDATED_EVENT, handleCmsUpdate);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(CMS_UPDATED_EVENT, handleCmsUpdate);
+    };
+  }, []);
+
+  const effectiveSiteContent = useMemo(
+    () =>
+      mergeSiteContentWithOverrides(
+        siteContent,
+        siteContentIsLive,
+        cmsOverrides,
+      ),
+    [siteContent, siteContentIsLive, cmsOverrides],
+  );
+
+  const effectivePublicNews = useMemo(
+    () => mergeNewsWithOverrides(publicNews, newsIsLive, cmsOverrides),
+    [publicNews, newsIsLive, cmsOverrides],
+  );
+
+  const effectivePublicProducts = useMemo(
+    () => mergeProductsWithOverrides(publicProducts, cmsOverrides),
+    [publicProducts, cmsOverrides],
+  );
 
   const displayCompany = useMemo(
     () => getLocalizedCompany(company, lang),
@@ -83,12 +166,13 @@ export default function App() {
   const activeSelectedProduct = useMemo(() => {
     if (!selectedProduct) return null;
     return (
-      publicProducts.find((p) => p.id === selectedProduct.id) ?? selectedProduct
+      effectivePublicProducts.find((p) => p.id === selectedProduct.id) ??
+      selectedProduct
     );
-  }, [publicProducts, selectedProduct]);
+  }, [effectivePublicProducts, selectedProduct]);
 
   const adminProducts = useMemo(() => {
-    return publicProducts.map((p) => {
+    return effectivePublicProducts.map((p) => {
       const priceRec = internalPriceMap[p.id];
       return priceRec
         ? {
@@ -98,7 +182,7 @@ export default function App() {
           }
         : p;
     });
-  }, [publicProducts, internalPriceMap]);
+  }, [effectivePublicProducts, internalPriceMap]);
 
   const [quoteSubject, setQuoteSubject] = useState<
     {type: 'general'} | {type: 'partner'; viTitle: string; enTitle: string}
@@ -130,11 +214,13 @@ export default function App() {
       setPublicProducts(items);
       setProductsLoading(false);
     });
-    const unsubNews = subscribePublicNews((articles) => {
+    const unsubNews = subscribePublicNews((articles, isLive) => {
       setPublicNews(articles);
+      setNewsIsLive(Boolean(isLive));
     });
-    const unsubSiteContent = subscribePublicSiteContent((content) => {
+    const unsubSiteContent = subscribePublicSiteContent((content, isLive) => {
       setSiteContent(content);
+      setSiteContentIsLive(Boolean(isLive));
     });
     return () => {
       unsubCompany();
@@ -254,7 +340,7 @@ export default function App() {
             <section className="relative overflow-hidden bg-[#172C18] border-b border-[#29472A]">
               <img
                 src={
-                  siteContent.heroImageUrl ||
+                  effectiveSiteContent.heroImageUrl ||
                   DEFAULT_SITE_CONTENT.heroImageUrl
                 }
                 alt={
@@ -271,6 +357,23 @@ export default function App() {
               />
 
               <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28">
+                {isAdminUser && editMode && (
+                  <div className="flex justify-end mb-4 sm:mb-0 sm:absolute sm:top-5 sm:right-6 lg:right-8 z-10">
+                    <button
+                      type="button"
+                      onClick={() => setInlineEditTarget({type: 'hero'})}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#1A261B] bg-[#A7D65E] hover:bg-[#95C849] rounded-lg shadow-md cursor-pointer"
+                    >
+                      <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>
+                        {lang === 'en'
+                          ? 'Edit Banner & Headline'
+                          : 'Sửa Banner & Tiêu đề'}
+                      </span>
+                    </button>
+                  </div>
+                )}
+
                 <div className="max-w-2xl space-y-5">
                   <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#C7E09E]">
                     <Leaf className="w-4 h-4 text-[#A7D65E]" aria-hidden="true" />
@@ -279,18 +382,18 @@ export default function App() {
 
                   <h1 className="font-display text-3xl sm:text-5xl lg:text-[56px] font-bold text-white leading-[1.12] tracking-tight">
                     {lang === 'en'
-                      ? siteContent.heroTitleEn || displayCompany.slogan
-                      : siteContent.heroTitleVi !==
+                      ? effectiveSiteContent.heroTitleEn || displayCompany.slogan
+                      : effectiveSiteContent.heroTitleVi !==
                           DEFAULT_SITE_CONTENT.heroTitleVi
-                        ? siteContent.heroTitleVi
+                        ? effectiveSiteContent.heroTitleVi
                         : displayCompany.slogan}
                   </h1>
 
                   <p className="text-base sm:text-lg font-medium text-[#EEF4E8] leading-relaxed">
                     {lang === 'en'
-                      ? siteContent.heroSubtitleEn ||
+                      ? effectiveSiteContent.heroSubtitleEn ||
                         DEFAULT_SITE_CONTENT.heroSubtitleEn
-                      : siteContent.heroSubtitleVi ||
+                      : effectiveSiteContent.heroSubtitleVi ||
                         DEFAULT_SITE_CONTENT.heroSubtitleVi}
                   </p>
 
@@ -323,17 +426,34 @@ export default function App() {
             {/* Manufacturer Story Section */}
             <section className="relative bg-[#FAF9F4] border-b border-[#E7EBE0]">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+                {isAdminUser && editMode && (
+                  <div className="flex justify-end mb-5">
+                    <button
+                      type="button"
+                      onClick={() => setInlineEditTarget({type: 'story'})}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#1A261B] bg-[#A7D65E] hover:bg-[#95C849] rounded-lg shadow-xs cursor-pointer"
+                    >
+                      <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>
+                        {lang === 'en'
+                          ? 'Edit Brand Story & Factory Photos'
+                          : 'Sửa Giới thiệu & Ảnh Nhà máy'}
+                      </span>
+                    </button>
+                  </div>
+                )}
+
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
                   <div className="lg:col-span-7 flex flex-col justify-center">
                     <p className="w-full text-sm sm:text-[15px] text-[#465548] leading-relaxed text-justify space-y-3">
                       <span className="block text-left font-semibold text-[#1A261B]">
                         {lang === 'en'
-                          ? siteContent.storyTitleEn
-                          : siteContent.storyTitleVi}
+                          ? effectiveSiteContent.storyTitleEn
+                          : effectiveSiteContent.storyTitleVi}
                       </span>
                       {(lang === 'en'
-                        ? siteContent.storyBodyEn
-                        : siteContent.storyBodyVi
+                        ? effectiveSiteContent.storyBodyEn
+                        : effectiveSiteContent.storyBodyVi
                       )
                         .split(/\n{2,}/)
                         .map((para) => para.trim())
@@ -348,7 +468,7 @@ export default function App() {
 
                   <div className="lg:col-span-5 flex flex-col justify-center">
                     <div className="grid grid-cols-2 gap-3">
-                      {siteContent.factoryPhotos.map((photo, idx) => (
+                      {effectiveSiteContent.factoryPhotos.map((photo, idx) => (
                         <figure
                           key={`${photo.imageUrl.slice(0, 24)}-${idx}`}
                           className="aspect-[4/3] rounded-xl overflow-hidden border border-[#E2E6DA] bg-[#F3F5EE]"
@@ -374,14 +494,30 @@ export default function App() {
 
             {/* Primary Smart Product Search & Catalog (public prices hidden) */}
             <SmartProductSearch
-              products={publicProducts}
+              products={effectivePublicProducts}
               loading={productsLoading}
               onSelectProduct={handleSelectProduct}
               onContact={handleGoToGeneralContact}
+              editMode={isAdminUser && editMode}
+              onEditProduct={(product) =>
+                setInlineEditTarget({type: 'product', product})
+              }
+              onCreateProduct={() =>
+                setInlineEditTarget({type: 'product', product: null})
+              }
             />
 
             {/* News & Events Layout */}
-            <NewsSection articles={publicNews} />
+            <NewsSection
+              articles={effectivePublicNews}
+              editMode={isAdminUser && editMode}
+              onEditArticle={(article) =>
+                setInlineEditTarget({type: 'news', article})
+              }
+              onCreateArticle={() =>
+                setInlineEditTarget({type: 'news', article: null})
+              }
+            />
 
             {/* B2B & Sourcing Quick Action Strip */}
             <section className="py-16 bg-white">
@@ -433,7 +569,7 @@ export default function App() {
 
         {activePage === 'products' && (
           <SmartProductSearch
-            products={publicProducts}
+            products={effectivePublicProducts}
             loading={productsLoading}
             onSelectProduct={handleSelectProduct}
             onContact={handleGoToGeneralContact}
@@ -447,13 +583,20 @@ export default function App() {
                 ? 'Quickly search mango, dragon fruit, jackfruit, passion fruit, pomelo peel, soursop, and pineapple varieties by Le Trung Thien Co., Ltd.'
                 : 'Tìm kiếm nhanh các dòng xoài, thanh long, mít, chanh dây, vỏ bưởi, mãng cầu, thơm sấy dẻo của Công ty TNHH Lê Trung Thiên.'
             }
+            editMode={isAdminUser && editMode}
+            onEditProduct={(product) =>
+              setInlineEditTarget({type: 'product', product})
+            }
+            onCreateProduct={() =>
+              setInlineEditTarget({type: 'product', product: null})
+            }
           />
         )}
 
         {activePage === 'product-detail' && activeSelectedProduct && (
           <ProductDetailPage
             product={activeSelectedProduct}
-            relatedProducts={publicProducts
+            relatedProducts={effectivePublicProducts
               .filter((p) => p.id !== activeSelectedProduct.id)
               .slice(0, 3)}
             onBack={() => navigate('products')}
@@ -479,7 +622,7 @@ export default function App() {
         {activePage === 'contact' && (
           <ContactPage
             company={company}
-            products={publicProducts}
+            products={effectivePublicProducts}
             prefilledProduct={quoteProduct}
             prefilledMessage={quoteMessage}
           />
@@ -493,7 +636,7 @@ export default function App() {
             unauthorizedEmail={unauthorizedEmail}
             products={adminProducts}
             company={company}
-            siteContent={siteContent}
+            siteContent={effectiveSiteContent}
             onLogout={handleLogout}
             onBackToWebsite={() => navigate('home')}
           />
@@ -501,6 +644,90 @@ export default function App() {
       </main>
 
       <Footer company={company} onNavigate={navigate} />
+
+      {/* Admin Direct-Edit Floating Toolbar & Modals (visible only to authenticated Admin) */}
+      {isAdminUser && activePage !== 'admin' && currentUser && (
+        <div className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2 max-w-[calc(100vw-2rem)]">
+          {inlineSavedMsg && (
+            <div className="bg-[#1A261B] text-white text-xs px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 border border-[#315C32]">
+              <CheckCircle2
+                className="w-4 h-4 text-[#A7D65E] shrink-0"
+                aria-hidden="true"
+              />
+              <span>{inlineSavedMsg}</span>
+              <button
+                type="button"
+                onClick={() => setInlineSavedMsg('')}
+                aria-label={lang === 'en' ? 'Dismiss' : 'Đóng thông báo'}
+                className="p-0.5 text-white/75 hover:text-white cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-white/95 backdrop-blur border border-[#CFE0B8] rounded-2xl shadow-xl">
+            <button
+              type="button"
+              onClick={() => setEditMode((v) => !v)}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl transition-colors cursor-pointer whitespace-nowrap ${
+                editMode
+                  ? 'bg-[#315C32] text-white'
+                  : 'bg-[#A7D65E] hover:bg-[#95C849] text-[#1A261B]'
+              }`}
+            >
+              <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>
+                {editMode
+                  ? lang === 'en'
+                    ? 'Direct Edit: ON'
+                    : 'Sửa trực tiếp: ĐANG BẬT'
+                  : lang === 'en'
+                    ? 'Direct Edit Mode'
+                    : 'Chỉnh sửa trực tiếp'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate('admin')}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#315C32] bg-[#F2F7EA] hover:bg-[#E7F0D9] rounded-xl cursor-pointer whitespace-nowrap"
+            >
+              <Settings className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{lang === 'en' ? 'Admin (/admin)' : 'Quản trị (/admin)'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setRulesModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#92400E] bg-[#FFFBEB] hover:bg-[#FEF3C7] border border-[#FDE68A] rounded-xl cursor-pointer whitespace-nowrap"
+            >
+              <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>
+                {lang === 'en' ? 'Firestore Rules' : 'Quy tắc Firestore'}
+              </span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {isAdminUser && currentUser && (
+        <>
+          <InlineQuickEditorModal
+            target={inlineEditTarget}
+            onClose={() => setInlineEditTarget(null)}
+            siteContent={effectiveSiteContent}
+            articles={effectivePublicNews}
+            currentUser={currentUser}
+            onSavedNotice={(msg) => setInlineSavedMsg(msg)}
+          />
+          <FirestoreRulesModal
+            open={rulesModalOpen}
+            onClose={() => setRulesModalOpen(false)}
+            currentUser={currentUser}
+          />
+        </>
+      )}
     </div>
   );
 }

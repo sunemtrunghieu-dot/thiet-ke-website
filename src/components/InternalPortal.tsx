@@ -2,10 +2,27 @@ import {
   signInWithEmailAndPassword,
   signInWithPopup,
 } from 'firebase/auth';
-import {ArrowLeft, Lock, LogOut, Mail, Pencil, Shield, Trash2, UserPlus, X} from 'lucide-react';
-import {useEffect, useState} from 'react';
+import {
+  ArrowLeft,
+  Lock,
+  LogOut,
+  Mail,
+  Pencil,
+  Shield,
+  ShieldCheck,
+  Trash2,
+  UserPlus,
+  X,
+} from 'lucide-react';
+import {useEffect, useMemo, useState} from 'react';
 import {DEFAULT_SITE_CONTENT} from '../data/seedData';
 import {useLanguage} from '../i18n';
+import {
+  CMS_UPDATED_EVENT,
+  mergeNewsWithOverrides,
+  readLocalCmsOverrides,
+  type CmsOverridesState,
+} from '../services/cmsSync';
 import {
   auth,
   BOOTSTRAPPED_ADMIN_EMAIL,
@@ -50,6 +67,7 @@ import type {
   UserRole,
 } from '../types';
 import {CostCalculatorManager} from './CostCalculatorManager';
+import {FirestoreRulesModal} from './FirestoreRulesModal';
 import {NewsAdminManager} from './NewsAdminManager';
 import {ProcurementManager} from './ProcurementManager';
 import {ProductAdminManager} from './ProductAdminManager';
@@ -209,6 +227,25 @@ export function InternalPortal({
   const [addAccountModalOpen, setAddAccountModalOpen] = useState(false);
   const [addAccountMethod, setAddAccountMethod] = useState<'gmail' | 'password'>(
     'gmail',
+  );
+  const [rulesModalOpen, setRulesModalOpen] = useState(false);
+  const [cmsOverrides, setCmsOverrides] = useState<CmsOverridesState>(() =>
+    readLocalCmsOverrides(),
+  );
+
+  useEffect(() => {
+    const handleCmsUpdate = (e: Event) => {
+      const detail = (e as CustomEvent<CmsOverridesState>).detail;
+      setCmsOverrides(detail || readLocalCmsOverrides());
+    };
+    window.addEventListener(CMS_UPDATED_EVENT, handleCmsUpdate);
+    return () => window.removeEventListener(CMS_UPDATED_EVENT, handleCmsUpdate);
+  }, []);
+
+  const effectiveNewsArticles = useMemo(
+    () =>
+      mergeNewsWithOverrides(newsArticles, !newsRulesPending, cmsOverrides),
+    [newsArticles, newsRulesPending, cmsOverrides],
   );
 
   // Grant Gmail Access Form (works immediately with Google Sign-In)
@@ -932,8 +969,8 @@ export function InternalPortal({
                 }`}
               >
                 {lang === 'en'
-                  ? `News (${newsArticles.length})`
-                  : `Tin tức (${newsArticles.length})`}
+                  ? `News (${effectiveNewsArticles.length})`
+                  : `Tin tức (${effectiveNewsArticles.length})`}
               </button>
             )}
             {currentUser.role === 'admin' && (
@@ -1064,16 +1101,28 @@ export function InternalPortal({
               </button>
             )}
             {currentUser.role === 'admin' && (
-              <button
-                type="button"
-                onClick={() => openAddAccountModal('gmail')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#1A261B] bg-[#A7D65E] hover:bg-[#95C849] border border-[#8BBF42] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>
-                  {lang === 'en' ? '+ Add Account' : '+ Thêm tài khoản'}
-                </span>
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => setRulesModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 font-semibold text-[#92400E] bg-[#FFFBEB] hover:bg-[#FEF3C7] border border-[#FDE68A] rounded-lg cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>
+                    {lang === 'en' ? 'Firestore Rules' : 'Quy tắc Firestore'}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openAddAccountModal('gmail')}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#1A261B] bg-[#A7D65E] hover:bg-[#95C849] border border-[#8BBF42] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>
+                    {lang === 'en' ? '+ Add Account' : '+ Thêm tài khoản'}
+                  </span>
+                </button>
+              </>
             )}
             <div className="text-[#415042]">
               <span className="font-semibold text-[#1A261B]">
@@ -1113,9 +1162,14 @@ export function InternalPortal({
 
         {activeTab === 'news' && canNews && (
           <NewsAdminManager
-            articles={newsArticles}
+            articles={effectiveNewsArticles}
             currentUser={currentUser}
             rulesPending={newsRulesPending}
+            onOpenRulesModal={
+              currentUser.role === 'admin'
+                ? () => setRulesModalOpen(true)
+                : undefined
+            }
           />
         )}
 
@@ -1123,6 +1177,7 @@ export function InternalPortal({
           <SiteContentAdminManager
             siteContent={siteContent || DEFAULT_SITE_CONTENT}
             currentUser={currentUser}
+            onOpenRulesModal={() => setRulesModalOpen(true)}
           />
         )}
 
@@ -2279,6 +2334,14 @@ export function InternalPortal({
             </div>
           </div>
         </div>
+      )}
+
+      {currentUser.role === 'admin' && (
+        <FirestoreRulesModal
+          open={rulesModalOpen}
+          onClose={() => setRulesModalOpen(false)}
+          currentUser={currentUser}
+        />
       )}
     </div>
   );

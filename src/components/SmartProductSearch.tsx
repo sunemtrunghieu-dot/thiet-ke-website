@@ -1,4 +1,4 @@
-import {ArrowRight, Search, X} from 'lucide-react';
+import {ArrowRight, Pencil, Plus, Search, X} from 'lucide-react';
 import {useMemo, useRef, useState} from 'react';
 import {
   getLocalizedProduct,
@@ -17,6 +17,9 @@ interface SmartProductSearchProps {
   onContact: () => void;
   title?: string;
   subtitle?: string;
+  editMode?: boolean;
+  onEditProduct?: (product: Product) => void;
+  onCreateProduct?: () => void;
 }
 
 const FRUIT_CATEGORIES: Array<'Tất cả' | FruitCategory> = [
@@ -68,6 +71,9 @@ export function SmartProductSearch({
   onContact,
   title,
   subtitle,
+  editMode = false,
+  onEditProduct,
+  onCreateProduct,
 }: SmartProductSearchProps) {
   const {lang} = useLanguage();
   const [query, setQuery] = useState('');
@@ -142,9 +148,21 @@ export function SmartProductSearch({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Heading + Search Console */}
         <div className="max-w-4xl mx-auto text-center mb-10">
-          <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#1A261B] mb-3">
-            {headingTitle}
-          </h2>
+          <div className="flex flex-wrap items-center justify-center gap-3 mb-3">
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#1A261B]">
+              {headingTitle}
+            </h2>
+            {editMode && onCreateProduct && (
+              <button
+                type="button"
+                onClick={onCreateProduct}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#1A261B] bg-[#A7D65E] hover:bg-[#95C849] rounded-lg shadow-xs cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{lang === 'en' ? 'Add Product' : 'Thêm sản phẩm'}</span>
+              </button>
+            )}
+          </div>
           <p className="text-base text-[#526054] mb-8">{headingSubtitle}</p>
 
           {/* Prominent Smart Search Bar */}
@@ -460,14 +478,26 @@ export function SmartProductSearch({
                       {display.packagingSpecs}
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => onSelectProduct(raw)}
-                      className="w-full px-4 py-2.5 text-xs font-semibold text-white bg-[#315C32] hover:bg-[#254726] rounded-lg transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
-                    >
-                      <span>{lang === 'en' ? 'View Details' : 'Xem chi tiết'}</span>
-                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => onSelectProduct(raw)}
+                        className="flex-1 px-4 py-2.5 text-xs font-semibold text-white bg-[#315C32] hover:bg-[#254726] rounded-lg transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
+                      >
+                        <span>{lang === 'en' ? 'View Details' : 'Xem chi tiết'}</span>
+                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </button>
+                      {editMode && onEditProduct && (
+                        <button
+                          type="button"
+                          onClick={() => onEditProduct(raw)}
+                          className="inline-flex items-center gap-1 px-3 py-2.5 text-xs font-semibold text-[#1A261B] bg-[#A7D65E] hover:bg-[#95C849] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>{lang === 'en' ? 'Edit' : 'Sửa nhanh'}</span>
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
               </article>

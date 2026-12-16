@@ -1,9 +1,19 @@
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 import path from 'node:path';
 import dotenv from 'dotenv';
 import express from 'express';
 import type {NextFunction, Request, Response} from 'express';
 import {createServer as createViteServer} from 'vite';
+import {
+  readCmsOverrides,
+  sanitizeNewsArticleInput,
+  sanitizeProductInput,
+  sanitizeSiteContentInput,
+  updateCmsOverrides,
+  verifyFirebasePortalToken,
+  type VerifiedFirebasePortalUser,
+} from './server/cmsStore.ts';
 import {sendInquiryNotificationEmail} from './server/inquiryMailer.ts';
 import {
   hashPassword,
@@ -1135,6 +1145,152 @@ async function startServer() {
       return;
     }
     res.json({ok: true});
+  });
+
+  // --- Public & Authenticated CMS Override Routes (zero-loss live persistence) ---
+  async function requireFirebasePortalModule(
+    req: Request,
+    res: Response,
+    requiredModule: 'admin' | 'news' | 'products',
+  ): Promise<VerifiedFirebasePortalUser | null> {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      res.status(401).json({error: 'Vui lòng đăng nhập tài khoản Quản trị viên.'});
+      return null;
+    }
+    const token = authHeader.slice(7).trim();
+    const user = await verifyFirebasePortalToken(token);
+    if (!user) {
+      res.status(401).json({error: 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn.'});
+      return null;
+    }
+    if (requiredModule === 'admin' && user.role !== 'admin') {
+      res.status(403).json({error: 'Chỉ Quản trị viên mới có quyền thực hiện thao tác này.'});
+      return null;
+    }
+    if (
+      requiredModule !== 'admin' &&
+      user.role !== 'admin' &&
+      user.allowedTabs.length > 0 &&
+      !user.allowedTabs.includes(requiredModule)
+    ) {
+      res.status(403).json({error: 'Tài khoản của bạn chưa được cấp quyền cho mục này.'});
+      return null;
+    }
+    return user;
+  }
+
+  app.get('/api/cms/content', (_req, res) => {
+    const data = readCmsOverrides();
+    res.json(data);
+  });
+
+  app.put('/api/cms/site-content', async (req, res) => {
+    const user = await requireFirebasePortalModule(req, res, 'admin');
+    if (!user) return;
+    const sanitized = sanitizeSiteContentInput(
+      req.body,
+      user.displayName || user.email,
+    );
+    const totalBytes =
+      sanitized.heroImageUrl.length +
+      sanitized.factoryPhotos.reduce((sum, p) => sum + p.imageUrl.length, 0);
+    if (totalBytes > 750_000) {
+      res.status(400).json({
+        error:
+          'Tổng dung lượng ảnh giao diện quá lớn (>750KB). Vui lòng dùng ảnh nhẹ hơn hoặc URL.',
+      });
+      return;
+    }
+    const saved = await updateCmsOverrides((draft) => {
+      draft.siteContent = sanitized;
+      draft.updatedAt = sanitized.updatedAt || new Date().toISOString();
+      draft.updatedBy = user.displayName || user.email;
+      return draft.siteContent;
+    });
+    res.json({ok: true, siteContent: saved});
+  });
+
+  app.put('/api/cms/news', async (req, res) => {
+    const user = await requireFirebasePortalModule(req, res, 'news');
+    if (!user) return;
+    const rawArticles: unknown[] | null = Array.isArray(req.body?.articles)
+      ? (req.body.articles as unknown[])
+      : null;
+    if (!rawArticles) {
+      res.status(400).json({error: 'Danh sách bài viết không hợp lệ.'});
+      return;
+    }
+    const sanitized = rawArticles
+      .slice(0, 100)
+      .map((item) =>
+        sanitizeNewsArticleInput(item, user.displayName || user.email),
+      )
+      .filter((x): x is NonNullable<typeof x> => x !== null);
+
+    const now = new Date().toISOString();
+    const saved = await updateCmsOverrides((draft) => {
+      draft.news = sanitized;
+      draft.newsUpdatedAt = now;
+      draft.updatedAt = now;
+      draft.updatedBy = user.displayName || user.email;
+      return draft.news;
+    });
+    res.json({ok: true, news: saved, newsUpdatedAt: now});
+  });
+
+  app.put('/api/cms/products/:id', async (req, res) => {
+    const user = await requireFirebasePortalModule(req, res, 'products');
+    if (!user) return;
+    const id = safeStr(req.params.id, 128);
+    if (!/^[a-zA-Z0-9_-]{1,128}$/.test(id)) {
+      res.status(400).json({error: 'Mã sản phẩm không hợp lệ.'});
+      return;
+    }
+    const sanitized = sanitizeProductInput({...(req.body || {}), id});
+    if (!sanitized) {
+      res.status(400).json({error: 'Thông tin sản phẩm không hợp lệ.'});
+      return;
+    }
+    const saved = await updateCmsOverrides((draft) => {
+      draft.products[id] = sanitized;
+      draft.deletedProductIds = draft.deletedProductIds.filter((x) => x !== id);
+      draft.updatedAt = sanitized.updatedAt;
+      draft.updatedBy = user.displayName || user.email;
+      return sanitized;
+    });
+    res.json({ok: true, product: saved});
+  });
+
+  app.delete('/api/cms/products/:id', async (req, res) => {
+    const user = await requireFirebasePortalModule(req, res, 'products');
+    if (!user) return;
+    const id = safeStr(req.params.id, 128);
+    if (!/^[a-zA-Z0-9_-]{1,128}$/.test(id)) {
+      res.status(400).json({error: 'Mã sản phẩm không hợp lệ.'});
+      return;
+    }
+    await updateCmsOverrides((draft) => {
+      delete draft.products[id];
+      if (!draft.deletedProductIds.includes(id)) {
+        draft.deletedProductIds.push(id);
+      }
+      draft.updatedAt = new Date().toISOString();
+      draft.updatedBy = user.displayName || user.email;
+    });
+    res.json({ok: true});
+  });
+
+  app.get('/api/cms/firestore-rules', async (req, res) => {
+    const user = await requireFirebasePortalModule(req, res, 'admin');
+    if (!user) return;
+    try {
+      const rulesPath = path.resolve(process.cwd(), 'firestore.rules');
+      const rulesText = fs.readFileSync(rulesPath, 'utf-8');
+      res.json({ok: true, rules: rulesText});
+    } catch {
+      res.status(404).json({error: 'Không tìm thấy tệp firestore.rules.'});
+    }
   });
 
   // Vite dev middleware or static dist serving
