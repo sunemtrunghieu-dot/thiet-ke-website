@@ -73,7 +73,7 @@ export function PartnersPage({onRequestPartner}: PartnersPageProps) {
             </h1>
             <p className="mt-4 text-base text-[#4B5B4D] leading-relaxed">
               {lang === 'en'
-                ? 'Le Trung Thien Co., Ltd welcomes collaborations with wholesale distributors, retail chains, corporate gifting companies, and agricultural cooperatives nationwide and abroad.'
+                ? 'Le Trung Thien Ltd., Co. welcomes collaborations with wholesale distributors, retail chains, corporate gifting companies, and agricultural cooperatives nationwide and abroad.'
                 : 'Công ty TNHH Lê Trung Thiên chào đón sự hợp tác từ các nhà phân phối, chuỗi bán lẻ, doanh nghiệp quà tặng và các hợp tác xã trồng trọt trên toàn quốc.'}
             </p>
           </div>
@@ -137,7 +137,7 @@ export function PartnersPage({onRequestPartner}: PartnersPageProps) {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
             {[
               {
                 src: '/assets/aistudio/image_b9306f1c.png',
@@ -153,11 +153,6 @@ export function PartnersPage({onRequestPartner}: PartnersPageProps) {
                 src: '/assets/aistudio/image_f963ae3f.png',
                 viCaption: 'Dàn khay sấy dẻo inox công nghiệp',
                 enCaption: 'Industrial Drying Racks',
-              },
-              {
-                src: '/assets/aistudio/image_3123b564.png',
-                viCaption: 'Dây chuyền phân loại & đóng gói thành phẩm',
-                enCaption: 'Cleanroom Packaging Floor',
               },
             ].map((item) => (
               <figure

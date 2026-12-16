@@ -35,9 +35,9 @@ const FRUIT_IMAGE_PRESETS: Record<SupplierFruitType, string> = {
   'Thanh long': '/src/assets/images/product_thanh_long_say_deo_1796193456071.jpg',
   Mít: '/src/assets/images/product_mit_say_deo_1796193457306.jpg',
   'Thơm (Dứa)': '/src/assets/images/pineapple_bowl_clean_1797320779513.jpg',
-  Bưởi: 'botanical:vo-buoi',
-  'Mãng cầu': 'botanical:mang-cau',
-  'Chanh dây': 'botanical:chanh-day',
+  Bưởi: '/assets/aistudio/image_633a53c1.png',
+  'Mãng cầu': '/assets/aistudio/image_43659584.png',
+  'Chanh dây': '/assets/aistudio/image_4abe4afc.png',
   Khác: 'botanical:default',
 };
 

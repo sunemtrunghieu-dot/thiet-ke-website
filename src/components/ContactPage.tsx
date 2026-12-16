@@ -237,7 +237,7 @@ export function ContactPage({
                     <>
                       Reference ID{' '}
                       <span className="font-mono font-medium">{submittedId}</span>{' '}
-                      has been recorded in Le Trung Thien Co., Ltd&apos;s system
+                      has been recorded in Le Trung Thien Ltd., Co.&apos;s system
                       {emailForwarded
                         ? ' and forwarded via email to our sales team'
                         : ''}

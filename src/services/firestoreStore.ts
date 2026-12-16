@@ -332,11 +332,13 @@ export async function ensureInitialFirestoreSeed(
         hasWrites = true;
       } else if (
         companySnap.exists() &&
-        companySnap.data()?.slogan ===
-          'Tinh hoa trái cây Việt – Giữ trọn vị ngon tự nhiên'
+        (companySnap.data()?.slogan ===
+          'Tinh hoa trái cây Việt – Giữ trọn vị ngon tự nhiên' ||
+          companySnap.data()?.email === 'sunemtrunghieu@gmail.com')
       ) {
         batch.update(doc(db, 'company', 'main'), {
           slogan: DEFAULT_COMPANY.slogan,
+          email: DEFAULT_COMPANY.email,
           updatedAt: serverTimestamp(),
         });
         hasWrites = true;
@@ -386,6 +388,10 @@ export async function ensureInitialFirestoreSeed(
         const pineappleSeed = SEED_PRODUCTS_BY_ID['prod-thom-say-deo'];
         const mangoSeed = SEED_PRODUCTS_BY_ID['prod-xoai-nguyen-ban'];
         const jackfruitSeed = SEED_PRODUCTS_BY_ID['prod-mit-say-deo'];
+        const passionSeed = SEED_PRODUCTS_BY_ID['prod-chanh-day'];
+        const pomeloSeed = SEED_PRODUCTS_BY_ID['prod-vo-buoi'];
+        const mixSeed = SEED_PRODUCTS_BY_ID['prod-mix-nhiet-doi'];
+        const soursopSeed = SEED_PRODUCTS_BY_ID['prod-mang-cau'];
         for (const d of productsSnap.docs) {
           const raw = d.data();
           const curIng = String(raw.ingredients || '');
@@ -452,6 +458,83 @@ export async function ensureInitialFirestoreSeed(
             updates.storageInfo = jackfruitSeed.storageInfo;
             updates.origin = jackfruitSeed.origin;
             updates.imageUrl = jackfruitSeed.imageUrl;
+          }
+          const isLegacyPassionDoc =
+            (d.id === 'prod-chanh-day' || curCat === 'Chanh dây') &&
+            (curName.trim().toLowerCase() === 'chanh dây sấy dẻo tự nhiên' ||
+              curImg === 'botanical:chanh-day' ||
+              curImg.includes('passion_fruit_bowl_clean_1797301847274'));
+          if (isLegacyPassionDoc && passionSeed) {
+            updates.slug = passionSeed.slug;
+            updates.name = passionSeed.name;
+            updates.flavor = passionSeed.flavor;
+            updates.shortDescription = passionSeed.shortDescription;
+            updates.fullDescription = passionSeed.fullDescription;
+            updates.ingredients = passionSeed.ingredients;
+            updates.highlights = passionSeed.highlights;
+            updates.packagingSpecs = passionSeed.packagingSpecs;
+            updates.storageInfo = passionSeed.storageInfo;
+            updates.origin = passionSeed.origin;
+            updates.imageUrl = passionSeed.imageUrl;
+            updates.galleryImages = passionSeed.galleryImages;
+          }
+          const isLegacyPomeloDoc =
+            (d.id === 'prod-vo-buoi' || curCat === 'Vỏ bưởi') &&
+            (curName.trim().toLowerCase() === 'vỏ bưởi sấy dẻo hương tinh dầu' ||
+              curImg === 'botanical:vo-buoi');
+          if (isLegacyPomeloDoc && pomeloSeed) {
+            updates.slug = pomeloSeed.slug;
+            updates.name = pomeloSeed.name;
+            updates.flavor = pomeloSeed.flavor;
+            updates.shortDescription = pomeloSeed.shortDescription;
+            updates.fullDescription = pomeloSeed.fullDescription;
+            updates.ingredients = pomeloSeed.ingredients;
+            updates.highlights = pomeloSeed.highlights;
+            updates.packagingSpecs = pomeloSeed.packagingSpecs;
+            updates.storageInfo = pomeloSeed.storageInfo;
+            updates.origin = pomeloSeed.origin;
+            updates.imageUrl = pomeloSeed.imageUrl;
+            updates.galleryImages = pomeloSeed.galleryImages;
+          }
+          const isLegacyMixDoc =
+            d.id === 'prod-mix-nhiet-doi' &&
+            (curName.trim().toLowerCase() ===
+              'hỗn hợp trái cây nhiệt đới sấy dẻo' ||
+              curImg.includes('hero_le_trung_thien_1796193456495'));
+          if (isLegacyMixDoc && mixSeed) {
+            updates.slug = mixSeed.slug;
+            updates.name = mixSeed.name;
+            updates.flavor = mixSeed.flavor;
+            updates.shortDescription = mixSeed.shortDescription;
+            updates.fullDescription = mixSeed.fullDescription;
+            updates.ingredients = mixSeed.ingredients;
+            updates.highlights = mixSeed.highlights;
+            updates.packagingSpecs = mixSeed.packagingSpecs;
+            updates.storageInfo = mixSeed.storageInfo;
+            updates.origin = mixSeed.origin;
+            updates.priceUnit = mixSeed.priceUnit;
+            updates.imageUrl = mixSeed.imageUrl;
+            updates.galleryImages = mixSeed.galleryImages;
+            updates.isFeatured = mixSeed.isFeatured;
+          }
+          const isLegacySoursopDoc =
+            (d.id === 'prod-mang-cau' || curCat === 'Mãng cầu') &&
+            (curImg === 'botanical:mang-cau' ||
+              String(raw.flavor || '') === 'Nguyên bản');
+          if (isLegacySoursopDoc && soursopSeed) {
+            updates.slug = soursopSeed.slug;
+            updates.name = soursopSeed.name;
+            updates.flavor = soursopSeed.flavor;
+            updates.shortDescription = soursopSeed.shortDescription;
+            updates.fullDescription = soursopSeed.fullDescription;
+            updates.ingredients = soursopSeed.ingredients;
+            updates.highlights = soursopSeed.highlights;
+            updates.packagingSpecs = soursopSeed.packagingSpecs;
+            updates.storageInfo = soursopSeed.storageInfo;
+            updates.origin = soursopSeed.origin;
+            updates.imageUrl = soursopSeed.imageUrl;
+            updates.galleryImages = soursopSeed.galleryImages;
+            updates.isFeatured = soursopSeed.isFeatured;
           }
           if (Object.keys(updates).length > 0) {
             updates.updatedAt = serverTimestamp();
@@ -537,6 +620,7 @@ export function subscribePublicCompany(
       }
       const d = snap.data();
       const rawSlogan = String(d.slogan || '').trim();
+      const rawEmail = String(d.email || '').trim();
       onData({
         companyName: String(d.companyName || DEFAULT_COMPANY.companyName),
         slogan:
@@ -546,7 +630,10 @@ export function subscribePublicCompany(
             : rawSlogan,
         address: String(d.address || DEFAULT_COMPANY.address),
         phone: String(d.phone || DEFAULT_COMPANY.phone),
-        email: String(d.email || DEFAULT_COMPANY.email),
+        email:
+          !rawEmail || rawEmail === 'sunemtrunghieu@gmail.com'
+            ? DEFAULT_COMPANY.email
+            : rawEmail,
         zalo: String(d.zalo || DEFAULT_COMPANY.zalo),
         facebook: String(d.facebook || DEFAULT_COMPANY.facebook),
         businessHours: String(d.businessHours || DEFAULT_COMPANY.businessHours),
@@ -571,9 +658,14 @@ export function subscribePublicSiteContent(
       }
       const d = snap.data();
       const rawPhotos = Array.isArray(d.factoryPhotos) ? d.factoryPhotos : null;
+      const filteredRawPhotos = rawPhotos
+        ? rawPhotos.filter(
+            (item) => !String(item?.imageUrl || '').includes('image_3123b564.png'),
+          )
+        : null;
       const factoryPhotos: SiteFactoryPhoto[] =
-        rawPhotos && rawPhotos.length > 0
-          ? rawPhotos.slice(0, 6).map((item, idx) => {
+        filteredRawPhotos && filteredRawPhotos.length > 0
+          ? filteredRawPhotos.slice(0, 6).map((item, idx) => {
               const fallback =
                 DEFAULT_SITE_CONTENT.factoryPhotos[idx] ||
                 DEFAULT_SITE_CONTENT.factoryPhotos[0];
@@ -611,8 +703,11 @@ export function subscribePublicSiteContent(
               ? d.storyTitleVi
               : DEFAULT_SITE_CONTENT.storyTitleVi,
           storyTitleEn:
-            typeof d.storyTitleEn === 'string'
-              ? d.storyTitleEn
+            typeof d.storyTitleEn === 'string' && d.storyTitleEn.trim()
+              ? d.storyTitleEn.replace(
+                  /Le Trung Thien Co\., Ltd\.?/g,
+                  'Le Trung Thien Ltd., Co.',
+                )
               : DEFAULT_SITE_CONTENT.storyTitleEn,
           storyBodyVi:
             typeof d.storyBodyVi === 'string'

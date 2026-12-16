@@ -14,7 +14,7 @@ export const DEFAULT_COMPANY: CompanyInfo = {
   slogan: 'Lưu Giữ Giá Trị Thiên Nhiên',
   address: '450 Nguyễn Xiển, Phường Long Bình, TPHCM',
   phone: '0878.074.717 (Trung Hiếu)',
-  email: 'sunemtrunghieu@gmail.com',
+  email: 'dr.thien@letrungthien.com',
   zalo: '0878.074.717',
   facebook: 'Đang cập nhật',
   businessHours: 'Thứ 2 – Thứ 7: 08:00 – 17:30',
@@ -31,7 +31,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   storyTitleVi:
     'Lê Trung Thiên — letrungthien.com là trang web chính thức của nhà sản xuất Công ty TNHH Lê Trung Thiên.',
   storyTitleEn:
-    'Le Trung Thien — letrungthien.com is the official website of the manufacturer Le Trung Thien Co., Ltd.',
+    'Le Trung Thien — letrungthien.com is the official website of the manufacturer Le Trung Thien Ltd., Co.',
   storyBodyVi: [
     'Đội ngũ của chúng tôi được sáng lập bởi PGS.TS. Lê Trung Thiên, giảng viên Khoa Công nghệ Thực phẩm tại Trường Đại học Nông Lâm TP. Hồ Chí Minh. Hành trình bắt đầu từ dự án nghiên cứu hợp tác với GS.TS. Katleen Raes và các giáo sư Công nghệ Thực phẩm tại Đại học Ghent (Bỉ), do VLIR-UOS tài trợ, tập trung gia tăng giá trị và phát triển bền vững ngành trái cây thông qua tận dụng phụ phẩm từ quả. Hai sản phẩm đầu tiên từ nỗ lực này là vỏ bưởi sấy và chanh dây sấy.',
     'Với sứ mệnh nghiên cứu phát triển các sản phẩm lành mạnh và tiện lợi hơn cho lối sống hiện đại, chúng tôi tiếp tục mở rộng năng lực sản xuất và đa dạng hóa danh mục bao phủ hầu hết các loại trái cây sấy tại Việt Nam, phục vụ cả thị trường trong nước và quốc tế bằng những sản phẩm tự nhiên, đặc trưng và giàu dinh dưỡng hơn.',
@@ -63,13 +63,6 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
         'Hệ thống khay sấy inox chứa lát xoài vàng trong phòng sấy nhà máy',
       captionEn:
         'Stainless-steel drying racks loaded with golden mango slices',
-    },
-    {
-      imageUrl: '/assets/aistudio/image_3123b564.png',
-      captionVi:
-        'Phòng đóng gói sạch và kiểm tra thành phẩm đạt chuẩn an toàn thực phẩm',
-      captionEn:
-        'Clean hygienic packaging and quality inspection line at Le Trung Thien Co., Ltd',
     },
   ],
 };
@@ -259,65 +252,74 @@ export const SEED_PRODUCTS: Product[] = [
     origin: 'Việt Nam',
     priceVnd: 132000,
     priceUnit: 'Túi 250g',
-    imageUrl: '/src/assets/images/passion_fruit_bowl_clean_1797301847274.jpg',
+    imageUrl: '/assets/aistudio/image_4abe4afc.png',
     galleryImages: [
-      '/src/assets/images/passion_fruit_bowl_clean_1797301847274.jpg',
+      '/assets/aistudio/image_4abe4afc.png',
       '/src/assets/images/passion_fruit_red_clean_1797301848368.jpg',
       '/src/assets/images/passion_fruit_yellow_clean_1797301854620.jpg',
     ],
     isFeatured: false,
-    updatedAt: '2026-12-14T18:30:00.000Z',
+    updatedAt: '2026-12-16T05:00:00.000Z',
   },
   {
     id: 'prod-vo-buoi',
     slug: 'vo-buoi-say-deo-giam-the',
-    name: 'Vỏ bưởi sấy dẻo hương tinh dầu',
+    name: 'Vỏ bưởi sấy dẻo cao cấp',
     fruitCategory: 'Vỏ bưởi',
     flavor: 'Ít đường',
     shortDescription:
-      'Vỏ bưởi da xanh xử lý kỹ thuật giảm đắng, giữ nguyên tinh dầu tự nhiên thơm dịu và độ dẻo thanh mát.',
+      'Một miếng là tin, quá ngon để quên — giàu tinh dầu bưởi thanh mát tự nhiên, vị chua ngọt hài hòa cùng hàm lượng chất xơ dồi dào.',
     fullDescription:
-      'Tận dụng lớp vỏ xanh thơm tinh dầu từ bưởi da xanh Bến Tre, qua công đoạn sơ chế trích ly vị đắng nhẹ và sên sấy nhiệt thấp, Vỏ bưởi sấy dẻo Lê Trung Thiên có vị ngọt dịu, the mát nhẹ nơi đầu lưỡi và rất giàu chất xơ.',
-    ingredients: '',
+      'Trong nhiều thế kỷ, vỏ bưởi đã được trân trọng trong y học cổ truyền và ẩm thực thực dưỡng. Lê Trung Thiên tự hào là một trong số ít đơn vị tại Việt Nam sản xuất Vỏ bưởi sấy dẻo bằng phương pháp chế biến đặc biệt phát triển từ dự án nghiên cứu hợp tác tài trợ bởi VLIR-UOS (Bỉ), tạo nên hương vị chua ngọt dễ chịu, mùi thơm tinh dầu thanh mát và giá trị dinh dưỡng nổi bật.',
+    ingredients:
+      'Vỏ bưởi (87,7%), đường (bao gồm đường trắng và dextrose monohydrate), chất điều chỉnh độ acid (citric acid – INS 330), chất chống oxy hóa (sodium metabisulfite – INS 223).',
     highlights: [
-      'Giữ hương tinh dầu bưởi tự nhiên dễ chịu, giúp ấm cổ họng',
-      'Không bị đắng gắt, sợi vỏ dẻo dai vừa miệng',
-      'Ít calo, phù hợp dùng kèm trà nóng mỗi ngày',
+      'Sức hút tại châu Á và thị trường quốc tế: được ưa chuộng rộng rãi tại châu Á và châu Âu',
+      'Trải nghiệm "thử là mê" với sự hòa quyện tinh tế giữa độ dẻo, vị ngọt và chua nhẹ',
+      'Giàu tinh dầu tự nhiên mang lại cảm giác the mát, dịu nhẹ cổ họng',
+      'Giàu chất xơ thực phẩm, pectin và chất chống oxy hóa bảo vệ tế bào',
     ],
-    packagingSpecs: 'Hũ PET 200g, Túi zip 250g, 500g · Thùng sỉ 5kg',
-    storageInfo: 'Đậy nắp kín sau khi sử dụng, bảo quản nơi mát. Hạn sử dụng 09 tháng.',
-    origin: '',
+    packagingSpecs:
+      'Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 12 kg (4 kg × 3 túi PE)',
+    storageInfo:
+      '18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.',
+    origin: 'Việt Nam',
     priceVnd: 115000,
     priceUnit: 'Túi 250g',
-    imageUrl: 'botanical:vo-buoi',
+    imageUrl: '/assets/aistudio/image_633a53c1.png',
+    galleryImages: ['/assets/aistudio/image_633a53c1.png'],
     isFeatured: false,
-    updatedAt: '2026-11-20T09:00:00.000Z',
+    updatedAt: '2026-12-16T05:10:00.000Z',
   },
   {
     id: 'prod-mang-cau',
     slug: 'mang-cau-xiem-say-deo',
     name: 'Mãng cầu xiêm sấy dẻo',
     fruitCategory: 'Mãng cầu',
-    flavor: 'Nguyên bản',
+    flavor: 'Ít đường',
     shortDescription:
-      'Thịt mãng cầu xiêm trắng ngà dẻo mịn, vị chua thanh đặc trưng hòa quyện hậu ngọt tự nhiên.',
+      'Ngọt thanh dịu nhẹ, đậm đà bản sắc nhiệt đới — siêu trái cây giàu vitamin C và chất chống oxy hóa, cân bằng tinh tế giữa vị chua thanh và ngọt dịu tự nhiên.',
     fullDescription:
-      'Chế biến từ những trái mãng cầu xiêm tươi vùng Đồng bằng Sông Cửu Long tách hạt tỉ mỉ, múi mãng cầu được sấy dẻo chậm để bảo tồn vitamin C, chất xơ và hương vị chua thanh dịu nhẹ khó quên.',
-    ingredients: '',
+      'Ngọt thanh dịu nhẹ, đậm đà bản sắc nhiệt đới. Mãng cầu xiêm sấy dẻo lưu giữ dưỡng chất thiết yếu từ trái mãng cầu tươi cùng sự hòa quyện tinh tế giữa vị cam chanh, dâu tây và thơm, mang lại kết cấu dẻo mềm cao cấp và hậu vị quyến rũ khó quên.',
+    ingredients:
+      'Mãng cầu xiêm (95,7%), đường (bao gồm đường trắng và dextrose monohydrate), muối, chất điều chỉnh độ acid (citric acid – INS 330), chất chống oxy hóa (sodium metabisulfite – INS 223).',
     highlights: [
-      'Thớ thịt dẻo mịn, đã tách bỏ phần lớn hạt tiện lợi',
-      'Vị chua ngọt hài hòa tự nhiên, giàu vitamin C',
-      'Dòng sản phẩm đặc sản được thị trường xuất khẩu đánh giá cao',
+      'Danh tiếng siêu trái cây hỗ trợ tăng cường miễn dịch và chống oxy hóa mạnh mẽ',
+      'Vị ngọt dịu cân bằng tinh tế nét chua thanh đặc trưng của mãng cầu xiêm',
+      'Kết cấu dẻo mềm kiểm soát độ ẩm chuẩn xác cho phân khúc bán lẻ và quà tặng cao cấp',
+      'Đóng gói bán lẻ OEM/ODM hoặc thùng sỉ 20 kg chuẩn BRC, ISO 22000, Halal, Kosher, FDA, SMETA',
     ],
-    packagingSpecs: 'Túi zip 200g, 500g · Đóng gói xuất khẩu theo yêu cầu',
+    packagingSpecs:
+      'Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (2,5 kg × 8 túi PE; 5 kg × 4 túi PE)',
     storageInfo:
-      'Bảo quản nơi khô thoáng hoặc ngăn mát tủ lạnh. Hạn sử dụng 08 tháng.',
-    origin: '',
+      '18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.',
+    origin: 'Việt Nam',
     priceVnd: 155000,
     priceUnit: 'Túi 250g',
-    imageUrl: 'botanical:mang-cau',
-    isFeatured: false,
-    updatedAt: '2026-11-20T09:00:00.000Z',
+    imageUrl: '/assets/aistudio/image_43659584.png',
+    galleryImages: ['/assets/aistudio/image_43659584.png'],
+    isFeatured: true,
+    updatedAt: '2026-12-16T05:30:00.000Z',
   },
   {
     id: 'prod-oi-say-deo',
@@ -416,27 +418,32 @@ export const SEED_PRODUCTS: Product[] = [
   {
     id: 'prod-mix-nhiet-doi',
     slug: 'trai-cay-say-deo-tong-hop',
-    name: 'Hỗn hợp trái cây nhiệt đới sấy dẻo',
+    name: 'Trái cây sấy dẻo Mix',
     fruitCategory: 'Khác',
-    flavor: 'Mật ong & Thảo mộc',
+    flavor: 'Ít đường',
     shortDescription:
-      'Tuyển tập 5 loại trái cây sấy dẻo đặc sản Việt Nam (xoài, thơm, thanh long, mít, vỏ bưởi) trong cùng một hộp quà.',
+      'Sự kết hợp sống động của 5 loại trái cây nhiệt đới được yêu thích nhất: xoài, mít, thơm, chanh dây và đu đủ — giàu dưỡng chất tự nhiên và hương vị nhiệt đới rực rỡ.',
     fullDescription:
-      'Thiết kế dành cho khách hàng muốn trải nghiệm đa dạng hương vị nông sản Việt Nam hoặc làm quà tặng doanh nghiệp. Từng phần trái cây được đóng gói riêng biệt hoặc phối trộn hài hòa, cân đối khẩu vị.',
-    ingredients: '',
+      'Trái cây sấy dẻo Mix là sự kết hợp sống động của những loại trái cây nhiệt đới được yêu thích nhất gồm xoài, mít, thơm, chanh dây và đu đủ. Mỗi lát quả góp phần tạo nên vị ngọt dịu, hương thơm quyến rũ và kết cấu dẻo mềm riêng biệt, hòa quyện thành một tổng thể hài hòa đánh thức mọi giác quan.',
+    ingredients:
+      'Xoài (18,6%), Mít (18,9%), Thơm (18,0%), Chanh dây (18,7%), Đu đủ (18,9%), đường (bao gồm đường trắng và dextrose monohydrate), chất điều chỉnh độ acid (citric acid – INS 330), chất chống oxy hóa (sodium metabisulfite – INS 223).',
     highlights: [
-      'Đa dạng sắc màu và hương vị từ 5 loại quả đặc sản',
-      'Bao bì trang nhã, sẵn sàng làm quà biếu lễ Tết và hội nghị',
-      'Hỗ trợ thiết kế nhãn riêng (OEM/ODM) cho doanh nghiệp',
+      'Phối trộn 5 loại trái cây nhiệt đới đặc sản: xoài, mít, thơm, chanh dây, đu đủ',
+      'Giàu chất xơ thực phẩm, vitamin C, khoáng chất và chất chống oxy hóa tự nhiên',
+      'Đóng gói bán lẻ OEM/ODM hoặc thùng sỉ 20 kg (2,5 kg × 8 túi PE; 5 kg × 4 túi PE)',
+      'Đạt tiêu chuẩn BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA',
     ],
-    packagingSpecs: 'Hộp quà 500g (5 gói x 100g) · Túi mix 300g',
-    storageInfo: 'Nơi khô ráo, thoáng mát. Hạn sử dụng 08 tháng.',
-    origin: '',
+    packagingSpecs:
+      'Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (2,5 kg × 8 túi PE; 5 kg × 4 túi PE)',
+    storageInfo:
+      '18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.',
+    origin: 'Việt Nam',
     priceVnd: null,
-    priceUnit: 'Hộp quà 500g (Báo giá theo số lượng)',
-    imageUrl: '/src/assets/images/hero_le_trung_thien_1796193456495.jpg',
-    isFeatured: false,
-    updatedAt: '2026-11-20T09:00:00.000Z',
+    priceUnit: 'Túi 250g',
+    imageUrl: '/assets/aistudio/image_5c86157b.png',
+    galleryImages: ['/assets/aistudio/image_5c86157b.png'],
+    isFeatured: true,
+    updatedAt: '2026-12-16T05:20:00.000Z',
   },
 ];
 
@@ -531,7 +538,7 @@ export const SEED_SUPPLIERS: Supplier[] = [
     expectedPriceVnd: 14000,
     harvestSeason: 'Quanh năm (rộ vụ Tháng 8 – Tháng 12)',
     qualityGrade: 'Vỏ bưởi da xanh dày, nhiều tinh dầu, không dập nát hay nấm vỏ',
-    imageUrl: 'botanical:vo-buoi',
+    imageUrl: '/assets/aistudio/image_633a53c1.png',
     notes: 'Cung cấp vỏ bưởi sạch đạt chuẩn sơ chế thực phẩm.',
     createdBy: 'Hệ thống',
     updatedAt: '2026-11-17T10:10:00.000Z',
@@ -550,7 +557,7 @@ export const SEED_SUPPLIERS: Supplier[] = [
     expectedPriceVnd: 26000,
     harvestSeason: 'Tháng 5 – Tháng 12',
     qualityGrade: 'Chanh dây tím Đài Nông 1 · Vỏ căng bóng, hương thơm nồng',
-    imageUrl: 'botanical:chanh-day',
+    imageUrl: '/assets/aistudio/image_4abe4afc.png',
     notes: 'Đóng sọt nhựa thoáng khí, giao hàng trong ngày qua chành xe lạnh.',
     createdBy: 'Hệ thống',
     updatedAt: '2026-11-15T09:20:00.000Z',
@@ -569,7 +576,7 @@ export const SEED_SUPPLIERS: Supplier[] = [
     expectedPriceVnd: 29500,
     harvestSeason: 'Tháng 4 – Tháng 10',
     qualityGrade: 'Mãng cầu xiêm gai thưa · Trọng lượng 1.2–2kg/trái, thịt trắng dày',
-    imageUrl: 'botanical:mang-cau',
+    imageUrl: '/assets/aistudio/image_43659584.png',
     notes: 'Vườn canh tác hữu cơ, ít sâu bệnh, tỷ lệ thu hồi thịt quả cao.',
     createdBy: 'Hệ thống',
     updatedAt: '2026-11-12T15:00:00.000Z',
@@ -756,7 +763,7 @@ export const SEED_NEWS_ARTICLES: NewsArticle[] = [
       'Thông qua đối thoại trực tiếp tại gian hàng, doanh nghiệp tiếp tục mở rộng mạng lưới phân phối bán lẻ và đồng phát triển công thức phù hợp khẩu vị riêng của từng thị trường.',
     ],
     enBody: [
-      'At leading annual trade exhibitions including THAIFEX – Anuga Asia and VIPREMIUM, the Le Trung Thien Co., Ltd. team showcased our tropical soft-dried fruit portfolio and private-label OEM manufacturing solutions.',
+      'At leading annual trade exhibitions including THAIFEX – Anuga Asia and VIPREMIUM, the Le Trung Thien Ltd., Co. team showcased our tropical soft-dried fruit portfolio and private-label OEM manufacturing solutions.',
       'Importers from Europe, Japan, South Korea, and ASEAN expressed strong interest in clean-label, low-sugar formulations that retain natural chewiness and traceable sourcing from key Vietnamese growing regions.',
       'Direct buyer sessions at the booth helped expand wholesale partnerships and initiate custom R&D collaborations tailored to regional taste preferences.',
     ],

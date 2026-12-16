@@ -471,7 +471,12 @@ export default function App() {
                       {effectiveSiteContent.factoryPhotos.map((photo, idx) => (
                         <figure
                           key={`${photo.imageUrl.slice(0, 24)}-${idx}`}
-                          className="aspect-[4/3] rounded-xl overflow-hidden border border-[#E2E6DA] bg-[#F3F5EE]"
+                          className={`rounded-xl overflow-hidden border border-[#E2E6DA] bg-[#F3F5EE] ${
+                            effectiveSiteContent.factoryPhotos.length === 3 &&
+                            idx === 0
+                              ? 'col-span-2 aspect-[16/9]'
+                              : 'aspect-[4/3]'
+                          }`}
                         >
                           <WatermarkedImage
                             src={photo.imageUrl}
@@ -580,7 +585,7 @@ export default function App() {
             }
             subtitle={
               lang === 'en'
-                ? 'Quickly search mango, dragon fruit, jackfruit, passion fruit, pomelo peel, soursop, and pineapple varieties by Le Trung Thien Co., Ltd.'
+                ? 'Quickly search mango, dragon fruit, jackfruit, passion fruit, pomelo peel, soursop, and pineapple varieties by Le Trung Thien Ltd., Co.'
                 : 'Tìm kiếm nhanh các dòng xoài, thanh long, mít, chanh dây, vỏ bưởi, mãng cầu, thơm sấy dẻo của Công ty TNHH Lê Trung Thiên.'
             }
             editMode={isAdminUser && editMode}

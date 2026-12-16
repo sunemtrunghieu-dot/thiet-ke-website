@@ -46,7 +46,7 @@ export function Navbar({activePage, onNavigate}: NavbarProps) {
           onClick={() => handleSelect('home')}
           aria-label={
             lang === 'en'
-              ? 'Le Trung Thien Co., Ltd Home'
+              ? 'Le Trung Thien Ltd., Co. Home'
               : 'Trang chủ Công ty TNHH Lê Trung Thiên'
           }
           className="flex items-center shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8DBF45]"
@@ -55,7 +55,7 @@ export function Navbar({activePage, onNavigate}: NavbarProps) {
             src="/assets/aistudio/logo_cty_639473c7.jpg"
             alt={
               lang === 'en'
-                ? 'Le Trung Thien Co., Ltd Logo'
+                ? 'Le Trung Thien Ltd., Co. Logo'
                 : 'Logo Công ty TNHH Lê Trung Thiên'
             }
             className="h-12 w-auto object-contain"

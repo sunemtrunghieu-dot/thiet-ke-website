@@ -81,9 +81,9 @@ const PINEAPPLE_GALLERY_META = [
 
 const PASSION_GALLERY_META = [
   {
-    src: '/src/assets/images/passion_fruit_bowl_clean_1797301847274.jpg',
+    src: '/assets/aistudio/image_4abe4afc.png',
     enAlt: 'Soft-dried passion fruit slices served in a wooden bowl',
-    viAlt: 'Chanh dây sấy dẻo trưng bày trong tô gỗ',
+    viAlt: 'Chanh dây sấy dẻo dạng lát trưng bày trong tô gỗ',
   },
   {
     src: '/src/assets/images/passion_fruit_red_clean_1797301848368.jpg',
@@ -2015,6 +2015,821 @@ function SoftDriedJackfruitFullContent({lang}: {lang: 'en' | 'vi'}) {
   );
 }
 
+function SoftDriedPomeloPeelFullContent({lang}: {lang: 'en' | 'vi'}) {
+  if (lang === 'vi') {
+    return (
+      <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+        <section className="space-y-5">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            2. Lợi ích của vỏ bưởi
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Vỏ bưởi &mdash; lớp vỏ dày bên ngoài của quả bưởi &mdash; đã được nghiên cứu rộng rãi về tiềm năng dinh dưỡng và công dụng hỗ trợ sức khỏe. Các nghiên cứu cho thấy đây là nguồn dồi dào pectin, chất xơ thực phẩm, vitamin C cùng nhiều hợp chất sinh học mang lại lợi ích sức khỏe vượt trội, trở thành lựa chọn lý tưởng cho món ăn vặt lành mạnh và món quà nhiệt đới tinh tế.
+          </p>
+          <div className="space-y-5 pl-0 sm:pl-6">
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ kiểm soát lipid máu và cân nặng
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Các hợp chất polyphenol có hoạt tính sinh học trong vỏ bưởi giúp giảm triglyceride và cholesterol trong máu, góp phần duy trì chuyển hóa lipid lành mạnh và hỗ trợ kiểm soát cân nặng hiệu quả.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Thúc đẩy sức khỏe hệ tiêu hóa
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Hàm lượng chất xơ và pectin dồi dào trong vỏ bưởi hỗ trợ hệ tiêu hóa khỏe mạnh nhờ cải thiện hệ vi sinh đường ruột và giảm hấp thu cholesterol cũng như chất béo dư thừa.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Kháng khuẩn và chống oxy hóa bảo vệ tế bào
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Tinh dầu tự nhiên trong vỏ bưởi như limonene, &gamma;-terpinene và pinene sở hữu hoạt tính kháng khuẩn mạnh giúp ức chế vi sinh vật có hại. Bên cạnh đó, lượng chất chống oxy hóa và phytochemical dồi dào giúp bảo vệ tế bào trước stress oxy hóa.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ điều hòa đường huyết
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Các flavonoid đặc hiệu như naringin và naringenin trong vỏ bưởi đã được chứng minh có đặc tính hỗ trợ hạ đường huyết và phòng ngừa rối loạn chuyển hóa, giúp duy trì mức đường huyết ổn định.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            3. Quy cách đóng gói
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chúng tôi cung cấp giải pháp đóng gói linh hoạt, phù hợp với từng thị trường và mô hình phân phối:
+          </p>
+          <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói bán lẻ:</strong> Túi zipper, túi giấy kraft, v.v., tùy chỉnh theo thương hiệu riêng của bạn (hỗ trợ OEM/ODM).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói hàng xá (Bulk):</strong> Thùng carton 12 kg (4 kg &times; 3 túi PE).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">MOQ:</strong> Linh hoạt tùy theo từng thị trường xuất khẩu.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Hỗ trợ:</strong> Thiết kế bao bì, in ấn và nhãn phụ đa ngôn ngữ (EN/FR/JP/KR/AR/ES&hellip;).
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            4. Chứng nhận
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            5. Thông tin vận chuyển
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Hỗ trợ vận chuyển toàn cầu.
+          </p>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            Thông điệp
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên. Lê Trung Thiên với khát vọng phụng sự, nghiên cứu và ứng dụng tiến bộ khoa học công nghệ nhằm lưu giữ hương vị tự nhiên nhất của trái cây trong quá trình chế biến, góp phần nâng cao giá trị nông sản Việt Nam và thúc đẩy nền nông nghiệp bền vững trên quê hương.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            Liên hệ
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Liên hệ với chúng tôi để nhận báo giá, yêu cầu mẫu thử hoặc hợp tác OEM/nhãn hàng riêng.
+          </p>
+        </section>
+
+        <section className="space-y-5">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            Điểm nổi bật của sản phẩm
+          </h2>
+          <div className="space-y-5 pl-0 sm:pl-6">
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Sức hút đối với khẩu vị châu Á và toàn cầu:
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Gắn bó sâu sắc với văn hóa ẩm thực Á Đông, vỏ bưởi sấy dẻo là món ăn vặt giàu bản sắc và đang nhanh chóng chinh phục giới yêu thực phẩm lành mạnh tại châu Âu đang tìm kiếm hương vị nhiệt đới mới lạ, minh bạch nguồn gốc.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hiệu ứng &ldquo;Thử là mê&rdquo;:
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Dù nhiều thực khách quốc tế ban đầu tò mò không biết vỏ cam chanh có thể ăn được như thế nào, chỉ một miếng nếm thử đầu tiên sẽ xóa tan mọi hoài nghi nhờ sự cân bằng hoàn hảo giữa độ dẻo, vị ngọt dịu và nốt chua thanh.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Cảm giác sảng khoái từ tinh dầu nguyên chất:
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Khác với các loại trái cây thông thường, vỏ bưởi chứa hàm lượng tinh dầu tự nhiên phong phú. Từng lát mang đến nốt hương the nhẹ đặc trưng, tạo cảm giác tươi mát và êm dịu nơi cổ họng.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Món ăn vặt giàu chất xơ &amp; tốt cho sức khỏe:
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Bên cạnh hương vị độc đáo, đây còn là nguồn cung cấp tự nhiên tuyệt vời chất xơ thực phẩm và các chất chống oxy hóa bảo vệ cơ thể.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+      <section className="space-y-5">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          2. Benefits of Pomelo Peel
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Pomelo peel, the thick outer layer of the pomelo fruit, has been widely studied for its nutritional and functional potential. Research has shown that it is an abundant source of pectin, dietary fiber, vitamin C, and bioactive compounds that offer remarkable health benefits, making it an ideal choice for a healthful snack and a delightful tropical gift.
+        </p>
+
+        <div className="space-y-5 pl-0 sm:pl-6">
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Supports Lipid and Weight Control
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              The bioactive polyphenolic compounds in pomelo peel help reduce blood triglycerides and cholesterol, contributing to healthy lipid metabolism and better body weight management.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Promotes Digestive Health
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              High levels of fiber and pectin in the peel support a healthy gastrointestinal system by improving intestinal microflora and reducing the absorption of cholesterol and fats.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Offers Antimicrobial and Antioxidant Protection
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Pomelo peel essential oils such as limonene, &gamma;-terpinene, and pinene exhibit strong antimicrobial effects, helping inhibit harmful microorganisms. Additionally, the peel contains abundant antioxidants and phytochemicals that protect cells from oxidative stress.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Helps Regulate Blood Sugar
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Special flavonoids such as naringin and naringenin have been shown to possess antihyperglycaemic and anti-diabetic properties, supporting balanced blood sugar levels.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          3. Package
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          We provide flexible packaging solutions, suitable for each market and distribution model:
+        </p>
+        <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+          <li>
+            <strong className="text-[#1A261B]">Retail packaging:</strong> Zipper bags, kraft paper bags, etc., customized under your own brand (OEM/ODM available).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Bulk packing:</strong> Carton 12 kg (4 kg &times; 3 PE bags).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">MOQ:</strong> Flexible according to each export market.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Support:</strong> Multilingual packaging, printing, and sub-label design (EN/FR/JP/KR/AR/ES&hellip;).
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          4. Certifications
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+        </p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          5. Shipping Information
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Worldwide shipping available.
+        </p>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          Message
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Each product is a tribute to the Community and Nature. Le Trung Thien with a passion to serve, researching and applying scientific and technological advances to preserve the most natural flavor of fruits in the processing process, contributing to raising the value of Vietnamese agricultural products and promoting sustainable agriculture in the homeland.
+        </p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          Contact
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Contact us for quotations, sample requests, or OEM/private label collaboration.
+        </p>
+      </section>
+
+      <section className="space-y-5">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          Good to know about this product
+        </h2>
+        <div className="space-y-5 pl-0 sm:pl-6">
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              High Appeal for Asian and Global Palates:
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Deeply rooted in Asian food culture, this soft dried pomelo peel is a highly captivating snack that is also rapidly gaining traction among European health enthusiasts looking for exotic, clean-label alternatives.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              The &ldquo;Taste-and-Love&rdquo; Phenomenon:
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              While many international consumers initially wonder how a citrus rind can be edible, a single bite shatters all skepticism. The perfect balance of chewiness, sweetness, and sub-tart notes makes it an instant favorite right after the very first trial.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Invigorating Sensation from Pure Essential Oils:
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Unlike standard fruits, pomelo peel contains a rich concentration of natural essential oils. Every slice delivers a characteristic, mildly zesty pop that leaves a remarkably cooling, fresh, and soothing sensation in the throat.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Fiber-Rich Wellness &amp; Functional Snacking:
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Beyond its unique flavor, this healthy snack is an excellent natural source of dietary fiber and protective antioxidants.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function SoftDriedMixFruitsFullContent({lang}: {lang: 'en' | 'vi'}) {
+  if (lang === 'vi') {
+    return (
+      <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+        <section className="space-y-5">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            2. Lợi ích của trái cây sấy dẻo Mix
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Sự kết hợp của nhiều loại trái cây nhiệt đới sấy dẻo mang đến nguồn dưỡng chất tự nhiên phong phú trong một món ăn vặt thơm ngon, hỗ trợ chăm sóc sức khỏe toàn diện. Sản phẩm cung cấp cân bằng vitamin, khoáng chất, chất xơ và chất chống oxy hóa giúp cải thiện tiêu hóa, tăng cường miễn dịch và duy trì nguồn năng lượng bền bỉ suốt cả ngày.
+          </p>
+          <div className="space-y-5 pl-0 sm:pl-6">
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ sức khỏe hệ tiêu hóa
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Chất xơ thực phẩm tự nhiên trong trái cây sấy dẻo giúp hệ tiêu hóa hoạt động trơn tru nhờ điều hòa nhu động ruột và ngăn ngừa táo bón. Chất xơ cũng góp phần duy trì hệ vi sinh đường ruột cân bằng, mang lại sự dễ chịu cho hệ tiêu hóa.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Cung cấp chất chống oxy hóa bảo vệ cơ thể
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Trái cây sấy dẻo tổng hợp rất giàu chất chống oxy hóa thực vật như flavonoid và polyphenol. Các hợp chất này giúp trung hòa gốc tự do, giảm stress oxy hóa, hỗ trợ phòng ngừa bệnh mạn tính đồng thời nuôi dưỡng làn da tươi trẻ và sức khỏe tế bào.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Tăng cường năng lượng và sức sống
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Lượng đường tự nhiên trong trái cây sấy mang đến nguồn năng lượng nhanh và ổn định, rất lý tưởng cho bữa phụ lành mạnh giữa giờ hoặc trước khi vận động. Kết hợp cùng các vi chất thiết yếu, sản phẩm giúp duy trì sự tập trung và sức bền mà không cần phụ thuộc vào đồ ăn vặt công nghiệp.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Lựa chọn ăn vặt tiện lợi và giàu dinh dưỡng
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Với thời hạn bảo quản dài và tính tiện lợi cao khi mang theo, trái cây sấy dẻo mix giúp bạn thưởng thức dinh dưỡng tự nhiên mọi lúc, mọi nơi &mdash; là lựa chọn thay thế trọn vẹn khi không có sẵn trái cây tươi.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Thúc đẩy dinh dưỡng cân bằng
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Mỗi loại quả trong hỗn hợp đóng góp một lợi ích riêng từ vitamin C, chất chống oxy hóa đến kali và chất xơ, tạo nên nguồn dưỡng chất hài hòa. Khi thưởng thức với khẩu phần hợp lý, sản phẩm góp phần duy trì chế độ ăn uống lành mạnh và cân đối.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            3. Quy cách đóng gói
+          </h2>
+          <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói bán lẻ:</strong> Túi zipper, túi giấy kraft, v.v., tùy chỉnh theo thương hiệu riêng của bạn (hỗ trợ OEM/ODM).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói hàng xá (Bulk):</strong> Thùng carton 20 kg (2,5 kg &times; 8 túi PE; 5 kg &times; 4 túi PE).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">MOQ linh hoạt:</strong> Tùy theo từng thị trường xuất khẩu.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Hỗ trợ:</strong> Thiết kế bao bì, in ấn và nhãn phụ đa ngôn ngữ (EN/FR/JP/KR/AR/ES&hellip;).
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            4. Chứng nhận
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            5. Thông tin vận chuyển
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Hỗ trợ vận chuyển toàn cầu.
+          </p>
+        </section>
+
+        <section className="space-y-3">
+          <p className="text-base text-[#465548] leading-relaxed">
+            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên. Lê Trung Thiên với khát vọng phụng sự, nghiên cứu và ứng dụng tiến bộ khoa học công nghệ nhằm lưu giữ hương vị tự nhiên nhất của trái cây trong quá trình chế biến, góp phần nâng cao giá trị nông sản Việt Nam và thúc đẩy nền nông nghiệp bền vững trên quê hương.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            <strong className="text-[#1A261B]">Liên hệ với chúng tôi:</strong> Để nhận báo giá, yêu cầu mẫu thử hoặc hợp tác OEM/nhãn hàng riêng.
+          </p>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+      <section className="space-y-5">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          2. Benefits of &ldquo;Mix&rdquo; soft dried fruits
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          A mix of soft dried fruit combines the natural goodness of various tropical fruits, offering a delicious and nutrient-rich snack that supports overall wellness. It provides a balance of vitamins, minerals, fiber, and antioxidants, all working together to enhance digestion, boost immunity, and promote sustained energy throughout the day.
+        </p>
+
+        <div className="space-y-5 pl-0 sm:pl-6">
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Supports Digestive Health
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              The natural dietary fiber found in soft dried fruits promotes healthy digestion by regulating bowel movements and preventing constipation. Fiber also helps maintain a balanced gut microbiome, supporting overall digestive comfort.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Provides Antioxidant Protection
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Mixed dried fruits are rich in plant-based antioxidants such as flavonoids and polyphenols. These compounds help neutralize free radicals, reduce oxidative stress, and may lower the risk of chronic diseases while supporting skin vitality and cellular health.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Boosts Energy and Vitality
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              The naturally occurring sugars in dried fruit provide a quick and steady source of energy, making this mix an ideal choice for a healthy snack between meals or before exercise. Combined with essential nutrients, it helps maintain focus and endurance without relying on processed snacks.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Convenient and Wholesome Snack Option
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              With its long shelf life and portability, a mix of soft dried fruit is a convenient way to enjoy natural nutrition anytime, anywhere. It offers a satisfying alternative when fresh fruit is not readily available, delivering flavor, nutrition, and comfort in every bite.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Promotes Balanced Nutrition
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Each fruit in the mix contributes its unique benefits from vitamin C and antioxidants to potassium and fiber, creating a well-rounded source of nourishment. However, because the drying process concentrates natural sugars, enjoying these fruits in moderation ensures a healthy, balanced diet.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          3. Package
+        </h2>
+        <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+          <li>
+            <strong className="text-[#1A261B]">Retail packaging:</strong> Zipper bags, kraft paper bags, etc., customized under your own brand (OEM/ODM available).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Bulk packing:</strong> Carton 20 kg (2.5 kg &times; 8 PE bags; 5 kg &times; 4 PE bags).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Flexible MOQ:</strong> According to each export market.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Support:</strong> Multilingual packaging, printing, and sub-label design (EN/FR/JP/KR/AR/ES...).
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          4. Certifications
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+        </p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          5. Shipping Information
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Worldwide shipping available.
+        </p>
+      </section>
+
+      <section className="space-y-3">
+        <p className="text-base text-[#465548] leading-relaxed">
+          Each product is a tribute to the Community and Nature. Le Trung Thien with a passion for serving, researching and applying scientific and technological advances to preserve the most natural flavor of fruits in the processing process, contributing to raising the value of Vietnamese agricultural products and promoting sustainable agriculture in the homeland.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          <strong className="text-[#1A261B]">Contact us:</strong> For quotations, sample requests, or OEM/private label collaboration.
+        </p>
+      </section>
+    </div>
+  );
+}
+
+function SoftDriedSoursopFullContent({lang}: {lang: 'en' | 'vi'}) {
+  if (lang === 'vi') {
+    return (
+      <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+        <section className="space-y-5">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            2. Thông tin nổi bật
+          </h2>
+          <div className="space-y-5 pl-0 sm:pl-6">
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Siêu trái cây vì sức khỏe:
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Được biết đến rộng rãi trên toàn cầu với danh tiếng hỗ trợ phòng chống tế bào gây hại, mãng cầu xiêm sấy dẻo lưu giữ trọn vẹn các dưỡng chất thiết yếu từ trái cây tươi, mang lại món ăn vặt giàu chức năng và đầy mới lạ.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hồ sơ hương vị cuốn hút, tinh tế:
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Mãng cầu xiêm sở hữu sự hòa quyện độc đáo giữa nốt hương cam chanh, dâu tây và thơm. Khi được bổ sung vị ngọt dịu nhẹ, độ chua tự nhiên được cân bằng hoàn hảo, tạo nên trải nghiệm hương vị lôi cuốn vượt trội so với các loại trái cây sấy thông thường.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Lựa chọn sang trọng cho danh mục sản phẩm cao cấp:
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Được kiểm soát độ ẩm chuẩn xác để đạt độ dẻo mềm tối ưu, sản phẩm là lựa chọn thượng hạng cho kênh bán lẻ cao cấp, thương hiệu đồ ăn vặt chất lượng cao và hộp quà tặng sang trọng.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Sản xuất B2B chuẩn quốc tế &amp; Đóng gói tùy chỉnh:
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Sẵn sàng cho thương mại toàn cầu, chúng tôi cung cấp nguồn hàng bán sỉ cao cấp và giải pháp gia công nhãn hàng riêng OEM linh hoạt tại nhà máy đạt chuẩn BRC, ISO 22000, Kosher, Halal, SMETA và FDA.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            3. Quy cách đóng gói
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chúng tôi cung cấp giải pháp đóng gói linh hoạt, phù hợp với từng thị trường và mô hình phân phối:
+          </p>
+          <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói bán lẻ:</strong> Túi zipper, túi giấy kraft, v.v., tùy chỉnh theo thương hiệu riêng của bạn (hỗ trợ OEM/ODM).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói hàng xá (Bulk):</strong> Thùng carton 20 kg (2,5 kg &times; 8 túi PE; 5 kg &times; 4 túi PE).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">MOQ linh hoạt:</strong> Tùy theo từng thị trường xuất khẩu.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Hỗ trợ:</strong> Thiết kế bao bì, in ấn và nhãn phụ đa ngôn ngữ (EN/FR/JP/KR/AR/ES...).
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            4. Chứng nhận
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            5. Thông tin vận chuyển
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Hỗ trợ vận chuyển toàn cầu.
+          </p>
+        </section>
+
+        <section className="space-y-3">
+          <p className="text-base text-[#465548] leading-relaxed">
+            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên. Lê Trung Thiên với khát vọng phụng sự, nghiên cứu và ứng dụng tiến bộ khoa học công nghệ nhằm lưu giữ hương vị tự nhiên nhất của trái cây trong quá trình chế biến, góp phần nâng cao giá trị nông sản Việt Nam và thúc đẩy nền nông nghiệp bền vững trên quê hương.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            <strong className="text-[#1A261B]">Liên hệ với chúng tôi</strong> để nhận báo giá, yêu cầu mẫu thử hoặc hợp tác OEM/nhãn hàng riêng.
+          </p>
+        </section>
+
+        <section className="space-y-5">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            6. Lợi ích của mãng cầu xiêm, thành phần chính của mãng cầu xiêm sấy dẻo
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Mãng cầu xiêm là loại trái cây nhiệt đới giàu dinh dưỡng, cung cấp nhiều vitamin C, kali, đồng, sắt và magie, giúp tăng cường miễn dịch, chuyển hóa năng lượng và bảo vệ tim mạch tự nhiên. Sự kết hợp độc đáo của các hợp chất sinh học biến mãng cầu xiêm trở thành món ăn vừa thơm ngon vừa lành mạnh cho chế độ ăn cân bằng.
+          </p>
+          <div className="space-y-5 pl-0 sm:pl-6">
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Tăng cường miễn dịch và giảm viêm
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Giàu vitamin C và chất chống oxy hóa tự nhiên, mãng cầu xiêm giúp củng cố hệ miễn dịch đồng thời giảm phản ứng viêm trong cơ thể. Các hợp chất sinh học như flavonoid, alkaloid và phenolic giúp bảo vệ tế bào trước stress oxy hóa và ngăn ngừa tổn thương do gốc tự do, hỗ trợ nâng cao sức đề kháng tổng thể.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ sức khỏe tim mạch và tiêu hóa
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Mãng cầu xiêm là nguồn chất xơ thực phẩm dồi dào giúp điều hòa nhu động ruột và duy trì cân bằng đường ruột. Lượng chất xơ cùng hàm lượng kali tự nhiên còn hỗ trợ giảm cholesterol xấu (LDL), cải thiện tuần hoàn máu và góp phần bảo vệ hệ tim mạch khỏe mạnh.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ duy trì huyết áp ổn định
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Nhờ hàm lượng kali phong phú và các hợp chất thực vật tự nhiên, mãng cầu xiêm giúp điều hòa huyết áp và duy trì cân bằng dịch trong cơ thể, hỗ trợ thư giãn mạch máu và tăng cường chức năng tim mạch.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Giàu chất chống oxy hóa bảo vệ tế bào
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Mãng cầu xiêm chứa nhiều chất chống oxy hóa mạnh như acetogenin, acid phenolic và vitamin C giúp trung hòa các gốc tự do có hại, góp phần bảo vệ tế bào trước quá trình lão hóa sớm và chăm sóc làn da khỏe đẹp.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Giàu dưỡng chất và thanh mát nhẹ nhàng
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Ít chất béo nhưng giàu vi chất thiết yếu, mãng cầu xiêm mang lại nguồn năng lượng bền bỉ mà không gây cảm giác nặng nề. Kết cấu mịn dẻo cùng vị chua ngọt hài hòa vừa đáp ứng trải nghiệm thưởng thức vừa bổ sung dưỡng chất cho cơ thể.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+      <section className="space-y-5">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          2. Good to know
+        </h2>
+        <div className="space-y-5 pl-0 sm:pl-6">
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              The Health-Conscious Superfruit:
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Globally recognized for its legendary &ldquo;anticancer&rdquo; properties, our soft dried soursop preserves the essential nutrients of the fresh fruit, offering a functional and exotic treat.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Enhanced, Captivating Taste Profile:
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Soursop features a complex blend of citrus, strawberry, and pineapple notes. By being lightly sweetened, the natural tartness is perfectly balanced, creating a mouthwatering taste experience that stands completely apart from common dried fruits.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              A Luxury Option for Premium Portfolios:
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Crafted with precise moisture control to ensure a soft, chewy texture, this premium product is an upscale selection ideal for gourmet retail, high-end snack brands, and gift confectionery.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Certified B2B Production &amp; Custom Packaging:
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Fully equipped for global trade, we offer premium bulk wholesale and tailored OEM private label solutions. Our world-class facility holds BRC, ISO 22000, Kosher, Halal, Smeta, and FDA certifications.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          3. Package
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          We provide flexible packaging solutions, suitable for each market and distribution model:
+        </p>
+        <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+          <li>
+            <strong className="text-[#1A261B]">Retail packaging:</strong> Zipper bags, kraft paper bags, etc., customized under your own brand (OEM/ODM available).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Bulk packing:</strong> Carton 20 kg (2.5 kg &times; 8 PE bags; 5 kg &times; 4 PE bags).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Flexible MOQ:</strong> According to each export market.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Support:</strong> Multilingual packaging, printing, and sub-label design (EN/FR/JP/KR/AR/ES...).
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          4. Certifications
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+        </p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          5. Shipping Information
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Worldwide shipping available.
+        </p>
+      </section>
+
+      <section className="space-y-3">
+        <p className="text-base text-[#465548] leading-relaxed">
+          Each product is a tribute to the Community and Nature. Le Trung Thien with a passion for serving, researching and applying scientific and technological advances to preserve the most natural flavor of fruits in the processing process, contributing to raising the value of Vietnamese agricultural products and promoting sustainable agriculture in the homeland.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          <strong className="text-[#1A261B]">Contact us</strong> for quotations, sample requests, or OEM/private label collaboration.
+        </p>
+      </section>
+
+      <section className="space-y-5">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          6. Benefits of soursop, main ingredient of soft dried soursop
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Soursop is a nutrient-rich tropical fruit packed with vitamin C, potassium, copper, iron, and magnesium, offering a natural boost to immunity, metabolism, and heart health. Its unique combination of bioactive compounds makes it both a wholesome and flavorful addition to a balanced diet.
+        </p>
+
+        <div className="space-y-5 pl-0 sm:pl-6">
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Boosts Immunity and Reduces Inflammation
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Rich in vitamin C and natural antioxidants, soursop helps strengthen the immune system while reducing inflammation throughout the body. Its bioactive compounds, including flavonoids, alkaloids, and phenolics, help protect cells against oxidative stress and prevent damage caused by free radicals. Regular consumption of antioxidant-rich fruits like soursop may support the body&rsquo;s defense system and contribute to overall vitality.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Supports Heart and Digestive Health
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Soursop is an excellent source of dietary fiber, which aids digestion by promoting regular bowel movements and maintaining gut balance. The fruit&rsquo;s fiber also supports heart health by helping lower LDL (bad cholesterol) and improving circulation. Together with its natural potassium content, these properties make soursop beneficial for maintaining a healthy cardiovascular system.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Promotes Healthy Blood Pressure Levels
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Thanks to its rich potassium content and natural plant compounds, soursop may help regulate blood pressure and support proper fluid balance in the body. Some studies suggest that certain bioactive compounds in soursop may act as mild ACE inhibitors, helping relax blood vessels and improve overall cardiovascular function.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              High in Antioxidants for Cellular Protection
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Soursop contains several powerful antioxidants such as acetogenins, phenolic acids, and vitamin C, which help neutralize harmful free radicals. These compounds play a vital role in protecting cells from premature aging and oxidative damage. The presence of these antioxidants makes soursop not only nutritious but also beneficial for maintaining healthy skin and overall cellular health.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Nutrient-Dense and Refreshing
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Low in fat yet naturally rich in essential nutrients, soursop is a satisfying snack that provides long-lasting energy without heaviness. Its creamy texture and sweet-tangy flavor deliver both indulgence and nourishment, making it an ideal fruit for those seeking balance between taste and wellness.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
 export function ProductDetailPage({
   product,
   relatedProducts,
@@ -2023,11 +2838,12 @@ export function ProductDetailPage({
 }: ProductDetailPageProps) {
   const {lang} = useLanguage();
   const displayProduct = getLocalizedProduct(product, lang);
+  const viProduct = getLocalizedProduct(product, 'vi');
   const seed = SEED_PRODUCTS_BY_ID[product.id];
   const hasCustomContent = Boolean(
     seed &&
-      (product.fullDescription.trim() !== seed.fullDescription.trim() ||
-        product.ingredients.trim() !== seed.ingredients.trim() ||
+      (viProduct.fullDescription.trim() !== seed.fullDescription.trim() ||
+        viProduct.ingredients.trim() !== seed.ingredients.trim() ||
         Boolean(product.fullDescriptionEn?.trim()) ||
         Boolean(product.ingredientsEn?.trim())),
   );
@@ -2045,6 +2861,12 @@ export function ProductDetailPage({
     product.id === 'prod-du-du-say-deo' && !hasCustomContent;
   const isSoftDriedJackfruit =
     product.id === 'prod-mit-say-deo' && !hasCustomContent;
+  const isSoftDriedPomelo =
+    product.id === 'prod-vo-buoi' && !hasCustomContent;
+  const isSoftDriedMix =
+    product.id === 'prod-mix-nhiet-doi' && !hasCustomContent;
+  const isSoftDriedSoursop =
+    product.id === 'prod-mang-cau' && !hasCustomContent;
 
   const galleryImages =
     displayProduct.galleryImages && displayProduct.galleryImages.length > 0
@@ -2253,10 +3075,10 @@ export function ProductDetailPage({
                         Dấu ấn vượt thời gian khởi đầu hành trình trái cây nhiệt đới.
                       </p>
                       <p>
-                        Chanh dây sấy dẻo là một trong những sản phẩm đầu tiên và vẫn là sản phẩm biểu tượng đặc trưng của chúng tôi, được yêu thích rộng rãi tại cả thị trường trong nước và quốc tế nhờ kết cấu dẻo mềm tối ưu cùng hương vị dịu nhẹ tự nhiên.
+                        Chanh dây sấy dẻo là một trong những sản phẩm đầu tiên và vẫn là sản phẩm biểu tượng đặc trưng của chúng tôi, được đông đảo khách hàng trong nước và quốc tế yêu thích. Sở hữu kết cấu dẻo mềm tối ưu cùng hương vị dịu nhẹ tự nhiên, món ăn vặt sáng tạo này rất được ưa chuộng bởi những ai tìm kiếm trải nghiệm trái cây nhiệt đới sấy dẻo độc đáo và cao cấp.
                       </p>
                       <p>
-                        Nguồn chanh dây được tuyển chọn trực tiếp từ vùng cao nguyên Tây Nguyên Việt Nam — nơi có khí hậu và thổ nhưỡng lý tưởng cho giống cây nhiệt đới này. Qua quy trình chế biến tỉ mỉ cùng công nghệ sấy nhiệt độ thấp tiên tiến, sản phẩm lưu giữ tối đa đặc tính tự nhiên của trái cây tươi.
+                        Nguồn chanh dây được tuyển chọn trực tiếp từ vùng cao nguyên Tây Nguyên Việt Nam — nơi có khí hậu và thổ nhưỡng lý tưởng cho loại trái cây nhiệt đới này. Chanh dây Việt Nam được thị trường toàn cầu ưa chuộng nhờ hương vị đậm đà và hàm lượng dưỡng chất dồi dào. Qua quy trình chế biến tỉ mỉ cùng công nghệ sấy nhiệt độ thấp tiên tiến, chúng tôi tạo nên kết cấu dẻo mềm giúp lưu giữ tối đa các đặc tính tự nhiên của trái cây.
                       </p>
                     </>
                   )}
@@ -2504,6 +3326,160 @@ export function ProductDetailPage({
                             Kết cấu dẻo mềm vàng ươm:
                           </strong>{' '}
                           Từng lát mít vàng óng dẻo thơm hoàn hảo mang trọn hương vị nhiệt đới đích thực, gia tăng giá trị cho danh mục sản phẩm.
+                        </li>
+                      </ul>
+                    </>
+                  )}
+                </div>
+              ) : isSoftDriedPomelo ? (
+                <div className="mt-4 space-y-3 text-base text-[#465548] leading-relaxed">
+                  {lang === 'en' ? (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        One Bite to Believe, Too Good to Forget
+                      </p>
+                      <ul className="space-y-2 list-disc pl-5">
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Asian &amp; Global Appeal:
+                          </strong>{' '}
+                          An enticing, culturally rich snack beloved by Asian consumers and adventurous European foodies.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            A Surprisingly Addictive Trial:
+                          </strong>{' '}
+                          A unique treat that turns skeptical first-timers into loyal, lifelong fans upon tasting.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Zesty &amp; Refreshing Essential Oils:
+                          </strong>{' '}
+                          Packed with natural essential oils that deliver a signature, invigoratingly cool sensation.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Fiber-Rich Functional Snack:
+                          </strong>{' '}
+                          Loaded with dietary fiber for healthy digestion.
+                        </li>
+                      </ul>
+                      <p>
+                        For centuries, pomelo peel has been valued in traditional medicine and widely used as an ingredient in vegetarian cuisine. Le Trung Thien is proud to be one of the few producers in Vietnam manufacturing Soft Dried Pomelo Peel through a special processing method developed in collaboration with a VLIR-UOS (Belgium) funded research project. This innovative method creates a natural product with a pleasantly tangy-sweet flavor and refreshing citrus aroma. With its distinctive taste and recognized health benefits, Soft Dried Pomelo Peel is a remarkable and valuable addition to any premium product line.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        Một miếng là tin, quá ngon để quên
+                      </p>
+                      <ul className="space-y-2 list-disc pl-5">
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Sức hút tại châu Á và toàn cầu:
+                          </strong>{' '}
+                          Món ăn vặt giàu bản sắc được người tiêu dùng châu Á và những thực khách châu Âu yêu thích khám phá ẩm thực đặc biệt ưa chuộng.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Trải nghiệm thử là mê:
+                          </strong>{' '}
+                          Hương vị độc đáo khiến cả những người lần đầu nếm thử đầy tò mò nhanh chóng trở thành khách hàng trung thành.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Tinh dầu thanh mát sảng khoái:
+                          </strong>{' '}
+                          Giàu tinh dầu vỏ bưởi tự nhiên mang lại cảm giác the mát, dễ chịu đặc trưng.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Món ăn vặt giàu chất xơ:
+                          </strong>{' '}
+                          Nguồn chất xơ thực phẩm dồi dào hỗ trợ tiêu hóa khỏe mạnh.
+                        </li>
+                      </ul>
+                      <p>
+                        Trong nhiều thế kỷ, vỏ bưởi đã được trân trọng trong y học cổ truyền và được sử dụng rộng rãi như nguyên liệu trong ẩm thực chay. Lê Trung Thiên tự hào là một trong số ít đơn vị tại Việt Nam sản xuất Vỏ bưởi sấy dẻo bằng phương pháp chế biến đặc biệt được phát triển trong dự án nghiên cứu hợp tác tài trợ bởi VLIR-UOS (Bỉ). Phương pháp sáng tạo này tạo nên sản phẩm tự nhiên với hương vị chua ngọt dễ chịu và mùi thơm cam chanh tươi mát, trở thành điểm nhấn giá trị cho mọi danh mục sản phẩm cao cấp.
+                      </p>
+                    </>
+                  )}
+                </div>
+              ) : isSoftDriedMix ? (
+                <div className="mt-4 space-y-3 text-base text-[#465548] leading-relaxed">
+                  {lang === 'en' ? (
+                    <p>
+                      &ldquo;Mix&rdquo; Soft Dried Fruit is a dynamic medley of tropical favorites including mango, jackfruit, pineapple, passion fruit, and papaya. Each piece contributes its own sweetness, fragrance, and texture, creating a lively blend that excites the senses. Bursting with natural goodness and variety, this mix offers a joyful snacking experience for those who love diversity and the vibrant taste of the tropics.
+                    </p>
+                  ) : (
+                    <p>
+                      Trái cây sấy dẻo Mix là sự kết hợp sống động của những loại trái cây nhiệt đới được yêu thích nhất gồm xoài, mít, thơm, chanh dây và đu đủ. Mỗi lát quả góp phần tạo nên vị ngọt dịu, hương thơm quyến rũ và kết cấu dẻo mềm riêng biệt, hòa quyện thành một tổng thể hài hòa đánh thức mọi giác quan. Tràn đầy dưỡng chất tự nhiên và sự phong phú, sản phẩm mang lại trải nghiệm thưởng thức thú vị cho những ai yêu thích sự đa dạng và hương vị nhiệt đới rực rỡ.
+                    </p>
+                  )}
+                </div>
+              ) : isSoftDriedSoursop ? (
+                <div className="mt-4 space-y-3 text-base text-[#465548] leading-relaxed">
+                  {lang === 'en' ? (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        Lightly Sweetened. Unmistakably Exotic
+                      </p>
+                      <ul className="space-y-2 list-disc pl-5">
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Anticancer Reputation:
+                          </strong>{' '}
+                          Widely celebrated as a powerful &ldquo;anticancer&rdquo; superfruit with exceptional wellness benefits.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Balanced Flavor:
+                          </strong>{' '}
+                          Lightly sweetened to balance and enhance the soursop&rsquo;s naturally exotic, captivating taste.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Luxury Choice:
+                          </strong>{' '}
+                          A premium, high-end snack of unmistakable taste.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            B2B &amp; OEM Ready:
+                          </strong>{' '}
+                          Flexible bulk supply and private label certified by BRC, ISO 22000, Kosher, Halal, Smeta, FDA.
+                        </li>
+                      </ul>
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        Ngọt thanh dịu nhẹ. Đậm đà bản sắc nhiệt đới
+                      </p>
+                      <ul className="space-y-2 list-disc pl-5">
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Danh tiếng siêu trái cây:
+                          </strong>{' '}
+                          Được đánh giá cao như loại siêu trái cây giàu hoạt chất tự nhiên mang lại nhiều lợi ích sức khỏe vượt trội.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Hương vị cân bằng hài hòa:
+                          </strong>{' '}
+                          Ngọt dịu nhẹ giúp tôn lên hương vị nhiệt đới đặc trưng và lôi cuốn của mãng cầu xiêm.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Lựa chọn cao cấp:
+                          </strong>{' '}
+                          Món ăn vặt thượng hạng với dấu ấn hương vị khó nhầm lẫn.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Sẵn sàng cho B2B &amp; OEM:
+                          </strong>{' '}
+                          Nguồn hàng sỉ linh hoạt và gia công nhãn riêng đạt chuẩn BRC, ISO 22000, Kosher, Halal, SMETA, FDA.
                         </li>
                       </ul>
                     </>
@@ -2892,6 +3868,177 @@ export function ProductDetailPage({
                   )}
                 </ul>
               </div>
+            ) : isSoftDriedPomelo ? (
+              <div className="border-y border-[#EAEDE4] py-5 space-y-3">
+                <h2 className="font-display text-xl font-bold text-[#1A261B]">
+                  {lang === 'en' ? '1. Product Information' : '1. Thông tin sản phẩm'}
+                </h2>
+                <ul className="space-y-2 text-sm text-[#4B5B4D] leading-relaxed list-disc pl-5">
+                  {lang === 'en' ? (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Product name:</strong>{' '}
+                        SOFT DRIED POMELO PEEL | PREMIUM DEHYDRATED POMELO PEEL
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Ingredients:</strong>{' '}
+                        Pomelo peel (87.7%), sugar (including white sugar and dextrose monohydrate), acidity regulator (citric acid &ndash; INS 330), and antioxidant (sodium metabisulfite &ndash; INS 223).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Shelf Life:</strong>
+                        <ul className="list-disc pl-5 mt-1 space-y-1">
+                          <li>18 months when stored at 16–25 &deg;C</li>
+                          <li>12 months when stored at 25–30 &deg;C</li>
+                        </ul>
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Storage Conditions:</strong>{' '}
+                        Store in a cool, dry place and avoid direct sunlight.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Origin:</strong> Vietnam
+                      </li>
+                    </>
+                  ) : (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Tên sản phẩm:</strong>{' '}
+                        VỎ BƯỞI SẤY DẺO | VỎ BƯỞI SẤY DẺO CAO CẤP
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Thành phần:</strong>{' '}
+                        Vỏ bưởi (87,7%), đường (bao gồm đường trắng và dextrose monohydrate), chất điều chỉnh độ acid (citric acid &ndash; INS 330), chất chống oxy hóa (sodium metabisulfite &ndash; INS 223).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Hạn sử dụng:</strong>
+                        <ul className="list-disc pl-5 mt-1 space-y-1">
+                          <li>18 tháng khi bảo quản ở 16–25 &deg;C</li>
+                          <li>12 tháng khi bảo quản ở 25–30 &deg;C</li>
+                        </ul>
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Điều kiện bảo quản:</strong>{' '}
+                        Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Xuất xứ:</strong> Việt Nam
+                      </li>
+                    </>
+                  )}
+                </ul>
+              </div>
+            ) : isSoftDriedMix ? (
+              <div className="border-y border-[#EAEDE4] py-5 space-y-3">
+                <h2 className="font-display text-xl font-bold text-[#1A261B]">
+                  {lang === 'en' ? '1. Product Information' : '1. Thông tin sản phẩm'}
+                </h2>
+                <ul className="space-y-2 text-sm text-[#4B5B4D] leading-relaxed list-disc pl-5">
+                  {lang === 'en' ? (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Product name:</strong>{' '}
+                        &ldquo;MIX&rdquo; SOFT DRIED FRUITS
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Ingredients:</strong>{' '}
+                        Mango (18.6%), Jackfruit (18.9%), Pineapple (18.0%), Passion fruit (18.7%), Papaya (18.9%), sugar (including white sugar and dextrose monohydrate), acidity regulator (citric acid &ndash; INS 330), and antioxidant (sodium metabisulfite &ndash; INS 223).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Shelf Life:</strong>{' '}
+                        18 months when stored at 16–25 &deg;C; 12 months when stored at 25–30 &deg;C.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Storage Conditions:</strong>{' '}
+                        Store in a cool, dry place and avoid direct sunlight.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Origin:</strong> Vietnam
+                      </li>
+                    </>
+                  ) : (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Tên sản phẩm:</strong>{' '}
+                        TRÁI CÂY SẤY DẺO MIX
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Thành phần:</strong>{' '}
+                        Xoài (18,6%), Mít (18,9%), Thơm (18,0%), Chanh dây (18,7%), Đu đủ (18,9%), đường (bao gồm đường trắng và dextrose monohydrate), chất điều chỉnh độ acid (citric acid &ndash; INS 330), chất chống oxy hóa (sodium metabisulfite &ndash; INS 223).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Hạn sử dụng:</strong>{' '}
+                        18 tháng khi bảo quản ở 16–25 &deg;C; 12 tháng khi bảo quản ở 25–30 &deg;C.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Điều kiện bảo quản:</strong>{' '}
+                        Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Xuất xứ:</strong> Việt Nam
+                      </li>
+                    </>
+                  )}
+                </ul>
+              </div>
+            ) : isSoftDriedSoursop ? (
+              <div className="border-y border-[#EAEDE4] py-5 space-y-3">
+                <h2 className="font-display text-xl font-bold text-[#1A261B]">
+                  {lang === 'en' ? '1. Product Information' : '1. Thông tin sản phẩm'}
+                </h2>
+                <ul className="space-y-2 text-sm text-[#4B5B4D] leading-relaxed list-disc pl-5">
+                  {lang === 'en' ? (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Product name:</strong>{' '}
+                        SOFT DRIED SOURSOP | GRAVIOLA
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Ingredients:</strong>{' '}
+                        Soursop (95.7%), sugar (including white sugar and dextrose monohydrate), salt, acidity regulator (citric acid &ndash; INS 330), and antioxidant (sodium metabisulfite &ndash; INS 223).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Shelf Life:</strong>
+                        <ul className="list-disc pl-5 mt-1 space-y-1">
+                          <li>18 months when stored at 16–25 &deg;C</li>
+                          <li>12 months when stored at 25–30 &deg;C</li>
+                        </ul>
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Storage Conditions:</strong>{' '}
+                        Store in a cool, dry place and avoid direct sunlight.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Origin:</strong> Vietnam
+                      </li>
+                    </>
+                  ) : (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Tên sản phẩm:</strong>{' '}
+                        MÃNG CẦU XIÊM SẤY DẺO | GRAVIOLA
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Thành phần:</strong>{' '}
+                        Mãng cầu xiêm (95,7%), đường (bao gồm đường trắng và dextrose monohydrate), muối, chất điều chỉnh độ acid (citric acid &ndash; INS 330), chất chống oxy hóa (sodium metabisulfite &ndash; INS 223).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Hạn sử dụng:</strong>
+                        <ul className="list-disc pl-5 mt-1 space-y-1">
+                          <li>18 tháng khi bảo quản ở 16–25 &deg;C</li>
+                          <li>12 tháng khi bảo quản ở 25–30 &deg;C</li>
+                        </ul>
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Điều kiện bảo quản:</strong>{' '}
+                        Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Xuất xứ:</strong> Việt Nam
+                      </li>
+                    </>
+                  )}
+                </ul>
+              </div>
             ) : (
               /* Structured Product Specifications for other SKUs */
               <div className="divide-y divide-[#EAEDE4] border-y border-[#EAEDE4]">
@@ -2972,10 +4119,13 @@ export function ProductDetailPage({
           </div>
         </div>
 
-        {/* Full Reference Content for Soft Dried Mango, Pineapple, Passion Fruit, Pink Guava, Orange, Papaya, and Jackfruit */}
+        {/* Full Reference Content for Soft Dried Mango, Pineapple, Passion Fruit, Pomelo Peel, Soursop, Mix, Pink Guava, Orange, Papaya, and Jackfruit */}
         {isSoftDriedMango && <SoftDriedMangoFullContent lang={lang} />}
         {isSoftDriedPineapple && <SoftDriedPineappleFullContent lang={lang} />}
         {isSoftDriedPassion && <SoftDriedPassionFruitFullContent lang={lang} />}
+        {isSoftDriedPomelo && <SoftDriedPomeloPeelFullContent lang={lang} />}
+        {isSoftDriedSoursop && <SoftDriedSoursopFullContent lang={lang} />}
+        {isSoftDriedMix && <SoftDriedMixFruitsFullContent lang={lang} />}
         {isSoftDriedPinkGuava && <SoftDriedPinkGuavaFullContent lang={lang} />}
         {isSoftDriedOrange && <SoftDriedOrangeFullContent lang={lang} />}
         {isSoftDriedPapaya && <SoftDriedPapayaFullContent lang={lang} />}

@@ -192,14 +192,14 @@ export function AboutPage({
     <div className="bg-white">
       {/* 1. About Us Hero */}
       <section className="py-14 lg:py-20 bg-[#FAF9F5] border-b border-[#E7EBE0]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
-          <div className="lg:col-span-6 flex flex-col justify-center space-y-5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-4xl flex flex-col justify-center space-y-5">
             <p className="text-xs font-semibold tracking-wider text-[#315C32]">
               {lang === 'en' ? 'About Us' : 'Giới thiệu doanh nghiệp'}
             </p>
             <h1 className="font-display text-3xl sm:text-5xl font-bold text-[#1A261B] leading-tight">
               {lang === 'en'
-                ? 'Le Trung Thien Co., Ltd'
+                ? 'Le Trung Thien Ltd., Co.'
                 : 'Công ty TNHH Lê Trung Thiên'}
             </h1>
             <p className="text-base text-[#465548] leading-relaxed">
@@ -231,21 +231,6 @@ export function AboutPage({
               </button>
             </div>
           </div>
-
-          <div className="lg:col-span-6">
-            <div className="h-full min-h-[260px] rounded-2xl overflow-hidden border border-[#E5E8E0]">
-              <WatermarkedImage
-                src="/assets/aistudio/image_3123b564.png"
-                alt={
-                  lang === 'en'
-                    ? 'Le Trung Thien Co., Ltd clean packaging and quality inspection floor'
-                    : 'Khu vực đóng gói và kiểm soát chất lượng Công ty TNHH Lê Trung Thiên'
-                }
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
-              />
-            </div>
-          </div>
         </div>
       </section>
 
@@ -271,7 +256,7 @@ export function AboutPage({
               </p>
               <p className="text-sm text-[#556457] leading-relaxed">
                 {lang === 'en'
-                  ? 'Operated by Le Trung Thien Co., Ltd. (LeTrungThien), we are a community of individuals united by a shared mindset and collective action.'
+                  ? 'Operated by Le Trung Thien Ltd., Co. (LeTrungThien), we are a community of individuals united by a shared mindset and collective action.'
                   : 'Được vận hành bởi Công ty TNHH Lê Trung Thiên (LeTrungThien), chúng tôi là cộng đồng của những con người đồng lòng về tư duy và hành động.'}
               </p>
             </div>
@@ -510,7 +495,7 @@ export function AboutPage({
                   : 'Từ khâu tiếp nhận trái cây tươi đến sấy dẻo & đóng gói sạch'}
               </h3>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
               {[
                 {
                   src: '/assets/aistudio/image_b9306f1c.png',
@@ -526,11 +511,6 @@ export function AboutPage({
                   src: '/assets/aistudio/image_f963ae3f.png',
                   viCaption: 'Hệ thống khay sấy inox kiểm soát nhiệt độ',
                   enCaption: 'Stainless-Steel Drying Racks',
-                },
-                {
-                  src: '/assets/aistudio/image_3123b564.png',
-                  viCaption: 'Khu vực đóng gói khép kín đạt chuẩn vệ sinh',
-                  enCaption: 'Clean Hygienic Packaging Line',
                 },
               ].map((photo) => (
                 <figure

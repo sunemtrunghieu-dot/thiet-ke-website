@@ -397,7 +397,7 @@ export function SmartProductSearch({
                 <>
                   No soft-dried fruit SKUs currently match{' '}
                   {query ? <strong>&ldquo;{query}&rdquo;</strong> : 'your selected filters'}.
-                  Le Trung Thien Co., Ltd also offers custom processing and OEM manufacturing for partners.
+                  Le Trung Thien Ltd., Co. also offers custom processing and OEM manufacturing for partners.
                 </>
               ) : (
                 <>

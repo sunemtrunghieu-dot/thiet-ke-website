@@ -22,7 +22,7 @@ export function Footer({company, onNavigate}: FooterProps) {
                   src="/assets/aistudio/logo_cty_639473c7.jpg"
                   alt={
                     lang === 'en'
-                      ? 'Le Trung Thien Co., Ltd Logo'
+                      ? 'Le Trung Thien Ltd., Co. Logo'
                       : 'Logo Công ty TNHH Lê Trung Thiên'
                   }
                   className="h-12 w-12 object-contain"

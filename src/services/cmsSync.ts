@@ -320,11 +320,34 @@ export function mergeSiteContentWithOverrides(
   overrides: CmsOverridesState,
 ): SiteContent {
   const ov = overrides.siteContent;
-  if (!ov) return firestoreContent;
-  if (!firestoreIsLive) return ov;
-  return parseTs(ov.updatedAt) > parseTs(firestoreContent.updatedAt)
-    ? ov
-    : firestoreContent;
+  const chosen = !ov
+    ? firestoreContent
+    : !firestoreIsLive
+      ? ov
+      : parseTs(ov.updatedAt) > parseTs(firestoreContent.updatedAt)
+        ? ov
+        : firestoreContent;
+  const cleanedPhotos = chosen.factoryPhotos.filter(
+    (p) => !String(p.imageUrl || '').includes('image_3123b564.png'),
+  );
+  const normalizedStoryTitleEn = chosen.storyTitleEn.replace(
+    /Le Trung Thien Co\., Ltd\.?/g,
+    'Le Trung Thien Ltd., Co.',
+  );
+  if (
+    cleanedPhotos.length !== chosen.factoryPhotos.length ||
+    normalizedStoryTitleEn !== chosen.storyTitleEn
+  ) {
+    return {
+      ...chosen,
+      storyTitleEn: normalizedStoryTitleEn,
+      factoryPhotos:
+        cleanedPhotos.length > 0
+          ? cleanedPhotos
+          : firestoreContent.factoryPhotos,
+    };
+  }
+  return chosen;
 }
 
 export function mergeNewsWithOverrides(

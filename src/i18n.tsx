@@ -191,10 +191,26 @@ const LEGACY_PINEAPPLE_IMAGES = new Set([
 ]);
 
 const SOFT_DRIED_PASSION_GALLERY = [
-  '/src/assets/images/passion_fruit_bowl_clean_1797301847274.jpg',
+  '/assets/aistudio/image_4abe4afc.png',
   '/src/assets/images/passion_fruit_red_clean_1797301848368.jpg',
   '/src/assets/images/passion_fruit_yellow_clean_1797301854620.jpg',
 ];
+
+const LEGACY_PASSION_IMAGES = new Set([
+  'botanical:chanh-day',
+  '/src/assets/images/passion_fruit_bowl_clean_1797301847274.jpg',
+]);
+
+const SOFT_DRIED_POMELO_IMAGE = '/assets/aistudio/image_633a53c1.png';
+const LEGACY_POMELO_IMAGES = new Set(['botanical:vo-buoi']);
+
+const SOFT_DRIED_MIX_IMAGE = '/assets/aistudio/image_5c86157b.png';
+const LEGACY_MIX_IMAGES = new Set([
+  '/src/assets/images/hero_le_trung_thien_1796193456495.jpg',
+]);
+
+const SOFT_DRIED_SOURSOP_IMAGE = '/assets/aistudio/image_43659584.png';
+const LEGACY_SOURSOP_IMAGES = new Set(['botanical:mang-cau']);
 
 const SOFT_DRIED_PINK_GUAVA_IMAGE = '/assets/aistudio/image_78bbfaaf.png';
 const SOFT_DRIED_ORANGE_IMAGE =
@@ -330,38 +346,44 @@ const PRODUCT_EN_OVERRIDES: Record<string, ProductEnglishOverride> = {
     origin: 'Vietnam',
   },
   'prod-vo-buoi': {
-    name: 'Essential-Oil Soft-Dried Pomelo Peel',
+    name: 'PREMIUM SOFT DRIED POMELO PEEL',
     shortDescription:
-      'Green-skin pomelo peel debittered carefully to keep natural citrus oils and soothing chewiness.',
+      'One Bite to Believe, Too Good to Forget — zesty & refreshing natural essential oils, balanced tangy-sweet taste, and fiber-rich wellness snack.',
     fullDescription:
-      'Using aromatic Ben Tre green-skin pomelo peel, our gentle debittering and low-heat drying process preserves natural citrus essential oils, delivering a mildly sweet, cooling finish rich in natural fiber.',
+      'For centuries, pomelo peel has been valued in traditional medicine and widely used as an ingredient in vegetarian cuisine. Le Trung Thien is proud to be one of the few producers in Vietnam manufacturing Soft Dried Pomelo Peel through a special processing method developed in collaboration with a VLIR-UOS (Belgium) funded research project, creating a natural product with a pleasantly tangy-sweet flavor and refreshing citrus aroma.',
     ingredients:
-      'Fresh green-skin pomelo peel (85%), rock sugar / refined cane sugar.',
+      'Pomelo peel (87.7%), sugar (including white sugar and dextrose monohydrate), acidity regulator (citric acid – INS 330), and antioxidant (sodium metabisulfite – INS 223).',
     highlights: [
-      'Retains soothing natural pomelo essential oil aroma',
-      'Tender, chewy strips with zero harsh bitterness',
-      'Low-calorie snack ideal alongside hot tea',
+      'Asian & Global Appeal: Beloved by Asian consumers and adventurous European foodies',
+      'A Surprisingly Addictive Trial: Perfect balance of chewiness, sweetness, and sub-tart notes',
+      'Zesty & Refreshing Essential Oils: Packed with natural essential oils for an invigoratingly cool sensation',
+      'Fiber-Rich Functional Snack: Abundant in dietary fiber, pectin, and protective antioxidants',
     ],
-    packagingSpecs: 'PET jar 200g, Zip pouch 250g, 500g · 5kg wholesale carton',
-    storageInfo: 'Keep tightly sealed in a cool place. Shelf life: 9 months.',
-    origin: 'Ben Tre, Vietnam',
+    packagingSpecs:
+      'Retail packaging: Zipper bags, kraft paper bags (OEM/ODM) · Bulk packing: Carton 12 kg (4 kg × 3 PE bags)',
+    storageInfo:
+      '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
+    origin: 'Vietnam',
   },
   'prod-mang-cau': {
-    name: 'Soft-Dried Soursop',
+    name: 'SOFT DRIED SOURSOP | GRAVIOLA',
     shortDescription:
-      'Creamy white soursop segments, silky-chewy with signature gentle tartness and sweet finish.',
+      'Lightly Sweetened. Unmistakably Exotic — celebrated superfruit with balanced flavor, soft chewy luxury texture, and full B2B & OEM readiness.',
     fullDescription:
-      'Made from fresh Mekong Delta soursop carefully deseeded by hand and slow-dried at low temperatures to preserve vitamin C, fiber, and its beloved delicate sweet-tart profile.',
-    ingredients: 'Fresh deseeded soursop flesh (90%), cane sugar (10%).',
+      'Lightly Sweetened. Unmistakably Exotic. Soft Dried Soursop preserves the essential nutrients of fresh soursop with a complex blend of citrus, strawberry, and pineapple notes lightly sweetened to balance its natural tartness.',
+    ingredients:
+      'Soursop (95.7%), sugar (including white sugar and dextrose monohydrate), salt, acidity regulator (citric acid – INS 330), and antioxidant (sodium metabisulfite – INS 223).',
     highlights: [
-      'Silky chewy flesh with most seeds removed for convenience',
-      'Balanced natural sweet-tart taste rich in vitamin C',
-      'High-demand specialty product for export markets',
+      'Anticancer Reputation: Widely celebrated as a powerful superfruit with exceptional wellness benefits',
+      'Balanced Flavor: Lightly sweetened to balance and enhance the soursop’s naturally exotic, captivating taste',
+      'Luxury Choice: Crafted with precise moisture control for a soft, chewy gourmet snack',
+      'B2B & OEM Ready: Flexible bulk 20 kg supply and private label certified by BRCGS, IFS, ISO 22000, Halal, Kosher, FDA, SMETA',
     ],
-    packagingSpecs: 'Zip pouch 200g, 500g · Custom export packaging available',
+    packagingSpecs:
+      'Retail packaging: Zipper bags, kraft paper bags (OEM/ODM) · Bulk packing: Carton 20 kg (2.5 kg × 8 PE bags; 5 kg × 4 PE bags)',
     storageInfo:
-      'Store in a cool dry place or refrigerate. Shelf life: 8 months.',
-    origin: 'Mekong Delta, Vietnam',
+      '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
+    origin: 'Vietnam',
   },
   'prod-oi-say-deo': {
     name: 'SOFT DRIED PINK GUAVA',
@@ -424,20 +446,23 @@ const PRODUCT_EN_OVERRIDES: Record<string, ProductEnglishOverride> = {
     origin: 'Vietnam',
   },
   'prod-mix-nhiet-doi': {
-    name: 'Tropical Soft-Dried Fruit Medley',
+    name: '"MIX" SOFT DRIED FRUITS',
     shortDescription:
-      'Curated assortment of 5 Vietnamese specialty dried fruits (mango, pineapple, dragon fruit, jackfruit, pomelo peel).',
+      'A dynamic medley of tropical favorites including mango, jackfruit, pineapple, passion fruit, and papaya — vibrant taste and natural goodness in every bite.',
     fullDescription:
-      'Designed for customers wishing to sample diverse Vietnamese tropical flavors or present refined corporate gifts. Each fruit variety is balanced for color, aroma, and natural taste.',
+      '"Mix" Soft Dried Fruit is a dynamic medley of tropical favorites including mango, jackfruit, pineapple, passion fruit, and papaya. Each piece contributes its own sweetness, fragrance, and texture, creating a lively blend that excites the senses. Bursting with natural goodness and variety, this mix offers a joyful snacking experience for those who love diversity and the vibrant taste of the tropics.',
     ingredients:
-      'Soft-dried mango, red dragon fruit, jackfruit, pineapple, pomelo peel, and light wildflower honey.',
+      'Mango (18.6%), Jackfruit (18.9%), Pineapple (18.0%), Passion fruit (18.7%), Papaya (18.9%), sugar (including white sugar and dextrose monohydrate), acidity regulator (citric acid – INS 330), and antioxidant (sodium metabisulfite – INS 223).',
     highlights: [
-      'Vibrant colors and distinct flavors from 5 signature fruits',
-      'Elegant packaging ready for festive and corporate gifting',
-      'Private-label OEM/ODM customization supported',
+      'Dynamic medley of mango, jackfruit, pineapple, passion fruit, and papaya',
+      'Balanced vitamins, minerals, dietary fiber, and protective plant antioxidants',
+      'Retail OEM/ODM bags and 20 kg bulk wholesale cartons (2.5 kg × 8 PE bags; 5 kg × 4 PE bags)',
+      'Certified BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA',
     ],
-    packagingSpecs: 'Gift box 500g (5 x 100g packs) · Assorted 300g pouch',
-    storageInfo: 'Store in a cool, dry place. Shelf life: 8 months.',
+    packagingSpecs:
+      'Retail packaging: Zipper bags, kraft paper bags (OEM/ODM) · Bulk packing: Carton 20 kg (2.5 kg × 8 PE bags; 5 kg × 4 PE bags)',
+    storageInfo:
+      '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
     origin: 'Vietnam',
   },
 };
@@ -464,13 +489,47 @@ export function isJackfruitProductRecord(product: Product): boolean {
   );
 }
 
+export function isPassionProductRecord(product: Product): boolean {
+  if (product.id === 'prod-chanh-day') return true;
+  if (product.fruitCategory === 'Chanh dây') return true;
+  const lower = `${product.name} ${product.slug}`.toLowerCase();
+  return (
+    lower.includes('chanh dây') ||
+    lower.includes('chanh-day') ||
+    lower.includes('passion fruit')
+  );
+}
+
+export function isPomeloProductRecord(product: Product): boolean {
+  if (product.id === 'prod-vo-buoi') return true;
+  if (product.fruitCategory === 'Vỏ bưởi') return true;
+  const lower = `${product.name} ${product.slug}`.toLowerCase();
+  return (
+    lower.includes('vỏ bưởi') ||
+    lower.includes('vo-buoi') ||
+    lower.includes('pomelo')
+  );
+}
+
+export function isSoursopProductRecord(product: Product): boolean {
+  if (product.id === 'prod-mang-cau') return true;
+  if (product.fruitCategory === 'Mãng cầu') return true;
+  const lower = `${product.name} ${product.slug}`.toLowerCase();
+  return (
+    lower.includes('mãng cầu') ||
+    lower.includes('mang-cau') ||
+    lower.includes('soursop') ||
+    lower.includes('graviola')
+  );
+}
+
 function getCategoryFallbackId(product: Product): string | undefined {
   if (isPineappleProductRecord(product)) return 'prod-thom-say-deo';
   if (isJackfruitProductRecord(product)) return 'prod-mit-say-deo';
+  if (isPassionProductRecord(product)) return 'prod-chanh-day';
+  if (isPomeloProductRecord(product)) return 'prod-vo-buoi';
+  if (isSoursopProductRecord(product)) return 'prod-mang-cau';
   if (product.fruitCategory === 'Thanh long') return 'prod-thanh-long';
-  if (product.fruitCategory === 'Chanh dây') return 'prod-chanh-day';
-  if (product.fruitCategory === 'Vỏ bưởi') return 'prod-vo-buoi';
-  if (product.fruitCategory === 'Mãng cầu') return 'prod-mang-cau';
   if (product.fruitCategory === 'Ổi') return 'prod-oi-say-deo';
   if (product.fruitCategory === 'Cam') return 'prod-cam-say-deo';
   if (product.fruitCategory === 'Đu đủ') return 'prod-du-du-say-deo';
@@ -482,6 +541,10 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
   const isSeededProduct = Boolean(seed);
   const isPineapple = isSeededProduct && isPineappleProductRecord(product);
   const isJackfruit = isSeededProduct && isJackfruitProductRecord(product);
+  const isPassion = isSeededProduct && isPassionProductRecord(product);
+  const isPomelo = isSeededProduct && isPomeloProductRecord(product);
+  const isSoursop = isSeededProduct && isSoursopProductRecord(product);
+  const isMix = isSeededProduct && product.id === 'prod-mix-nhiet-doi';
   const categoryFallbackId = isSeededProduct
     ? getCategoryFallbackId(product)
     : undefined;
@@ -490,17 +553,23 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
       ? SOFT_DRIED_MANGO_GALLERY
       : isPineapple
         ? SOFT_DRIED_PINEAPPLE_GALLERY
-        : product.id === 'prod-chanh-day'
+        : isPassion
           ? SOFT_DRIED_PASSION_GALLERY
-          : product.id === 'prod-oi-say-deo'
-            ? [SOFT_DRIED_PINK_GUAVA_IMAGE]
-            : product.id === 'prod-cam-say-deo'
-              ? [SOFT_DRIED_ORANGE_IMAGE]
-              : product.id === 'prod-du-du-say-deo'
-                ? SOFT_DRIED_PAPAYA_GALLERY
-                : isJackfruit
-                  ? SOFT_DRIED_JACKFRUIT_GALLERY
-                  : undefined
+          : isPomelo
+            ? [SOFT_DRIED_POMELO_IMAGE]
+            : isSoursop
+              ? [SOFT_DRIED_SOURSOP_IMAGE]
+              : isMix
+                ? [SOFT_DRIED_MIX_IMAGE]
+                : product.id === 'prod-oi-say-deo'
+                  ? [SOFT_DRIED_PINK_GUAVA_IMAGE]
+                  : product.id === 'prod-cam-say-deo'
+                    ? [SOFT_DRIED_ORANGE_IMAGE]
+                    : product.id === 'prod-du-du-say-deo'
+                      ? SOFT_DRIED_PAPAYA_GALLERY
+                      : isJackfruit
+                        ? SOFT_DRIED_JACKFRUIT_GALLERY
+                        : undefined
     : undefined;
 
   const isLegacyMangoRecord =
@@ -524,6 +593,34 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
       Date.parse(product.updatedAt) < Date.parse('2026-12-15T08:55:00.000Z') ||
       LEGACY_JACKFRUIT_IMAGES.has(product.imageUrl) ||
       product.name.trim().toLowerCase() === 'mít nghệ sấy dẻo tự nhiên');
+  const isLegacyPassionRecord =
+    isPassion &&
+    (!product.updatedAt ||
+      Number.isNaN(Date.parse(product.updatedAt)) ||
+      Date.parse(product.updatedAt) < Date.parse('2026-12-16T05:00:00.000Z') ||
+      LEGACY_PASSION_IMAGES.has(product.imageUrl) ||
+      product.name.trim().toLowerCase() === 'chanh dây sấy dẻo tự nhiên');
+  const isLegacyPomeloRecord =
+    isPomelo &&
+    (!product.updatedAt ||
+      Number.isNaN(Date.parse(product.updatedAt)) ||
+      Date.parse(product.updatedAt) < Date.parse('2026-12-16T05:10:00.000Z') ||
+      LEGACY_POMELO_IMAGES.has(product.imageUrl) ||
+      product.name.trim().toLowerCase() === 'vỏ bưởi sấy dẻo hương tinh dầu');
+  const isLegacyMixRecord =
+    isMix &&
+    (!product.updatedAt ||
+      Number.isNaN(Date.parse(product.updatedAt)) ||
+      Date.parse(product.updatedAt) < Date.parse('2026-12-16T05:20:00.000Z') ||
+      LEGACY_MIX_IMAGES.has(product.imageUrl) ||
+      product.name.trim().toLowerCase() === 'hỗn hợp trái cây nhiệt đới sấy dẻo');
+  const isLegacySoursopRecord =
+    isSoursop &&
+    (!product.updatedAt ||
+      Number.isNaN(Date.parse(product.updatedAt)) ||
+      Date.parse(product.updatedAt) < Date.parse('2026-12-16T05:30:00.000Z') ||
+      LEGACY_SOURSOP_IMAGES.has(product.imageUrl) ||
+      product.flavor === 'Nguyên bản');
   const isLegacyPineappleImg =
     isPineapple &&
     (isLegacyPineappleRecord || LEGACY_PINEAPPLE_IMAGES.has(product.imageUrl));
@@ -547,6 +644,45 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
         product.galleryImages?.length &&
           product.galleryImages.every((u) => LEGACY_JACKFRUIT_IMAGES.has(u)),
       ));
+  const isLegacyPassionImg =
+    isPassion &&
+    (isLegacyPassionRecord || LEGACY_PASSION_IMAGES.has(product.imageUrl));
+  const isLegacyPassionGallery =
+    isPassion &&
+    (isLegacyPassionRecord ||
+      Boolean(
+        product.galleryImages?.length &&
+          product.galleryImages.some((u) => LEGACY_PASSION_IMAGES.has(u)),
+      ));
+  const isLegacyPomeloImg =
+    isPomelo &&
+    (isLegacyPomeloRecord || LEGACY_POMELO_IMAGES.has(product.imageUrl));
+  const isLegacyPomeloGallery =
+    isPomelo &&
+    (isLegacyPomeloRecord ||
+      Boolean(
+        product.galleryImages?.length &&
+          product.galleryImages.some((u) => LEGACY_POMELO_IMAGES.has(u)),
+      ));
+  const isLegacyMixImg =
+    isMix && (isLegacyMixRecord || LEGACY_MIX_IMAGES.has(product.imageUrl));
+  const isLegacyMixGallery =
+    isMix &&
+    (isLegacyMixRecord ||
+      Boolean(
+        product.galleryImages?.length &&
+          product.galleryImages.some((u) => LEGACY_MIX_IMAGES.has(u)),
+      ));
+  const isLegacySoursopImg =
+    isSoursop &&
+    (isLegacySoursopRecord || LEGACY_SOURSOP_IMAGES.has(product.imageUrl));
+  const isLegacySoursopGallery =
+    isSoursop &&
+    (isLegacySoursopRecord ||
+      Boolean(
+        product.galleryImages?.length &&
+          product.galleryImages.some((u) => LEGACY_SOURSOP_IMAGES.has(u)),
+      ));
 
   const hasCustomImage = Boolean(
     !seed ||
@@ -555,6 +691,10 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
         !isLegacyPineappleImg &&
         !isLegacyMangoImg &&
         !isLegacyJackfruitImg &&
+        !isLegacyPassionImg &&
+        !isLegacyPomeloImg &&
+        !isLegacyMixImg &&
+        !isLegacySoursopImg &&
         product.imageUrl !== 'botanical:default'),
   );
   const hasCustomGallery = Boolean(
@@ -563,6 +703,10 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
       !isLegacyPineappleGallery &&
       !isLegacyMangoRecord &&
       !isLegacyJackfruitGallery &&
+      !isLegacyPassionGallery &&
+      !isLegacyPomeloGallery &&
+      !isLegacyMixGallery &&
+      !isLegacySoursopGallery &&
       (!defaultGallery ||
         JSON.stringify(product.galleryImages) !== JSON.stringify(defaultGallery)),
   );
@@ -580,7 +724,13 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
       : defaultGallery || product.galleryImages;
 
   const isLegacyRecord =
-    isLegacyPineappleRecord || isLegacyMangoRecord || isLegacyJackfruitRecord;
+    isLegacyPineappleRecord ||
+    isLegacyMangoRecord ||
+    isLegacyJackfruitRecord ||
+    isLegacyPassionRecord ||
+    isLegacyPomeloRecord ||
+    isLegacyMixRecord ||
+    isLegacySoursopRecord;
 
   const isCustomized = (
     field:
@@ -812,7 +962,7 @@ export function getLocalizedCompany(
   return {
     ...company,
     companyName: isVietnameseName
-      ? 'LE TRUNG THIEN CO., LTD'
+      ? 'Le Trung Thien Ltd., Co.'
       : company.companyName,
     slogan: isVietnameseSlogan ? "Preserving Nature's Value" : company.slogan,
     address: isDefaultVietnameseAddress

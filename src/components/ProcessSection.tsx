@@ -88,7 +88,7 @@ export function ProcessSection({compact = false}: ProcessSectionProps) {
           {!compact && (
             <p className="mt-3 text-base text-[#4B5B4D] leading-relaxed">
               {lang === 'en'
-                ? 'Every Le Trung Thien Co., Ltd product passes through an end-to-end quality control chain from orchard harvest to sealed packaging.'
+                ? 'Every Le Trung Thien Ltd., Co. product passes through an end-to-end quality control chain from orchard harvest to sealed packaging.'
                 : 'Mỗi sản phẩm của Công ty TNHH Lê Trung Thiên đều trải qua chuỗi kiểm soát khép kín từ vườn trồng đến bao bì thành phẩm.'}
             </p>
           )}
