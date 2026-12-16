@@ -343,14 +343,26 @@ export function ProductAdminManager({
   };
 
   const handleDelete = async (id: string) => {
+    setError('');
     setSuccessMsg('');
-    await deleteProductAndPrice(id);
-    setConfirmDeleteId(null);
-    setSuccessMsg(
-      lang === 'en'
-        ? 'Product deleted from the website.'
-        : 'Đã xóa sản phẩm khỏi website.',
-    );
+    try {
+      await deleteProductAndPrice(id);
+      setConfirmDeleteId(null);
+      setSuccessMsg(
+        lang === 'en'
+          ? 'Product deleted from the website.'
+          : 'Đã xóa sản phẩm khỏi website.',
+      );
+    } catch (err) {
+      setConfirmDeleteId(null);
+      setError(
+        err instanceof Error && err.message
+          ? err.message
+          : lang === 'en'
+            ? 'Unable to delete product.'
+            : 'Không thể xóa sản phẩm.',
+      );
+    }
   };
 
   return (
@@ -380,6 +392,19 @@ export function ProductAdminManager({
           </span>
         </button>
       </div>
+
+      {error && !modalOpen && (
+        <div className="p-3.5 rounded-xl bg-[#FEF2F2] border border-[#FECACA] flex items-center justify-between gap-3 text-sm text-[#991B1B]">
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={() => setError('')}
+            className="p-1 text-[#991B1B] hover:opacity-75 cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
 
       {successMsg && (
         <div className="p-3.5 rounded-xl bg-[#F2F7EA] border border-[#CFE0B8] flex items-center justify-between gap-3 text-sm font-medium text-[#315C32]">

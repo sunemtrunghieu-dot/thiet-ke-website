@@ -139,6 +139,22 @@ function generateDocId(prefix: string): string {
   return `${prefix}-${rand}`;
 }
 
+export function isPermissionDeniedError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const code =
+    'code' in error ? String((error as {code?: unknown}).code || '') : '';
+  const msg =
+    'message' in error
+      ? String((error as {message?: unknown}).message || '')
+      : '';
+  return (
+    code === 'permission-denied' ||
+    code.endsWith('/permission-denied') ||
+    msg.toLowerCase().includes('missing or insufficient permissions') ||
+    msg.toLowerCase().includes('permission-denied')
+  );
+}
+
 export function sanitizeImageForFirestore(
   input: string | undefined,
   fallback: string,
@@ -199,11 +215,17 @@ export async function resolvePortalUser(
         }
       }
     } catch (error) {
-      handleFirestoreError(
-        error,
-        OperationType.GET,
-        'system_config/primary_admin',
-      );
+      if (isPermissionDeniedError(error)) {
+        if (email !== BOOTSTRAPPED_ADMIN_EMAIL) {
+          isRevoked = true;
+        }
+      } else {
+        handleFirestoreError(
+          error,
+          OperationType.GET,
+          'system_config/primary_admin',
+        );
+      }
     }
 
     if (!isRevoked) {
@@ -285,7 +307,7 @@ export async function ensureInitialFirestoreSeed(
       ] = await Promise.all([
         getDoc(doc(db, 'company', 'main')),
         getDocs(collection(db, 'products')),
-        getDocs(query(collection(db, 'news'), limit(1))),
+        getDocs(query(collection(db, 'news'), limit(1))).catch(() => null),
         getDocs(collection(db, 'suppliers')),
         getDocs(collection(db, 'cost_sheets')),
         getDocs(collection(db, 'procurement_fruits')),
@@ -431,7 +453,7 @@ export async function ensureInitialFirestoreSeed(
         }
       }
 
-      if (newsSnap.empty) {
+      if (newsSnap && newsSnap.empty) {
         for (const art of SEED_NEWS_ARTICLES) {
           const {updatedAt: _u, ...rest} = art;
           batch.set(doc(db, 'news', art.id), {
@@ -484,7 +506,9 @@ export async function ensureInitialFirestoreSeed(
       }
     } catch (error) {
       seedPromise = null;
-      handleFirestoreError(error, OperationType.WRITE, 'initial_seed');
+      if (!isPermissionDeniedError(error)) {
+        handleFirestoreError(error, OperationType.WRITE, 'initial_seed');
+      }
     }
   })();
 
@@ -595,6 +619,13 @@ export function subscribePublicSiteContent(
       });
     },
     (error) => {
+      if (isPermissionDeniedError(error)) {
+        console.warn(
+          'Firestore rules for site_content/main are not yet deployed; falling back to default homepage content.',
+        );
+        onData(DEFAULT_SITE_CONTENT);
+        return;
+      }
       handleFirestoreError(error, OperationType.GET, path);
     },
   );
@@ -763,28 +794,42 @@ export function subscribePublicNews(
       onData(list);
     },
     (error) => {
+      if (isPermissionDeniedError(error)) {
+        console.warn(
+          'Firestore rules for news are not yet deployed; falling back to bundled news articles.',
+        );
+        onData(SEED_NEWS_ARTICLES);
+        return;
+      }
       handleFirestoreError(error, OperationType.LIST, path);
     },
   );
 }
 
 export function subscribeAdminNews(
-  onData: (articles: NewsArticle[]) => void,
+  onData: (articles: NewsArticle[], rulesPending?: boolean) => void,
 ): () => void {
   const path = 'news';
   return onSnapshot(
     query(collection(db, 'news'), limit(100)),
     (snap) => {
       if (snap.empty) {
-        onData([]);
+        onData([], false);
         return;
       }
       const list = snap.docs
         .map(parseNewsDoc)
         .sort((a, b) => parseArticleSortKey(b) - parseArticleSortKey(a));
-      onData(list);
+      onData(list, false);
     },
     (error) => {
+      if (isPermissionDeniedError(error)) {
+        console.warn(
+          'Firestore rules for news are not yet deployed; displaying local seed articles in admin.',
+        );
+        onData(SEED_NEWS_ARTICLES, true);
+        return;
+      }
       handleFirestoreError(error, OperationType.LIST, path);
     },
   );
@@ -849,6 +894,11 @@ export async function saveNewsArticle(
       await setDoc(doc(db, 'news', id), payload);
     }
   } catch (error) {
+    if (isPermissionDeniedError(error)) {
+      throw new Error(
+        'Quy tắc bảo mật Firestore cho mục Tin tức chưa được Publish lên Firebase Console. Vui lòng cập nhật firestore.rules trong dự án Firebase rồi thử lưu lại.',
+      );
+    }
     handleFirestoreError(
       error,
       editingId ? OperationType.UPDATE : OperationType.CREATE,
@@ -861,6 +911,11 @@ export async function deleteNewsArticle(articleId: string): Promise<void> {
   try {
     await deleteDoc(doc(db, 'news', articleId));
   } catch (error) {
+    if (isPermissionDeniedError(error)) {
+      throw new Error(
+        'Quy tắc bảo mật Firestore cho mục Tin tức chưa được Publish lên Firebase Console.',
+      );
+    }
     handleFirestoreError(error, OperationType.DELETE, `news/${articleId}`);
   }
 }
@@ -1347,49 +1402,60 @@ export async function saveProductWithPrice(
     );
   }
 
-  const publicDoc = {
+  const cleanNameEn = (input.nameEn || '').trim().slice(0, 140);
+  const cleanShortEn = (input.shortDescriptionEn || '').trim().slice(0, 400);
+  const cleanFullEn = (input.fullDescriptionEn || '').trim().slice(0, 2000);
+  const cleanIngEn = (input.ingredientsEn || '').trim().slice(0, 400);
+  const cleanHighlightsEn = (input.highlightsEn || [])
+    .map((h) => h.trim().slice(0, 200))
+    .filter(Boolean)
+    .slice(0, 8);
+  const cleanPkgEn = (input.packagingSpecsEn || '').trim().slice(0, 300);
+  const cleanStorageEn = (input.storageInfoEn || '').trim().slice(0, 300);
+  const cleanOriginEn = (input.originEn || '').trim().slice(0, 200);
+  const cleanPriceUnitEn = (input.priceUnitEn || '').trim().slice(0, 80);
+
+  const publicDoc: Record<string, unknown> = {
     id,
     slug: slug.slice(0, 180),
     name: input.name.trim().slice(0, 140),
-    nameEn: (input.nameEn || '').trim().slice(0, 140),
     fruitCategory: input.fruitCategory,
     flavor: input.flavor,
     shortDescription:
       input.shortDescription.trim().slice(0, 400) ||
       `${input.name.trim()} được sản xuất từ nguồn trái cây tươi tuyển chọn Việt Nam.`,
-    shortDescriptionEn: (input.shortDescriptionEn || '').trim().slice(0, 400),
     fullDescription:
       input.fullDescription.trim().slice(0, 2000) ||
       input.shortDescription.trim().slice(0, 400) ||
       `${input.name.trim()} giữ trọn hương vị và kết cấu dẻo tự nhiên.`,
-    fullDescriptionEn: (input.fullDescriptionEn || '').trim().slice(0, 2000),
     ingredients: input.ingredients.trim().slice(0, 400),
-    ingredientsEn: (input.ingredientsEn || '').trim().slice(0, 400),
     highlights: input.highlights
-      .map((h) => h.trim().slice(0, 200))
-      .filter(Boolean)
-      .slice(0, 8),
-    highlightsEn: (input.highlightsEn || [])
       .map((h) => h.trim().slice(0, 200))
       .filter(Boolean)
       .slice(0, 8),
     packagingSpecs:
       input.packagingSpecs.trim().slice(0, 300) ||
       'Túi zip 250g, 500g · Thùng sỉ 5kg',
-    packagingSpecsEn: (input.packagingSpecsEn || '').trim().slice(0, 300),
     storageInfo:
       input.storageInfo.trim().slice(0, 300) ||
       'Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp.',
-    storageInfoEn: (input.storageInfoEn || '').trim().slice(0, 300),
     origin: input.origin.trim().slice(0, 200),
-    originEn: (input.originEn || '').trim().slice(0, 200),
     priceUnit: input.priceUnit.trim().slice(0, 80) || 'Túi 250g',
-    priceUnitEn: (input.priceUnitEn || '').trim().slice(0, 80),
     imageUrl: primaryImage,
-    galleryImages: dedupedGallery,
     isFeatured: Boolean(input.isFeatured),
     updatedAt: serverTimestamp(),
   };
+
+  if (cleanNameEn) publicDoc.nameEn = cleanNameEn;
+  if (cleanShortEn) publicDoc.shortDescriptionEn = cleanShortEn;
+  if (cleanFullEn) publicDoc.fullDescriptionEn = cleanFullEn;
+  if (cleanIngEn) publicDoc.ingredientsEn = cleanIngEn;
+  if (cleanHighlightsEn.length > 0) publicDoc.highlightsEn = cleanHighlightsEn;
+  if (cleanPkgEn) publicDoc.packagingSpecsEn = cleanPkgEn;
+  if (cleanStorageEn) publicDoc.storageInfoEn = cleanStorageEn;
+  if (cleanOriginEn) publicDoc.originEn = cleanOriginEn;
+  if (cleanPriceUnitEn) publicDoc.priceUnitEn = cleanPriceUnitEn;
+  if (dedupedGallery.length > 0) publicDoc.galleryImages = dedupedGallery;
 
   const priceDoc = {
     productId: id,
@@ -1397,7 +1463,7 @@ export async function saveProductWithPrice(
       input.priceVnd !== null && Number.isFinite(input.priceVnd)
         ? Math.max(0, Math.min(1_000_000_000, Math.round(input.priceVnd)))
         : null,
-    priceUnit: publicDoc.priceUnit,
+    priceUnit: String(publicDoc.priceUnit),
     updatedBy: actorName.slice(0, 100),
     updatedAt: serverTimestamp(),
   };
@@ -1429,6 +1495,11 @@ export async function saveProductWithPrice(
     }
     await batch.commit();
   } catch (error) {
+    if (isPermissionDeniedError(error)) {
+      throw new Error(
+        'Không đủ quyền lưu lên Firestore (vui lòng Publish file firestore.rules mới nhất trong Firebase Console hoặc kiểm tra quyền tài khoản).',
+      );
+    }
     handleFirestoreError(
       error,
       editingId ? OperationType.UPDATE : OperationType.CREATE,
@@ -1926,6 +1997,11 @@ export async function saveSiteContent(
   try {
     await setDoc(doc(db, 'site_content', 'main'), payload);
   } catch (error) {
+    if (isPermissionDeniedError(error)) {
+      throw new Error(
+        'Quy tắc bảo mật Firestore cho mục Trang chủ chưa được Publish lên Firebase Console. Vui lòng cập nhật firestore.rules trong dự án Firebase rồi thử lưu lại.',
+      );
+    }
     handleFirestoreError(error, OperationType.WRITE, 'site_content/main');
   }
 }

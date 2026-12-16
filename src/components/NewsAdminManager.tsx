@@ -20,6 +20,7 @@ import {WatermarkedImage} from './WatermarkedImage';
 interface NewsAdminManagerProps {
   articles: NewsArticle[];
   currentUser: PublicUser;
+  rulesPending?: boolean;
 }
 
 interface NewsFormState {
@@ -70,6 +71,7 @@ function createEmptyForm(): NewsFormState {
 export function NewsAdminManager({
   articles,
   currentUser,
+  rulesPending = false,
 }: NewsAdminManagerProps) {
   const {lang} = useLanguage();
   const [modalOpen, setModalOpen] = useState(false);
@@ -212,13 +214,25 @@ export function NewsAdminManager({
 
   const handleDelete = async (id: string) => {
     setSuccessMsg('');
-    await deleteNewsArticle(id);
-    setConfirmDeleteId(null);
-    setSuccessMsg(
-      lang === 'en'
-        ? 'Article deleted from the website.'
-        : 'Đã xóa bài viết khỏi website.',
-    );
+    setError('');
+    try {
+      await deleteNewsArticle(id);
+      setConfirmDeleteId(null);
+      setSuccessMsg(
+        lang === 'en'
+          ? 'Article deleted from the website.'
+          : 'Đã xóa bài viết khỏi website.',
+      );
+    } catch (err) {
+      setConfirmDeleteId(null);
+      setError(
+        err instanceof Error && err.message
+          ? err.message
+          : lang === 'en'
+            ? 'Failed to delete news article.'
+            : 'Không thể xóa bài viết lúc này.',
+      );
+    }
   };
 
   return (
@@ -248,6 +262,20 @@ export function NewsAdminManager({
           </span>
         </button>
       </div>
+
+      {rulesPending && (
+        <div className="p-3.5 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-xs text-[#92400E] leading-relaxed">
+          {lang === 'en'
+            ? 'Note: Firestore security rules for the News collection have not been published in Firebase Console yet. Publish the updated firestore.rules file to save or delete news articles online.'
+            : 'Lưu ý: Quy tắc bảo mật Firestore cho mục Tin tức chưa được Publish trên Firebase Console. Bạn vui lòng cập nhật và Publish file firestore.rules trong dự án Firebase để lưu/xóa tin tức trực tuyến.'}
+        </div>
+      )}
+
+      {error && !modalOpen && (
+        <div className="p-3.5 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-sm text-[#991B1B]">
+          {error}
+        </div>
+      )}
 
       {successMsg && (
         <div className="p-3.5 rounded-xl bg-[#F2F7EA] border border-[#CFE0B8] flex items-center justify-between gap-3 text-sm font-medium text-[#315C32]">

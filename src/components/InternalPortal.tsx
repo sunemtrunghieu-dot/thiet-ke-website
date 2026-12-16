@@ -179,6 +179,7 @@ export function InternalPortal({
 
   // Protected Workspace Data (Live Firestore Subscriptions)
   const [newsArticles, setNewsArticles] = useState<NewsArticle[]>([]);
+  const [newsRulesPending, setNewsRulesPending] = useState(false);
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [suppliersLoading, setSuppliersLoading] = useState(true);
   const [procurementFruits, setProcurementFruits] = useState<
@@ -337,11 +338,13 @@ export function InternalPortal({
 
     let unsubNews = () => {};
     if (canNews) {
-      unsubNews = subscribeAdminNews((list) => {
+      unsubNews = subscribeAdminNews((list, pending) => {
         setNewsArticles(list);
+        setNewsRulesPending(Boolean(pending));
       });
     } else {
       setNewsArticles([]);
+      setNewsRulesPending(false);
     }
 
     let unsubSuppliers = () => {};
@@ -1112,6 +1115,7 @@ export function InternalPortal({
           <NewsAdminManager
             articles={newsArticles}
             currentUser={currentUser}
+            rulesPending={newsRulesPending}
           />
         )}
 
