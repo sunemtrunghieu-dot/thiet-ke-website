@@ -392,6 +392,7 @@ export async function ensureInitialFirestoreSeed(
         const pomeloSeed = SEED_PRODUCTS_BY_ID['prod-vo-buoi'];
         const mixSeed = SEED_PRODUCTS_BY_ID['prod-mix-nhiet-doi'];
         const soursopSeed = SEED_PRODUCTS_BY_ID['prod-mang-cau'];
+        const redDragonSeed = SEED_PRODUCTS_BY_ID['prod-thanh-long'];
         for (const d of productsSnap.docs) {
           const raw = d.data();
           const curIng = String(raw.ingredients || '');
@@ -536,11 +537,63 @@ export async function ensureInitialFirestoreSeed(
             updates.galleryImages = soursopSeed.galleryImages;
             updates.isFeatured = soursopSeed.isFeatured;
           }
+          const isLegacyRedDragonDoc =
+            d.id === 'prod-thanh-long' &&
+            (curImg.includes('product_thanh_long_say_deo_1796193456071') ||
+              String(raw.flavor || '') === 'Ít đường' ||
+              curName.trim().toLowerCase() === 'thanh long ruột đỏ sấy dẻo');
+          if (isLegacyRedDragonDoc && redDragonSeed) {
+            updates.slug = redDragonSeed.slug;
+            updates.name = redDragonSeed.name;
+            updates.flavor = redDragonSeed.flavor;
+            updates.shortDescription = redDragonSeed.shortDescription;
+            updates.fullDescription = redDragonSeed.fullDescription;
+            updates.ingredients = redDragonSeed.ingredients;
+            updates.highlights = redDragonSeed.highlights;
+            updates.packagingSpecs = redDragonSeed.packagingSpecs;
+            updates.storageInfo = redDragonSeed.storageInfo;
+            updates.origin = redDragonSeed.origin;
+            updates.imageUrl = redDragonSeed.imageUrl;
+            updates.galleryImages = redDragonSeed.galleryImages;
+            updates.isFeatured = redDragonSeed.isFeatured;
+          }
           if (Object.keys(updates).length > 0) {
             updates.updatedAt = serverTimestamp();
             batch.update(d.ref, updates);
             hasWrites = true;
           }
+        }
+        const whiteDragonSeed = SEED_PRODUCTS_BY_ID['prod-thanh-long-trang'];
+        const existingProductIds = new Set(productsSnap.docs.map((docSnap) => docSnap.id));
+        const whiteDragonAlreadyDeleted =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_deleted_prod_thanh_long_trang') === '1';
+        const whiteDragonAlreadySeeded =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_seeded_white_dragon_v1') === '1';
+        if (
+          whiteDragonSeed &&
+          !existingProductIds.has(whiteDragonSeed.id) &&
+          !whiteDragonAlreadyDeleted &&
+          !whiteDragonAlreadySeeded
+        ) {
+          const {
+            priceVnd: wdPrice,
+            updatedAt: _wdUpdated,
+            ...wdPublicFields
+          } = whiteDragonSeed;
+          batch.set(doc(db, 'products', whiteDragonSeed.id), {
+            ...wdPublicFields,
+            updatedAt: serverTimestamp(),
+          });
+          batch.set(doc(db, 'product_prices', whiteDragonSeed.id), {
+            productId: whiteDragonSeed.id,
+            priceVnd: wdPrice ?? null,
+            priceUnit: whiteDragonSeed.priceUnit,
+            updatedBy: 'Hệ thống',
+            updatedAt: serverTimestamp(),
+          });
+          hasWrites = true;
         }
       }
 
@@ -594,6 +647,9 @@ export async function ensureInitialFirestoreSeed(
 
       if (hasWrites) {
         await batch.commit();
+        if (typeof window !== 'undefined') {
+          window.localStorage.setItem('ltt_seeded_white_dragon_v1', '1');
+        }
       }
     } catch (error) {
       seedPromise = null;
@@ -824,6 +880,17 @@ export function subscribePublicProducts(
           (a, b) =>
             new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
         );
+      const whiteDragonSeed = SEED_PRODUCTS_BY_ID['prod-thanh-long-trang'];
+      const whiteDragonDeleted =
+        typeof window !== 'undefined' &&
+        window.localStorage.getItem('ltt_deleted_prod_thanh_long_trang') === '1';
+      if (
+        whiteDragonSeed &&
+        !whiteDragonDeleted &&
+        !items.some((p) => p.id === whiteDragonSeed.id)
+      ) {
+        items.push({...whiteDragonSeed, priceVnd: null});
+      }
       onData(items, false);
     },
     (error) => {
@@ -1712,6 +1779,9 @@ export async function updateProductPriceOnly(
 export async function deleteProductAndPrice(
   productId: string,
 ): Promise<SaveSyncResult> {
+  if (typeof window !== 'undefined' && productId === 'prod-thanh-long-trang') {
+    window.localStorage.setItem('ltt_deleted_prod_thanh_long_trang', '1');
+  }
   const savedToServer = await deleteProductOverride(productId);
   try {
     const batch = writeBatch(db);

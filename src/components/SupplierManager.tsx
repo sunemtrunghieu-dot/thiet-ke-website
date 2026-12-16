@@ -32,7 +32,7 @@ const SUPPLIER_TYPES: SupplierType[] = [
 
 const FRUIT_IMAGE_PRESETS: Record<SupplierFruitType, string> = {
   Xoài: '/src/assets/images/product_xoai_say_deo_1796193455999.jpg',
-  'Thanh long': '/src/assets/images/product_thanh_long_say_deo_1796193456071.jpg',
+  'Thanh long': '/assets/aistudio/image_696fecb9.png',
   Mít: '/src/assets/images/product_mit_say_deo_1796193457306.jpg',
   'Thơm (Dứa)': '/src/assets/images/pineapple_bowl_clean_1797320779513.jpg',
   Bưởi: '/assets/aistudio/image_633a53c1.png',

@@ -133,29 +133,67 @@ export const SEED_PRODUCTS: Product[] = [
   },
   {
     id: 'prod-thanh-long',
-    slug: 'thanh-long-ruot-do-say-deo',
-    name: 'Thanh long ruột đỏ sấy dẻo',
+    slug: 'thanh-long-ruot-do-say-deo-khong-duong',
+    name: 'Thanh long ruột đỏ sấy dẻo không đường',
     fruitCategory: 'Thanh long',
-    flavor: 'Ít đường',
+    flavor: 'Nguyên bản',
     shortDescription:
-      'Sắc hồng ruby tự nhiên bắt mắt, giàu chất xơ và chất chống oxy hóa, độ dẻo thanh mát ít ngọt.',
+      'Sắc đỏ rực rỡ. Đậm vị tự nhiên. Thuần khiết 100% trái cây — chế biến từ thịt quả thanh long ruột đỏ tươi không thêm đường, không phụ gia tạo ngọt.',
     fullDescription:
-      'Được chế biến từ thanh long ruột đỏ Bình Thuận và Long An thu hoạch đúng độ chín, Thanh long sấy dẻo Lê Trung Thiên giữ lại sắc đỏ tím tự nhiên rực rỡ cùng hạt đen giòn nhẹ đặc trưng. Quy trình sấy dẻo ít đường giúp giữ vị thanh khiết cho người ưa lối sống lành mạnh.',
-    ingredients: '',
+      'Sắc đỏ rực rỡ. Đậm vị tự nhiên. Thuần khiết 100% trái cây. Được chế biến từ nguồn thanh long ruột đỏ tươi tuyển chọn với công nghệ sấy nhiệt độ thấp tiên tiến, sản phẩm giữ nguyên sắc đỏ tím rực rỡ tự nhiên, vị ngọt đậm đà hơn hẳn giống ruột trắng cùng hạt đen giòn nhẹ giàu axit béo thiết yếu và chất xơ.',
+    ingredients:
+      'Thịt quả thanh long ruột đỏ (100%), chất chống oxy hóa (sodium metabisulfite – INS 223, tùy chọn).',
     highlights: [
-      '100% màu sắc tự nhiên từ sắc tố betacyanin của thanh long ruột đỏ',
-      'Ít đường, vị ngọt thanh tự nhiên, không gắt cổ',
-      'Hạt thanh long giòn nhẹ tạo kết cấu thú vị khi thưởng thức',
+      'Màu sắc & hương vị đậm đà: Vị đậm hơn giống ruột trắng cùng sắc đỏ tím rực rỡ tự nhiên',
+      '100% thuần khiết & cô đặc: Từ thanh long ruột đỏ tươi, không thêm đường hay phụ gia tạo ngọt',
+      'Kết cấu giòn nhẹ giàu dinh dưỡng: Hạt nhỏ li ti cung cấp chất xơ và axit béo thiết yếu',
+      'Chứng nhận quốc tế BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA',
     ],
-    packagingSpecs: 'Túi zip 150g, 250g, 500g · Đóng kiện sỉ B2B 5kg',
+    packagingSpecs:
+      'Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (8 túi PE × 2,5 kg; 4 túi PE × 5 kg)',
     storageInfo:
-      'Tránh nơi ẩm ướt và ánh nắng chiếu trực tiếp. Hạn sử dụng 08 tháng.',
-    origin: '',
+      '18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.',
+    origin: 'Việt Nam',
     priceVnd: 125000,
     priceUnit: 'Túi 250g',
-    imageUrl: '/src/assets/images/product_thanh_long_say_deo_1796193456071.jpg',
+    imageUrl: '/assets/aistudio/image_696fecb9.png',
+    galleryImages: [
+      '/assets/aistudio/image_696fecb9.png',
+      '/assets/aistudio/image_289d8fcb.png',
+      '/assets/aistudio/image_e1b3241a.png',
+    ],
     isFeatured: true,
-    updatedAt: '2026-11-20T09:00:00.000Z',
+    updatedAt: '2026-12-16T06:00:00.000Z',
+  },
+  {
+    id: 'prod-thanh-long-trang',
+    slug: 'thanh-long-ruot-trang-say-deo-khong-duong',
+    name: 'Thanh long ruột trắng sấy dẻo không đường',
+    fruitCategory: 'Thanh long',
+    flavor: 'Nguyên bản',
+    shortDescription:
+      'Cô đặc bởi Thiên nhiên, Không đường theo Lựa chọn! Chế biến từ thanh long ruột trắng tươi vùng nắng gió không thêm đường, không phụ gia nhân tạo.',
+    fullDescription:
+      'Cô đặc bởi Thiên nhiên, Không đường theo Lựa chọn! Được chế biến hoàn toàn từ thịt quả thanh long ruột trắng tươi không phụ gia nhân tạo, sản phẩm giữ nguyên hương vị thanh mát thuần khiết cùng hàm lượng dưỡng chất cô đặc với tỷ lệ thu hồi dưới 10%. Hàng ngàn hạt đen li ti tạo nên độ giòn nhẹ thú vị, cung cấp chất xơ thực phẩm và axit béo thiết yếu.',
+    ingredients:
+      '100% thịt quả thanh long ruột trắng tươi — không thêm đường, không phụ gia nhân tạo.',
+    highlights: [
+      'Không thêm đường: Thanh long ruột trắng sấy dẻo hoàn toàn tự nhiên, không phụ gia',
+      'Tinh túy cô đặc: Tỷ lệ thu hồi dưới 10% lưu giữ trọn vẹn dưỡng chất từ trái cây mọng nước',
+      'Kết tinh từ vùng đất khô hạn: Quả ngọt thanh mát lành trưởng thành từ vùng nắng gió',
+      'Giòn nhẹ giàu dưỡng chất: Hạt thanh long giòn nhẹ cung cấp chất xơ và axit béo thiết yếu',
+    ],
+    packagingSpecs:
+      'Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (8 túi PE × 2,5 kg; 4 túi PE × 5 kg)',
+    storageInfo:
+      '18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.',
+    origin: 'Việt Nam',
+    priceVnd: 125000,
+    priceUnit: 'Túi 250g',
+    imageUrl: '/assets/aistudio/image_b64c9796.png',
+    galleryImages: ['/assets/aistudio/image_b64c9796.png'],
+    isFeatured: true,
+    updatedAt: '2026-12-16T06:10:00.000Z',
   },
   {
     id: 'prod-mit-say-deo',
@@ -481,7 +519,7 @@ export const SEED_SUPPLIERS: Supplier[] = [
     expectedPriceVnd: 16500,
     harvestSeason: 'Quanh năm (chính vụ Tháng 5 – Tháng 9, chong đèn Tháng 10 – Tháng 4)',
     qualityGrade: 'Ruột đỏ H14 · Trái ≥ 400g · Không dư lượng thuốc BVTV',
-    imageUrl: '/src/assets/images/product_thanh_long_say_deo_1796193456071.jpg',
+    imageUrl: '/assets/aistudio/image_696fecb9.png',
     notes: 'Đã ký biên bản ghi nhớ thu mua định kỳ hàng tuần.',
     createdBy: 'Hệ thống',
     updatedAt: '2026-11-21T14:15:00.000Z',

@@ -133,6 +133,24 @@ const JACKFRUIT_GALLERY_META = [
   },
 ];
 
+const RED_DRAGON_GALLERY_META = [
+  {
+    src: '/assets/aistudio/image_696fecb9.png',
+    enAlt: 'All-natural no-added-sugar soft dried red dragon fruit slices in a wooden bowl',
+    viAlt: 'Thanh long ruột đỏ sấy dẻo không đường trưng bày trong tô gỗ',
+  },
+  {
+    src: '/assets/aistudio/image_289d8fcb.png',
+    enAlt: 'Vibrant magenta soft dried red dragon fruit slices with natural black seeds',
+    viAlt: 'Cận cảnh các lát thanh long ruột đỏ sấy dẻo không đường sắc đỏ tím tự nhiên',
+  },
+  {
+    src: '/assets/aistudio/image_e1b3241a.png',
+    enAlt: 'Sample packs of soft dried red dragon fruit slices sealed in clear bags',
+    viAlt: 'Thanh long ruột đỏ sấy dẻo đóng gói mẫu thử trong túi trong suốt',
+  },
+];
+
 function SoftDriedMangoFullContent({lang}: {lang: 'en' | 'vi'}) {
   if (lang === 'vi') {
     return (
@@ -2830,6 +2848,437 @@ function SoftDriedSoursopFullContent({lang}: {lang: 'en' | 'vi'}) {
   );
 }
 
+function SoftDriedRedDragonFullContent({lang}: {lang: 'en' | 'vi'}) {
+  if (lang === 'vi') {
+    return (
+      <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+        <section className="space-y-5">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            2. Thông tin cần biết về sản phẩm này
+          </h2>
+          <div className="space-y-5 pl-0 sm:pl-6">
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Sức hút thị giác tự nhiên từ sắc đỏ tím rực rỡ:
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Khác biệt với mọi món ăn vặt thông thường, thanh long ruột đỏ sấy dẻo của chúng tôi giữ nguyên sắc đỏ tím rực rỡ hoàn toàn tự nhiên. Gam màu đậm đà này tạo ấn tượng tức thì với người tiêu dùng về sự tươi mới, hàm lượng chất chống oxy hóa dồi dào và chất lượng cao cấp.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hương vị vượt trội hơn so với giống ruột trắng:
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Đối với những khách hàng tìm kiếm trải nghiệm vị giác đậm đà hơn, thanh long ruột đỏ mang đến hương vị nhiệt đới ngọt đậm và rõ nét hơn hẳn. Nhờ công nghệ sấy nhiệt độ thấp nhẹ nhàng, lượng đường tự nhiên và hương vị đặc trưng của quả được cô đặc trọn vẹn mà không cần bổ sung bất kỳ chất tạo ngọt nào.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Nguồn dưỡng chất dồi dào cùng độ giòn nhẹ thú vị:
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Mỗi miếng thưởng thức mang lại trải nghiệm kết cấu kép độc đáo: phần thịt quả dẻo mềm hòa quyện cùng vô số hạt đen li ti. Lớp vỏ hạt bổ sung chất xơ thiết yếu, trong khi nhân hạt giàu axit béo có lợi, giúp thanh long sấy dẻo không đường trở thành món ăn vặt lành mạnh giàu giá trị dinh dưỡng.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Gia công OEM linh hoạt, cung ứng sỉ &amp; chứng nhận quốc tế hàng đầu:
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Được thiết kế để đáp ứng mượt mà chuỗi cung ứng toàn cầu, dù bạn cần nhập hàng xá số lượng lớn hay giải pháp nhãn hàng riêng OEM cao cấp, nhà máy của chúng tôi đều đảm bảo tuân thủ nghiêm ngặt các tiêu chuẩn quốc tế với đầy đủ chứng nhận BRC, ISO 22000, Kosher, Halal, SMETA và FDA.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            3. Quy cách đóng gói
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chúng tôi cung cấp giải pháp đóng gói linh hoạt, phù hợp với từng thị trường và mô hình phân phối:
+          </p>
+          <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói bán lẻ:</strong> Túi zipper, túi giấy kraft, v.v., tùy chỉnh theo thương hiệu riêng của bạn (hỗ trợ OEM/ODM).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói hàng xá (Bulk):</strong> Thùng carton 20 kg (2,5 kg &times; 8 túi PE; 5 kg &times; 4 túi PE).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">MOQ linh hoạt:</strong> Tùy theo từng thị trường xuất khẩu.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Hỗ trợ:</strong> Thiết kế bao bì, in ấn và nhãn phụ đa ngôn ngữ (EN/FR/JP/KR/AR/ES...).
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            4. Chứng nhận
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            5. Thông tin vận chuyển
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Hỗ trợ vận chuyển toàn cầu.
+          </p>
+        </section>
+
+        <section className="space-y-3">
+          <p className="text-base text-[#465548] leading-relaxed">
+            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên. Lê Trung Thiên với khát vọng phụng sự, nghiên cứu và ứng dụng tiến bộ khoa học công nghệ nhằm lưu giữ hương vị tự nhiên nhất của trái cây trong quá trình chế biến, góp phần nâng cao giá trị nông sản Việt Nam và thúc đẩy nền nông nghiệp bền vững trên quê hương.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            <strong className="text-[#1A261B]">Liên hệ với chúng tôi:</strong> Để nhận báo giá, yêu cầu mẫu thử hoặc hợp tác OEM/nhãn hàng riêng.
+          </p>
+        </section>
+
+        <section className="space-y-5">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            6. Lợi ích của thanh long ruột đỏ, thành phần chính của thanh long đỏ sấy dẻo
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Thanh long ruột đỏ là loại trái cây nhiệt đới nổi bật với màu sắc rực rỡ, vị ngọt thanh mát và kết cấu mịn tự nhiên. Không chỉ thu hút về hình thức, loại quả này còn giàu dưỡng chất và chất chống oxy hóa quý giá giúp tăng cường sức khỏe tổng thể, hỗ trợ tim mạch, cân bằng tiêu hóa, nuôi dưỡng làn da và duy trì năng lượng bền bỉ.
+          </p>
+          <div className="space-y-5 pl-0 sm:pl-6">
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ sức khỏe tim mạch
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Thanh long ruột đỏ chứa betalain — sắc tố tự nhiên giúp giảm cholesterol xấu (LDL) và gia tăng cholesterol tốt (HDL). Những hạt đen nhỏ li ti cung cấp axit béo omega-3 và omega-9 có lợi cho tim mạch, trong khi chất béo không bão hòa đơn và flavonoid góp phần bảo vệ thành mạch và giảm nguy cơ bệnh tim.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Thúc đẩy cân bằng hệ tiêu hóa
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Giàu chất xơ và prebiotic, thanh long giúp làm sạch đường tiêu hóa, hạn chế táo bón và duy trì hệ vi sinh đường ruột khỏe mạnh. Lượng chất xơ hòa tan còn góp phần kiểm soát đường huyết và cholesterol, hỗ trợ chức năng chuyển hóa và sức khỏe tiêu hóa lâu dài.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Nâng cao vẻ rạng rỡ cho làn da và kháng viêm tự nhiên
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Thường được biết đến như loại quả có đặc tính kháng viêm tự nhiên, thanh long giàu magie và chất chống oxy hóa giúp hỗ trợ giảm cảm giác khó chịu ở khớp và tăng cường sức khỏe xương khớp, góp phần duy trì sự dẻo dai và linh hoạt trong lối sống năng động.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Tăng cường năng lượng và khả năng hấp thu sắt
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Giàu sắt thực vật, thanh long hỗ trợ quá trình vận chuyển oxy và sản sinh năng lượng cho cơ thể. Lượng vitamin C tự nhiên sẵn có trong quả còn thúc đẩy hấp thu sắt hiệu quả hơn, cải thiện trao đổi chất và giảm cảm giác mệt mỏi.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ ổn định đường huyết
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Chất xơ trong thanh long làm chậm tốc độ hấp thu đường, giúp điều hòa đường huyết và hạn chế tình trạng tăng đột biến sau bữa ăn. Nhờ chỉ số đường huyết thấp, đây là lựa chọn thông minh cho thực đơn cân bằng và người cần kiểm soát đường huyết.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+      <section className="space-y-5">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          2. Good to know about this product
+        </h2>
+        <div className="space-y-5 pl-0 sm:pl-6">
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Subconscious Consumer Appeal via Vibrant Magenta:
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Unlike any ordinary snack, our soft dried red dragon fruit retains its intense, naturally vibrant magenta hue. This deep, rich color acts as a subconscious trigger, instantly signaling freshness, high antioxidant levels, and an appetizing premium quality to the end consumer.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Superior Flavor Profile Over White Varieties:
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              For buyers seeking a bolder taste experience, the red-fleshed variety delivers a noticeably richer and sweeter tropical profile. Through our gentle low-temperature dehydration, the fruit&rsquo;s natural sugars and deep exotic notes are intensely concentrated, eliminating any need for sweeteners.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Nutritional Powerhouse with an Engaging Crunch:
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Every chew offers a dual-texture experience: a soft fruit pulp embedded with countless tiny seeds. The seed coats supply vital dietary fiber, while the inner kernels are packed with essential fatty acids, making this unsweetened dragon fruit a highly functional, healthy snack.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Flexible OEM, Bulk Supply &amp; Tier-1 Certifications:
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Designed to fit seamlessly into global supply chains. Whether you require bulk wholesale or premium OEM private label solutions, our facility ensures strict international compliance. We proudly hold BRC, ISO 22000, Kosher, Halal, Smeta, and FDA certifications, guaranteeing smooth customs clearance and top-tier quality control.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          3. Packaging
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          We provide flexible packaging solutions, suitable for each market and distribution model:
+        </p>
+        <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+          <li>
+            <strong className="text-[#1A261B]">Retail packaging:</strong> Zipper bags, kraft paper bags, etc., customized under your own brand (OEM/ODM available).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Bulk packing:</strong> Carton 20 kg (2.5 kg &times; 8 PE bags; 5 kg &times; 4 PE bags).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Flexible MOQ:</strong> According to each export market.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Support:</strong> Multilingual packaging, printing, and sub-label design (EN/FR/JP/KR/AR/ES...).
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          4. Certifications
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+        </p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          5. Shipping Information
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Worldwide shipping available.
+        </p>
+      </section>
+
+      <section className="space-y-3">
+        <p className="text-base text-[#465548] leading-relaxed">
+          Each product is a tribute to the Community and Nature. Le Trung Thien with a passion for serving, researching and applying scientific and technological advances to preserve the most natural flavor of fruits in the processing process, contributing to raising the value of Vietnamese agricultural products and promoting sustainable agriculture in the homeland.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          <strong className="text-[#1A261B]">Contact us:</strong> For quotations, sample requests, or OEM/private label collaboration.
+        </p>
+      </section>
+
+      <section className="space-y-5">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          6. Benefits of red dragon fruit, main ingredient of soft dried red dragon fruit
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Red dragon fruit is a tropical gem celebrated for its vivid color, refreshing sweetness, and naturally smooth texture. Beyond its striking appearance, it is filled with valuable nutrients and antioxidants that support overall health, enhancing heart function, digestive balance, skin vitality, and sustained energy.
+        </p>
+
+        <div className="space-y-5 pl-0 sm:pl-6">
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Support Heart Health
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Red dragon fruit contains betalains, natural pigments that help lower LDL (&ldquo;bad&rdquo;) cholesterol while increasing HDL (&ldquo;good&rdquo;) cholesterol levels. The tiny black seeds provide omega-3 and omega-9 fatty acids that promote cardiovascular health, while monounsaturated fats and flavonoids further protect blood vessels and reduce the risk of heart disease.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Promote Digestive Balance
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Rich in fiber and prebiotics, dragon fruit helps cleanse the digestive tract, prevent constipation, and maintain a healthy gut microbiome. Its soluble fiber also aids in controlling blood sugar and cholesterol levels, contributing to improved metabolic function and long-term digestive wellness.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Enhance Skin Radiance
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Often called a natural anti-inflammatory fruit, dragon fruit contains magnesium and antioxidants that help relieve joint discomfort and support bone strength. These nutrients play an essential role in maintaining flexibility and mobility as part of an active lifestyle.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Boost Energy and Iron Absorption
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Rich in plant-based iron, dragon fruit supports oxygen transport and energy production throughout the body. The vitamin C naturally present in the fruit enhances iron absorption, improving metabolism and helping reduce fatigue.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Stabilize Blood Sugar Levels
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              The fiber in dragon fruit slows sugar absorption, helping regulate blood glucose and prevent sharp spikes after meals. Combined with its low glycemic profile, this makes dragon fruit a smart addition to balanced diets and beneficial for individuals managing diabetes.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function SoftDriedWhiteDragonFullContent({lang}: {lang: 'en' | 'vi'}) {
+  if (lang === 'vi') {
+    return (
+      <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+        <section className="space-y-5">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            2. Thanh long ruột trắng sấy tự nhiên &ndash; Món ăn vặt không đường tốt cho sức khỏe
+          </h2>
+          <div className="space-y-5 pl-0 sm:pl-6">
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Thanh long ruột trắng sấy dẻo thuần tự nhiên:
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Được chế biến hoàn toàn không phụ gia nhân tạo, dòng thanh long sấy dẻo không đường này mang đến hương vị thanh khiết đặc trưng, là món ăn vặt nhẹ nhàng không gây cảm giác ngán cho người tiêu dùng quan tâm sức khỏe.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hồ sơ dưỡng chất cô đặc vượt trội:
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Do thanh long ruột trắng tươi có hàm lượng nước tự nhiên rất cao, quy trình sấy nhẹ nhàng của chúng tôi tạo nên thành phẩm cô đặc cao cấp với tỷ lệ thu hồi dưới 10%, khóa trọn tinh túy và giá trị dinh dưỡng nguyên bản của trái cây.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hiệu ứng ốc đảo từ vùng đất nắng gió:
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Được thu hoạch từ những vùng đất khô hạn chan hòa ánh nắng, loài cây giàu sức sống này chắt lọc nên từng trái thanh long mọng nước và thanh mát đến kỳ lạ &mdash; sự tương phản tuyệt diệu của thiên nhiên được lưu giữ trọn vẹn trong từng lát sấy dẻo.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Độ giòn nhẹ thú vị &amp; giàu giá trị dinh dưỡng:
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Là một trong số ít loại trái cây mà người dùng thưởng thức trọn vẹn cả hạt một cách dễ dàng, món ăn vặt lành mạnh này mang lại cảm giác giòn nhẹ vui miệng. Hàng ngàn hạt đen li ti cung cấp nguồn chất xơ thực phẩm dồi dào từ lớp vỏ hạt và lượng axit béo thiết yếu đáng kể bên trong nhân hạt.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            3. Quy cách đóng gói &amp; Chứng nhận
+          </h2>
+          <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói bán lẻ:</strong> Túi zipper, túi giấy kraft, v.v., tùy chỉnh theo thương hiệu riêng (hỗ trợ OEM/ODM).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói hàng xá (Bulk):</strong> Thùng carton 20 kg (2,5 kg &times; 8 túi PE; 5 kg &times; 4 túi PE).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Chứng nhận nhà máy:</strong> BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+            </li>
+          </ul>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+      <section className="space-y-5">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          2. Natural Dehydrated White-Fleshed Dragon Fruit &ndash; Unsweetened &amp; Healthy Snack
+        </h2>
+        <div className="space-y-5 pl-0 sm:pl-6">
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              All-Natural Soft Dried White Dragon Fruit:
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Crafted with zero artificial additives, this unsweetened dragon fruit delivers a pure, typical taste that serves as a perfect guilt-free snack for health-conscious consumers.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Highly Concentrated Nutrient Profile:
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Because the fresh white-fleshed dragon fruit is naturally very aqueous, our gentle dehydration process results in an incredibly premium form with a yield of less than 10%, locking in the fruit&rsquo;s ultimate essence and wholesome goodness.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              The Oasis Effect of Arid Terroirs:
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Harvested from sun-drenched, arid regions, these resilient plants miracle a fruit that is remarkably juicy and refreshingly cool&mdash;a fascinating contrast of nature captured beautifully in this dehydrated tropical fruit.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              An Engaging, Functional Crunch:
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              As one of the rare fruits where you enjoy the seeds effortlessly, this healthy snack offers a delightful crunch. The countless tiny seeds provide a rich source of dietary fiber from the seed coats and a significant amount of essential fatty acids within the kernels.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          3. Packaging &amp; Certifications
+        </h2>
+        <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+          <li>
+            <strong className="text-[#1A261B]">Retail packaging:</strong> Zipper bags, kraft paper bags, etc., customized under your own brand (OEM/ODM available).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Bulk packing:</strong> Carton 20 kg (2.5 kg &times; 8 PE bags; 5 kg &times; 4 PE bags).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Certifications:</strong> BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+          </li>
+        </ul>
+      </section>
+    </div>
+  );
+}
+
 export function ProductDetailPage({
   product,
   relatedProducts,
@@ -2867,6 +3316,10 @@ export function ProductDetailPage({
     product.id === 'prod-mix-nhiet-doi' && !hasCustomContent;
   const isSoftDriedSoursop =
     product.id === 'prod-mang-cau' && !hasCustomContent;
+  const isSoftDriedRedDragon =
+    product.id === 'prod-thanh-long' && !hasCustomContent;
+  const isSoftDriedWhiteDragon =
+    product.id === 'prod-thanh-long-trang' && !hasCustomContent;
 
   const galleryImages =
     displayProduct.galleryImages && displayProduct.galleryImages.length > 0
@@ -2888,6 +3341,7 @@ export function ProductDetailPage({
     ...PASSION_GALLERY_META,
     ...PAPAYA_GALLERY_META,
     ...JACKFRUIT_GALLERY_META,
+    ...RED_DRAGON_GALLERY_META,
   ];
 
   return (
@@ -3485,6 +3939,114 @@ export function ProductDetailPage({
                     </>
                   )}
                 </div>
+              ) : isSoftDriedRedDragon ? (
+                <div className="mt-4 space-y-3 text-base text-[#465548] leading-relaxed">
+                  {lang === 'en' ? (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        Intensely Red. Naturally Bold. Purely Fruit
+                      </p>
+                      <ul className="space-y-2 list-disc pl-5">
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Intense Color &amp; Flavor:
+                          </strong>{' '}
+                          Bolder taste than the white variety with a stunning, naturally vibrant magenta hue.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            100% Pure &amp; Concentrated:
+                          </strong>{' '}
+                          Made from fresh red-fleshed dragon fruit with no added sugar or artificial additives.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Functional Crunch:
+                          </strong>{' '}
+                          Tiny seeds provide an engaging texture packed with essential fatty acids and fiber.
+                        </li>
+                      </ul>
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        Sắc đỏ rực rỡ. Đậm vị tự nhiên. Thuần khiết 100% trái cây
+                      </p>
+                      <ul className="space-y-2 list-disc pl-5">
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Màu sắc &amp; hương vị đậm đà:
+                          </strong>{' '}
+                          Vị đậm hơn giống ruột trắng cùng sắc đỏ tím rực rỡ hoàn toàn tự nhiên.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            100% thuần khiết &amp; cô đặc:
+                          </strong>{' '}
+                          Chế biến từ thanh long ruột đỏ tươi, không thêm đường hay phụ gia tạo ngọt.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">
+                            Kết cấu giòn nhẹ giàu dinh dưỡng:
+                          </strong>{' '}
+                          Hạt nhỏ li ti tạo độ giòn thú vị, giàu axit béo thiết yếu và chất xơ.
+                        </li>
+                      </ul>
+                    </>
+                  )}
+                </div>
+              ) : isSoftDriedWhiteDragon ? (
+                <div className="mt-4 space-y-3 text-base text-[#465548] leading-relaxed">
+                  {lang === 'en' ? (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        Concentrated by Nature, Unsweetened by Choice!
+                      </p>
+                      <ul className="space-y-2 list-disc pl-5">
+                        <li>
+                          <strong className="text-[#1A261B]">No Added Sugar:</strong>{' '}
+                          All-Natural Soft Dried White Dragon Fruit with zero artificial additives.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">Concentrated Essence:</strong>{' '}
+                          Highly concentrated nutrient profile with a drying yield of less than 10%.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">Born from Contrast:</strong>{' '}
+                          The oasis effect of arid terroirs&mdash;remarkably juicy and refreshingly cool fruit from sun-drenched regions.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">Functional Crunch:</strong>{' '}
+                          Countless tiny seeds provide dietary fiber and essential fatty acids with a delightful crunch.
+                        </li>
+                      </ul>
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        Cô đặc bởi Thiên nhiên, Không đường theo Lựa chọn!
+                      </p>
+                      <ul className="space-y-2 list-disc pl-5">
+                        <li>
+                          <strong className="text-[#1A261B]">Không thêm đường:</strong>{' '}
+                          Thanh long ruột trắng sấy dẻo thuần tự nhiên, hoàn toàn không phụ gia nhân tạo.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">Tinh túy cô đặc:</strong>{' '}
+                          Hồ sơ dưỡng chất cô đặc cao cấp với tỷ lệ thu hồi dưới 10%.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">Kết tinh từ sự tương phản:</strong>{' '}
+                          Hiệu ứng ốc đảo từ vùng đất nắng gió mang đến hương vị mọng nước, thanh mát.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">Độ giòn giàu dưỡng chất:</strong>{' '}
+                          Hạt nhỏ li ti tạo độ giòn nhẹ thú vị cùng nguồn chất xơ và axit béo thiết yếu.
+                        </li>
+                      </ul>
+                    </>
+                  )}
+                </div>
               ) : (
                 <div className="mt-4 space-y-3 text-base text-[#465548] leading-relaxed">
                   {displayProduct.fullDescription
@@ -4039,6 +4601,112 @@ export function ProductDetailPage({
                   )}
                 </ul>
               </div>
+            ) : isSoftDriedRedDragon ? (
+              <div className="border-y border-[#EAEDE4] py-5 space-y-3">
+                <h2 className="font-display text-xl font-bold text-[#1A261B]">
+                  {lang === 'en' ? '1. Product Information' : '1. Thông tin sản phẩm'}
+                </h2>
+                <ul className="space-y-2 text-sm text-[#4B5B4D] leading-relaxed list-disc pl-5">
+                  {lang === 'en' ? (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Product name:</strong>{' '}
+                        NATURAL DRIED RED DRAGON FRUIT - NO ADDED SUGAR
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Ingredients:</strong>{' '}
+                        Red dragon fruit flesh (100%), and antioxidant (sodium metabisulfite &ndash; INS 223) is optional.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Shelf Life:</strong>{' '}
+                        18 months when stored at 16–25 &deg;C; 12 months when stored at 25–30 &deg;C.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Storage Conditions:</strong>{' '}
+                        Store in a cool, dry place and avoid direct sunlight.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Origin:</strong> Vietnam
+                      </li>
+                    </>
+                  ) : (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Tên sản phẩm:</strong>{' '}
+                        THANH LONG RUỘT ĐỎ SẤY DẺO TỰ NHIÊN - KHÔNG THÊM ĐƯỜNG
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Thành phần:</strong>{' '}
+                        Thịt quả thanh long ruột đỏ (100%), chất chống oxy hóa (sodium metabisulfite &ndash; INS 223) tùy chọn.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Hạn sử dụng:</strong>{' '}
+                        18 tháng khi bảo quản ở 16–25 &deg;C; 12 tháng khi bảo quản ở 25–30 &deg;C.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Điều kiện bảo quản:</strong>{' '}
+                        Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Xuất xứ:</strong> Việt Nam
+                      </li>
+                    </>
+                  )}
+                </ul>
+              </div>
+            ) : isSoftDriedWhiteDragon ? (
+              <div className="border-y border-[#EAEDE4] py-5 space-y-3">
+                <h2 className="font-display text-xl font-bold text-[#1A261B]">
+                  {lang === 'en' ? '1. Product Information' : '1. Thông tin sản phẩm'}
+                </h2>
+                <ul className="space-y-2 text-sm text-[#4B5B4D] leading-relaxed list-disc pl-5">
+                  {lang === 'en' ? (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Product name:</strong>{' '}
+                        NO ADDED SUGAR SOFT DRIED WHITE DRAGON FRUIT
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Ingredients:</strong>{' '}
+                        White dragon fruit flesh (100%) &mdash; no added sugar, zero artificial additives.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Concentration Yield:</strong>{' '}
+                        Less than 10% fresh-to-dried yield, locking in natural fruit essence.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Shelf Life &amp; Storage:</strong>{' '}
+                        18 months at 16–25 &deg;C; 12 months at 25–30 &deg;C. Store in a cool, dry place and avoid direct sunlight.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Origin:</strong> Vietnam
+                      </li>
+                    </>
+                  ) : (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Tên sản phẩm:</strong>{' '}
+                        THANH LONG RUỘT TRẮNG SẤY DẺO KHÔNG ĐƯỜNG
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Thành phần:</strong>{' '}
+                        100% thịt quả thanh long ruột trắng tươi &mdash; không thêm đường, không phụ gia nhân tạo.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Tỷ lệ cô đặc:</strong>{' '}
+                        Tỷ lệ thu hồi dưới 10%, khóa trọn tinh túy dinh dưỡng tự nhiên của trái cây.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Hạn sử dụng &amp; Bảo quản:</strong>{' '}
+                        18 tháng ở 16–25 &deg;C; 12 tháng ở 25–30 &deg;C. Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Xuất xứ:</strong> Việt Nam
+                      </li>
+                    </>
+                  )}
+                </ul>
+              </div>
             ) : (
               /* Structured Product Specifications for other SKUs */
               <div className="divide-y divide-[#EAEDE4] border-y border-[#EAEDE4]">
@@ -4119,12 +4787,14 @@ export function ProductDetailPage({
           </div>
         </div>
 
-        {/* Full Reference Content for Soft Dried Mango, Pineapple, Passion Fruit, Pomelo Peel, Soursop, Mix, Pink Guava, Orange, Papaya, and Jackfruit */}
+        {/* Full Reference Content for Soft Dried Mango, Pineapple, Passion Fruit, Pomelo Peel, Soursop, Red & White Dragon Fruit, Mix, Pink Guava, Orange, Papaya, and Jackfruit */}
         {isSoftDriedMango && <SoftDriedMangoFullContent lang={lang} />}
         {isSoftDriedPineapple && <SoftDriedPineappleFullContent lang={lang} />}
         {isSoftDriedPassion && <SoftDriedPassionFruitFullContent lang={lang} />}
         {isSoftDriedPomelo && <SoftDriedPomeloPeelFullContent lang={lang} />}
         {isSoftDriedSoursop && <SoftDriedSoursopFullContent lang={lang} />}
+        {isSoftDriedRedDragon && <SoftDriedRedDragonFullContent lang={lang} />}
+        {isSoftDriedWhiteDragon && <SoftDriedWhiteDragonFullContent lang={lang} />}
         {isSoftDriedMix && <SoftDriedMixFruitsFullContent lang={lang} />}
         {isSoftDriedPinkGuava && <SoftDriedPinkGuavaFullContent lang={lang} />}
         {isSoftDriedOrange && <SoftDriedOrangeFullContent lang={lang} />}

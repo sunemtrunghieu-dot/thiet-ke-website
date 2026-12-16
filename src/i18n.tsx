@@ -212,6 +212,17 @@ const LEGACY_MIX_IMAGES = new Set([
 const SOFT_DRIED_SOURSOP_IMAGE = '/assets/aistudio/image_43659584.png';
 const LEGACY_SOURSOP_IMAGES = new Set(['botanical:mang-cau']);
 
+const SOFT_DRIED_RED_DRAGON_GALLERY = [
+  '/assets/aistudio/image_696fecb9.png',
+  '/assets/aistudio/image_289d8fcb.png',
+  '/assets/aistudio/image_e1b3241a.png',
+];
+const LEGACY_RED_DRAGON_IMAGES = new Set([
+  '/src/assets/images/product_thanh_long_say_deo_1796193456071.jpg',
+]);
+
+const SOFT_DRIED_WHITE_DRAGON_IMAGE = '/assets/aistudio/image_b64c9796.png';
+
 const SOFT_DRIED_PINK_GUAVA_IMAGE = '/assets/aistudio/image_78bbfaaf.png';
 const SOFT_DRIED_ORANGE_IMAGE =
   '/src/assets/images/orange_bowl_clean_1797303604660.jpg';
@@ -269,21 +280,44 @@ const PRODUCT_EN_OVERRIDES: Record<string, ProductEnglishOverride> = {
     origin: 'Vietnam',
   },
   'prod-thanh-long': {
-    name: 'Low-Sugar Soft-Dried Red Dragon Fruit',
+    name: 'All-Natural Soft Dried Red Dragon Fruit (No Added Sugar)',
     shortDescription:
-      'Vibrant natural ruby hue rich in dietary fiber and antioxidants with light, refreshing sweetness.',
+      'Intensely Red. Naturally Bold. Purely Fruit — Made from fresh red-fleshed dragon fruit with no added sugar, bold flavor, and vibrant magenta hue.',
     fullDescription:
-      'Made from peak-harvest red dragon fruit from Binh Thuan and Long An, Le Trung Thien Soft-Dried Dragon Fruit retains its vivid natural magenta pigment and crisp tiny seeds. Low-sugar processing makes it an ideal choice for health-conscious consumers.',
-    ingredients: 'Fresh red dragon fruit (98%), pure cane sugar (2%).',
+      'Intensely Red. Naturally Bold. Purely Fruit. Made from fresh red-fleshed dragon fruit with gentle low-temperature dehydration, retaining a stunning magenta hue, bolder tropical flavor than white varieties, and tiny seeds packed with essential fatty acids and fiber.',
+    ingredients:
+      'Red dragon fruit flesh (100%), and antioxidant (sodium metabisulfite – INS 223) is optional.',
     highlights: [
-      '100% natural color from red dragon fruit betacyanin pigments',
-      'Low sugar, clean refreshing taste without cloying sweetness',
-      'Delicate crunchy seeds create a signature texture',
+      'Intense Color & Flavor: Bolder taste than the white variety with a stunning, naturally vibrant magenta hue',
+      '100% Pure & Concentrated: Made from fresh red-fleshed dragon fruit with no added sugar or artificial additives',
+      'Functional Crunch: Tiny seeds provide an engaging texture packed with essential fatty acids and fiber',
+      'Certified BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA',
     ],
-    packagingSpecs: 'Zip pouch 150g, 250g, 500g · B2B wholesale carton 5kg',
+    packagingSpecs:
+      'Retail packaging: Zipper bags, kraft paper bags (OEM/ODM) · Bulk packing: Carton 20 kg (2.5 kg × 8 PE bags; 5 kg × 4 PE bags)',
     storageInfo:
-      'Keep away from humidity and direct sunlight. Shelf life: 8 months.',
-    origin: 'Binh Thuan & Long An, Vietnam',
+      '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
+    origin: 'Vietnam',
+  },
+  'prod-thanh-long-trang': {
+    name: 'No Added Sugar Soft Dried White Dragon Fruit',
+    shortDescription:
+      'Concentrated by Nature, Unsweetened by Choice! Crafted with zero artificial additives from fresh white-fleshed dragon fruit for a pure, guilt-free snack.',
+    fullDescription:
+      'Concentrated by Nature, Unsweetened by Choice! Crafted with zero artificial additives, this unsweetened white-fleshed dragon fruit delivers a pure, typical taste with a concentrated yield of less than 10%, paired with an engaging crunch from tiny seeds rich in dietary fiber and essential fatty acids.',
+    ingredients:
+      'White dragon fruit flesh (100%) — no added sugar, zero artificial additives.',
+    highlights: [
+      'No Added Sugar: All-Natural Soft Dried White Dragon Fruit',
+      'Concentrated Essence: Highly Concentrated Nutrient Profile with <10% drying yield',
+      'Born from Contrast: Harvested from sun-drenched, arid regions with crisp refreshing balance',
+      'Functional Crunch: Tiny seeds supply dietary fiber and essential fatty acids',
+    ],
+    packagingSpecs:
+      'Retail packaging: Zipper bags, kraft paper bags (OEM/ODM) · Bulk packing: Carton 20 kg (2.5 kg × 8 PE bags; 5 kg × 4 PE bags)',
+    storageInfo:
+      '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
+    origin: 'Vietnam',
   },
   'prod-mit-say-deo': {
     name: 'SOFT DRIED JACKFRUIT',
@@ -523,13 +557,41 @@ export function isSoursopProductRecord(product: Product): boolean {
   );
 }
 
+export function isWhiteDragonProductRecord(product: Product): boolean {
+  if (product.id === 'prod-thanh-long-trang') return true;
+  const lower = `${product.name} ${product.slug}`.toLowerCase();
+  return (
+    lower.includes('ruột trắng') ||
+    lower.includes('ruot-trang') ||
+    lower.includes('thanh long trắng') ||
+    lower.includes('thanh-long-trang') ||
+    lower.includes('white dragon') ||
+    lower.includes('white-dragon') ||
+    lower.includes('white-fleshed dragon')
+  );
+}
+
+export function isRedDragonProductRecord(product: Product): boolean {
+  if (isWhiteDragonProductRecord(product)) return false;
+  if (product.id === 'prod-thanh-long') return true;
+  if (product.fruitCategory === 'Thanh long') return true;
+  const lower = `${product.name} ${product.slug}`.toLowerCase();
+  return (
+    lower.includes('thanh long') ||
+    lower.includes('thanh-long') ||
+    lower.includes('dragon fruit') ||
+    lower.includes('red-dragon')
+  );
+}
+
 function getCategoryFallbackId(product: Product): string | undefined {
   if (isPineappleProductRecord(product)) return 'prod-thom-say-deo';
   if (isJackfruitProductRecord(product)) return 'prod-mit-say-deo';
   if (isPassionProductRecord(product)) return 'prod-chanh-day';
   if (isPomeloProductRecord(product)) return 'prod-vo-buoi';
   if (isSoursopProductRecord(product)) return 'prod-mang-cau';
-  if (product.fruitCategory === 'Thanh long') return 'prod-thanh-long';
+  if (isWhiteDragonProductRecord(product)) return 'prod-thanh-long-trang';
+  if (isRedDragonProductRecord(product)) return 'prod-thanh-long';
   if (product.fruitCategory === 'Ổi') return 'prod-oi-say-deo';
   if (product.fruitCategory === 'Cam') return 'prod-cam-say-deo';
   if (product.fruitCategory === 'Đu đủ') return 'prod-du-du-say-deo';
@@ -544,6 +606,8 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
   const isPassion = isSeededProduct && isPassionProductRecord(product);
   const isPomelo = isSeededProduct && isPomeloProductRecord(product);
   const isSoursop = isSeededProduct && isSoursopProductRecord(product);
+  const isWhiteDragon = isSeededProduct && isWhiteDragonProductRecord(product);
+  const isRedDragon = isSeededProduct && isRedDragonProductRecord(product);
   const isMix = isSeededProduct && product.id === 'prod-mix-nhiet-doi';
   const categoryFallbackId = isSeededProduct
     ? getCategoryFallbackId(product)
@@ -559,17 +623,21 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
             ? [SOFT_DRIED_POMELO_IMAGE]
             : isSoursop
               ? [SOFT_DRIED_SOURSOP_IMAGE]
-              : isMix
-                ? [SOFT_DRIED_MIX_IMAGE]
-                : product.id === 'prod-oi-say-deo'
-                  ? [SOFT_DRIED_PINK_GUAVA_IMAGE]
-                  : product.id === 'prod-cam-say-deo'
-                    ? [SOFT_DRIED_ORANGE_IMAGE]
-                    : product.id === 'prod-du-du-say-deo'
-                      ? SOFT_DRIED_PAPAYA_GALLERY
-                      : isJackfruit
-                        ? SOFT_DRIED_JACKFRUIT_GALLERY
-                        : undefined
+              : isWhiteDragon
+                ? [SOFT_DRIED_WHITE_DRAGON_IMAGE]
+                : isRedDragon
+                  ? SOFT_DRIED_RED_DRAGON_GALLERY
+                  : isMix
+                    ? [SOFT_DRIED_MIX_IMAGE]
+                    : product.id === 'prod-oi-say-deo'
+                      ? [SOFT_DRIED_PINK_GUAVA_IMAGE]
+                      : product.id === 'prod-cam-say-deo'
+                        ? [SOFT_DRIED_ORANGE_IMAGE]
+                        : product.id === 'prod-du-du-say-deo'
+                          ? SOFT_DRIED_PAPAYA_GALLERY
+                          : isJackfruit
+                            ? SOFT_DRIED_JACKFRUIT_GALLERY
+                            : undefined
     : undefined;
 
   const isLegacyMangoRecord =
@@ -621,6 +689,14 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
       Date.parse(product.updatedAt) < Date.parse('2026-12-16T05:30:00.000Z') ||
       LEGACY_SOURSOP_IMAGES.has(product.imageUrl) ||
       product.flavor === 'Nguyên bản');
+  const isLegacyRedDragonRecord =
+    isRedDragon &&
+    (!product.updatedAt ||
+      Number.isNaN(Date.parse(product.updatedAt)) ||
+      Date.parse(product.updatedAt) < Date.parse('2026-12-16T05:55:00.000Z') ||
+      LEGACY_RED_DRAGON_IMAGES.has(product.imageUrl) ||
+      product.flavor === 'Ít đường' ||
+      product.name.trim().toLowerCase() === 'thanh long ruột đỏ sấy dẻo');
   const isLegacyPineappleImg =
     isPineapple &&
     (isLegacyPineappleRecord || LEGACY_PINEAPPLE_IMAGES.has(product.imageUrl));
@@ -683,6 +759,16 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
         product.galleryImages?.length &&
           product.galleryImages.some((u) => LEGACY_SOURSOP_IMAGES.has(u)),
       ));
+  const isLegacyRedDragonImg =
+    isRedDragon &&
+    (isLegacyRedDragonRecord || LEGACY_RED_DRAGON_IMAGES.has(product.imageUrl));
+  const isLegacyRedDragonGallery =
+    isRedDragon &&
+    (isLegacyRedDragonRecord ||
+      Boolean(
+        product.galleryImages?.length &&
+          product.galleryImages.some((u) => LEGACY_RED_DRAGON_IMAGES.has(u)),
+      ));
 
   const hasCustomImage = Boolean(
     !seed ||
@@ -695,6 +781,7 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
         !isLegacyPomeloImg &&
         !isLegacyMixImg &&
         !isLegacySoursopImg &&
+        !isLegacyRedDragonImg &&
         product.imageUrl !== 'botanical:default'),
   );
   const hasCustomGallery = Boolean(
@@ -707,6 +794,7 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
       !isLegacyPomeloGallery &&
       !isLegacyMixGallery &&
       !isLegacySoursopGallery &&
+      !isLegacyRedDragonGallery &&
       (!defaultGallery ||
         JSON.stringify(product.galleryImages) !== JSON.stringify(defaultGallery)),
   );
@@ -730,7 +818,8 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
     isLegacyPassionRecord ||
     isLegacyPomeloRecord ||
     isLegacyMixRecord ||
-    isLegacySoursopRecord;
+    isLegacySoursopRecord ||
+    isLegacyRedDragonRecord;
 
   const isCustomized = (
     field:
