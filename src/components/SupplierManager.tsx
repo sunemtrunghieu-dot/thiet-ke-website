@@ -32,12 +32,12 @@ const SUPPLIER_TYPES: SupplierType[] = [
 
 const FRUIT_IMAGE_PRESETS: Record<SupplierFruitType, string> = {
   Xoài: '/src/assets/images/product_xoai_say_deo_1796193455999.jpg',
-  'Thanh long': '/assets/aistudio/image_696fecb9.png',
+  'Thanh long': '/src/assets/images/red_dragon_bowl_clean_1797576572164.jpg',
   Mít: '/src/assets/images/product_mit_say_deo_1796193457306.jpg',
   'Thơm (Dứa)': '/src/assets/images/pineapple_bowl_clean_1797320779513.jpg',
-  Bưởi: '/assets/aistudio/image_633a53c1.png',
-  'Mãng cầu': '/assets/aistudio/image_43659584.png',
-  'Chanh dây': '/assets/aistudio/image_4abe4afc.png',
+  Bưởi: '/src/assets/images/pomelo_peel_bowl_clean_1797576568908.jpg',
+  'Mãng cầu': '/src/assets/images/soursop_bowl_clean_1797576570963.jpg',
+  'Chanh dây': '/src/assets/images/passion_fruit_bowl_clean_1797301847274.jpg',
   Khác: 'botanical:default',
 };
 

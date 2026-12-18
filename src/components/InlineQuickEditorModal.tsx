@@ -688,9 +688,10 @@ export function InlineQuickEditorModal({
 
               <div className="flex items-center gap-3 p-3 rounded-xl bg-[#FAFBF7] border border-[#E5E8E0]">
                 <div className="w-20 aspect-[4/3] rounded-lg overflow-hidden border border-[#E5E8E0] bg-white shrink-0">
-                  <img
+                  <WatermarkedImage
                     src={prodImageUrl}
                     alt={prodName || 'Product'}
+                    referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"
                   />
                 </div>

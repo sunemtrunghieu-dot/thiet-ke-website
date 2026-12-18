@@ -50,7 +50,7 @@ const PROCESS_STEPS = [
       'Đội ngũ QC đo độ ẩm tiêu chuẩn (14–18%), kiểm tra cảm quan hương vị, độ dẻo từng mẻ hàng và loại bỏ các lát không đạt chuẩn hình thức trước khi đóng gói.',
     enDescription:
       'Our QC team verifies 14–18% target moisture, sensory aroma, chewiness for every batch, and screens out imperfect pieces prior to packaging.',
-    image: '/assets/aistudio/image_289d8fcb.png',
+    image: '/src/assets/images/red_dragon_slices_clean_1797576572540.jpg',
     viAlt: 'Kiểm tra chất lượng và màu sắc thành phẩm thanh long sấy dẻo',
     enAlt: 'Inspecting finished soft-dried red dragon fruit quality',
   },

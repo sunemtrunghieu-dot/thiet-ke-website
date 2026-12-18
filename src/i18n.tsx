@@ -164,7 +164,7 @@ const SOFT_DRIED_MANGO_GALLERY = [
   '/src/assets/images/mango_slices_clean_1797300633774.jpg',
   '/src/assets/images/mango_factory_clean_1797300634399.jpg',
   '/src/assets/images/mango_orchard_clean_1797300633638.jpg',
-  '/assets/aistudio/image_75c772dd.png',
+  '/src/assets/images/product_xoai_say_deo_1796193455999.jpg',
   '/src/assets/images/mango_bulk_pack_clean_1797300636887.jpg',
 ];
 
@@ -172,6 +172,13 @@ const LEGACY_MANGO_IMAGES = new Set([
   '/src/assets/images/product_xoai_say_deo_1796193455999.jpg',
   '/assets/aistudio/image_b9306f1c.png',
   '/assets/aistudio/image_f963ae3f.png',
+  '/assets/aistudio/image_75c772dd.png',
+]);
+
+const LEGACY_MANGO_GALLERY_WATERMARKED = new Set([
+  '/assets/aistudio/image_b9306f1c.png',
+  '/assets/aistudio/image_f963ae3f.png',
+  '/assets/aistudio/image_75c772dd.png',
 ]);
 
 const SOFT_DRIED_PINEAPPLE_GALLERY = [
@@ -191,39 +198,60 @@ const LEGACY_PINEAPPLE_IMAGES = new Set([
 ]);
 
 const SOFT_DRIED_PASSION_GALLERY = [
-  '/assets/aistudio/image_4abe4afc.png',
+  '/src/assets/images/passion_fruit_bowl_clean_1797301847274.jpg',
   '/src/assets/images/passion_fruit_red_clean_1797301848368.jpg',
   '/src/assets/images/passion_fruit_yellow_clean_1797301854620.jpg',
 ];
 
 const LEGACY_PASSION_IMAGES = new Set([
   'botanical:chanh-day',
-  '/src/assets/images/passion_fruit_bowl_clean_1797301847274.jpg',
+  '/assets/aistudio/image_4abe4afc.png',
 ]);
 
-const SOFT_DRIED_POMELO_IMAGE = '/assets/aistudio/image_633a53c1.png';
-const LEGACY_POMELO_IMAGES = new Set(['botanical:vo-buoi']);
+const SOFT_DRIED_POMELO_IMAGE =
+  '/src/assets/images/pomelo_peel_bowl_clean_1797576568908.jpg';
+const LEGACY_POMELO_IMAGES = new Set([
+  'botanical:vo-buoi',
+  '/assets/aistudio/image_633a53c1.png',
+]);
 
-const SOFT_DRIED_MIX_IMAGE = '/assets/aistudio/image_5c86157b.png';
+const SOFT_DRIED_MIX_IMAGE =
+  '/src/assets/images/mix_fruits_bowl_clean_1797576571330.jpg';
 const LEGACY_MIX_IMAGES = new Set([
   '/src/assets/images/hero_le_trung_thien_1796193456495.jpg',
+  '/assets/aistudio/image_5c86157b.png',
 ]);
 
-const SOFT_DRIED_SOURSOP_IMAGE = '/assets/aistudio/image_43659584.png';
-const LEGACY_SOURSOP_IMAGES = new Set(['botanical:mang-cau']);
+const SOFT_DRIED_SOURSOP_IMAGE =
+  '/src/assets/images/soursop_bowl_clean_1797576570963.jpg';
+const LEGACY_SOURSOP_IMAGES = new Set([
+  'botanical:mang-cau',
+  '/assets/aistudio/image_43659584.png',
+]);
 
 const SOFT_DRIED_RED_DRAGON_GALLERY = [
-  '/assets/aistudio/image_696fecb9.png',
-  '/assets/aistudio/image_289d8fcb.png',
-  '/assets/aistudio/image_e1b3241a.png',
+  '/src/assets/images/red_dragon_bowl_clean_1797576572164.jpg',
+  '/src/assets/images/red_dragon_slices_clean_1797576572540.jpg',
+  '/src/assets/images/red_dragon_packs_clean_1797576573196.jpg',
 ];
 const LEGACY_RED_DRAGON_IMAGES = new Set([
   '/src/assets/images/product_thanh_long_say_deo_1796193456071.jpg',
+  '/assets/aistudio/image_696fecb9.png',
+  '/assets/aistudio/image_289d8fcb.png',
+  '/assets/aistudio/image_e1b3241a.png',
 ]);
 
 const SOFT_DRIED_WHITE_DRAGON_IMAGE = '/assets/aistudio/image_b64c9796.png';
 
 const SOFT_DRIED_PINK_GUAVA_IMAGE = '/assets/aistudio/image_78bbfaaf.png';
+const SOFT_DRIED_WHITE_GUAVA_GALLERY = [
+  '/src/assets/images/white_guava_bowl_clean_1797578621000.jpg',
+  '/src/assets/images/white_guava_orchard_clean_1797578620335.jpg',
+];
+const LEGACY_WHITE_GUAVA_IMAGES = new Set([
+  '/assets/aistudio/image_a26d8677.png',
+  '/assets/aistudio/image_9c829bac.png',
+]);
 const SOFT_DRIED_ORANGE_IMAGE =
   '/src/assets/images/orange_bowl_clean_1797303604660.jpg';
 const SOFT_DRIED_PAPAYA_GALLERY = [
@@ -235,6 +263,11 @@ const SOFT_DRIED_JACKFRUIT_GALLERY = [
   '/src/assets/images/jackfruit_bowl_clean_1797312731063.jpg',
   '/src/assets/images/jackfruit_racks_yellow_clean_1797312729152.jpg',
   '/src/assets/images/jackfruit_racks_amber_clean_1797312729467.jpg',
+];
+
+const SOFT_DRIED_COCONUT_CHIPS_GALLERY = [
+  '/src/assets/images/coconut_chips_bowl_clean_1797577258503.jpg',
+  '/src/assets/images/coconut_chips_slices_clean_1797577259905.jpg',
 ];
 
 const LEGACY_JACKFRUIT_IMAGES = new Set([
@@ -259,24 +292,6 @@ const PRODUCT_EN_OVERRIDES: Record<string, ProductEnglishOverride> = {
       'Retail packaging: Zipper bags, kraft paper bags (OEM/ODM) · Bulk packing: Carton 20 kg (2.5 kg × 8 PE bags; 5 kg × 4 PE bags)',
     storageInfo:
       '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
-    origin: 'Vietnam',
-  },
-  'prod-xoai-muoi-ot': {
-    name: 'Chili Salt Soft-Dried Mango',
-    shortDescription:
-      'Sweet ripe mango slices coated in aromatic Tay Ninh chili salt for a vibrant sweet-spicy kick.',
-    fullDescription:
-      'Combining thick-cut ripe mangoes with fragrant roasted chili salt, our Chili Salt Soft-Dried Mango delivers a bold tropical taste: lingering natural mango sweetness balanced with lively savory heat.',
-    ingredients:
-      'Fresh selected mangoes (94%), cane sugar, natural roasted chili salt.',
-    highlights: [
-      'Evenly seasoned slices with balanced savory heat',
-      'Consistent slice thickness with 14–16% soft-chewy moisture',
-      'Top-selling SKU for modern retail and convenience stores',
-    ],
-    packagingSpecs: 'Zip pouch 100g, 250g, 500g · Master carton 20 pouches or 5kg bulk',
-    storageInfo:
-      'Reseal zip pouch tightly after opening; keep cool below 25°C. Shelf life: 9 months.',
     origin: 'Vietnam',
   },
   'prod-thanh-long': {
@@ -439,6 +454,26 @@ const PRODUCT_EN_OVERRIDES: Record<string, ProductEnglishOverride> = {
       '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
     origin: 'Vietnam',
   },
+  'prod-oi-trang-say-deo': {
+    name: 'SOFT DRIED WHITE GUAVA',
+    shortDescription:
+      'The Ultimate Vitamin C Superfruit, Naturally Concentrated — top-tier Vitamin C content, subtle tartness with a signature sweet aftertaste, and exciting market novelty.',
+    fullDescription:
+      'Premium dried white guava offers a Vitamin C content that tops the charts (far exceeding oranges and lemons). This tropical fruit features a unique flavor profile with a subtle tartness followed by a characteristic sweet aftertaste once concentrated through drying, offering a refreshing novelty that is bound to spark curiosity in the EU and US markets.',
+    ingredients:
+      'White guava (95%), sugar (including white sugar and dextrose monohydrate), acidity regulator (citric acid – INS 330), antioxidant (sodium metabisulfite – INS 223).',
+    highlights: [
+      'Top-tier Vitamin C content: Far surpassing oranges and lemons',
+      'Distinctive flavor profile: A subtle tartness with a signature sweet aftertaste once dried and concentrated',
+      'Market novelty: An exciting new flavor that sparks high curiosity in the EU and US markets',
+      'Retail OEM/ODM bags and 20 kg bulk wholesale cartons available',
+    ],
+    packagingSpecs:
+      'Retail packaging: Zipper bags, kraft paper bags (OEM/ODM) · Bulk packing: Carton 20 kg (2.5 kg × 8 PE bags; 5 kg × 4 PE bags)',
+    storageInfo:
+      '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
+    origin: 'Vietnam',
+  },
   'prod-cam-say-deo': {
     name: 'SOFT DRIED ORANGE SLICES',
     shortDescription:
@@ -497,6 +532,26 @@ const PRODUCT_EN_OVERRIDES: Record<string, ProductEnglishOverride> = {
       'Retail packaging: Zipper bags, kraft paper bags (OEM/ODM) · Bulk packing: Carton 20 kg (2.5 kg × 8 PE bags; 5 kg × 4 PE bags)',
     storageInfo:
       '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
+    origin: 'Vietnam',
+  },
+  'prod-dua-say-gion': {
+    name: 'CRISPY COCONUT CHIPS',
+    shortDescription:
+      '100% Oil-Free Baked Coconut Chips — crafted through a special drying process instead of frying for an airy crunch, rich tropical aroma, natural MCT fats, and dietary fiber.',
+    fullDescription:
+      'Unlike deep-fried or vacuum-fried coconut snacks, Le Trung Thien Crispy Coconut Chips are baked through a special 100% oil-free drying process. This achieves an irresistibly light crunch and natural nutty sweetness from 92.2% fresh Vietnamese coconut flesh, rich in Medium-Chain Triglycerides (MCTs) and dietary fiber.',
+    ingredients:
+      'Coconut flesh (92.2%), sugar (including white sugar and dextrose monohydrate), salt, antioxidant (sodium metabisulfite – INS 223).',
+    highlights: [
+      '100% Oil-Free Baked: Crafted through a special drying procedure instead of deep-frying or vacuum-frying',
+      'Snappy, non-greasy crunch bursting with authentic tropical coconut aroma from 92.2% coconut flesh',
+      'Naturally rich in healthy MCT fatty acids and dietary fiber',
+      'Enjoy as a direct snack or crispy topping for yogurt, ice cream, cereals, salads, and trail mixes',
+    ],
+    packagingSpecs:
+      'Retail packaging: Zipper bags, kraft paper bags (OEM/ODM) · Bulk packing: Master carton 12 kg with inner PE bags',
+    storageInfo:
+      '12 months from manufacturing date. Store in a cool, dry place and avoid direct sunlight; seal tightly after opening to keep crispness.',
     origin: 'Vietnam',
   },
 };
@@ -584,6 +639,28 @@ export function isRedDragonProductRecord(product: Product): boolean {
   );
 }
 
+export function isCoconutChipsProductRecord(product: Product): boolean {
+  if (product.id === 'prod-dua-say-gion') return true;
+  const lower = `${product.name} ${product.slug}`.toLowerCase();
+  return (
+    lower.includes('dừa sấy') ||
+    lower.includes('dua-say') ||
+    lower.includes('coconut chips') ||
+    lower.includes('coconut-chips')
+  );
+}
+
+export function isWhiteGuavaProductRecord(product: Product): boolean {
+  if (product.id === 'prod-oi-trang-say-deo') return true;
+  const lower = `${product.name} ${product.slug}`.toLowerCase();
+  return (
+    lower.includes('ổi trắng') ||
+    lower.includes('oi-trang') ||
+    lower.includes('white guava') ||
+    lower.includes('white-guava')
+  );
+}
+
 function getCategoryFallbackId(product: Product): string | undefined {
   if (isPineappleProductRecord(product)) return 'prod-thom-say-deo';
   if (isJackfruitProductRecord(product)) return 'prod-mit-say-deo';
@@ -592,6 +669,8 @@ function getCategoryFallbackId(product: Product): string | undefined {
   if (isSoursopProductRecord(product)) return 'prod-mang-cau';
   if (isWhiteDragonProductRecord(product)) return 'prod-thanh-long-trang';
   if (isRedDragonProductRecord(product)) return 'prod-thanh-long';
+  if (isCoconutChipsProductRecord(product)) return 'prod-dua-say-gion';
+  if (isWhiteGuavaProductRecord(product)) return 'prod-oi-trang-say-deo';
   if (product.fruitCategory === 'Ổi') return 'prod-oi-say-deo';
   if (product.fruitCategory === 'Cam') return 'prod-cam-say-deo';
   if (product.fruitCategory === 'Đu đủ') return 'prod-du-du-say-deo';
@@ -608,6 +687,8 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
   const isSoursop = isSeededProduct && isSoursopProductRecord(product);
   const isWhiteDragon = isSeededProduct && isWhiteDragonProductRecord(product);
   const isRedDragon = isSeededProduct && isRedDragonProductRecord(product);
+  const isCoconutChips = isSeededProduct && isCoconutChipsProductRecord(product);
+  const isWhiteGuava = isSeededProduct && isWhiteGuavaProductRecord(product);
   const isMix = isSeededProduct && product.id === 'prod-mix-nhiet-doi';
   const categoryFallbackId = isSeededProduct
     ? getCategoryFallbackId(product)
@@ -627,17 +708,21 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
                 ? [SOFT_DRIED_WHITE_DRAGON_IMAGE]
                 : isRedDragon
                   ? SOFT_DRIED_RED_DRAGON_GALLERY
-                  : isMix
-                    ? [SOFT_DRIED_MIX_IMAGE]
-                    : product.id === 'prod-oi-say-deo'
-                      ? [SOFT_DRIED_PINK_GUAVA_IMAGE]
-                      : product.id === 'prod-cam-say-deo'
-                        ? [SOFT_DRIED_ORANGE_IMAGE]
-                        : product.id === 'prod-du-du-say-deo'
-                          ? SOFT_DRIED_PAPAYA_GALLERY
-                          : isJackfruit
-                            ? SOFT_DRIED_JACKFRUIT_GALLERY
-                            : undefined
+                  : isCoconutChips
+                    ? SOFT_DRIED_COCONUT_CHIPS_GALLERY
+                    : isWhiteGuava
+                      ? SOFT_DRIED_WHITE_GUAVA_GALLERY
+                      : isMix
+                        ? [SOFT_DRIED_MIX_IMAGE]
+                        : product.id === 'prod-oi-say-deo'
+                          ? [SOFT_DRIED_PINK_GUAVA_IMAGE]
+                          : product.id === 'prod-cam-say-deo'
+                            ? [SOFT_DRIED_ORANGE_IMAGE]
+                            : product.id === 'prod-du-du-say-deo'
+                              ? SOFT_DRIED_PAPAYA_GALLERY
+                              : isJackfruit
+                                ? SOFT_DRIED_JACKFRUIT_GALLERY
+                                : undefined
     : undefined;
 
   const isLegacyMangoRecord =
@@ -710,6 +795,14 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
   const isLegacyMangoImg =
     product.id === 'prod-xoai-nguyen-ban' &&
     (isLegacyMangoRecord || LEGACY_MANGO_IMAGES.has(product.imageUrl));
+  const isLegacyMangoGallery =
+    product.id === 'prod-xoai-nguyen-ban' &&
+    (isLegacyMangoRecord ||
+      Boolean(
+        product.galleryImages?.some((u) =>
+          LEGACY_MANGO_GALLERY_WATERMARKED.has(u),
+        ),
+      ));
   const isLegacyJackfruitImg =
     isJackfruit &&
     (isLegacyJackfruitRecord || LEGACY_JACKFRUIT_IMAGES.has(product.imageUrl));
@@ -769,6 +862,14 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
         product.galleryImages?.length &&
           product.galleryImages.some((u) => LEGACY_RED_DRAGON_IMAGES.has(u)),
       ));
+  const isLegacyWhiteGuavaImg =
+    isWhiteGuava && LEGACY_WHITE_GUAVA_IMAGES.has(product.imageUrl);
+  const isLegacyWhiteGuavaGallery =
+    isWhiteGuava &&
+    Boolean(
+      product.galleryImages?.length &&
+        product.galleryImages.some((u) => LEGACY_WHITE_GUAVA_IMAGES.has(u)),
+    );
 
   const hasCustomImage = Boolean(
     !seed ||
@@ -782,19 +883,21 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
         !isLegacyMixImg &&
         !isLegacySoursopImg &&
         !isLegacyRedDragonImg &&
+        !isLegacyWhiteGuavaImg &&
         product.imageUrl !== 'botanical:default'),
   );
   const hasCustomGallery = Boolean(
     product.galleryImages &&
       product.galleryImages.length > 0 &&
       !isLegacyPineappleGallery &&
-      !isLegacyMangoRecord &&
+      !isLegacyMangoGallery &&
       !isLegacyJackfruitGallery &&
       !isLegacyPassionGallery &&
       !isLegacyPomeloGallery &&
       !isLegacyMixGallery &&
       !isLegacySoursopGallery &&
       !isLegacyRedDragonGallery &&
+      !isLegacyWhiteGuavaGallery &&
       (!defaultGallery ||
         JSON.stringify(product.galleryImages) !== JSON.stringify(defaultGallery)),
   );

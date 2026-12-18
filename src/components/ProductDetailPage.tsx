@@ -40,9 +40,9 @@ const MANGO_GALLERY_META = [
     viAlt: 'Vườn xoài vùng nguyên liệu Đồng bằng Sông Cửu Long',
   },
   {
-    src: '/assets/aistudio/image_75c772dd.png',
-    enAlt: 'Individual golden soft-dried mango slices layout',
-    viAlt: 'Từng lát xoài sấy dẻo vàng óng tách rời tự nhiên',
+    src: '/src/assets/images/product_xoai_say_deo_1796193455999.jpg',
+    enAlt: 'Soft-dried mango slices plated beside fresh mango and leaves',
+    viAlt: 'Các lát xoài sấy dẻo vàng tự nhiên bày đĩa cùng lá xoài',
   },
   {
     src: '/src/assets/images/mango_bulk_pack_clean_1797300636887.jpg',
@@ -81,7 +81,7 @@ const PINEAPPLE_GALLERY_META = [
 
 const PASSION_GALLERY_META = [
   {
-    src: '/assets/aistudio/image_4abe4afc.png',
+    src: '/src/assets/images/passion_fruit_bowl_clean_1797301847274.jpg',
     enAlt: 'Soft-dried passion fruit slices served in a wooden bowl',
     viAlt: 'Chanh dây sấy dẻo dạng lát trưng bày trong tô gỗ',
   },
@@ -135,19 +135,45 @@ const JACKFRUIT_GALLERY_META = [
 
 const RED_DRAGON_GALLERY_META = [
   {
-    src: '/assets/aistudio/image_696fecb9.png',
+    src: '/src/assets/images/red_dragon_bowl_clean_1797576572164.jpg',
     enAlt: 'All-natural no-added-sugar soft dried red dragon fruit slices in a wooden bowl',
     viAlt: 'Thanh long ruột đỏ sấy dẻo không đường trưng bày trong tô gỗ',
   },
   {
-    src: '/assets/aistudio/image_289d8fcb.png',
+    src: '/src/assets/images/red_dragon_slices_clean_1797576572540.jpg',
     enAlt: 'Vibrant magenta soft dried red dragon fruit slices with natural black seeds',
     viAlt: 'Cận cảnh các lát thanh long ruột đỏ sấy dẻo không đường sắc đỏ tím tự nhiên',
   },
   {
-    src: '/assets/aistudio/image_e1b3241a.png',
+    src: '/src/assets/images/red_dragon_packs_clean_1797576573196.jpg',
     enAlt: 'Sample packs of soft dried red dragon fruit slices sealed in clear bags',
     viAlt: 'Thanh long ruột đỏ sấy dẻo đóng gói mẫu thử trong túi trong suốt',
+  },
+];
+
+const COCONUT_CHIPS_GALLERY_META = [
+  {
+    src: '/src/assets/images/coconut_chips_bowl_clean_1797577258503.jpg',
+    enAlt: '100% oil-free baked crispy coconut chips served in a wooden bowl',
+    viAlt: 'Dừa sấy giòn 100% không chiên dầu trưng bày trong tô gỗ',
+  },
+  {
+    src: '/src/assets/images/coconut_chips_slices_clean_1797577259905.jpg',
+    enAlt: 'Light, crisp golden-white baked coconut chips close-up',
+    viAlt: 'Cận cảnh các lát dừa sấy giòn không chiên dầu giòn rụm tự nhiên',
+  },
+];
+
+const WHITE_GUAVA_GALLERY_META = [
+  {
+    src: '/src/assets/images/white_guava_bowl_clean_1797578621000.jpg',
+    enAlt: 'Soft-dried white guava slices served in a wooden bowl',
+    viAlt: 'Ổi trắng sấy dẻo trưng bày trong tô gỗ',
+  },
+  {
+    src: '/src/assets/images/white_guava_orchard_clean_1797578620335.jpg',
+    enAlt: 'Vietnamese white guava orchard raw material growing region',
+    viAlt: 'Vườn ổi trắng vùng nguyên liệu Việt Nam',
   },
 ];
 
@@ -1189,6 +1215,134 @@ function SoftDriedPinkGuavaFullContent({lang}: {lang: 'en' | 'vi'}) {
         </h2>
         <p className="text-base text-[#465548] leading-relaxed">
           Contact us for quotations, sample requests, or OEM/private label collaboration.
+        </p>
+      </section>
+    </div>
+  );
+}
+
+function SoftDriedWhiteGuavaFullContent({lang}: {lang: 'en' | 'vi'}) {
+  if (lang === 'vi') {
+    return (
+      <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+        <section className="space-y-4">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            1. Siêu trái cây giàu Vitamin C đỉnh cao, cô đặc tự nhiên
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Ổi trắng sấy dẻo cao cấp sở hữu hàm lượng Vitamin C vượt trội hàng đầu (cao hơn hẳn cam và chanh). Loại trái cây nhiệt đới này mang dấu ấn hương vị độc đáo với nét chua thanh dịu nhẹ chuyển dần sang hậu ngọt đặc trưng sau khi sấy cô đặc, tạo nên trải nghiệm mới lạ đầy cuốn hút tại thị trường EU và Mỹ.
+          </p>
+          <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+            <li>
+              <strong className="text-[#1A261B]">Hàm lượng Vitamin C vượt trội:</strong> Cao hơn hẳn cam và chanh, góp phần tăng cường sức đề kháng và bổ sung chất chống oxy hóa tự nhiên.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Hương vị đặc trưng:</strong> Vị chua thanh dịu nhẹ kết hợp cùng hậu ngọt đặc trưng đậm đà sau quá trình sấy cô đặc.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Hương vị mới lạ trên thị trường:</strong> Dòng sản phẩm độc đáo mang đến trải nghiệm vị giác tươi mới, thu hút sự quan tâm lớn tại thị trường châu Âu và Mỹ.
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            2. Nguồn nguyên liệu ổi trắng Việt Nam tuyển chọn
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Ổi trắng tươi được thu hoạch từ các vùng chuyên canh đạt chuẩn tại Việt Nam, tuyển chọn những trái chín vừa độ, thịt giòn dày để xử lý và sấy nhiệt độ thấp, giữ trọn độ dẻo mềm dễ ăn cùng hương thơm tự nhiên thuần khiết.
+          </p>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            3. Quy cách đóng gói &amp; Chứng nhận quốc tế
+          </h2>
+          <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói bán lẻ:</strong> Túi zipper, túi giấy kraft, v.v., tùy chỉnh theo thương hiệu riêng (hỗ trợ OEM/ODM) và thiết kế nhãn đa ngôn ngữ.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói hàng xá (Bulk):</strong> Thùng carton 20 kg (8 túi PE &times; 2,5 kg; 4 túi PE &times; 5 kg).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Chứng nhận:</strong> BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Vận chuyển:</strong> Hỗ trợ xuất khẩu và vận chuyển toàn cầu.
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            Thông điệp
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên. Lê Trung Thiên với khát vọng phụng sự, nghiên cứu và ứng dụng tiến bộ khoa học công nghệ nhằm lưu giữ hương vị tự nhiên nhất của trái cây trong quá trình chế biến, góp phần nâng cao giá trị nông sản Việt Nam và thúc đẩy nền nông nghiệp bền vững trên quê hương.
+          </p>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          1. The Ultimate Vitamin C Superfruit, Naturally Concentrated
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Premium dried white guava offers a Vitamin C content that tops the charts (far exceeding oranges and lemons). This tropical fruit features a unique flavor profile with a subtle tartness followed by a characteristic sweet aftertaste once concentrated through drying. This exotic fruit offers a refreshing novelty that is bound to spark curiosity in the EU and US markets.
+        </p>
+        <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+          <li>
+            <strong className="text-[#1A261B]">Top-tier Vitamin C content:</strong> Far surpassing oranges and lemons.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Distinctive flavor profile:</strong> A subtle tartness with a signature sweet aftertaste once dried and concentrated.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Market novelty:</strong> An exciting new flavor that sparks high curiosity in the EU and US markets.
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          2. Selected Vietnamese White Guava Orchards
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Harvested from dedicated guava growing regions in Vietnam with protective fruit bagging, fresh white-fleshed guavas are carefully selected and processed through low-temperature dehydration to lock in soft chewiness, gentle aroma, and concentrated tropical nutrition.
+        </p>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          3. Package &amp; Certifications
+        </h2>
+        <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+          <li>
+            <strong className="text-[#1A261B]">Retail packaging:</strong> Zipper bags, kraft paper bags, etc., customized under your own brand with multilingual labels (OEM/ODM available).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Bulk packing:</strong> Carton 20 kg (2.5 kg &times; 8 PE bags; 5 kg &times; 4 PE bags).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Certifications:</strong> BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Shipping Information:</strong> Worldwide shipping available.
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          Message
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Each product is a tribute to the Community and Nature. Le Trung Thien with a passion for serving, researching and applying scientific and technological advances to preserve the most natural flavor of fruits in the processing process, contributing to raising the value of Vietnamese agricultural products and promoting sustainable agriculture in the homeland.
         </p>
       </section>
     </div>
@@ -3279,6 +3433,116 @@ function SoftDriedWhiteDragonFullContent({lang}: {lang: 'en' | 'vi'}) {
   );
 }
 
+function CrispyCoconutChipsFullContent({lang}: {lang: 'en' | 'vi'}) {
+  if (lang === 'vi') {
+    return (
+      <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+        <section className="space-y-5">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            2. Dừa sấy giòn 100% không chiên dầu &ndash; Món ăn vặt giòn rụm lành mạnh
+          </h2>
+          <div className="space-y-5 pl-0 sm:pl-6">
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Công nghệ sấy đặc biệt 100% không chiên dầu:
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Khác với các dòng dừa chiên ngập dầu hay chiên chân không truyền thống, Dừa sấy giòn Lê Trung Thiên được chế biến bằng quy trình sấy nướng đặc biệt hoàn toàn không sử dụng dầu chiên. Nhờ đó sản phẩm đạt độ giòn rụm thanh nhẹ, không ngấy dầu và giữ nguyên hương vị thuần khiết của cơm dừa tươi.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Giàu chất béo MCT tự nhiên &amp; chất xơ thực phẩm:
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Với 92,2% thịt quả dừa tự nhiên, từng lát dừa cung cấp nguồn chất béo bão hòa chuỗi trung bình (MCT) dễ chuyển hóa thành năng lượng sạch cùng lượng chất xơ thực phẩm dồi dào hỗ trợ tiêu hóa khỏe mạnh.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Đa dạng cách thưởng thức &amp; ứng dụng F&amp;B:
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Phù hợp thưởng thức trực tiếp như món ăn vặt lành mạnh mỗi ngày hoặc dùng làm topping giòn thơm cho sữa chua, kem tươi, sinh tố, ngũ cốc granola, salad và hỗn hợp các loại hạt dinh dưỡng.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            3. Quy cách đóng gói &amp; Chứng nhận
+          </h2>
+          <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói bán lẻ:</strong> Túi zipper, túi giấy kraft, v.v., tùy chỉnh thiết kế và in nhãn đa ngôn ngữ theo thương hiệu riêng (OEM/ODM).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói hàng xá (Bulk):</strong> Thùng carton 12 kg đóng kèm túi PE bảo vệ độ giòn tối ưu.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Chứng nhận nhà máy:</strong> BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+            </li>
+          </ul>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+      <section className="space-y-5">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          2. 100% Oil-Free Baked Coconut Chips &ndash; Crisp, Clean &amp; Flavorful
+        </h2>
+        <div className="space-y-5 pl-0 sm:pl-6">
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Special Oil-Free Drying Procedure:
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Instead of deep-frying or vacuum-frying, our coconut chips are crafted via a specialized 100% oil-free drying process. This preserves an airy, snappy crunch and clean nutty flavor without added cooking oils or greasy aftertaste.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Natural Source of MCTs &amp; Dietary Fiber:
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Made with 92.2% fresh Vietnamese coconut flesh, every chip naturally contains beneficial medium-chain triglycerides (MCTs) alongside rich dietary fiber to support clean energy and digestive wellness.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Versatile Culinary &amp; Snacking Uses:
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Enjoy straight from the pouch as a light crispy snack, or sprinkle over yogurt bowls, ice cream, smoothie bowls, breakfast cereals, trail mixes, and gourmet salads.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          3. Packaging &amp; Certifications
+        </h2>
+        <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+          <li>
+            <strong className="text-[#1A261B]">Retail packaging:</strong> Zipper bags, kraft paper bags, etc., customized under your own brand with multilingual labels (OEM/ODM available).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Bulk packing:</strong> Master carton 12 kg packed with sealed inner PE bags to lock in crispness.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Certifications:</strong> BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+          </li>
+        </ul>
+      </section>
+    </div>
+  );
+}
+
 export function ProductDetailPage({
   product,
   relatedProducts,
@@ -3304,6 +3568,8 @@ export function ProductDetailPage({
     product.id === 'prod-chanh-day' && !hasCustomContent;
   const isSoftDriedPinkGuava =
     product.id === 'prod-oi-say-deo' && !hasCustomContent;
+  const isSoftDriedWhiteGuava =
+    product.id === 'prod-oi-trang-say-deo' && !hasCustomContent;
   const isSoftDriedOrange =
     product.id === 'prod-cam-say-deo' && !hasCustomContent;
   const isSoftDriedPapaya =
@@ -3320,6 +3586,8 @@ export function ProductDetailPage({
     product.id === 'prod-thanh-long' && !hasCustomContent;
   const isSoftDriedWhiteDragon =
     product.id === 'prod-thanh-long-trang' && !hasCustomContent;
+  const isCrispyCoconutChips =
+    product.id === 'prod-dua-say-gion' && !hasCustomContent;
 
   const galleryImages =
     displayProduct.galleryImages && displayProduct.galleryImages.length > 0
@@ -3342,6 +3610,8 @@ export function ProductDetailPage({
     ...PAPAYA_GALLERY_META,
     ...JACKFRUIT_GALLERY_META,
     ...RED_DRAGON_GALLERY_META,
+    ...COCONUT_CHIPS_GALLERY_META,
+    ...WHITE_GUAVA_GALLERY_META,
   ];
 
   return (
@@ -4047,6 +4317,50 @@ export function ProductDetailPage({
                     </>
                   )}
                 </div>
+              ) : isCrispyCoconutChips ? (
+                <div className="mt-4 space-y-3 text-base text-[#465548] leading-relaxed">
+                  {lang === 'en' ? (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        100% Oil-Free Baked. Light Crunch &amp; Pure Coconut Richness
+                      </p>
+                      <ul className="space-y-2 list-disc pl-5">
+                        <li>
+                          <strong className="text-[#1A261B]">Oil-Free Drying:</strong>{' '}
+                          Prepared with a special drying process instead of deep-frying or vacuum-frying.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">92.2% Coconut Flesh:</strong>{' '}
+                          Delivers rich tropical aroma, nutty sweetness, natural MCTs, and dietary fiber.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">Versatile Crunch:</strong>{' '}
+                          Ready-to-eat snack or topping for yogurt, ice cream, cereals, salads, and trail mixes.
+                        </li>
+                      </ul>
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        100% Không chiên dầu. Giòn rụm thanh nhẹ &amp; Béo bùi tự nhiên
+                      </p>
+                      <ul className="space-y-2 list-disc pl-5">
+                        <li>
+                          <strong className="text-[#1A261B]">Không chiên dầu:</strong>{' '}
+                          Chế biến theo quy trình sấy đặc biệt thay cho chiên ngập dầu hoặc chiên chân không.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">92,2% thịt quả dừa tươi:</strong>{' '}
+                          Hương dừa thơm béo tự nhiên, giàu chất béo MCT lành mạnh và chất xơ thực phẩm.
+                        </li>
+                        <li>
+                          <strong className="text-[#1A261B]">Đa dụng giòn ngon:</strong>{' '}
+                          Ăn liền tiện lợi hoặc dùng làm topping cho sữa chua, kem, ngũ cốc, salad và hạt dinh dưỡng.
+                        </li>
+                      </ul>
+                    </>
+                  )}
+                </div>
               ) : (
                 <div className="mt-4 space-y-3 text-base text-[#465548] leading-relaxed">
                   {displayProduct.fullDescription
@@ -4707,6 +5021,59 @@ export function ProductDetailPage({
                   )}
                 </ul>
               </div>
+            ) : isCrispyCoconutChips ? (
+              <div className="border-y border-[#EAEDE4] py-5 space-y-3">
+                <h2 className="font-display text-xl font-bold text-[#1A261B]">
+                  {lang === 'en' ? '1. Product Information' : '1. Thông tin sản phẩm'}
+                </h2>
+                <ul className="space-y-2 text-sm text-[#4B5B4D] leading-relaxed list-disc pl-5">
+                  {lang === 'en' ? (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Product name:</strong>{' '}
+                        CRISPY COCONUT CHIPS (100% OIL-FREE BAKED)
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Ingredients:</strong>{' '}
+                        Coconut flesh (92.2%), sugar (including white sugar and dextrose monohydrate), salt, antioxidant (sodium metabisulfite &ndash; INS 223).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Processing:</strong>{' '}
+                        100% oil-free special drying procedure (not deep-fried or vacuum-fried).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Shelf Life &amp; Storage:</strong>{' '}
+                        12 months from manufacturing date. Store in a cool, dry place away from direct sunlight; seal tightly after opening.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Origin:</strong> Vietnam
+                      </li>
+                    </>
+                  ) : (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Tên sản phẩm:</strong>{' '}
+                        DỪA SẤY GIÒN (100% KHÔNG CHIÊN DẦU)
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Thành phần:</strong>{' '}
+                        Thịt quả dừa (92,2%), đường (bao gồm đường trắng và dextrose monohydrate), muối, chất chống oxy hóa (sodium metabisulfite &ndash; INS 223).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Quy trình chế biến:</strong>{' '}
+                        Sấy theo quy trình đặc biệt 100% không chiên dầu (không chiên ngập dầu hay chiên chân không).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Hạn sử dụng &amp; Bảo quản:</strong>{' '}
+                        12 tháng kể từ ngày sản xuất. Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp; đóng kín túi sau khi mở.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Xuất xứ:</strong> Việt Nam
+                      </li>
+                    </>
+                  )}
+                </ul>
+              </div>
             ) : (
               /* Structured Product Specifications for other SKUs */
               <div className="divide-y divide-[#EAEDE4] border-y border-[#EAEDE4]">
@@ -4795,8 +5162,10 @@ export function ProductDetailPage({
         {isSoftDriedSoursop && <SoftDriedSoursopFullContent lang={lang} />}
         {isSoftDriedRedDragon && <SoftDriedRedDragonFullContent lang={lang} />}
         {isSoftDriedWhiteDragon && <SoftDriedWhiteDragonFullContent lang={lang} />}
+        {isCrispyCoconutChips && <CrispyCoconutChipsFullContent lang={lang} />}
         {isSoftDriedMix && <SoftDriedMixFruitsFullContent lang={lang} />}
         {isSoftDriedPinkGuava && <SoftDriedPinkGuavaFullContent lang={lang} />}
+        {isSoftDriedWhiteGuava && <SoftDriedWhiteGuavaFullContent lang={lang} />}
         {isSoftDriedOrange && <SoftDriedOrangeFullContent lang={lang} />}
         {isSoftDriedPapaya && <SoftDriedPapayaFullContent lang={lang} />}
         {isSoftDriedJackfruit && <SoftDriedJackfruitFullContent lang={lang} />}

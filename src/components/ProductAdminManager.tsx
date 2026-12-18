@@ -46,12 +46,12 @@ const FLAVORS: FlavorProfile[] = [
 
 const CATEGORY_IMAGE_DEFAULTS: Record<FruitCategory, string> = {
   Xoài: '/src/assets/images/mango_bowl_clean_1797300634770.jpg',
-  'Thanh long': '/assets/aistudio/image_696fecb9.png',
+  'Thanh long': '/src/assets/images/red_dragon_bowl_clean_1797576572164.jpg',
   Mít: '/src/assets/images/jackfruit_bowl_clean_1797312731063.jpg',
   'Thơm (Dứa)': '/src/assets/images/pineapple_bowl_clean_1797320779513.jpg',
-  'Chanh dây': '/assets/aistudio/image_4abe4afc.png',
-  'Vỏ bưởi': '/assets/aistudio/image_633a53c1.png',
-  'Mãng cầu': '/assets/aistudio/image_43659584.png',
+  'Chanh dây': '/src/assets/images/passion_fruit_bowl_clean_1797301847274.jpg',
+  'Vỏ bưởi': '/src/assets/images/pomelo_peel_bowl_clean_1797576568908.jpg',
+  'Mãng cầu': '/src/assets/images/soursop_bowl_clean_1797576570963.jpg',
   Ổi: '/assets/aistudio/image_78bbfaaf.png',
   Cam: '/src/assets/images/orange_bowl_clean_1797303604660.jpg',
   'Đu đủ': '/src/assets/images/papaya_bowl_clean_1797312262501.jpg',

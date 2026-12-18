@@ -120,6 +120,34 @@ export interface ProductPriceRecord {
   updatedAt: string;
 }
 
+const WATERMARKED_IMAGE_REPLACEMENTS: Record<string, string> = {
+  '/assets/aistudio/image_75c772dd.png':
+    '/src/assets/images/product_xoai_say_deo_1796193455999.jpg',
+  '/assets/aistudio/image_4abe4afc.png':
+    '/src/assets/images/passion_fruit_bowl_clean_1797301847274.jpg',
+  '/assets/aistudio/image_633a53c1.png':
+    '/src/assets/images/pomelo_peel_bowl_clean_1797576568908.jpg',
+  '/assets/aistudio/image_43659584.png':
+    '/src/assets/images/soursop_bowl_clean_1797576570963.jpg',
+  '/assets/aistudio/image_5c86157b.png':
+    '/src/assets/images/mix_fruits_bowl_clean_1797576571330.jpg',
+  '/assets/aistudio/image_696fecb9.png':
+    '/src/assets/images/red_dragon_bowl_clean_1797576572164.jpg',
+  '/assets/aistudio/image_289d8fcb.png':
+    '/src/assets/images/red_dragon_slices_clean_1797576572540.jpg',
+  '/assets/aistudio/image_e1b3241a.png':
+    '/src/assets/images/red_dragon_packs_clean_1797576573196.jpg',
+  '/assets/aistudio/image_a26d8677.png':
+    '/src/assets/images/white_guava_bowl_clean_1797578621000.jpg',
+  '/assets/aistudio/image_9c829bac.png':
+    '/src/assets/images/white_guava_orchard_clean_1797578620335.jpg',
+};
+
+function sanitizeCleanImageUrl(url: string): string {
+  const trimmed = url.trim();
+  return WATERMARKED_IMAGE_REPLACEMENTS[trimmed] || trimmed;
+}
+
 function toIsoString(val: unknown, fallback = ''): string {
   if (val instanceof Timestamp) {
     return val.toDate().toISOString();
@@ -393,7 +421,14 @@ export async function ensureInitialFirestoreSeed(
         const mixSeed = SEED_PRODUCTS_BY_ID['prod-mix-nhiet-doi'];
         const soursopSeed = SEED_PRODUCTS_BY_ID['prod-mang-cau'];
         const redDragonSeed = SEED_PRODUCTS_BY_ID['prod-thanh-long'];
+        const incompleteSeedIds = new Set(['prod-xoai-muoi-ot']);
         for (const d of productsSnap.docs) {
+          if (incompleteSeedIds.has(d.id)) {
+            batch.delete(d.ref);
+            batch.delete(doc(db, 'product_prices', d.id));
+            hasWrites = true;
+            continue;
+          }
           const raw = d.data();
           const curIng = String(raw.ingredients || '');
           const curOri = String(raw.origin || '');
@@ -407,11 +442,17 @@ export async function ensureInitialFirestoreSeed(
           if (legacyOrigins.has(curOri)) {
             updates.origin = '';
           }
+          const rawGallery = Array.isArray(raw.galleryImages)
+            ? raw.galleryImages.map(String)
+            : [];
+          const hasLegacyMangoGallery =
+            d.id === 'prod-xoai-nguyen-ban' &&
+            rawGallery.some((u) => u.includes('image_75c772dd'));
           const isLegacyMangoDoc =
             d.id === 'prod-xoai-nguyen-ban' &&
             (curName.trim().toLowerCase() === 'xoài sấy dẻo nguyên bản' ||
               curImg.includes('product_xoai_say_deo_1796193455999'));
-          if (isLegacyMangoDoc && mangoSeed) {
+          if ((isLegacyMangoDoc || hasLegacyMangoGallery) && mangoSeed) {
             updates.slug = mangoSeed.slug;
             updates.name = mangoSeed.name;
             updates.flavor = mangoSeed.flavor;
@@ -423,6 +464,7 @@ export async function ensureInitialFirestoreSeed(
             updates.storageInfo = mangoSeed.storageInfo;
             updates.origin = mangoSeed.origin;
             updates.imageUrl = mangoSeed.imageUrl;
+            updates.galleryImages = mangoSeed.galleryImages;
           }
           const isLegacyPineappleDoc =
             (d.id === 'prod-thom-say-deo' || curCat === 'Thơm (Dứa)') &&
@@ -464,7 +506,8 @@ export async function ensureInitialFirestoreSeed(
             (d.id === 'prod-chanh-day' || curCat === 'Chanh dây') &&
             (curName.trim().toLowerCase() === 'chanh dây sấy dẻo tự nhiên' ||
               curImg === 'botanical:chanh-day' ||
-              curImg.includes('passion_fruit_bowl_clean_1797301847274'));
+              curImg.includes('image_4abe4afc') ||
+              rawGallery.some((u) => u.includes('image_4abe4afc')));
           if (isLegacyPassionDoc && passionSeed) {
             updates.slug = passionSeed.slug;
             updates.name = passionSeed.name;
@@ -482,7 +525,9 @@ export async function ensureInitialFirestoreSeed(
           const isLegacyPomeloDoc =
             (d.id === 'prod-vo-buoi' || curCat === 'Vỏ bưởi') &&
             (curName.trim().toLowerCase() === 'vỏ bưởi sấy dẻo hương tinh dầu' ||
-              curImg === 'botanical:vo-buoi');
+              curImg === 'botanical:vo-buoi' ||
+              curImg.includes('image_633a53c1') ||
+              rawGallery.some((u) => u.includes('image_633a53c1')));
           if (isLegacyPomeloDoc && pomeloSeed) {
             updates.slug = pomeloSeed.slug;
             updates.name = pomeloSeed.name;
@@ -501,7 +546,9 @@ export async function ensureInitialFirestoreSeed(
             d.id === 'prod-mix-nhiet-doi' &&
             (curName.trim().toLowerCase() ===
               'hỗn hợp trái cây nhiệt đới sấy dẻo' ||
-              curImg.includes('hero_le_trung_thien_1796193456495'));
+              curImg.includes('hero_le_trung_thien_1796193456495') ||
+              curImg.includes('image_5c86157b') ||
+              rawGallery.some((u) => u.includes('image_5c86157b')));
           if (isLegacyMixDoc && mixSeed) {
             updates.slug = mixSeed.slug;
             updates.name = mixSeed.name;
@@ -521,7 +568,9 @@ export async function ensureInitialFirestoreSeed(
           const isLegacySoursopDoc =
             (d.id === 'prod-mang-cau' || curCat === 'Mãng cầu') &&
             (curImg === 'botanical:mang-cau' ||
-              String(raw.flavor || '') === 'Nguyên bản');
+              String(raw.flavor || '') === 'Nguyên bản' ||
+              curImg.includes('image_43659584') ||
+              rawGallery.some((u) => u.includes('image_43659584')));
           if (isLegacySoursopDoc && soursopSeed) {
             updates.slug = soursopSeed.slug;
             updates.name = soursopSeed.name;
@@ -541,7 +590,14 @@ export async function ensureInitialFirestoreSeed(
             d.id === 'prod-thanh-long' &&
             (curImg.includes('product_thanh_long_say_deo_1796193456071') ||
               String(raw.flavor || '') === 'Ít đường' ||
-              curName.trim().toLowerCase() === 'thanh long ruột đỏ sấy dẻo');
+              curName.trim().toLowerCase() === 'thanh long ruột đỏ sấy dẻo' ||
+              curImg.includes('image_696fecb9') ||
+              rawGallery.some(
+                (u) =>
+                  u.includes('image_696fecb9') ||
+                  u.includes('image_289d8fcb') ||
+                  u.includes('image_e1b3241a'),
+              ));
           if (isLegacyRedDragonDoc && redDragonSeed) {
             updates.slug = redDragonSeed.slug;
             updates.name = redDragonSeed.name;
@@ -590,6 +646,68 @@ export async function ensureInitialFirestoreSeed(
             productId: whiteDragonSeed.id,
             priceVnd: wdPrice ?? null,
             priceUnit: whiteDragonSeed.priceUnit,
+            updatedBy: 'Hệ thống',
+            updatedAt: serverTimestamp(),
+          });
+          hasWrites = true;
+        }
+        const coconutSeed = SEED_PRODUCTS_BY_ID['prod-dua-say-gion'];
+        const coconutAlreadyDeleted =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_deleted_prod_dua_say_gion') === '1';
+        const coconutAlreadySeeded =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_seeded_coconut_chips_v1') === '1';
+        if (
+          coconutSeed &&
+          !existingProductIds.has(coconutSeed.id) &&
+          !coconutAlreadyDeleted &&
+          !coconutAlreadySeeded
+        ) {
+          const {
+            priceVnd: ccPrice,
+            updatedAt: _ccUpdated,
+            ...ccPublicFields
+          } = coconutSeed;
+          batch.set(doc(db, 'products', coconutSeed.id), {
+            ...ccPublicFields,
+            updatedAt: serverTimestamp(),
+          });
+          batch.set(doc(db, 'product_prices', coconutSeed.id), {
+            productId: coconutSeed.id,
+            priceVnd: ccPrice ?? null,
+            priceUnit: coconutSeed.priceUnit,
+            updatedBy: 'Hệ thống',
+            updatedAt: serverTimestamp(),
+          });
+          hasWrites = true;
+        }
+        const whiteGuavaSeed = SEED_PRODUCTS_BY_ID['prod-oi-trang-say-deo'];
+        const whiteGuavaAlreadyDeleted =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_deleted_prod_oi_trang_say_deo') === '1';
+        const whiteGuavaAlreadySeeded =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_seeded_white_guava_v1') === '1';
+        if (
+          whiteGuavaSeed &&
+          !existingProductIds.has(whiteGuavaSeed.id) &&
+          !whiteGuavaAlreadyDeleted &&
+          !whiteGuavaAlreadySeeded
+        ) {
+          const {
+            priceVnd: wgPrice,
+            updatedAt: _wgUpdated,
+            ...wgPublicFields
+          } = whiteGuavaSeed;
+          batch.set(doc(db, 'products', whiteGuavaSeed.id), {
+            ...wgPublicFields,
+            updatedAt: serverTimestamp(),
+          });
+          batch.set(doc(db, 'product_prices', whiteGuavaSeed.id), {
+            productId: whiteGuavaSeed.id,
+            priceVnd: wgPrice ?? null,
+            priceUnit: whiteGuavaSeed.priceUnit,
             updatedBy: 'Hệ thống',
             updatedAt: serverTimestamp(),
           });
@@ -649,6 +767,8 @@ export async function ensureInitialFirestoreSeed(
         await batch.commit();
         if (typeof window !== 'undefined') {
           window.localStorage.setItem('ltt_seeded_white_dragon_v1', '1');
+          window.localStorage.setItem('ltt_seeded_coconut_chips_v1', '1');
+          window.localStorage.setItem('ltt_seeded_white_guava_v1', '1');
         }
       }
     } catch (error) {
@@ -811,7 +931,10 @@ export function subscribePublicProducts(
         .map((d) => {
           const raw = d.data();
           const gallery = Array.isArray(raw.galleryImages)
-            ? raw.galleryImages.map(String).filter(Boolean).slice(0, 6)
+            ? raw.galleryImages
+                .map((u) => sanitizeCleanImageUrl(String(u)))
+                .filter(Boolean)
+                .slice(0, 6)
             : undefined;
           const highlightsEn = Array.isArray(raw.highlightsEn)
             ? raw.highlightsEn.map(String).filter(Boolean)
@@ -870,12 +993,15 @@ export function subscribePublicProducts(
               typeof raw.priceUnitEn === 'string' && raw.priceUnitEn.trim()
                 ? raw.priceUnitEn
                 : undefined,
-            imageUrl: String(raw.imageUrl || 'botanical:default'),
+            imageUrl: sanitizeCleanImageUrl(
+              String(raw.imageUrl || 'botanical:default'),
+            ),
             galleryImages: gallery && gallery.length > 0 ? gallery : undefined,
             isFeatured: Boolean(raw.isFeatured),
             updatedAt: toIsoString(raw.updatedAt),
           };
         })
+        .filter((p) => p.id !== 'prod-xoai-muoi-ot')
         .sort(
           (a, b) =>
             new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
@@ -890,6 +1016,28 @@ export function subscribePublicProducts(
         !items.some((p) => p.id === whiteDragonSeed.id)
       ) {
         items.push({...whiteDragonSeed, priceVnd: null});
+      }
+      const coconutSeed = SEED_PRODUCTS_BY_ID['prod-dua-say-gion'];
+      const coconutDeleted =
+        typeof window !== 'undefined' &&
+        window.localStorage.getItem('ltt_deleted_prod_dua_say_gion') === '1';
+      if (
+        coconutSeed &&
+        !coconutDeleted &&
+        !items.some((p) => p.id === coconutSeed.id)
+      ) {
+        items.push({...coconutSeed, priceVnd: null});
+      }
+      const whiteGuavaSeed = SEED_PRODUCTS_BY_ID['prod-oi-trang-say-deo'];
+      const whiteGuavaDeleted =
+        typeof window !== 'undefined' &&
+        window.localStorage.getItem('ltt_deleted_prod_oi_trang_say_deo') === '1';
+      if (
+        whiteGuavaSeed &&
+        !whiteGuavaDeleted &&
+        !items.some((p) => p.id === whiteGuavaSeed.id)
+      ) {
+        items.push({...whiteGuavaSeed, priceVnd: null});
       }
       onData(items, false);
     },
@@ -1210,7 +1358,9 @@ export function subscribeSuppliers(
             expectedPriceVnd: Number(raw.expectedPriceVnd || 0),
             harvestSeason: String(raw.harvestSeason || ''),
             qualityGrade: String(raw.qualityGrade || ''),
-            imageUrl: String(raw.imageUrl || 'botanical:default'),
+            imageUrl: sanitizeCleanImageUrl(
+              String(raw.imageUrl || 'botanical:default'),
+            ),
             notes: String(raw.notes || ''),
             createdBy: String(raw.createdBy || ''),
             updatedAt: toIsoString(raw.updatedAt),
@@ -1781,6 +1931,12 @@ export async function deleteProductAndPrice(
 ): Promise<SaveSyncResult> {
   if (typeof window !== 'undefined' && productId === 'prod-thanh-long-trang') {
     window.localStorage.setItem('ltt_deleted_prod_thanh_long_trang', '1');
+  }
+  if (typeof window !== 'undefined' && productId === 'prod-dua-say-gion') {
+    window.localStorage.setItem('ltt_deleted_prod_dua_say_gion', '1');
+  }
+  if (typeof window !== 'undefined' && productId === 'prod-oi-trang-say-deo') {
+    window.localStorage.setItem('ltt_deleted_prod_oi_trang_say_deo', '1');
   }
   const savedToServer = await deleteProductOverride(productId);
   try {

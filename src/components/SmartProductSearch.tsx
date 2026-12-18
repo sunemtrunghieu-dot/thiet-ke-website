@@ -103,6 +103,22 @@ export function SmartProductSearch({
     [products, lang],
   );
 
+  const visibleCategories = useMemo(() => {
+    if (loading || products.length === 0) return FRUIT_CATEGORIES;
+    const present = new Set(products.map((p) => p.fruitCategory));
+    return FRUIT_CATEGORIES.filter(
+      (cat) => cat === 'Tất cả' || present.has(cat),
+    );
+  }, [loading, products]);
+
+  const visibleFlavors = useMemo(() => {
+    if (loading || products.length === 0) return FLAVOR_FILTERS;
+    const present = new Set(products.map((p) => p.flavor));
+    return FLAVOR_FILTERS.filter(
+      (flv) => flv === 'Tất cả vị' || present.has(flv),
+    );
+  }, [loading, products]);
+
   const suggestions = useMemo(() => {
     const q = query.trim();
     if (!q) return [];
@@ -292,7 +308,7 @@ export function SmartProductSearch({
             <span className="text-xs font-semibold text-[#526054] mr-2">
               {lang === 'en' ? 'Fruit Category:' : 'Nhóm trái cây:'}
             </span>
-            {FRUIT_CATEGORIES.map((cat) => {
+            {visibleCategories.map((cat) => {
               const active = selectedCategory === cat;
               return (
                 <button
@@ -316,7 +332,7 @@ export function SmartProductSearch({
               <span className="text-xs font-semibold text-[#526054] mr-2">
                 {lang === 'en' ? 'Flavor:' : 'Hương vị:'}
               </span>
-              {FLAVOR_FILTERS.map((flv) => {
+              {visibleFlavors.map((flv) => {
                 const active = selectedFlavor === flv;
                 return (
                   <button
