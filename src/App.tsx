@@ -14,6 +14,7 @@ import {CertificationsSection} from './components/CertificationsSection';
 import {ContactPage} from './components/ContactPage';
 import {FirestoreRulesModal} from './components/FirestoreRulesModal';
 import {Footer} from './components/Footer';
+import {HomeGroupedProducts} from './components/HomeGroupedProducts';
 import {
   InlineQuickEditorModal,
   type InlineEditTarget,
@@ -497,11 +498,12 @@ export default function App() {
             {/* International Food Safety & Quality Certifications */}
             <CertificationsSection />
 
-            {/* Primary Smart Product Search & Catalog (public prices hidden) */}
-            <SmartProductSearch
+            {/* Grouped Product Lines Showcase (public prices hidden) */}
+            <HomeGroupedProducts
               products={effectivePublicProducts}
               loading={productsLoading}
               onSelectProduct={handleSelectProduct}
+              onViewAllProducts={() => navigate('products')}
               onContact={handleGoToGeneralContact}
               editMode={isAdminUser && editMode}
               onEditProduct={(product) =>

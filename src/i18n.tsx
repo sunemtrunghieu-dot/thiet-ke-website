@@ -175,6 +175,15 @@ const LEGACY_MANGO_IMAGES = new Set([
   '/assets/aistudio/image_75c772dd.png',
 ]);
 
+const UNSWEETENED_MANGO_GALLERY = [
+  '/src/assets/images/mango_bowl_clean_1797300634770.jpg',
+  '/src/assets/images/mango_slices_clean_1797300633774.jpg',
+];
+
+const LEGACY_UNSWEETENED_MANGO_IMAGES = new Set([
+  '/assets/aistudio/image_402ef141.png',
+]);
+
 const LEGACY_MANGO_GALLERY_WATERMARKED = new Set([
   '/assets/aistudio/image_b9306f1c.png',
   '/assets/aistudio/image_f963ae3f.png',
@@ -271,6 +280,8 @@ const SOFT_DRIED_COCONUT_CHIPS_GALLERY = [
   '/src/assets/images/coconut_chips_slices_clean_1797577259905.jpg',
 ];
 
+const UNSWEETENED_BANANA_IMAGE = '/assets/aistudio/image_34b90065.png';
+
 const CHOCO_BANANA_GALLERY = [
   '/assets/aistudio/image_ff07ead0.png',
   '/assets/aistudio/image_48ac3d97.png',
@@ -321,6 +332,26 @@ const PRODUCT_EN_OVERRIDES: Record<string, ProductEnglishOverride> = {
       'Low-sugar recipe crafted for chewy texture and optimal shelf stability',
       'Trusted across EU, USA, Israel, South Korea, Thailand, and the Philippines',
       'Retail OEM/ODM bags and 20 kg bulk wholesale cartons available',
+    ],
+    packagingSpecs:
+      'Retail packaging: Zipper bags, kraft paper bags (OEM/ODM) · Bulk packing: Carton 20 kg (2.5 kg × 8 PE bags; 5 kg × 4 PE bags)',
+    storageInfo:
+      '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
+    origin: 'Vietnam',
+  },
+  'prod-xoai-khong-duong': {
+    name: 'SOFT DRIED UNSWEETENED MANGO',
+    shortDescription:
+      'Pure 100% ripe Mekong Delta mango flesh — zero added refined sugar, gently heat-pump dried to preserve natural golden color and tropical aroma.',
+    fullDescription:
+      'Le Trung Thien Soft Dried Unsweetened Mango is crafted from carefully selected ripe Vietnamese mangoes grown in the Mekong Delta using advanced low-temperature heat-pump drying. With zero added refined sugar, each tender, chewy slice preserves the fruit’s pure sweet-tart taste, vibrant golden hue, and rich vitamins A, C, E, potassium, and dietary fiber — ideal for health-conscious consumers and clean-label assortments.',
+    ingredients:
+      'Fresh mango flesh (100%), and antioxidant (sodium metabisulfite – INS 223) is optional. No added refined sugar.',
+    highlights: [
+      '100% pure sweetness from naturally ripe mango with zero added refined sugar',
+      'Low-temperature heat-pump drying locks in golden color, aroma, and essential nutrients',
+      'Naturally rich in soluble & insoluble fiber, vitamins A, C, E, antioxidants, and potassium',
+      'Retail OEM/ODM bags and 20 kg bulk cartons certified BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA',
     ],
     packagingSpecs:
       'Retail packaging: Zipper bags, kraft paper bags (OEM/ODM) · Bulk packing: Carton 20 kg (2.5 kg × 8 PE bags; 5 kg × 4 PE bags)',
@@ -588,6 +619,26 @@ const PRODUCT_EN_OVERRIDES: Record<string, ProductEnglishOverride> = {
       '12 months from manufacturing date. Store in a cool, dry place and avoid direct sunlight; seal tightly after opening to keep crispness.',
     origin: 'Vietnam',
   },
+  'prod-chuoi-khong-duong': {
+    name: 'SOFT DRIED BANANA (NO ADDED SUGAR)',
+    shortDescription:
+      'Pure naturally ripe banana — zero added sugar, gently dried at low temperatures to preserve a tender chewy texture, mellow sweetness, and rich potassium.',
+    fullDescription:
+      'Le Trung Thien Soft Dried Banana (No Added Sugar) is crafted from carefully selected ripe Vietnamese bananas using advanced low-temperature dehydration technology. With zero added refined sugar or artificial sweeteners, every piece concentrates pure mellow sweetness, classic banana aroma, and a soft chewy bite. Naturally rich in potassium, vitamin B6, vitamin C, and prebiotic fiber, it is a wholesome everyday snack and sustained natural energy source.',
+    ingredients:
+      'Fresh ripe banana (99.9%–100%), antioxidant (sodium metabisulfite – INS 223, optional). No added sugar.',
+    highlights: [
+      'Zero added refined sugar — concentrates pure natural sweetness from ripe bananas',
+      'Soft, chewy texture and rich banana aroma preserved via low-temperature gentle drying',
+      'Naturally rich in potassium, vitamin B6, vitamin C, and prebiotic fiber for immunity, heart, gut, and stamina',
+      'Retail OEM/ODM bags and 20 kg bulk cartons certified BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA',
+    ],
+    packagingSpecs:
+      'Retail packaging: Zipper bags, kraft paper bags (OEM/ODM) · Bulk packing: Carton 20 kg (2.5 kg × 8 PE bags; 5 kg × 4 PE bags)',
+    storageInfo:
+      '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
+    origin: 'Vietnam',
+  },
   'prod-chuoi-socola': {
     name: 'CHOCOLATE DIPPED DRIED BANANA',
     shortDescription:
@@ -846,16 +897,39 @@ export function isWhiteGuavaProductRecord(product: Product): boolean {
   );
 }
 
+export function isUnsweetenedBananaProductRecord(product: Product): boolean {
+  if (product.id === 'prod-chuoi-khong-duong') return true;
+  const lower = `${product.name} ${product.slug}`.toLowerCase();
+  if (
+    lower.includes('sô-cô-la') ||
+    lower.includes('socola') ||
+    lower.includes('chocolate')
+  ) {
+    return false;
+  }
+  return (
+    lower.includes('soft dried banana') ||
+    lower.includes('soft-dried-banana') ||
+    ((lower.includes('chuối') || lower.includes('chuoi')) &&
+      (lower.includes('không đường') ||
+        lower.includes('khong-duong') ||
+        lower.includes('khong duong') ||
+        lower.includes('no added sugar') ||
+        lower.includes('unsweetened')))
+  );
+}
+
 export function isChocoBananaProductRecord(product: Product): boolean {
+  if (isUnsweetenedBananaProductRecord(product)) return false;
   if (product.id === 'prod-chuoi-socola') return true;
   const lower = `${product.name} ${product.slug}`.toLowerCase();
   return (
-    lower.includes('chuối sấy') ||
-    lower.includes('chuoi-say') ||
     lower.includes('chocolate dipped dried banana') ||
     lower.includes('chocolate-dipped-dried-banana') ||
-    (lower.includes('chuối') && lower.includes('sô-cô-la')) ||
-    (lower.includes('chuoi') && lower.includes('socola'))
+    ((lower.includes('chuối') || lower.includes('chuoi')) &&
+      (lower.includes('sô-cô-la') ||
+        lower.includes('socola') ||
+        lower.includes('chocolate')))
   );
 }
 
@@ -932,6 +1006,17 @@ export function isChocoPineappleProductRecord(product: Product): boolean {
   );
 }
 
+export function isUnsweetenedMangoProductRecord(product: Product): boolean {
+  if (product.id === 'prod-xoai-khong-duong') return true;
+  const lower = `${product.name} ${product.slug}`.toLowerCase();
+  return (
+    lower.includes('soft-dried-unsweetened-mango') ||
+    lower.includes('unsweetened mango') ||
+    ((lower.includes('xoài') || lower.includes('xoai')) &&
+      (lower.includes('không đường') || lower.includes('khong-duong') || lower.includes('khong duong')))
+  );
+}
+
 function getCategoryFallbackId(product: Product): string | undefined {
   if (isChocoCutPineappleProductRecord(product)) return 'prod-thom-cat-socola';
   if (isChocoPineappleProductRecord(product)) return 'prod-thom-socola';
@@ -943,9 +1028,11 @@ function getCategoryFallbackId(product: Product): string | undefined {
   if (isWhiteDragonProductRecord(product)) return 'prod-thanh-long-trang';
   if (isRedDragonProductRecord(product)) return 'prod-thanh-long';
   if (isCoconutChipsProductRecord(product)) return 'prod-dua-say-gion';
+  if (isUnsweetenedBananaProductRecord(product)) return 'prod-chuoi-khong-duong';
   if (isChocoBananaProductRecord(product)) return 'prod-chuoi-socola';
   if (isChocoCutMangoProductRecord(product)) return 'prod-xoai-cat-socola';
   if (isChocoMangoProductRecord(product)) return 'prod-xoai-socola';
+  if (isUnsweetenedMangoProductRecord(product)) return 'prod-xoai-khong-duong';
   if (isChocoCutOrangeProductRecord(product)) return 'prod-cam-cat-socola';
   if (isChocoOrangeProductRecord(product)) return 'prod-cam-socola';
   if (isWhiteGuavaProductRecord(product)) return 'prod-oi-trang-say-deo';
@@ -970,6 +1057,8 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
   const isWhiteDragon = isSeededProduct && isWhiteDragonProductRecord(product);
   const isRedDragon = isSeededProduct && isRedDragonProductRecord(product);
   const isCoconutChips = isSeededProduct && isCoconutChipsProductRecord(product);
+  const isUnsweetenedBanana =
+    isSeededProduct && isUnsweetenedBananaProductRecord(product);
   const isChocoBanana = isSeededProduct && isChocoBananaProductRecord(product);
   const isChocoCutMango =
     isSeededProduct && isChocoCutMangoProductRecord(product);
@@ -977,6 +1066,8 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
   const isChocoCutOrange =
     isSeededProduct && isChocoCutOrangeProductRecord(product);
   const isChocoOrange = isSeededProduct && isChocoOrangeProductRecord(product);
+  const isUnsweetenedMango =
+    isSeededProduct && isUnsweetenedMangoProductRecord(product);
   const isWhiteGuava = isSeededProduct && isWhiteGuavaProductRecord(product);
   const isMix = isSeededProduct && product.id === 'prod-mix-nhiet-doi';
   const categoryFallbackId = isSeededProduct
@@ -985,7 +1076,11 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
   const defaultGallery = isSeededProduct
     ? product.id === 'prod-xoai-nguyen-ban'
       ? SOFT_DRIED_MANGO_GALLERY
-      : isPineapple
+      : isUnsweetenedMango
+        ? UNSWEETENED_MANGO_GALLERY
+        : isUnsweetenedBanana
+          ? [UNSWEETENED_BANANA_IMAGE]
+          : isPineapple
         ? SOFT_DRIED_PINEAPPLE_GALLERY
         : isPassion
           ? SOFT_DRIED_PASSION_GALLERY
@@ -1173,6 +1268,16 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
       product.galleryImages?.length &&
         product.galleryImages.some((u) => LEGACY_WHITE_GUAVA_IMAGES.has(u)),
     );
+  const isLegacyUnsweetenedMangoImg =
+    isUnsweetenedMango && LEGACY_UNSWEETENED_MANGO_IMAGES.has(product.imageUrl);
+  const isLegacyUnsweetenedMangoGallery =
+    isUnsweetenedMango &&
+    Boolean(
+      product.galleryImages?.length &&
+        product.galleryImages.some((u) =>
+          LEGACY_UNSWEETENED_MANGO_IMAGES.has(u),
+        ),
+    );
 
   const hasCustomImage = Boolean(
     !seed ||
@@ -1180,6 +1285,7 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
         product.imageUrl !== seed.imageUrl &&
         !isLegacyPineappleImg &&
         !isLegacyMangoImg &&
+        !isLegacyUnsweetenedMangoImg &&
         !isLegacyJackfruitImg &&
         !isLegacyPassionImg &&
         !isLegacyPomeloImg &&
@@ -1194,6 +1300,7 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
       product.galleryImages.length > 0 &&
       !isLegacyPineappleGallery &&
       !isLegacyMangoGallery &&
+      !isLegacyUnsweetenedMangoGallery &&
       !isLegacyJackfruitGallery &&
       !isLegacyPassionGallery &&
       !isLegacyPomeloGallery &&

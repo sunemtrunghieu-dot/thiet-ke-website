@@ -268,6 +268,487 @@ const CHOCO_CUT_PINEAPPLE_GALLERY_META = [
   },
 ];
 
+const UNSWEETENED_MANGO_GALLERY_META = [
+  {
+    src: '/src/assets/images/mango_bowl_clean_1797300634770.jpg',
+    enAlt: 'Soft dried unsweetened mango slices served in a wooden bowl',
+    viAlt: 'Xoài sấy dẻo không đường trưng bày trong tô gỗ',
+  },
+  {
+    src: '/src/assets/images/mango_slices_clean_1797300633774.jpg',
+    enAlt: 'Golden unsweetened soft dried mango slices spread flat',
+    viAlt: 'Các lát xoài sấy dẻo không đường vàng tự nhiên trải đều',
+  },
+];
+
+const UNSWEETENED_BANANA_GALLERY_META = [
+  {
+    src: '/assets/aistudio/image_34b90065.png',
+    enAlt: 'Soft dried unsweetened banana pieces served in a wooden bowl',
+    viAlt: 'Chuối sấy dẻo không đường trưng bày trong tô gỗ',
+  },
+];
+
+function SoftDriedUnsweetenedBananaFullContent({lang}: {lang: 'en' | 'vi'}) {
+  if (lang === 'vi') {
+    return (
+      <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+        <section className="space-y-4">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            2. Thông tin cần biết về CHUỐI SẤY DẺO KHÔNG ĐƯỜNG
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chuối sấy dẻo không đường Lê Trung Thiên được chế biến từ những trái chuối chín tự nhiên tuyển chọn tại Việt Nam bằng công nghệ sấy nhiệt độ thấp tiên tiến. Quá trình sấy nhẹ giúp bảo toàn màu vàng nâu óng đẹp mắt, hương thơm chuối chín đặc trưng và kết cấu dẻo mềm mà hoàn toàn không cần thêm đường tinh luyện hay chất tạo ngọt nhân tạo.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Đáp ứng xu hướng tiêu dùng nhãn sạch (clean-label) tại các thị trường quốc tế khắt khe như EU, Mỹ, Nhật Bản, Hàn Quốc và Trung Đông, chúng tôi cung cấp linh hoạt cả dạng đóng gói bán lẻ OEM/ODM nhãn hàng riêng lẫn thùng sỉ xuất khẩu 20 kg theo yêu cầu.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Sản phẩm lý tưởng để thưởng thức trực tiếp như món ăn vặt lành mạnh hằng ngày, cung cấp năng lượng nhanh trước hoặc sau khi vận động, hoặc phối trộn cùng hạt dinh dưỡng, ngũ cốc ăn sáng, sữa chua và các công thức bánh kẹo, thanh năng lượng tự nhiên.
+          </p>
+        </section>
+
+        <section className="space-y-5">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            3. Lợi ích của chuối — thành phần chính của chuối sấy dẻo không đường
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chuối là nguồn năng lượng và dưỡng chất thiết yếu cô đọng của tự nhiên. Giàu vitamin, khoáng chất và chất xơ prebiotic, chuối giúp tăng cường miễn dịch, hỗ trợ tiêu hóa, cân bằng huyết áp và duy trì sức bền dẻo dai mỗi ngày.
+          </p>
+          <div className="space-y-5 pl-0 sm:pl-6">
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Tăng cường hệ miễn dịch
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Chuối chứa vitamin B6 và vitamin C — những dưỡng chất thiết yếu để tổng hợp protein miễn dịch và chất chống oxy hóa. Là một prebiotic tự nhiên, chuối còn nuôi dưỡng lợi khuẩn đường ruột, giúp tăng sức đề kháng và khả năng phục hồi của cơ thể.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ tim mạch và kiểm soát huyết áp
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Hàm lượng kali cao trong chuối giúp điều hòa nhịp tim và cân bằng lượng natri, góp phần duy trì huyết áp ổn định và bảo vệ sức khỏe tim mạch.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Cải thiện cân bằng tiêu hóa
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Tinh bột kháng và chất xơ prebiotic trong chuối hỗ trợ hệ vi sinh đường ruột khỏe mạnh, giảm đầy hơi và giúp tiêu hóa êm ái. Chuối chín cung cấp chất xơ hòa tan giúp tạo cảm giác no lâu và dễ chịu đường ruột.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Tăng cường thể lực và sức bền
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Với lượng glucose tự nhiên và carbohydrate dễ tiêu hóa, chuối mang lại nguồn năng lượng nhanh cho vận động viên và người năng động, hỗ trợ phục hồi cơ bắp và duy trì sức bền sau khi vận động.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Chắc khỏe xương và tăng hấp thu khoáng chất
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Các hợp chất prebiotic trong chuối giúp tăng cường khả năng hấp thu canxi và mật độ xương, trong khi kali giúp trung hòa tải lượng axit có thể làm yếu xương, hỗ trợ bảo vệ hệ xương lâu dài.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            4. Quy cách đóng gói
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chúng tôi cung cấp giải pháp đóng gói linh hoạt, phù hợp với từng thị trường và mô hình phân phối:
+          </p>
+          <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói bán lẻ:</strong> Túi zipper, túi giấy kraft, v.v., tùy chỉnh theo thương hiệu riêng của bạn (hỗ trợ OEM/ODM).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói hàng xá (Bulk):</strong> Thùng carton 20 kg (8 túi PE &times; 2,5 kg; 4 túi PE &times; 5 kg).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">MOQ linh hoạt:</strong> Điều chỉnh phù hợp với từng thị trường xuất khẩu.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Hỗ trợ:</strong> Thiết kế bao bì, in ấn và nhãn phụ đa ngôn ngữ (EN/FR/JP/KR/AR/ES...).
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            5. Chứng nhận
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+          </p>
+        </section>
+
+        <section className="space-y-4">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            6. Thông tin vận chuyển
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Hỗ trợ vận chuyển toàn cầu.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên. Lê Trung Thiên ứng dụng nghiên cứu và công nghệ để lưu giữ hương vị tự nhiên nhất của trái cây, nâng cao giá trị nông sản Việt Nam và thúc đẩy phát triển nông nghiệp bền vững.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            <strong className="text-[#1A261B]">Liên hệ:</strong> Để nhận báo giá, yêu cầu mẫu thử hoặc hợp tác OEM/nhãn hàng riêng.
+          </p>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          2. Good to know about SOFT DRIED BANANA (NO ADDED SUGAR)
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Le Trung Thien Soft Dried Banana (No Added Sugar) is crafted from carefully selected ripe Vietnamese bananas using gentle low-temperature dehydration technology. Every piece preserves its rich golden-brown appearance, authentic ripe banana aroma, and tender chewy texture with zero added refined sugar or artificial sweeteners.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Tailored for growing clean-label demand across the EU, USA, Japan, South Korea, and the Middle East, we offer both private-label OEM/ODM retail pouches and wholesale 20 kg bulk export cartons.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Enjoy directly as a wholesome everyday snack or quick pre- and post-workout energy boost, or blend into trail mixes, breakfast cereals, yogurt bowls, baked goods, and natural energy bars.
+        </p>
+      </section>
+
+      <section className="space-y-5">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          3. Benefits of banana, main ingredient of soft dried banana
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Bananas are nature&rsquo;s compact source of energy and essential nutrients. Rich in vitamins, minerals, and prebiotic fibers, they help strengthen immunity, support digestion, balance blood pressure, and maintain sustained vitality.
+        </p>
+        <div className="space-y-5 pl-0 sm:pl-6">
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Strengthen the Immune System
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Bananas contain vitamin B6 and vitamin C, essential for producing immune proteins and antioxidants. As a natural prebiotic, bananas also nurture beneficial gut bacteria, enhancing the body&rsquo;s ability to fight infections and maintain overall resilience.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Support Heart Function and Blood Pressure Control
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              High in potassium, bananas help regulate heart rhythm and reduce sodium levels, contributing to lower blood pressure and better cardiovascular balance.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Improve Digestive Balance
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Resistant starch and prebiotic fibers in bananas support gut health, ease bloating, and promote smooth digestion. Ripe bananas provide soluble fiber that aids satiety and intestinal comfort.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Enhance Physical Performance
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              With natural glucose and easy-to-digest carbohydrates, bananas deliver quick energy for athletes and active individuals, supporting muscle recovery and endurance after physical activity.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Strengthen Bones and Improve Mineral Absorption
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Prebiotic compounds in bananas enhance calcium absorption and bone density, while potassium neutralizes acid loads that can weaken bones, helping preserve skeletal health over time.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          4. Packaging
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          We provide flexible packaging solutions, suitable for each market and distribution model:
+        </p>
+        <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+          <li>
+            <strong className="text-[#1A261B]">Retail packaging:</strong> Zipper bags, kraft paper bags, etc., customized under your brand (OEM/ODM available).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Bulk packing:</strong> Carton 20 kg (2.5 kg &times; 8 PE bags; 5 kg &times; 4 PE bags).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Flexible MOQ:</strong> Adaptable for each export market.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Support:</strong> Multilingual packaging, printing, and sub-label design (EN/FR/JP/KR/AR/ES...).
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          5. Certifications
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+        </p>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          6. Shipping Information
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Worldwide shipping available.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Each product is a tribute to the Community and Nature. Le Trung Thien applies research and technology to preserve the natural flavors of fruits, elevate the value of Vietnamese agriculture, and promote sustainable development.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          <strong className="text-[#1A261B]">Contact us:</strong> For quotations, sample requests, or OEM/private label collaboration.
+        </p>
+      </section>
+    </div>
+  );
+}
+
+function SoftDriedUnsweetenedMangoFullContent({lang}: {lang: 'en' | 'vi'}) {
+  if (lang === 'vi') {
+    return (
+      <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+        <section className="space-y-4">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            2. Thông tin cần biết về XOÀI SẤY DẺO KHÔNG ĐƯỜNG
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Xoài sấy dẻo không đường Lê Trung Thiên giữ trọn 100% vị ngọt chua thanh tự nhiên của những trái xoài chín mọng vùng Đồng bằng Sông Cửu Long. Sản phẩm được chế biến bằng công nghệ sấy bơm nhiệt nhiệt độ thấp tiên tiến, giúp bảo toàn màu vàng ươm, hương thơm nhiệt đới đặc trưng và kết cấu dẻo mềm mà hoàn toàn không cần thêm đường tinh luyện.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Đáp ứng xu hướng tiêu dùng nhãn sạch (clean-label) tại các thị trường khắt khe như EU, Mỹ, Nhật Bản, Hàn Quốc và Israel, chúng tôi cung cấp linh hoạt cả dạng bán sỉ thùng lớn lẫn dịch vụ gia công OEM/ODM nhãn hàng riêng theo yêu cầu.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Sản phẩm lý tưởng để thưởng thức trực tiếp như món ăn vặt lành mạnh hằng ngày, phối trộn cùng hạt dinh dưỡng, ngũ cốc ăn sáng, sữa chua, salad trái cây hoặc ứng dụng làm nguyên liệu cao cấp trong ngành bánh kẹo và thanh năng lượng tự nhiên.
+          </p>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            3. Quy cách đóng gói
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chúng tôi cung cấp giải pháp đóng gói linh hoạt, phù hợp với từng thị trường và mô hình phân phối:
+          </p>
+          <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói bán lẻ:</strong> Túi zipper, túi giấy kraft, v.v., tùy chỉnh theo thương hiệu riêng của bạn (hỗ trợ OEM/ODM).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói hàng xá (Bulk):</strong> Thùng carton 20 kg (8 túi PE &times; 2,5 kg; 4 túi PE &times; 5 kg).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">MOQ linh hoạt:</strong> Tùy theo từng thị trường xuất khẩu.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Hỗ trợ:</strong> Thiết kế bao bì, in ấn và nhãn phụ đa ngôn ngữ (EN/FR/JP/KR/AR/ES...).
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            4. Chứng nhận
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA 4 pillars.
+          </p>
+        </section>
+
+        <section className="space-y-4">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            5. Thông tin vận chuyển
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Hỗ trợ vận chuyển toàn cầu.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên. Lê Trung Thiên với khát vọng phụng sự, nghiên cứu và ứng dụng tiến bộ khoa học công nghệ nhằm lưu giữ hương vị tự nhiên nhất của trái cây trong quá trình chế biến, góp phần nâng cao giá trị nông sản Việt Nam và thúc đẩy nền nông nghiệp bền vững trên quê hương.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            <strong className="text-[#1A261B]">Liên hệ:</strong> Để nhận báo giá, yêu cầu mẫu thử hoặc hợp tác OEM/nhãn hàng riêng.
+          </p>
+        </section>
+
+        <section className="space-y-5">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            6. Lợi ích của xoài, thành phần chính của xoài sấy dẻo không đường
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Xoài không chỉ là loại trái cây nhiệt đới được yêu thích mà còn là trái vàng của thiên nhiên, tràn đầy vị ngọt tự nhiên và sức sống. Đặc biệt khi thưởng thức không thêm đường, xoài bộc lộ trọn vẹn hương vị thuần khiết và giá trị dinh dưỡng cân bằng.
+          </p>
+          <div className="space-y-5 pl-0 sm:pl-6">
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Cải thiện sức khỏe tiêu hóa và đường ruột
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Xoài giàu cả chất xơ hòa tan và không hòa tan, hỗ trợ hấp thu dưỡng chất, thúc đẩy nhu động ruột và nuôi dưỡng hệ vi sinh đường ruột cân bằng.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ kiểm soát cân nặng lành mạnh
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Không thêm đường tinh luyện kết hợp hàm lượng chất xơ tự nhiên giúp điều hòa cảm giác thèm ăn, kéo dài cảm giác no và cung cấp năng lượng bền vững.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Tăng cường sức sống cho làn da và mái tóc
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Vitamin A, C và E dồi dào đóng vai trò chất chống oxy hóa thiết yếu cho quá trình phục hồi da, tổng hợp collagen và nuôi dưỡng mái tóc chắc khỏe.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ cân bằng cholesterol và huyết áp
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Chất xơ hòa tan góp phần giảm LDL cholesterol, trong khi lượng kali tự nhiên hỗ trợ cân bằng natri và duy trì huyết áp ổn định.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          2. Good to know about SOFT DRIED UNSWEETENED MANGO
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Le Trung Thien Soft Dried Unsweetened Mango captures 100% of the pure sweet-tart taste of ripe Vietnamese mangoes harvested in the Mekong Delta. Using advanced low-temperature heat-pump drying, every slice preserves its vibrant golden hue, tropical aroma, and tender chewy texture with zero added refined sugar.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Crafted to meet growing clean-label demand across the EU, USA, Japan, South Korea, and Israel, we offer both wholesale bulk cartons and custom private-label OEM/ODM packaging tailored to your market.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Enjoy straight from the pouch as a wholesome everyday snack, pair with trail mixes, breakfast cereals, yogurt bowls, and gourmet salads, or incorporate as a premium natural ingredient in bakery and energy-bar formulations.
+        </p>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          3. Packaging
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          We provide flexible packaging solutions, suitable for each market and distribution model:
+        </p>
+        <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+          <li>
+            <strong className="text-[#1A261B]">Retail packaging:</strong> Zipper bags, kraft paper bags, etc., customized under your own brand (OEM/ODM available).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Bulk packing:</strong> Carton 20 kg (2.5 kg &times; 8 PE bags; 5 kg &times; 4 PE bags).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Flexible MOQ:</strong> According to each export market.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Support:</strong> Multilingual packaging, printing, and sub-label design (EN/FR/JP/KR/AR/ES...).
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          4. Certifications
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA 4 pillars.
+        </p>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          5. Shipping Information
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Worldwide shipping available.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Each product is a tribute to the Community and Nature. Le Trung Thien with a passion for serving, researching and applying scientific and technological advances to preserve the most natural flavor of fruits in the processing process, contributing to raising the value of Vietnamese agricultural products and promoting sustainable agriculture in the homeland.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          <strong className="text-[#1A261B]">Contact us:</strong> For quotations, sample requests, or OEM/private label collaboration.
+        </p>
+      </section>
+
+      <section className="space-y-5">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          6. Benefits of mango, main ingredient of soft dried unsweetened mango
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Mango is more than just a tropical favorite, it&rsquo;s nature&rsquo;s golden fruit, bursting with natural sweetness and vitality. Especially when enjoyed unsweetened, mango reveals its pure flavor and wholesome goodness, offering a perfect balance between indulgence and nourishment.
+        </p>
+        <div className="space-y-5 pl-0 sm:pl-6">
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Improve Digestive and Gut Health
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Mangoes are an excellent source of soluble and insoluble fiber, supporting nutrient absorption, regular bowel movements, and a resilient gut microbiome.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Support Healthy Weight Management
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Zero added refined sugar paired with natural fiber helps regulate appetite, prolong satiety, and deliver steady energy throughout the day.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Enhance Skin and Hair Vitality
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Abundant vitamins A, C, and E act as powerful antioxidants essential for skin repair, collagen formation, and healthy hair.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Support Cholesterol &amp; Blood Pressure Balance
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Soluble fiber helps lower LDL cholesterol while natural potassium balances sodium levels to support normal cardiovascular function.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
 function SoftDriedMangoFullContent({lang}: {lang: 'en' | 'vi'}) {
   if (lang === 'vi') {
     return (
@@ -4824,6 +5305,10 @@ export function ProductDetailPage({
   );
   const isSoftDriedMango =
     product.id === 'prod-xoai-nguyen-ban' && !hasCustomContent;
+  const isSoftDriedUnsweetenedMango =
+    product.id === 'prod-xoai-khong-duong' && !hasCustomContent;
+  const isSoftDriedUnsweetenedBanana =
+    product.id === 'prod-chuoi-khong-duong' && !hasCustomContent;
   const isSoftDriedPineapple =
     product.id === 'prod-thom-say-deo' && !hasCustomContent;
   const isSoftDriedPassion =
@@ -4895,6 +5380,8 @@ export function ProductDetailPage({
     ...CHOCO_CUT_ORANGE_GALLERY_META,
     ...CHOCO_PINEAPPLE_GALLERY_META,
     ...CHOCO_CUT_PINEAPPLE_GALLERY_META,
+    ...UNSWEETENED_MANGO_GALLERY_META,
+    ...UNSWEETENED_BANANA_GALLERY_META,
   ];
 
   return (
@@ -5030,6 +5517,78 @@ export function ProductDetailPage({
                       <p>
                         <strong className="text-[#1A261B]">Chất lượng cao cấp:</strong>{' '}
                         Được thị trường quốc tế công nhận với ít đường bổ sung, hương thơm nhiệt đới đậm đà và độ dẻo mềm tự nhiên.
+                      </p>
+                    </>
+                  )}
+                </div>
+              ) : isSoftDriedUnsweetenedMango ? (
+                <div className="mt-4 space-y-3 text-base text-[#465548] leading-relaxed">
+                  {lang === 'en' ? (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        100% Pure Ripe Mango &mdash; No Added Sugar
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">
+                          Clean-Label Favorite:
+                        </strong>{' '}
+                        Gently heat-pump dried from selected Mekong Delta mangoes to retain natural golden color, tropical aroma, and tender chewiness without added refined sugar.
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">Pure Nutrition:</strong>{' '}
+                        Naturally rich in vitamins A, C, E, dietary fiber, antioxidants, and potassium for wholesome everyday snacking.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        Thuần khiết 100% Xoài Chín &mdash; Không Thêm Đường
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">
+                          Lựa chọn nhãn sạch (Clean-Label):
+                        </strong>{' '}
+                        Sấy bơm nhiệt nhiệt độ thấp từ xoài chín vùng Đồng bằng Sông Cửu Long, giữ trọn sắc vàng tự nhiên, hương thơm nhiệt đới và độ dẻo mềm không thêm đường tinh luyện.
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">Dinh dưỡng thuần khiết:</strong>{' '}
+                        Giàu vitamin A, C, E, chất xơ, chất chống oxy hóa và kali tự nhiên, phù hợp cho lối sống lành mạnh mỗi ngày.
+                      </p>
+                    </>
+                  )}
+                </div>
+              ) : isSoftDriedUnsweetenedBanana ? (
+                <div className="mt-4 space-y-3 text-base text-[#465548] leading-relaxed">
+                  {lang === 'en' ? (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        Pure Ripe Banana &mdash; No Added Sugar
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">
+                          Clean-Label Favorite:
+                        </strong>{' '}
+                        Gently dried at low temperatures from selected ripe Vietnamese bananas to retain natural sweetness, aroma, and tender chewiness with zero added refined sugar.
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">Wholesome Energy:</strong>{' '}
+                        Naturally rich in potassium, vitamin B6, vitamin C, and prebiotic fiber for immunity, digestion, heart health, and active stamina.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        Thuần khiết Chuối Chín Tự Nhiên &mdash; Không Thêm Đường
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">
+                          Lựa chọn nhãn sạch (Clean-Label):
+                        </strong>{' '}
+                        Sấy nhiệt độ thấp từ những trái chuối chín tuyển chọn tại Việt Nam, giữ trọn vị ngọt bùi tự nhiên, hương thơm đặc trưng và độ dẻo mềm không thêm đường tinh luyện.
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">Nguồn năng lượng lành mạnh:</strong>{' '}
+                        Giàu kali, vitamin B6, vitamin C và chất xơ prebiotic hỗ trợ miễn dịch, tiêu hóa, tim mạch và thể lực bền bỉ.
                       </p>
                     </>
                   )}
@@ -5689,6 +6248,112 @@ export function ProductDetailPage({
                       <li>
                         <strong className="text-[#1A261B]">Hạn sử dụng:</strong>{' '}
                         18 tháng khi bảo quản ở 16–25 &deg;C; 12 tháng khi bảo quản ở 25–30 &deg;C.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Điều kiện bảo quản:</strong>{' '}
+                        Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Xuất xứ:</strong> Việt Nam
+                      </li>
+                    </>
+                  )}
+                </ul>
+              </div>
+            ) : isSoftDriedUnsweetenedMango ? (
+              <div className="border-y border-[#EAEDE4] py-5 space-y-3">
+                <h2 className="font-display text-xl font-bold text-[#1A261B]">
+                  {lang === 'en' ? '1. Product Information' : '1. Thông tin sản phẩm'}
+                </h2>
+                <ul className="space-y-2 text-sm text-[#4B5B4D] leading-relaxed list-disc pl-5">
+                  {lang === 'en' ? (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Product name:</strong>{' '}
+                        SOFT DRIED UNSWEETENED MANGO
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Ingredients:</strong>{' '}
+                        Fresh mango flesh (100%), and antioxidant (sodium metabisulfite &ndash; INS 223) is optional. No added refined sugar.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Shelf Life:</strong>{' '}
+                        18 months when stored at 16–25 &deg;C; 12 months when stored at 25–30 &deg;C.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Storage Conditions:</strong>{' '}
+                        Store in a cool, dry place and avoid direct sunlight.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Origin:</strong> Vietnam
+                      </li>
+                    </>
+                  ) : (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Tên sản phẩm:</strong>{' '}
+                        XOÀI SẤY DẺO KHÔNG ĐƯỜNG
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Thành phần:</strong>{' '}
+                        Thịt quả xoài tươi (100%), chất chống oxy hóa (sodium metabisulfite &ndash; INS 223, tùy chọn). Không thêm đường tinh luyện.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Hạn sử dụng:</strong>{' '}
+                        18 tháng khi bảo quản ở 16–25 &deg;C; 12 tháng khi bảo quản ở 25–30 &deg;C.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Điều kiện bảo quản:</strong>{' '}
+                        Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Xuất xứ:</strong> Việt Nam
+                      </li>
+                    </>
+                  )}
+                </ul>
+              </div>
+            ) : isSoftDriedUnsweetenedBanana ? (
+              <div className="border-y border-[#EAEDE4] py-5 space-y-3">
+                <h2 className="font-display text-xl font-bold text-[#1A261B]">
+                  {lang === 'en' ? '1. Product Information' : '1. Thông tin sản phẩm'}
+                </h2>
+                <ul className="space-y-2 text-sm text-[#4B5B4D] leading-relaxed list-disc pl-5">
+                  {lang === 'en' ? (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Product name:</strong>{' '}
+                        SOFT DRIED BANANA (NO ADDED SUGAR)
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Ingredients:</strong>{' '}
+                        Fresh ripe banana (99.9%&ndash;100%), antioxidant (sodium metabisulfite &ndash; INS 223, optional). No added sugar.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Shelf Life:</strong>{' '}
+                        18 months when stored at 16&ndash;25 &deg;C; 12 months when stored at 25&ndash;30 &deg;C.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Storage Conditions:</strong>{' '}
+                        Store in a cool, dry place and avoid direct sunlight.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Origin:</strong> Vietnam
+                      </li>
+                    </>
+                  ) : (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Tên sản phẩm:</strong>{' '}
+                        CHUỐI SẤY DẺO KHÔNG ĐƯỜNG
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Thành phần:</strong>{' '}
+                        Chuối chín tươi (99,9%&ndash;100%), chất chống oxy hóa (sodium metabisulfite &ndash; INS 223, tùy chọn). Hoàn toàn không thêm đường.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Hạn sử dụng:</strong>{' '}
+                        18 tháng khi bảo quản ở 16&ndash;25 &deg;C; 12 tháng khi bảo quản ở 25&ndash;30 &deg;C.
                       </li>
                       <li>
                         <strong className="text-[#1A261B]">Điều kiện bảo quản:</strong>{' '}
@@ -6439,6 +7104,12 @@ export function ProductDetailPage({
 
         {/* Full Reference Content for Soft Dried Mango, Pineapple, Passion Fruit, Pomelo Peel, Soursop, Red & White Dragon Fruit, Mix, Pink Guava, Orange, Papaya, and Jackfruit */}
         {isSoftDriedMango && <SoftDriedMangoFullContent lang={lang} />}
+        {isSoftDriedUnsweetenedMango && (
+          <SoftDriedUnsweetenedMangoFullContent lang={lang} />
+        )}
+        {isSoftDriedUnsweetenedBanana && (
+          <SoftDriedUnsweetenedBananaFullContent lang={lang} />
+        )}
         {isSoftDriedPineapple && <SoftDriedPineappleFullContent lang={lang} />}
         {isSoftDriedPassion && <SoftDriedPassionFruitFullContent lang={lang} />}
         {isSoftDriedPomelo && <SoftDriedPomeloPeelFullContent lang={lang} />}

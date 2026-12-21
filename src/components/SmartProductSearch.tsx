@@ -8,6 +8,13 @@ import {
   type Language,
 } from '../i18n';
 import type {FlavorProfile, FruitCategory, Product} from '../types';
+import {
+  classifyProductLine,
+  getProductLineLabel,
+  normalizeProductText,
+  PRODUCT_LINE_ORDER,
+  type ProductLineId,
+} from '../utils/productGroups';
 import {ProductVisual} from './ProductVisual';
 
 interface SmartProductSearchProps {
@@ -45,14 +52,7 @@ const FLAVOR_FILTERS: Array<'Tất cả vị' | FlavorProfile> = [
   'Mật ong & Thảo mộc',
 ];
 
-function normalizeText(str: string): string {
-  return str
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/g, 'd')
-    .replace(/Đ/g, 'D')
-    .toLowerCase();
-}
+const normalizeText = normalizeProductText;
 
 export function formatVnd(
   value: number | null,
@@ -77,6 +77,7 @@ export function SmartProductSearch({
 }: SmartProductSearchProps) {
   const {lang} = useLanguage();
   const [query, setQuery] = useState('');
+  const [selectedLine, setSelectedLine] = useState<'all' | ProductLineId>('all');
   const [selectedCategory, setSelectedCategory] = useState<'Tất cả' | FruitCategory>('Tất cả');
   const [selectedFlavor, setSelectedFlavor] = useState<'Tất cả vị' | FlavorProfile>('Tất cả vị');
   const [suggestionsOpen, setSuggestionsOpen] = useState(false);
@@ -99,9 +100,23 @@ export function SmartProductSearch({
         raw,
         display: getLocalizedProduct(raw, lang),
         en: getLocalizedProduct(raw, 'en'),
+        lineId: classifyProductLine(raw),
       })),
     [products, lang],
   );
+
+  const visibleLines = useMemo(() => {
+    const counts = new Map<ProductLineId, number>();
+    for (const item of localizedProducts) {
+      counts.set(item.lineId, (counts.get(item.lineId) ?? 0) + 1);
+    }
+    return PRODUCT_LINE_ORDER.filter((id) => (counts.get(id) ?? 0) > 0).map(
+      (id) => ({
+        id,
+        count: counts.get(id) ?? 0,
+      }),
+    );
+  }, [localizedProducts]);
 
   const visibleCategories = useMemo(() => {
     if (loading || products.length === 0) return FRUIT_CATEGORIES;
@@ -124,9 +139,9 @@ export function SmartProductSearch({
     if (!q) return [];
     const normQ = normalizeText(q);
     return localizedProducts
-      .filter(({raw, en}) => {
+      .filter(({raw, en, lineId}) => {
         const hay = normalizeText(
-          `${raw.name} ${raw.fruitCategory} ${raw.flavor} ${raw.ingredients} ${en.name} ${translateCategory(raw.fruitCategory, 'en')} ${translateFlavor(raw.flavor, 'en')}`,
+          `${raw.name} ${raw.fruitCategory} ${raw.flavor} ${raw.ingredients} ${en.name} ${translateCategory(raw.fruitCategory, 'en')} ${translateFlavor(raw.flavor, 'en')} ${getProductLineLabel(lineId, 'vi')} ${getProductLineLabel(lineId, 'en')}`,
         );
         return hay.includes(normQ);
       })
@@ -135,7 +150,10 @@ export function SmartProductSearch({
 
   const filteredProducts = useMemo(() => {
     const q = normalizeText(query.trim());
-    return localizedProducts.filter(({raw, en}) => {
+    return localizedProducts.filter(({raw, en, lineId}) => {
+      if (selectedLine !== 'all' && lineId !== selectedLine) {
+        return false;
+      }
       if (selectedCategory !== 'Tất cả' && raw.fruitCategory !== selectedCategory) {
         return false;
       }
@@ -144,16 +162,17 @@ export function SmartProductSearch({
       }
       if (q) {
         const hay = normalizeText(
-          `${raw.name} ${raw.fruitCategory} ${raw.flavor} ${raw.shortDescription} ${raw.ingredients} ${en.name} ${en.shortDescription} ${translateCategory(raw.fruitCategory, 'en')} ${translateFlavor(raw.flavor, 'en')}`,
+          `${raw.name} ${raw.fruitCategory} ${raw.flavor} ${raw.shortDescription} ${raw.ingredients} ${en.name} ${en.shortDescription} ${translateCategory(raw.fruitCategory, 'en')} ${translateFlavor(raw.flavor, 'en')} ${getProductLineLabel(lineId, 'vi')} ${getProductLineLabel(lineId, 'en')}`,
         );
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [localizedProducts, query, selectedCategory, selectedFlavor]);
+  }, [localizedProducts, query, selectedLine, selectedCategory, selectedFlavor]);
 
   const resetFilters = () => {
     setQuery('');
+    setSelectedLine('all');
     setSelectedCategory('Tất cả');
     setSelectedFlavor('Tất cả vị');
     setSuggestionsOpen(false);
@@ -302,8 +321,46 @@ export function SmartProductSearch({
           </div>
         </div>
 
-        {/* Category & Flavor Filter Controls */}
+        {/* Product Line, Category & Flavor Filter Controls */}
         <div className="space-y-4 mb-10 pb-6 border-b border-[#EAEDE4]">
+          {visibleLines.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold text-[#526054] mr-2">
+                {lang === 'en' ? 'Product Line:' : 'Dòng sản phẩm:'}
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelectedLine('all')}
+                className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
+                  selectedLine === 'all'
+                    ? 'bg-[#315C32] text-white font-semibold'
+                    : 'bg-[#F5F7F2] text-[#415042] hover:bg-[#EAF1DF]'
+                }`}
+              >
+                {lang === 'en'
+                  ? `All (${products.length})`
+                  : `Tất cả (${products.length})`}
+              </button>
+              {visibleLines.map((line) => {
+                const active = selectedLine === line.id;
+                return (
+                  <button
+                    key={line.id}
+                    type="button"
+                    onClick={() => setSelectedLine(line.id)}
+                    className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
+                      active
+                        ? 'bg-[#315C32] text-white font-semibold'
+                        : 'bg-[#F5F7F2] text-[#415042] hover:bg-[#EAF1DF]'
+                    }`}
+                  >
+                    {getProductLineLabel(line.id, lang, true)} ({line.count})
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold text-[#526054] mr-2">
               {lang === 'en' ? 'Fruit Category:' : 'Nhóm trái cây:'}
@@ -369,7 +426,7 @@ export function SmartProductSearch({
                   sản phẩm
                 </>
               )}
-              {(query || selectedCategory !== 'Tất cả' || selectedFlavor !== 'Tất cả vị') && (
+              {(query || selectedLine !== 'all' || selectedCategory !== 'Tất cả' || selectedFlavor !== 'Tất cả vị') && (
                 <button
                   type="button"
                   onClick={resetFilters}

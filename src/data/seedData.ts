@@ -751,6 +751,69 @@ export const SEED_PRODUCTS: Product[] = [
     isFeatured: true,
     updatedAt: '2026-12-20T19:40:00.000Z',
   },
+  {
+    id: 'prod-xoai-khong-duong',
+    slug: 'xoai-say-deo-khong-duong',
+    name: 'Xoài sấy dẻo không đường',
+    fruitCategory: 'Xoài',
+    flavor: 'Nguyên bản',
+    shortDescription:
+      'Thuần khiết 100% thịt quả xoài chín tự nhiên từ Đồng bằng Sông Cửu Long — không thêm đường tinh luyện, sấy bơm nhiệt ở nhiệt độ thấp giữ trọn màu vàng rực rỡ và hương thơm nhiệt đới.',
+    fullDescription:
+      'Xoài sấy dẻo không đường Lê Trung Thiên được chế biến từ nguồn xoài tươi tuyển chọn tại Đồng bằng Sông Cửu Long bằng công nghệ sấy bơm nhiệt nhiệt độ thấp tiên tiến. Không bổ sung đường tinh luyện, từng lát xoài giữ trọn vị ngọt chua thanh tự nhiên, sắc vàng ươm hấp dẫn, kết cấu dẻo mềm cùng hàm lượng vitamin A, C, E, kali và chất xơ dồi dào — lựa chọn lý tưởng cho lối sống lành mạnh và tiêu chuẩn nhãn sạch (clean-label).',
+    ingredients:
+      'Thịt quả xoài tươi (100%), chất chống oxy hóa (sodium metabisulfite – INS 223, tùy chọn). Không thêm đường tinh luyện.',
+    highlights: [
+      '100% vị ngọt thuần khiết từ xoài chín tự nhiên, hoàn toàn không thêm đường tinh luyện',
+      'Công nghệ sấy bơm nhiệt nhiệt độ thấp giữ trọn màu vàng tự nhiên, hương thơm và vi chất',
+      'Giàu chất xơ hòa tan & không hòa tan, vitamin A, C, E, chất chống oxy hóa và kali',
+      'Đóng gói bán lẻ OEM/ODM hoặc thùng sỉ 20 kg đạt chuẩn BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA',
+    ],
+    packagingSpecs:
+      'Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (8 túi PE × 2,5 kg; 4 túi PE × 5 kg)',
+    storageInfo:
+      '18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp.',
+    origin: 'Việt Nam',
+    priceVnd: null,
+    priceUnit: 'Túi 250g',
+    imageUrl: '/src/assets/images/mango_bowl_clean_1797300634770.jpg',
+    galleryImages: [
+      '/src/assets/images/mango_bowl_clean_1797300634770.jpg',
+      '/src/assets/images/mango_slices_clean_1797300633774.jpg',
+    ],
+    isFeatured: true,
+    updatedAt: '2026-12-21T00:20:00.000Z',
+  },
+  {
+    id: 'prod-chuoi-khong-duong',
+    slug: 'chuoi-say-deo-khong-duong',
+    name: 'Chuối sấy dẻo không đường',
+    fruitCategory: 'Khác',
+    flavor: 'Nguyên bản',
+    shortDescription:
+      'Thuần khiết từ chuối chín tự nhiên — không thêm đường, sấy nhiệt độ thấp giữ trọn kết cấu dẻo mềm, vị ngọt dịu tự nhiên và nguồn kali dồi dào.',
+    fullDescription:
+      'Chuối sấy dẻo không đường Lê Trung Thiên được chế biến từ những trái chuối chín tự nhiên tuyển chọn tại Việt Nam bằng công nghệ sấy nhiệt độ thấp hiện đại. Không bổ sung đường tinh luyện hay chất tạo ngọt nhân tạo, sản phẩm cô đọng vị ngọt bùi thuần khiết, hương thơm đặc trưng và kết cấu dẻo mềm tự nhiên. Giàu kali, vitamin B6, vitamin C và chất xơ prebiotic, đây là lựa chọn ăn vặt lành mạnh và nguồn năng lượng bền bỉ mỗi ngày.',
+    ingredients:
+      'Chuối chín tươi (99,9%–100%), chất chống oxy hóa (sodium metabisulfite – INS 223, tùy chọn). Hoàn toàn không thêm đường.',
+    highlights: [
+      'Hoàn toàn không thêm đường tinh luyện — cô đọng vị ngọt tự nhiên từ chuối chín cây',
+      'Kết cấu dẻo mềm, thơm bùi đặc trưng nhờ công nghệ sấy nhiệt độ thấp tiên tiến',
+      'Giàu kali, vitamin B6, vitamin C và chất xơ prebiotic tốt cho tiêu hóa, tim mạch và thể lực',
+      'Đóng gói bán lẻ OEM/ODM hoặc thùng sỉ 20 kg đạt chuẩn BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA',
+    ],
+    packagingSpecs:
+      'Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (8 túi PE × 2,5 kg; 4 túi PE × 5 kg)',
+    storageInfo:
+      '18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp.',
+    origin: 'Việt Nam',
+    priceVnd: null,
+    priceUnit: 'Túi 250g',
+    imageUrl: '/assets/aistudio/image_34b90065.png',
+    galleryImages: ['/assets/aistudio/image_34b90065.png'],
+    isFeatured: true,
+    updatedAt: '2026-12-21T00:36:00.000Z',
+  },
 ];
 
 export const SEED_SUPPLIERS: Supplier[] = [

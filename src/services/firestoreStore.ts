@@ -143,6 +143,8 @@ const WATERMARKED_IMAGE_REPLACEMENTS: Record<string, string> = {
     '/src/assets/images/white_guava_bowl_clean_1797578621000.jpg',
   '/assets/aistudio/image_9c829bac.png':
     '/src/assets/images/white_guava_orchard_clean_1797578620335.jpg',
+  '/assets/aistudio/image_402ef141.png':
+    '/src/assets/images/mango_bowl_clean_1797300634770.jpg',
 };
 
 function sanitizeCleanImageUrl(url: string): string {
@@ -971,6 +973,74 @@ export async function ensureInitialFirestoreSeed(
           });
           hasWrites = true;
         }
+        const unsweetenedMangoSeed =
+          SEED_PRODUCTS_BY_ID['prod-xoai-khong-duong'];
+        const unsweetenedMangoAlreadyDeleted =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_deleted_prod_xoai_khong_duong') ===
+            '1';
+        const unsweetenedMangoAlreadySeeded =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_seeded_unsweetened_mango_v1') ===
+            '1';
+        if (
+          unsweetenedMangoSeed &&
+          !existingProductIds.has(unsweetenedMangoSeed.id) &&
+          !unsweetenedMangoAlreadyDeleted &&
+          !unsweetenedMangoAlreadySeeded
+        ) {
+          const {
+            priceVnd: umPrice,
+            updatedAt: _umUpdated,
+            ...umPublicFields
+          } = unsweetenedMangoSeed;
+          batch.set(doc(db, 'products', unsweetenedMangoSeed.id), {
+            ...umPublicFields,
+            updatedAt: serverTimestamp(),
+          });
+          batch.set(doc(db, 'product_prices', unsweetenedMangoSeed.id), {
+            productId: unsweetenedMangoSeed.id,
+            priceVnd: umPrice ?? null,
+            priceUnit: unsweetenedMangoSeed.priceUnit,
+            updatedBy: 'Hệ thống',
+            updatedAt: serverTimestamp(),
+          });
+          hasWrites = true;
+        }
+        const unsweetenedBananaSeed =
+          SEED_PRODUCTS_BY_ID['prod-chuoi-khong-duong'];
+        const unsweetenedBananaAlreadyDeleted =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_deleted_prod_chuoi_khong_duong') ===
+            '1';
+        const unsweetenedBananaAlreadySeeded =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_seeded_unsweetened_banana_v1') ===
+            '1';
+        if (
+          unsweetenedBananaSeed &&
+          !existingProductIds.has(unsweetenedBananaSeed.id) &&
+          !unsweetenedBananaAlreadyDeleted &&
+          !unsweetenedBananaAlreadySeeded
+        ) {
+          const {
+            priceVnd: ubPrice,
+            updatedAt: _ubUpdated,
+            ...ubPublicFields
+          } = unsweetenedBananaSeed;
+          batch.set(doc(db, 'products', unsweetenedBananaSeed.id), {
+            ...ubPublicFields,
+            updatedAt: serverTimestamp(),
+          });
+          batch.set(doc(db, 'product_prices', unsweetenedBananaSeed.id), {
+            productId: unsweetenedBananaSeed.id,
+            priceVnd: ubPrice ?? null,
+            priceUnit: unsweetenedBananaSeed.priceUnit,
+            updatedBy: 'Hệ thống',
+            updatedAt: serverTimestamp(),
+          });
+          hasWrites = true;
+        }
       }
 
       if (newsSnap && newsSnap.empty) {
@@ -1035,6 +1105,8 @@ export async function ensureInitialFirestoreSeed(
           window.localStorage.setItem('ltt_seeded_choco_pineapple_v1', '1');
           window.localStorage.setItem('ltt_seeded_choco_cut_pineapple_v1', '1');
           window.localStorage.setItem('ltt_seeded_mix_fruits_v1', '1');
+          window.localStorage.setItem('ltt_seeded_unsweetened_mango_v1', '1');
+          window.localStorage.setItem('ltt_seeded_unsweetened_banana_v1', '1');
         }
       }
     } catch (error) {
@@ -1393,6 +1465,32 @@ export function subscribePublicProducts(
         !items.some((p) => p.id === mixSeed.id)
       ) {
         items.push({...mixSeed, priceVnd: null});
+      }
+      const unsweetenedMangoSeed =
+        SEED_PRODUCTS_BY_ID['prod-xoai-khong-duong'];
+      const unsweetenedMangoDeleted =
+        typeof window !== 'undefined' &&
+        window.localStorage.getItem('ltt_deleted_prod_xoai_khong_duong') ===
+          '1';
+      if (
+        unsweetenedMangoSeed &&
+        !unsweetenedMangoDeleted &&
+        !items.some((p) => p.id === unsweetenedMangoSeed.id)
+      ) {
+        items.push({...unsweetenedMangoSeed, priceVnd: null});
+      }
+      const unsweetenedBananaSeed =
+        SEED_PRODUCTS_BY_ID['prod-chuoi-khong-duong'];
+      const unsweetenedBananaDeleted =
+        typeof window !== 'undefined' &&
+        window.localStorage.getItem('ltt_deleted_prod_chuoi_khong_duong') ===
+          '1';
+      if (
+        unsweetenedBananaSeed &&
+        !unsweetenedBananaDeleted &&
+        !items.some((p) => p.id === unsweetenedBananaSeed.id)
+      ) {
+        items.push({...unsweetenedBananaSeed, priceVnd: null});
       }
       onData(items, false);
     },
@@ -2316,6 +2414,12 @@ export async function deleteProductAndPrice(
   }
   if (typeof window !== 'undefined' && productId === 'prod-mix-nhiet-doi') {
     window.localStorage.setItem('ltt_deleted_prod_mix_nhiet_doi', '1');
+  }
+  if (typeof window !== 'undefined' && productId === 'prod-xoai-khong-duong') {
+    window.localStorage.setItem('ltt_deleted_prod_xoai_khong_duong', '1');
+  }
+  if (typeof window !== 'undefined' && productId === 'prod-chuoi-khong-duong') {
+    window.localStorage.setItem('ltt_deleted_prod_chuoi_khong_duong', '1');
   }
   const savedToServer = await deleteProductOverride(productId);
   try {
