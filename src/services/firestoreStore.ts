@@ -131,6 +131,8 @@ const WATERMARKED_IMAGE_REPLACEMENTS: Record<string, string> = {
     '/src/assets/images/soursop_bowl_clean_1797576570963.jpg',
   '/assets/aistudio/image_5c86157b.png':
     '/src/assets/images/mix_fruits_bowl_clean_1797576571330.jpg',
+  '/assets/aistudio/image_93e970b7.png':
+    '/src/assets/images/mix_fruits_bowl_clean_1797576571330.jpg',
   '/assets/aistudio/image_696fecb9.png':
     '/src/assets/images/red_dragon_bowl_clean_1797576572164.jpg',
   '/assets/aistudio/image_289d8fcb.png':
@@ -548,7 +550,11 @@ export async function ensureInitialFirestoreSeed(
               'hỗn hợp trái cây nhiệt đới sấy dẻo' ||
               curImg.includes('hero_le_trung_thien_1796193456495') ||
               curImg.includes('image_5c86157b') ||
-              rawGallery.some((u) => u.includes('image_5c86157b')));
+              curImg.includes('image_93e970b7') ||
+              rawGallery.some(
+                (u) =>
+                  u.includes('image_5c86157b') || u.includes('image_93e970b7'),
+              ));
           if (isLegacyMixDoc && mixSeed) {
             updates.slug = mixSeed.slug;
             updates.name = mixSeed.name;
@@ -935,6 +941,36 @@ export async function ensureInitialFirestoreSeed(
           });
           hasWrites = true;
         }
+        const mixAlreadyDeleted =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_deleted_prod_mix_nhiet_doi') === '1';
+        const mixAlreadySeeded =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_seeded_mix_fruits_v1') === '1';
+        if (
+          mixSeed &&
+          !existingProductIds.has(mixSeed.id) &&
+          !mixAlreadyDeleted &&
+          !mixAlreadySeeded
+        ) {
+          const {
+            priceVnd: mixPrice,
+            updatedAt: _mixUpdated,
+            ...mixPublicFields
+          } = mixSeed;
+          batch.set(doc(db, 'products', mixSeed.id), {
+            ...mixPublicFields,
+            updatedAt: serverTimestamp(),
+          });
+          batch.set(doc(db, 'product_prices', mixSeed.id), {
+            productId: mixSeed.id,
+            priceVnd: mixPrice ?? null,
+            priceUnit: mixSeed.priceUnit,
+            updatedBy: 'Hệ thống',
+            updatedAt: serverTimestamp(),
+          });
+          hasWrites = true;
+        }
       }
 
       if (newsSnap && newsSnap.empty) {
@@ -998,6 +1034,7 @@ export async function ensureInitialFirestoreSeed(
           window.localStorage.setItem('ltt_seeded_choco_cut_orange_v1', '1');
           window.localStorage.setItem('ltt_seeded_choco_pineapple_v1', '1');
           window.localStorage.setItem('ltt_seeded_choco_cut_pineapple_v1', '1');
+          window.localStorage.setItem('ltt_seeded_mix_fruits_v1', '1');
         }
       }
     } catch (error) {
@@ -1345,6 +1382,17 @@ export function subscribePublicProducts(
         !items.some((p) => p.id === chocoCutPineappleSeed.id)
       ) {
         items.push({...chocoCutPineappleSeed, priceVnd: null});
+      }
+      const mixSeed = SEED_PRODUCTS_BY_ID['prod-mix-nhiet-doi'];
+      const mixDeleted =
+        typeof window !== 'undefined' &&
+        window.localStorage.getItem('ltt_deleted_prod_mix_nhiet_doi') === '1';
+      if (
+        mixSeed &&
+        !mixDeleted &&
+        !items.some((p) => p.id === mixSeed.id)
+      ) {
+        items.push({...mixSeed, priceVnd: null});
       }
       onData(items, false);
     },
@@ -2265,6 +2313,9 @@ export async function deleteProductAndPrice(
   }
   if (typeof window !== 'undefined' && productId === 'prod-thom-cat-socola') {
     window.localStorage.setItem('ltt_deleted_prod_thom_cat_socola', '1');
+  }
+  if (typeof window !== 'undefined' && productId === 'prod-mix-nhiet-doi') {
+    window.localStorage.setItem('ltt_deleted_prod_mix_nhiet_doi', '1');
   }
   const savedToServer = await deleteProductOverride(productId);
   try {

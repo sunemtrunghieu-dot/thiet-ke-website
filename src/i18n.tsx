@@ -220,6 +220,7 @@ const SOFT_DRIED_MIX_IMAGE =
 const LEGACY_MIX_IMAGES = new Set([
   '/src/assets/images/hero_le_trung_thien_1796193456495.jpg',
   '/assets/aistudio/image_5c86157b.png',
+  '/assets/aistudio/image_93e970b7.png',
 ]);
 
 const SOFT_DRIED_SOURSOP_IMAGE =
