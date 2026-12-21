@@ -342,6 +342,173 @@
       ],
       "isFeatured": true,
       "updatedAt": "2026-12-20T18:15:00.000Z"
+    },
+    {
+      "id": "prod-xoai-socola",
+      "slug": "xoai-say-deo-nhung-socola",
+      "name": "Xoài sấy dẻo nhúng sô-cô-la",
+      "fruitCategory": "Xoài",
+      "flavor": "Nguyên bản",
+      "shortDescription": "Sự hòa quyện tinh tế giữa vị ngọt nhiệt đới và sô-cô-la đen cao cấp — xoài sấy dẻo mềm thơm nhúng một nửa trong sô-cô-la đen nguyên chất 32%.",
+      "fullDescription": "Xoài sấy dẻo nhúng sô-cô-la là sự hòa quyện tinh tế giữa vị ngọt nhiệt đới và nét sang trọng đầy lôi cuốn. Đội ngũ R&D của Lê Trung Thiên đã làm mới món xoài sấy dẻo kinh điển bằng cách nhúng một nửa trong lớp sô-cô-la đen mịn mượt — tạo nên sự tương phản hài hòa giữa vị trái cây tươi sáng và hương ca cao nồng nàn. Mỗi miếng mang đến sự cân bằng hoàn hảo giữa vị chua ngọt thanh của xoài và độ mượt ngọt dịu của sô-cô-la, nâng tầm món ăn vặt quen thuộc thành trải nghiệm tinh tế.",
+      "ingredients": "Xoài sấy dẻo (68%) (xoài, đường (đường kính trắng và dextrose monohydrate), chất điều chỉnh độ axit (citric acid – INS 330), chất chống oxy hóa (sodium metabisulfite – INS 223)); Sô-cô-la đen nguyên chất (32%) (ca cao mass, đường, bơ ca cao, chất nhũ hóa (INS 322(i)), hương vani tự nhiên).",
+      "highlights": [
+        "Kết hợp hài hòa 68% xoài sấy dẻo chua ngọt thanh mát và 32% sô-cô-la đen nguyên chất",
+        "Độ tương phản tinh tế giữa hương xoài nhiệt đới tươi sáng và vị ca cao đậm đà, hương vani tự nhiên",
+        "Xoài giàu vitamin A, C, E, kali và chất xơ hòa tan lẫn không hòa tan tốt cho tiêu hóa và tim mạch",
+        "Hỗ trợ đóng gói bán lẻ OEM/ODM và thùng sỉ 20 kg đạt chuẩn BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA"
+      ],
+      "packagingSpecs": "Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (8 túi PE × 2,5 kg; 4 túi PE × 5 kg)",
+      "storageInfo": "18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.",
+      "origin": "Việt Nam",
+      "priceVnd": null,
+      "priceUnit": "Túi 250g",
+      "imageUrl": "/assets/aistudio/image_fa13bcbb.png",
+      "galleryImages": [
+        "/assets/aistudio/image_fa13bcbb.png",
+        "/assets/aistudio/image_b8bbe99c.png"
+      ],
+      "isFeatured": true,
+      "updatedAt": "2026-12-20T18:30:00.000Z"
+    },
+    {
+      "id": "prod-xoai-cat-socola",
+      "slug": "xoai-cat-say-deo-nhung-socola",
+      "name": "Xoài cắt sấy dẻo nhúng sô-cô-la",
+      "fruitCategory": "Xoài",
+      "flavor": "Nguyên bản",
+      "shortDescription": "Sự hòa quyện tinh tế giữa vị ngọt nhiệt đới và sô-cô-la đen cao cấp — xoài sấy dẻo cắt miếng vừa ăn nhúng một nửa trong sô-cô-la đen nguyên chất 32%.",
+      "fullDescription": "Xoài cắt sấy dẻo nhúng sô-cô-la là sự hòa quyện tinh tế giữa vị ngọt nhiệt đới và nét sang trọng đầy lôi cuốn. Đội ngũ R&D của Lê Trung Thiên đã làm mới món xoài sấy dẻo kinh điển với phiên bản cắt miếng vừa ăn và nhúng một nửa trong lớp sô-cô-la đen mịn mượt — tạo nên sự tương phản hài hòa giữa vị trái cây tươi sáng và hương ca cao nồng nàn. Mỗi miếng mang đến sự cân bằng hoàn hảo giữa vị chua ngọt thanh của xoài và độ mượt ngọt dịu của sô-cô-la, tiện lợi để thưởng thức ở mọi nơi.",
+      "ingredients": "Xoài sấy dẻo (68%) (xoài, đường (đường kính trắng và dextrose monohydrate), chất điều chỉnh độ axit (citric acid – INS 330), chất chống oxy hóa (sodium metabisulfite – INS 223)); Sô-cô-la đen nguyên chất (32%) (ca cao mass, đường, bơ ca cao, chất nhũ hóa (INS 322(i)), hương vani tự nhiên).",
+      "highlights": [
+        "Kết hợp hài hòa 68% xoài sấy dẻo cắt miếng vừa ăn và 32% sô-cô-la đen nguyên chất",
+        "Độ tương phản tinh tế giữa hương xoài nhiệt đới tươi sáng và vị ca cao đậm đà, hương vani tự nhiên",
+        "Xoài giàu vitamin A, C, E, kali và chất xơ hòa tan lẫn không hòa tan tốt cho tiêu hóa và tim mạch",
+        "Hỗ trợ đóng gói bán lẻ OEM/ODM và thùng sỉ 20 kg đạt chuẩn BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA"
+      ],
+      "packagingSpecs": "Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (8 túi PE × 2,5 kg; 4 túi PE × 5 kg)",
+      "storageInfo": "18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.",
+      "origin": "Việt Nam",
+      "priceVnd": null,
+      "priceUnit": "Túi 250g",
+      "imageUrl": "/assets/aistudio/image_62565284.png",
+      "galleryImages": [
+        "/assets/aistudio/image_62565284.png",
+        "/assets/aistudio/image_63cce76d.png"
+      ],
+      "isFeatured": true,
+      "updatedAt": "2026-12-20T18:40:00.000Z"
+    },
+    {
+      "id": "prod-cam-socola",
+      "slug": "cam-say-deo-nhung-socola",
+      "name": "Cam sấy dẻo nhúng sô-cô-la",
+      "fruitCategory": "Cam",
+      "flavor": "Nguyên bản",
+      "shortDescription": "Hương vị cam tươi mát và thơm lừng đặc trưng — lát cam vàng sấy dẻo nhúng một nửa trong sô-cô-la đen nguyên chất 32% giữ trọn sắc màu và tinh dầu tự nhiên.",
+      "fullDescription": "Cam sấy dẻo nhúng sô-cô-la sở hữu hương thơm quyến rũ và vị chua thanh sảng khoái đầy khác biệt, biến những lát cam sấy dẻo đặc trưng thành món thưởng thức thượng hạng. Đội ngũ R&D của Lê Trung Thiên đã cân chỉnh tỉ mỉ sự hài hòa giữa vị cam tươi mát và chiều sâu đậm đà của sô-cô-la đen, chỉ nhúng một nửa lát cam nhằm lưu giữ sắc cam tự nhiên cùng hương thơm tinh dầu. Sự giao thoa giữa vị hơi đắng nhẹ của vỏ cam và sô-cô-la đen tạo nên bản hòa âm hương vị tinh tế như một miếng nắng ấm bọc trong ca cao.",
+      "ingredients": "Cam sấy dẻo (68%) (cam, đường (bao gồm đường kính trắng và dextrose monohydrate), chất điều chỉnh độ axit (citric acid – INS 330), chất chống oxy hóa (sodium metabisulfite – INS 223)). Sô-cô-la đen nguyên chất (32%) (ca cao mass, đường, bơ ca cao, chất nhũ hóa (INS 322(i)), hương vani tự nhiên).",
+      "highlights": [
+        "Cân bằng tinh tế giữa 68% cam vàng sấy dẻo thơm lừng và 32% sô-cô-la đen nguyên chất",
+        "Nhúng một nửa lát cam để giữ trọn màu sắc rực rỡ, hương tinh dầu vỏ cam và vị đắng nhẹ tinh tế",
+        "Cam vàng giàu vitamin C, chất xơ, folate, kali và hơn 60 loại flavonoid tốt cho miễn dịch và tim mạch",
+        "Hỗ trợ đóng gói bán lẻ OEM/ODM và thùng sỉ 20 kg đạt chuẩn BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA"
+      ],
+      "packagingSpecs": "Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (8 túi PE × 2,5 kg; 4 túi PE × 5 kg)",
+      "storageInfo": "18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.",
+      "origin": "Việt Nam",
+      "priceVnd": null,
+      "priceUnit": "Túi 250g",
+      "imageUrl": "/assets/aistudio/image_a54cacb0.png",
+      "galleryImages": [
+        "/assets/aistudio/image_a54cacb0.png",
+        "/assets/aistudio/image_df4c0d96.png"
+      ],
+      "isFeatured": true,
+      "updatedAt": "2026-12-20T18:50:00.000Z"
+    },
+    {
+      "id": "prod-cam-cat-socola",
+      "slug": "cam-cat-say-deo-nhung-socola",
+      "name": "Cam cắt sấy dẻo nhúng sô-cô-la",
+      "fruitCategory": "Cam",
+      "flavor": "Nguyên bản",
+      "shortDescription": "Hương vị cam tươi mát và thơm lừng đặc trưng — cam vàng sấy dẻo cắt miếng vừa ăn nhúng một nửa trong sô-cô-la đen nguyên chất 32% giữ trọn sắc màu và tinh dầu tự nhiên.",
+      "fullDescription": "Cam cắt sấy dẻo nhúng sô-cô-la sở hữu hương thơm quyến rũ và vị chua thanh sảng khoái đầy khác biệt, với phiên bản cắt miếng vừa ăn tiện lợi. Đội ngũ R&D của Lê Trung Thiên đã cân chỉnh tỉ mỉ sự hài hòa giữa vị cam tươi mát và chiều sâu đậm đà của sô-cô-la đen, chỉ nhúng một nửa miếng cam nhằm lưu giữ sắc cam tự nhiên cùng hương thơm tinh dầu. Sự giao thoa giữa vị hơi đắng nhẹ của vỏ cam và sô-cô-la đen tạo nên bản hòa âm hương vị tinh tế như một miếng nắng ấm bọc trong ca cao.",
+      "ingredients": "Cam sấy dẻo (68%) (cam, đường (bao gồm đường kính trắng và dextrose monohydrate), chất điều chỉnh độ axit (citric acid – INS 330), chất chống oxy hóa (sodium metabisulfite – INS 223)). Sô-cô-la đen nguyên chất (32%) (ca cao mass, đường, bơ ca cao, chất nhũ hóa (INS 322(i)), hương vani tự nhiên).",
+      "highlights": [
+        "Cân bằng tinh tế giữa 68% cam vàng sấy dẻo cắt miếng vừa ăn và 32% sô-cô-la đen nguyên chất",
+        "Nhúng một nửa miếng cam để giữ trọn màu sắc rực rỡ, hương tinh dầu vỏ cam và vị đắng nhẹ tinh tế",
+        "Cam vàng giàu vitamin C, chất xơ, folate, kali và hơn 60 loại flavonoid tốt cho miễn dịch và tim mạch",
+        "Hỗ trợ đóng gói bán lẻ OEM/ODM và thùng sỉ 20 kg đạt chuẩn BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA"
+      ],
+      "packagingSpecs": "Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (8 túi PE × 2,5 kg; 4 túi PE × 5 kg)",
+      "storageInfo": "18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.",
+      "origin": "Việt Nam",
+      "priceVnd": null,
+      "priceUnit": "Túi 250g",
+      "imageUrl": "/assets/aistudio/image_3cfd2827.png",
+      "galleryImages": [
+        "/assets/aistudio/image_3cfd2827.png",
+        "/assets/aistudio/image_f8268aaa.png"
+      ],
+      "isFeatured": true,
+      "updatedAt": "2026-12-20T19:00:00.000Z"
+    },
+    {
+      "id": "prod-thom-socola",
+      "slug": "thom-say-deo-nhung-socola",
+      "name": "Dứa sấy dẻo nhúng sô-cô-la",
+      "fruitCategory": "Thơm (Dứa)",
+      "flavor": "Nguyên bản",
+      "shortDescription": "Sự bứt phá tinh tế của dứa sấy dẻo truyền thống — lát dứa vàng ươm nhúng một nửa trong sô-cô-la đen nguyên chất 32%, tươi mát và đậm đà.",
+      "fullDescription": "Dứa sấy dẻo nhúng sô-cô-la là bước phát triển táo bạo từ món dứa sấy truyền thống, kết hợp nét tươi sáng nhiệt đới cùng chiều sâu đậm đà của sô-cô-la đen. Mỗi khoanh dứa vàng ươm được nhúng một nửa để vị chua thanh tự nhiên hòa quyện hài hòa với lớp sô-cô-la đắng dịu mịn mượt. Thành quả là món ăn vặt vừa thanh mát vừa sang trọng — mọng vị, tươi mới và cân bằng hoàn hảo, do đội ngũ R&D của Lê Trung Thiên phát triển.",
+      "ingredients": "Dứa sấy dẻo (68%) (dứa, đường (đường kính trắng và dextrose monohydrate), chất điều chỉnh độ axit (citric acid – INS 330), chất chống oxy hóa (sodium metabisulfite – INS 223)); Sô-cô-la đen nguyên chất (32%) (ca cao mass, đường, bơ ca cao, chất nhũ hóa (INS 322(i)), hương vani tự nhiên).",
+      "highlights": [
+        "Cân bằng hài hòa 68% dứa sấy dẻo chua thanh nhiệt đới và 32% sô-cô-la đen nguyên chất",
+        "Nhúng một nửa khoanh dứa vàng ươm tạo sự tương phản tươi sáng cùng lớp ca cao đắng dịu, hương vani tự nhiên",
+        "Giàu vitamin C, mangan và enzyme bromelain hỗ trợ tiêu hóa, giảm viêm và phục hồi thể lực",
+        "Hỗ trợ đóng gói bán lẻ OEM/ODM và thùng sỉ 20 kg đạt chuẩn BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA"
+      ],
+      "packagingSpecs": "Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (8 túi PE × 2,5 kg; 4 túi PE × 5 kg)",
+      "storageInfo": "18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.",
+      "origin": "Việt Nam",
+      "priceVnd": null,
+      "priceUnit": "Túi 250g",
+      "imageUrl": "/assets/aistudio/image_0ba347d9.png",
+      "galleryImages": [
+        "/assets/aistudio/image_0ba347d9.png",
+        "/assets/aistudio/image_17623e8e.png"
+      ],
+      "isFeatured": true,
+      "updatedAt": "2026-12-20T19:20:00.000Z"
+    },
+    {
+      "id": "prod-thom-cat-socola",
+      "slug": "thom-cat-say-deo-nhung-socola",
+      "name": "Dứa cắt sấy dẻo nhúng sô-cô-la",
+      "fruitCategory": "Thơm (Dứa)",
+      "flavor": "Nguyên bản",
+      "shortDescription": "Sự bứt phá tinh tế của dứa sấy dẻo truyền thống — dứa vàng cắt miếng vừa ăn nhúng một nửa trong sô-cô-la đen nguyên chất 32%, tiện lợi và đậm đà.",
+      "fullDescription": "Dứa cắt sấy dẻo nhúng sô-cô-la là bước phát triển táo bạo từ món dứa sấy truyền thống, kết hợp nét tươi sáng nhiệt đới cùng chiều sâu đậm đà của sô-cô-la đen trong phiên bản cắt miếng vừa ăn tiện lợi. Mỗi miếng dứa vàng ươm được nhúng một nửa để vị chua thanh tự nhiên hòa quyện hài hòa với lớp sô-cô-la đắng dịu mịn mượt. Thành quả là món ăn vặt vừa thanh mát vừa sang trọng — mọng vị, tươi mới và cân bằng hoàn hảo, do đội ngũ R&D của Lê Trung Thiên phát triển.",
+      "ingredients": "Dứa sấy dẻo (68%) (dứa, đường (đường kính trắng và dextrose monohydrate), chất điều chỉnh độ axit (citric acid – INS 330), chất chống oxy hóa (sodium metabisulfite – INS 223)); Sô-cô-la đen nguyên chất (32%) (ca cao mass, đường, bơ ca cao, chất nhũ hóa (INS 322(i)), hương vani tự nhiên).",
+      "highlights": [
+        "Cân bằng hài hòa 68% dứa sấy dẻo cắt miếng vừa ăn và 32% sô-cô-la đen nguyên chất",
+        "Nhúng một nửa miếng dứa vàng ươm tạo sự tương phản tươi sáng cùng lớp ca cao đắng dịu, hương vani tự nhiên",
+        "Giàu vitamin C, mangan và enzyme bromelain hỗ trợ tiêu hóa, giảm viêm và phục hồi thể lực",
+        "Hỗ trợ đóng gói bán lẻ OEM/ODM và thùng sỉ 20 kg đạt chuẩn BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA"
+      ],
+      "packagingSpecs": "Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (8 túi PE × 2,5 kg; 4 túi PE × 5 kg)",
+      "storageInfo": "18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.",
+      "origin": "Việt Nam",
+      "priceVnd": null,
+      "priceUnit": "Túi 250g",
+      "imageUrl": "/assets/aistudio/image_c11ebb08.png",
+      "galleryImages": [
+        "/assets/aistudio/image_c11ebb08.png"
+      ],
+      "isFeatured": true,
+      "updatedAt": "2026-12-20T19:40:00.000Z"
     }
   ],
   "suppliers": [

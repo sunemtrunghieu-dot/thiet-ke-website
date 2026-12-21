@@ -276,6 +276,33 @@ const CHOCO_BANANA_GALLERY = [
   '/assets/aistudio/image_d0195830.png',
 ];
 
+const CHOCO_MANGO_GALLERY = [
+  '/assets/aistudio/image_fa13bcbb.png',
+  '/assets/aistudio/image_b8bbe99c.png',
+];
+
+const CHOCO_CUT_MANGO_GALLERY = [
+  '/assets/aistudio/image_62565284.png',
+  '/assets/aistudio/image_63cce76d.png',
+];
+
+const CHOCO_ORANGE_GALLERY = [
+  '/assets/aistudio/image_a54cacb0.png',
+  '/assets/aistudio/image_df4c0d96.png',
+];
+
+const CHOCO_CUT_ORANGE_GALLERY = [
+  '/assets/aistudio/image_3cfd2827.png',
+  '/assets/aistudio/image_f8268aaa.png',
+];
+
+const CHOCO_PINEAPPLE_GALLERY = [
+  '/assets/aistudio/image_0ba347d9.png',
+  '/assets/aistudio/image_17623e8e.png',
+];
+
+const CHOCO_CUT_PINEAPPLE_GALLERY = ['/assets/aistudio/image_c11ebb08.png'];
+
 const LEGACY_JACKFRUIT_IMAGES = new Set([
   '/src/assets/images/product_mit_say_deo_1796193457306.jpg',
 ]);
@@ -580,9 +607,131 @@ const PRODUCT_EN_OVERRIDES: Record<string, ProductEnglishOverride> = {
       '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
     origin: 'Vietnam',
   },
+  'prod-xoai-socola': {
+    name: 'CHOCOLATE DIPPED DRIED MANGO',
+    shortDescription:
+      'A refined harmony of tropical sweetness and premium indulgence — classic soft dried mango dipped halfway in smooth pure dark chocolate (32%).',
+    fullDescription:
+      'CHOCOLATE DIPPED DRIED MANGO is a refined harmony of tropical sweetness and premium indulgence. Le Trung Thien’s R&D team reimagined the classic soft dried mango by dipping it halfway in smooth, dark chocolate — creating a contrast between bright fruitiness and rich cocoa aroma. Each bite delivers the perfect balance of tangy mango and velvety sweetness, transforming a familiar fruit snack into a sophisticated treat.',
+    ingredients:
+      'Soft dried mango (68%) (mango, sugar (white sugar and dextrose monohydrate), acidity regulator (citric acid – INS 330), antioxidant (sodium metabisulfite – INS 223)); Pure dark chocolate (32%) (cocoa mass, sugar, cocoa butter, emulsifier (INS 322(i)), natural flavor (vanilla)).',
+    highlights: [
+      'Balanced pairing of soft dried mango (68%) and pure dark chocolate (32%)',
+      'Bright tangy mango balanced with rich cocoa aroma and velvety natural vanilla sweetness',
+      'Rich in vitamins A, C, and E, potassium, and soluble and insoluble dietary fiber',
+      'Retail OEM/ODM bags and 20 kg bulk cartons certified BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA',
+    ],
+    packagingSpecs:
+      'Retail packaging: Zipper bags, kraft paper bags (OEM/ODM) · Bulk packing: Carton 20 kg (2.5 kg × 8 PE bags; 5 kg × 4 PE bags)',
+    storageInfo:
+      '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
+    origin: 'Vietnam',
+  },
+  'prod-xoai-cat-socola': {
+    name: 'CHOCOLATE DIPPED CUT DRIED MANGO',
+    shortDescription:
+      'A refined harmony of tropical sweetness and premium indulgence — bite-sized cut soft dried mango dipped halfway in smooth pure dark chocolate (32%).',
+    fullDescription:
+      'CHOCOLATE DIPPED CUT DRIED MANGO is a refined harmony of tropical sweetness and premium indulgence. Le Trung Thien’s R&D team reimagined the classic soft dried mango in convenient bite-sized cut pieces dipped halfway in smooth, dark chocolate — creating a contrast between bright fruitiness and rich cocoa aroma. Each piece delivers the perfect balance of tangy mango and velvety sweetness, transforming a familiar fruit snack into a sophisticated treat.',
+    ingredients:
+      'Soft dried mango (68%) (mango, sugar (white sugar and dextrose monohydrate), acidity regulator (citric acid – INS 330), antioxidant (sodium metabisulfite – INS 223)); Pure dark chocolate (32%) (cocoa mass, sugar, cocoa butter, emulsifier (INS 322(i)), natural flavor (vanilla)).',
+    highlights: [
+      'Balanced pairing of bite-sized cut soft dried mango (68%) and pure dark chocolate (32%)',
+      'Bright tangy mango balanced with rich cocoa aroma and velvety natural vanilla sweetness',
+      'Rich in vitamins A, C, and E, potassium, and soluble and insoluble dietary fiber',
+      'Retail OEM/ODM bags and 20 kg bulk cartons certified BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA',
+    ],
+    packagingSpecs:
+      'Retail packaging: Zipper bags, kraft paper bags (OEM/ODM) · Bulk packing: Carton 20 kg (2.5 kg × 8 PE bags; 5 kg × 4 PE bags)',
+    storageInfo:
+      '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
+    origin: 'Vietnam',
+  },
+  'prod-cam-socola': {
+    name: 'CHOCOLATE DIPPED DRIED ORANGE',
+    shortDescription:
+      'Uniquely zesty and aromatic — signature dried orange slices dipped halfway in pure dark chocolate (32%) to preserve natural color and fragrance.',
+    fullDescription:
+      'CHOCOLATE DIPPED DRIED ORANGE — Uniquely zesty and aromatic, this product transforms our signature dried orange slices into an elegant gourmet delight. The R&D team at Le Trung Thien carefully perfected the balance between citrus tang and chocolate depth, coating only half the slice to preserve its natural color and fragrance. The interplay between slightly bitter orange peel and dark chocolate creates a sophisticated harmony of flavors. Every piece feels like a luxurious bite of sunshine wrapped in cocoa, an unexpected twist that highlights the beauty of contrasts.',
+    ingredients:
+      'Soft dried orange (68%) (orange, sugar (including white sugar and dextrose monohydrate), acidity regulator (citric acid – INS 330), and antioxidant (sodium metabisulfite – INS 223)). Pure dark chocolate (32%) (cocoa mass, sugar, cocoa butter, emulsifier (INS 322(i)), natural flavor (vanilla)).',
+    highlights: [
+      'Balanced pairing of soft dried orange (68%) and pure dark chocolate (32%)',
+      'Half-dipped coating preserves vibrant citrus color, peel aroma, and bittersweet contrast',
+      'Navel oranges rich in vitamin C, fiber, folate, potassium, and over 60 flavonoids',
+      'Retail OEM/ODM bags and 20 kg bulk cartons certified BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA',
+    ],
+    packagingSpecs:
+      'Retail packaging: Zipper bags, kraft paper bags (OEM/ODM) · Bulk packing: Carton 20 kg (2.5 kg × 8 PE bags; 5 kg × 4 PE bags)',
+    storageInfo:
+      '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
+    origin: 'Vietnam',
+  },
+  'prod-cam-cat-socola': {
+    name: 'CHOCOLATE DIPPED CUT DRIED ORANGE',
+    shortDescription:
+      'Uniquely zesty and aromatic — bite-sized cut dried orange wedges dipped halfway in pure dark chocolate (32%) to preserve natural color and fragrance.',
+    fullDescription:
+      'CHOCOLATE DIPPED CUT DRIED ORANGE — Uniquely zesty and aromatic, this convenient bite-sized cut edition transforms our signature dried orange slices into an elegant gourmet delight. The R&D team at Le Trung Thien carefully perfected the balance between citrus tang and chocolate depth, coating only half each piece to preserve its natural color and fragrance. The interplay between slightly bitter orange peel and dark chocolate creates a sophisticated harmony of flavors. Every piece feels like a luxurious bite of sunshine wrapped in cocoa, an unexpected twist that highlights the beauty of contrasts.',
+    ingredients:
+      'Soft dried orange (68%) (orange, sugar (including white sugar and dextrose monohydrate), acidity regulator (citric acid – INS 330), and antioxidant (sodium metabisulfite – INS 223)). Pure dark chocolate (32%) (cocoa mass, sugar, cocoa butter, emulsifier (INS 322(i)), natural flavor (vanilla)).',
+    highlights: [
+      'Balanced pairing of bite-sized cut soft dried orange (68%) and pure dark chocolate (32%)',
+      'Half-dipped coating preserves vibrant citrus color, peel aroma, and bittersweet contrast',
+      'Navel oranges rich in vitamin C, fiber, folate, potassium, and over 60 flavonoids',
+      'Retail OEM/ODM bags and 20 kg bulk cartons certified BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA',
+    ],
+    packagingSpecs:
+      'Retail packaging: Zipper bags, kraft paper bags (OEM/ODM) · Bulk packing: Carton 20 kg (2.5 kg × 8 PE bags; 5 kg × 4 PE bags)',
+    storageInfo:
+      '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
+    origin: 'Vietnam',
+  },
+  'prod-thom-socola': {
+    name: 'CHOCOLATE DIPPED DRIED PINEAPPLE',
+    shortDescription:
+      'A bold evolution of traditional dried pineapple — golden slices half-dipped in pure dark chocolate (32%) for refreshing, balanced indulgence.',
+    fullDescription:
+      'CHOCOLATE DIPPED DRIED PINEAPPLE is a bold evolution of traditional dried pineapple, combining tropical brightness with the deep richness of dark chocolate. Each golden slice is half-dipped, allowing the pineapple’s natural acidity to blend harmoniously with the smooth bittersweet coating. The result is a refreshing yet indulgent snack — bright, juicy, and perfectly balanced. Developed by Le Trung Thien’s R&D team, this product captures the spirit of tropical sunshine and the refinement of premium confectionery in one modern creation.',
+    ingredients:
+      'Soft dried pineapple (68%) (pineapple, sugar (white sugar and dextrose monohydrate), acidity regulator (citric acid – INS 330), antioxidant (sodium metabisulfite – INS 223)); Pure dark chocolate (32%) (cocoa mass, sugar, cocoa butter, emulsifier (INS 322(i)), natural flavor (vanilla)).',
+    highlights: [
+      'Balanced pairing of soft dried pineapple (68%) and pure dark chocolate (32%)',
+      'Half-dipped golden slice blends natural pineapple acidity with smooth bittersweet dark chocolate',
+      'Rich in vitamin C, manganese, and bromelain enzyme supporting digestion and recovery',
+      'Retail OEM/ODM bags and 20 kg bulk cartons certified BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA',
+    ],
+    packagingSpecs:
+      'Retail packaging: Zipper bags, kraft paper bags (OEM/ODM) · Bulk packing: Carton 20 kg (2.5 kg × 8 PE bags; 5 kg × 4 PE bags)',
+    storageInfo:
+      '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
+    origin: 'Vietnam',
+  },
+  'prod-thom-cat-socola': {
+    name: 'CHOCOLATE DIPPED CUT DRIED PINEAPPLE',
+    shortDescription:
+      'A bold evolution of traditional dried pineapple — bite-sized cut golden pieces half-dipped in pure dark chocolate (32%) for refreshing, balanced indulgence.',
+    fullDescription:
+      'CHOCOLATE DIPPED CUT DRIED PINEAPPLE is a bold evolution of traditional dried pineapple, combining tropical brightness with the deep richness of dark chocolate in convenient bite-sized cut pieces. Each golden piece is half-dipped, allowing the pineapple’s natural acidity to blend harmoniously with the smooth bittersweet coating. The result is a refreshing yet indulgent snack — bright, juicy, and perfectly balanced. Developed by Le Trung Thien’s R&D team, this product captures the spirit of tropical sunshine and the refinement of premium confectionery in one modern creation.',
+    ingredients:
+      'Soft dried pineapple (68%) (pineapple, sugar (white sugar and dextrose monohydrate), acidity regulator (citric acid – INS 330), antioxidant (sodium metabisulfite – INS 223)); Pure dark chocolate (32%) (cocoa mass, sugar, cocoa butter, emulsifier (INS 322(i)), natural flavor (vanilla)).',
+    highlights: [
+      'Balanced pairing of bite-sized cut soft dried pineapple (68%) and pure dark chocolate (32%)',
+      'Half-dipped golden piece blends natural pineapple acidity with smooth bittersweet dark chocolate',
+      'Rich in vitamin C, manganese, and bromelain enzyme supporting digestion and recovery',
+      'Retail OEM/ODM bags and 20 kg bulk cartons certified BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA',
+    ],
+    packagingSpecs:
+      'Retail packaging: Zipper bags, kraft paper bags (OEM/ODM) · Bulk packing: Carton 20 kg (2.5 kg × 8 PE bags; 5 kg × 4 PE bags)',
+    storageInfo:
+      '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
+    origin: 'Vietnam',
+  },
 };
 
 export function isPineappleProductRecord(product: Product): boolean {
+  if (isChocoCutPineappleProductRecord(product)) return false;
+  if (isChocoPineappleProductRecord(product)) return false;
   if (product.id === 'prod-thom-say-deo') return true;
   if (product.fruitCategory === 'Thơm (Dứa)') return true;
   const lower = `${product.name} ${product.slug}`.toLowerCase();
@@ -666,8 +815,17 @@ export function isRedDragonProductRecord(product: Product): boolean {
 }
 
 export function isCoconutChipsProductRecord(product: Product): boolean {
+  if (isChocoPineappleProductRecord(product)) return false;
+  if (product.fruitCategory === 'Thơm (Dứa)') return false;
   if (product.id === 'prod-dua-say-gion') return true;
   const lower = `${product.name} ${product.slug}`.toLowerCase();
+  if (
+    lower.includes('dứa') ||
+    lower.includes('thơm') ||
+    lower.includes('pineapple')
+  ) {
+    return false;
+  }
   return (
     lower.includes('dừa sấy') ||
     lower.includes('dua-say') ||
@@ -700,7 +858,82 @@ export function isChocoBananaProductRecord(product: Product): boolean {
   );
 }
 
+export function isChocoCutMangoProductRecord(product: Product): boolean {
+  if (product.id === 'prod-xoai-cat-socola') return true;
+  const lower = `${product.name} ${product.slug}`.toLowerCase();
+  return (
+    lower.includes('chocolate dipped cut dried mango') ||
+    lower.includes('chocolate-dipped-cut-dried-mango') ||
+    (lower.includes('xoài cắt') && lower.includes('sô-cô-la')) ||
+    (lower.includes('xoai cat') && lower.includes('socola')) ||
+    (lower.includes('xoai-cat') && lower.includes('socola'))
+  );
+}
+
+export function isChocoMangoProductRecord(product: Product): boolean {
+  if (isChocoCutMangoProductRecord(product)) return false;
+  if (product.id === 'prod-xoai-socola') return true;
+  const lower = `${product.name} ${product.slug}`.toLowerCase();
+  return (
+    lower.includes('chocolate dipped dried mango') ||
+    lower.includes('chocolate-dipped-dried-mango') ||
+    (lower.includes('xoài') && lower.includes('sô-cô-la')) ||
+    (lower.includes('xoai') && lower.includes('socola'))
+  );
+}
+
+export function isChocoCutOrangeProductRecord(product: Product): boolean {
+  if (product.id === 'prod-cam-cat-socola') return true;
+  const lower = `${product.name} ${product.slug}`.toLowerCase();
+  return (
+    lower.includes('chocolate dipped cut dried orange') ||
+    lower.includes('chocolate-dipped-cut-dried-orange') ||
+    (lower.includes('cam cắt') && lower.includes('sô-cô-la')) ||
+    (lower.includes('cam cat') && lower.includes('socola')) ||
+    (lower.includes('cam-cat') && lower.includes('socola'))
+  );
+}
+
+export function isChocoOrangeProductRecord(product: Product): boolean {
+  if (isChocoCutOrangeProductRecord(product)) return false;
+  if (product.id === 'prod-cam-socola') return true;
+  const lower = `${product.name} ${product.slug}`.toLowerCase();
+  return (
+    lower.includes('chocolate dipped dried orange') ||
+    lower.includes('chocolate-dipped-dried-orange') ||
+    (lower.includes('cam') && lower.includes('sô-cô-la')) ||
+    (lower.includes('cam') && lower.includes('socola'))
+  );
+}
+
+export function isChocoCutPineappleProductRecord(product: Product): boolean {
+  if (product.id === 'prod-thom-cat-socola') return true;
+  const lower = `${product.name} ${product.slug}`.toLowerCase();
+  return (
+    lower.includes('chocolate dipped cut dried pineapple') ||
+    lower.includes('chocolate-dipped-cut-dried-pineapple') ||
+    ((lower.includes('dứa cắt') ||
+      lower.includes('thơm cắt') ||
+      lower.includes('thom-cat')) &&
+      (lower.includes('sô-cô-la') || lower.includes('socola')))
+  );
+}
+
+export function isChocoPineappleProductRecord(product: Product): boolean {
+  if (isChocoCutPineappleProductRecord(product)) return false;
+  if (product.id === 'prod-thom-socola') return true;
+  const lower = `${product.name} ${product.slug}`.toLowerCase();
+  return (
+    lower.includes('chocolate dipped dried pineapple') ||
+    lower.includes('chocolate-dipped-dried-pineapple') ||
+    ((lower.includes('dứa') || lower.includes('thơm') || lower.includes('thom-')) &&
+      (lower.includes('sô-cô-la') || lower.includes('socola')))
+  );
+}
+
 function getCategoryFallbackId(product: Product): string | undefined {
+  if (isChocoCutPineappleProductRecord(product)) return 'prod-thom-cat-socola';
+  if (isChocoPineappleProductRecord(product)) return 'prod-thom-socola';
   if (isPineappleProductRecord(product)) return 'prod-thom-say-deo';
   if (isJackfruitProductRecord(product)) return 'prod-mit-say-deo';
   if (isPassionProductRecord(product)) return 'prod-chanh-day';
@@ -710,6 +943,10 @@ function getCategoryFallbackId(product: Product): string | undefined {
   if (isRedDragonProductRecord(product)) return 'prod-thanh-long';
   if (isCoconutChipsProductRecord(product)) return 'prod-dua-say-gion';
   if (isChocoBananaProductRecord(product)) return 'prod-chuoi-socola';
+  if (isChocoCutMangoProductRecord(product)) return 'prod-xoai-cat-socola';
+  if (isChocoMangoProductRecord(product)) return 'prod-xoai-socola';
+  if (isChocoCutOrangeProductRecord(product)) return 'prod-cam-cat-socola';
+  if (isChocoOrangeProductRecord(product)) return 'prod-cam-socola';
   if (isWhiteGuavaProductRecord(product)) return 'prod-oi-trang-say-deo';
   if (product.fruitCategory === 'Ổi') return 'prod-oi-say-deo';
   if (product.fruitCategory === 'Cam') return 'prod-cam-say-deo';
@@ -720,6 +957,10 @@ function getCategoryFallbackId(product: Product): string | undefined {
 export function getLocalizedProduct(product: Product, lang: Language): Product {
   const seed = SEED_PRODUCTS_BY_ID[product.id];
   const isSeededProduct = Boolean(seed);
+  const isChocoCutPineapple =
+    isSeededProduct && isChocoCutPineappleProductRecord(product);
+  const isChocoPineapple =
+    isSeededProduct && isChocoPineappleProductRecord(product);
   const isPineapple = isSeededProduct && isPineappleProductRecord(product);
   const isJackfruit = isSeededProduct && isJackfruitProductRecord(product);
   const isPassion = isSeededProduct && isPassionProductRecord(product);
@@ -729,6 +970,12 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
   const isRedDragon = isSeededProduct && isRedDragonProductRecord(product);
   const isCoconutChips = isSeededProduct && isCoconutChipsProductRecord(product);
   const isChocoBanana = isSeededProduct && isChocoBananaProductRecord(product);
+  const isChocoCutMango =
+    isSeededProduct && isChocoCutMangoProductRecord(product);
+  const isChocoMango = isSeededProduct && isChocoMangoProductRecord(product);
+  const isChocoCutOrange =
+    isSeededProduct && isChocoCutOrangeProductRecord(product);
+  const isChocoOrange = isSeededProduct && isChocoOrangeProductRecord(product);
   const isWhiteGuava = isSeededProduct && isWhiteGuavaProductRecord(product);
   const isMix = isSeededProduct && product.id === 'prod-mix-nhiet-doi';
   const categoryFallbackId = isSeededProduct
@@ -749,12 +996,24 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
                 ? [SOFT_DRIED_WHITE_DRAGON_IMAGE]
                 : isRedDragon
                   ? SOFT_DRIED_RED_DRAGON_GALLERY
-                  : isCoconutChips
-                    ? SOFT_DRIED_COCONUT_CHIPS_GALLERY
-                    : isChocoBanana
-                      ? CHOCO_BANANA_GALLERY
-                      : isWhiteGuava
-                        ? SOFT_DRIED_WHITE_GUAVA_GALLERY
+                  : isChocoCutPineapple
+                    ? CHOCO_CUT_PINEAPPLE_GALLERY
+                    : isChocoPineapple
+                      ? CHOCO_PINEAPPLE_GALLERY
+                    : isCoconutChips
+                      ? SOFT_DRIED_COCONUT_CHIPS_GALLERY
+                      : isChocoBanana
+                        ? CHOCO_BANANA_GALLERY
+                        : isChocoCutMango
+                          ? CHOCO_CUT_MANGO_GALLERY
+                          : isChocoMango
+                            ? CHOCO_MANGO_GALLERY
+                            : isChocoCutOrange
+                              ? CHOCO_CUT_ORANGE_GALLERY
+                              : isChocoOrange
+                                ? CHOCO_ORANGE_GALLERY
+                                : isWhiteGuava
+                                  ? SOFT_DRIED_WHITE_GUAVA_GALLERY
                         : isMix
                           ? [SOFT_DRIED_MIX_IMAGE]
                           : product.id === 'prod-oi-say-deo'

@@ -744,6 +744,197 @@ export async function ensureInitialFirestoreSeed(
           });
           hasWrites = true;
         }
+        const chocoMangoSeed = SEED_PRODUCTS_BY_ID['prod-xoai-socola'];
+        const chocoMangoAlreadyDeleted =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_deleted_prod_xoai_socola') === '1';
+        const chocoMangoAlreadySeeded =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_seeded_choco_mango_v1') === '1';
+        if (
+          chocoMangoSeed &&
+          !existingProductIds.has(chocoMangoSeed.id) &&
+          !chocoMangoAlreadyDeleted &&
+          !chocoMangoAlreadySeeded
+        ) {
+          const {
+            priceVnd: cmPrice,
+            updatedAt: _cmUpdated,
+            ...cmPublicFields
+          } = chocoMangoSeed;
+          batch.set(doc(db, 'products', chocoMangoSeed.id), {
+            ...cmPublicFields,
+            updatedAt: serverTimestamp(),
+          });
+          batch.set(doc(db, 'product_prices', chocoMangoSeed.id), {
+            productId: chocoMangoSeed.id,
+            priceVnd: cmPrice ?? null,
+            priceUnit: chocoMangoSeed.priceUnit,
+            updatedBy: 'Hệ thống',
+            updatedAt: serverTimestamp(),
+          });
+          hasWrites = true;
+        }
+        const chocoCutMangoSeed = SEED_PRODUCTS_BY_ID['prod-xoai-cat-socola'];
+        const chocoCutMangoAlreadyDeleted =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_deleted_prod_xoai_cat_socola') ===
+            '1';
+        const chocoCutMangoAlreadySeeded =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_seeded_choco_cut_mango_v1') === '1';
+        if (
+          chocoCutMangoSeed &&
+          !existingProductIds.has(chocoCutMangoSeed.id) &&
+          !chocoCutMangoAlreadyDeleted &&
+          !chocoCutMangoAlreadySeeded
+        ) {
+          const {
+            priceVnd: ccmPrice,
+            updatedAt: _ccmUpdated,
+            ...ccmPublicFields
+          } = chocoCutMangoSeed;
+          batch.set(doc(db, 'products', chocoCutMangoSeed.id), {
+            ...ccmPublicFields,
+            updatedAt: serverTimestamp(),
+          });
+          batch.set(doc(db, 'product_prices', chocoCutMangoSeed.id), {
+            productId: chocoCutMangoSeed.id,
+            priceVnd: ccmPrice ?? null,
+            priceUnit: chocoCutMangoSeed.priceUnit,
+            updatedBy: 'Hệ thống',
+            updatedAt: serverTimestamp(),
+          });
+          hasWrites = true;
+        }
+        const chocoOrangeSeed = SEED_PRODUCTS_BY_ID['prod-cam-socola'];
+        const chocoOrangeAlreadyDeleted =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_deleted_prod_cam_socola') === '1';
+        const chocoOrangeAlreadySeeded =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_seeded_choco_orange_v1') === '1';
+        if (
+          chocoOrangeSeed &&
+          !existingProductIds.has(chocoOrangeSeed.id) &&
+          !chocoOrangeAlreadyDeleted &&
+          !chocoOrangeAlreadySeeded
+        ) {
+          const {
+            priceVnd: coPrice,
+            updatedAt: _coUpdated,
+            ...coPublicFields
+          } = chocoOrangeSeed;
+          batch.set(doc(db, 'products', chocoOrangeSeed.id), {
+            ...coPublicFields,
+            updatedAt: serverTimestamp(),
+          });
+          batch.set(doc(db, 'product_prices', chocoOrangeSeed.id), {
+            productId: chocoOrangeSeed.id,
+            priceVnd: coPrice ?? null,
+            priceUnit: chocoOrangeSeed.priceUnit,
+            updatedBy: 'Hệ thống',
+            updatedAt: serverTimestamp(),
+          });
+          hasWrites = true;
+        }
+        const chocoCutOrangeSeed = SEED_PRODUCTS_BY_ID['prod-cam-cat-socola'];
+        const chocoCutOrangeAlreadyDeleted =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_deleted_prod_cam_cat_socola') ===
+            '1';
+        const chocoCutOrangeAlreadySeeded =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_seeded_choco_cut_orange_v1') === '1';
+        if (
+          chocoCutOrangeSeed &&
+          !existingProductIds.has(chocoCutOrangeSeed.id) &&
+          !chocoCutOrangeAlreadyDeleted &&
+          !chocoCutOrangeAlreadySeeded
+        ) {
+          const {
+            priceVnd: ccoPrice,
+            updatedAt: _ccoUpdated,
+            ...ccoPublicFields
+          } = chocoCutOrangeSeed;
+          batch.set(doc(db, 'products', chocoCutOrangeSeed.id), {
+            ...ccoPublicFields,
+            updatedAt: serverTimestamp(),
+          });
+          batch.set(doc(db, 'product_prices', chocoCutOrangeSeed.id), {
+            productId: chocoCutOrangeSeed.id,
+            priceVnd: ccoPrice ?? null,
+            priceUnit: chocoCutOrangeSeed.priceUnit,
+            updatedBy: 'Hệ thống',
+            updatedAt: serverTimestamp(),
+          });
+          hasWrites = true;
+        }
+        const chocoPineappleSeed = SEED_PRODUCTS_BY_ID['prod-thom-socola'];
+        const chocoPineappleAlreadyDeleted =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_deleted_prod_thom_socola') === '1';
+        const chocoPineappleAlreadySeeded =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_seeded_choco_pineapple_v1') === '1';
+        if (
+          chocoPineappleSeed &&
+          !existingProductIds.has(chocoPineappleSeed.id) &&
+          !chocoPineappleAlreadyDeleted &&
+          !chocoPineappleAlreadySeeded
+        ) {
+          const {
+            priceVnd: cpPrice,
+            updatedAt: _cpUpdated,
+            ...cpPublicFields
+          } = chocoPineappleSeed;
+          batch.set(doc(db, 'products', chocoPineappleSeed.id), {
+            ...cpPublicFields,
+            updatedAt: serverTimestamp(),
+          });
+          batch.set(doc(db, 'product_prices', chocoPineappleSeed.id), {
+            productId: chocoPineappleSeed.id,
+            priceVnd: cpPrice ?? null,
+            priceUnit: chocoPineappleSeed.priceUnit,
+            updatedBy: 'Hệ thống',
+            updatedAt: serverTimestamp(),
+          });
+          hasWrites = true;
+        }
+        const chocoCutPineappleSeed =
+          SEED_PRODUCTS_BY_ID['prod-thom-cat-socola'];
+        const chocoCutPineappleAlreadyDeleted =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_deleted_prod_thom_cat_socola') ===
+            '1';
+        const chocoCutPineappleAlreadySeeded =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_seeded_choco_cut_pineapple_v1') ===
+            '1';
+        if (
+          chocoCutPineappleSeed &&
+          !existingProductIds.has(chocoCutPineappleSeed.id) &&
+          !chocoCutPineappleAlreadyDeleted &&
+          !chocoCutPineappleAlreadySeeded
+        ) {
+          const {
+            priceVnd: ccpPrice,
+            updatedAt: _ccpUpdated,
+            ...ccpPublicFields
+          } = chocoCutPineappleSeed;
+          batch.set(doc(db, 'products', chocoCutPineappleSeed.id), {
+            ...ccpPublicFields,
+            updatedAt: serverTimestamp(),
+          });
+          batch.set(doc(db, 'product_prices', chocoCutPineappleSeed.id), {
+            productId: chocoCutPineappleSeed.id,
+            priceVnd: ccpPrice ?? null,
+            priceUnit: chocoCutPineappleSeed.priceUnit,
+            updatedBy: 'Hệ thống',
+            updatedAt: serverTimestamp(),
+          });
+          hasWrites = true;
+        }
       }
 
       if (newsSnap && newsSnap.empty) {
@@ -801,6 +992,12 @@ export async function ensureInitialFirestoreSeed(
           window.localStorage.setItem('ltt_seeded_coconut_chips_v1', '1');
           window.localStorage.setItem('ltt_seeded_white_guava_v1', '1');
           window.localStorage.setItem('ltt_seeded_choco_banana_v1', '1');
+          window.localStorage.setItem('ltt_seeded_choco_mango_v1', '1');
+          window.localStorage.setItem('ltt_seeded_choco_cut_mango_v1', '1');
+          window.localStorage.setItem('ltt_seeded_choco_orange_v1', '1');
+          window.localStorage.setItem('ltt_seeded_choco_cut_orange_v1', '1');
+          window.localStorage.setItem('ltt_seeded_choco_pineapple_v1', '1');
+          window.localStorage.setItem('ltt_seeded_choco_cut_pineapple_v1', '1');
         }
       }
     } catch (error) {
@@ -1081,6 +1278,73 @@ export function subscribePublicProducts(
         !items.some((p) => p.id === chocoBananaSeed.id)
       ) {
         items.push({...chocoBananaSeed, priceVnd: null});
+      }
+      const chocoMangoSeed = SEED_PRODUCTS_BY_ID['prod-xoai-socola'];
+      const chocoMangoDeleted =
+        typeof window !== 'undefined' &&
+        window.localStorage.getItem('ltt_deleted_prod_xoai_socola') === '1';
+      if (
+        chocoMangoSeed &&
+        !chocoMangoDeleted &&
+        !items.some((p) => p.id === chocoMangoSeed.id)
+      ) {
+        items.push({...chocoMangoSeed, priceVnd: null});
+      }
+      const chocoCutMangoSeed = SEED_PRODUCTS_BY_ID['prod-xoai-cat-socola'];
+      const chocoCutMangoDeleted =
+        typeof window !== 'undefined' &&
+        window.localStorage.getItem('ltt_deleted_prod_xoai_cat_socola') === '1';
+      if (
+        chocoCutMangoSeed &&
+        !chocoCutMangoDeleted &&
+        !items.some((p) => p.id === chocoCutMangoSeed.id)
+      ) {
+        items.push({...chocoCutMangoSeed, priceVnd: null});
+      }
+      const chocoOrangeSeed = SEED_PRODUCTS_BY_ID['prod-cam-socola'];
+      const chocoOrangeDeleted =
+        typeof window !== 'undefined' &&
+        window.localStorage.getItem('ltt_deleted_prod_cam_socola') === '1';
+      if (
+        chocoOrangeSeed &&
+        !chocoOrangeDeleted &&
+        !items.some((p) => p.id === chocoOrangeSeed.id)
+      ) {
+        items.push({...chocoOrangeSeed, priceVnd: null});
+      }
+      const chocoCutOrangeSeed = SEED_PRODUCTS_BY_ID['prod-cam-cat-socola'];
+      const chocoCutOrangeDeleted =
+        typeof window !== 'undefined' &&
+        window.localStorage.getItem('ltt_deleted_prod_cam_cat_socola') === '1';
+      if (
+        chocoCutOrangeSeed &&
+        !chocoCutOrangeDeleted &&
+        !items.some((p) => p.id === chocoCutOrangeSeed.id)
+      ) {
+        items.push({...chocoCutOrangeSeed, priceVnd: null});
+      }
+      const chocoPineappleSeed = SEED_PRODUCTS_BY_ID['prod-thom-socola'];
+      const chocoPineappleDeleted =
+        typeof window !== 'undefined' &&
+        window.localStorage.getItem('ltt_deleted_prod_thom_socola') === '1';
+      if (
+        chocoPineappleSeed &&
+        !chocoPineappleDeleted &&
+        !items.some((p) => p.id === chocoPineappleSeed.id)
+      ) {
+        items.push({...chocoPineappleSeed, priceVnd: null});
+      }
+      const chocoCutPineappleSeed =
+        SEED_PRODUCTS_BY_ID['prod-thom-cat-socola'];
+      const chocoCutPineappleDeleted =
+        typeof window !== 'undefined' &&
+        window.localStorage.getItem('ltt_deleted_prod_thom_cat_socola') === '1';
+      if (
+        chocoCutPineappleSeed &&
+        !chocoCutPineappleDeleted &&
+        !items.some((p) => p.id === chocoCutPineappleSeed.id)
+      ) {
+        items.push({...chocoCutPineappleSeed, priceVnd: null});
       }
       onData(items, false);
     },
@@ -1983,6 +2247,24 @@ export async function deleteProductAndPrice(
   }
   if (typeof window !== 'undefined' && productId === 'prod-chuoi-socola') {
     window.localStorage.setItem('ltt_deleted_prod_chuoi_socola', '1');
+  }
+  if (typeof window !== 'undefined' && productId === 'prod-xoai-socola') {
+    window.localStorage.setItem('ltt_deleted_prod_xoai_socola', '1');
+  }
+  if (typeof window !== 'undefined' && productId === 'prod-xoai-cat-socola') {
+    window.localStorage.setItem('ltt_deleted_prod_xoai_cat_socola', '1');
+  }
+  if (typeof window !== 'undefined' && productId === 'prod-cam-socola') {
+    window.localStorage.setItem('ltt_deleted_prod_cam_socola', '1');
+  }
+  if (typeof window !== 'undefined' && productId === 'prod-cam-cat-socola') {
+    window.localStorage.setItem('ltt_deleted_prod_cam_cat_socola', '1');
+  }
+  if (typeof window !== 'undefined' && productId === 'prod-thom-socola') {
+    window.localStorage.setItem('ltt_deleted_prod_thom_socola', '1');
+  }
+  if (typeof window !== 'undefined' && productId === 'prod-thom-cat-socola') {
+    window.localStorage.setItem('ltt_deleted_prod_thom_cat_socola', '1');
   }
   const savedToServer = await deleteProductOverride(productId);
   try {

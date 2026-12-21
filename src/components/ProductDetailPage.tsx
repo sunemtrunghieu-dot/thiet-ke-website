@@ -195,6 +195,79 @@ const CHOCO_BANANA_GALLERY_META = [
   },
 ];
 
+const CHOCO_MANGO_GALLERY_META = [
+  {
+    src: '/assets/aistudio/image_fa13bcbb.png',
+    enAlt: 'Chocolate dipped dried mango slices served in a wooden bowl',
+    viAlt: 'Xoài sấy dẻo nhúng sô-cô-la đen trưng bày trong tô gỗ',
+  },
+  {
+    src: '/assets/aistudio/image_b8bbe99c.png',
+    enAlt: 'Half-dipped dark chocolate dried mango slices fanned beside a wooden bowl',
+    viAlt: 'Cận cảnh các lát xoài sấy dẻo nhúng một nửa sô-cô-la đen xếp cạnh tô gỗ',
+  },
+];
+
+const CHOCO_CUT_MANGO_GALLERY_META = [
+  {
+    src: '/assets/aistudio/image_62565284.png',
+    enAlt: 'Chocolate dipped cut dried mango pieces served in a wooden bowl',
+    viAlt: 'Xoài cắt sấy dẻo nhúng sô-cô-la đen trưng bày trong tô gỗ',
+  },
+  {
+    src: '/assets/aistudio/image_63cce76d.png',
+    enAlt: 'Bite-sized cut dried mango pieces dipped halfway in dark chocolate beside a wooden bowl',
+    viAlt: 'Cận cảnh các miếng xoài cắt sấy dẻo nhúng một nửa sô-cô-la đen xếp cạnh tô gỗ',
+  },
+];
+
+const CHOCO_ORANGE_GALLERY_META = [
+  {
+    src: '/assets/aistudio/image_a54cacb0.png',
+    enAlt: 'Chocolate dipped dried orange slices served in a wooden bowl',
+    viAlt: 'Cam sấy dẻo nhúng sô-cô-la đen trưng bày trong tô gỗ',
+  },
+  {
+    src: '/assets/aistudio/image_df4c0d96.png',
+    enAlt: 'Half-dipped dark chocolate dried orange slices fanned beside a wooden bowl',
+    viAlt: 'Cận cảnh các lát cam sấy dẻo nhúng một nửa sô-cô-la đen xếp cạnh tô gỗ',
+  },
+];
+
+const CHOCO_CUT_ORANGE_GALLERY_META = [
+  {
+    src: '/assets/aistudio/image_3cfd2827.png',
+    enAlt: 'Chocolate dipped cut dried orange wedges served in a wooden bowl',
+    viAlt: 'Cam cắt sấy dẻo nhúng sô-cô-la đen trưng bày trong tô gỗ',
+  },
+  {
+    src: '/assets/aistudio/image_f8268aaa.png',
+    enAlt: 'Bite-sized cut dried orange wedges dipped halfway in dark chocolate beside a wooden bowl',
+    viAlt: 'Cận cảnh các miếng cam cắt sấy dẻo nhúng một nửa sô-cô-la đen xếp cạnh tô gỗ',
+  },
+];
+
+const CHOCO_PINEAPPLE_GALLERY_META = [
+  {
+    src: '/assets/aistudio/image_0ba347d9.png',
+    enAlt: 'Chocolate dipped dried pineapple rings served in a wooden bowl',
+    viAlt: 'Dứa sấy dẻo nhúng sô-cô-la đen trưng bày trong tô gỗ',
+  },
+  {
+    src: '/assets/aistudio/image_17623e8e.png',
+    enAlt: 'Half-dipped dark chocolate dried pineapple slices fanned beside a wooden bowl',
+    viAlt: 'Cận cảnh các khoanh dứa sấy dẻo nhúng một nửa sô-cô-la đen xếp cạnh tô gỗ',
+  },
+];
+
+const CHOCO_CUT_PINEAPPLE_GALLERY_META = [
+  {
+    src: '/assets/aistudio/image_c11ebb08.png',
+    enAlt: 'Chocolate dipped cut dried pineapple pieces served in a wooden bowl',
+    viAlt: 'Dứa cắt sấy dẻo nhúng sô-cô-la đen trưng bày trong tô gỗ',
+  },
+];
+
 function SoftDriedMangoFullContent({lang}: {lang: 'en' | 'vi'}) {
   if (lang === 'vi') {
     return (
@@ -3833,6 +3906,905 @@ function ChocolateDippedBananaFullContent({lang}: {lang: 'en' | 'vi'}) {
   );
 }
 
+function ChocolateDippedMangoFullContent({
+  lang,
+  variant = 'whole',
+}: {
+  lang: 'en' | 'vi';
+  variant?: 'whole' | 'cut';
+}) {
+  const isCut = variant === 'cut';
+  const viName = isCut
+    ? 'Xoài cắt sấy dẻo nhúng sô-cô-la'
+    : 'Xoài sấy dẻo nhúng sô-cô-la';
+  const enName = isCut
+    ? 'CHOCOLATE DIPPED CUT DRIED MANGO'
+    : 'CHOCOLATE DIPPED DRIED MANGO';
+  if (lang === 'vi') {
+    return (
+      <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+        <section className="space-y-4">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            1. Thông tin sản phẩm
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            {isCut
+              ? 'Xoài cắt sấy dẻo nhúng sô-cô-la là sự hòa quyện tinh tế giữa vị ngọt nhiệt đới và nét sang trọng đầy lôi cuốn. Đội ngũ R&D của Lê Trung Thiên đã làm mới món xoài sấy dẻo kinh điển với phiên bản cắt miếng vừa ăn và nhúng một nửa trong lớp sô-cô-la đen mịn mượt — tạo nên sự tương phản hài hòa giữa vị trái cây tươi sáng và hương ca cao nồng nàn. Mỗi miếng mang đến sự cân bằng hoàn hảo giữa vị chua ngọt thanh của xoài và độ mượt ngọt dịu của sô-cô-la, tiện lợi để thưởng thức ở mọi nơi.'
+              : 'Xoài sấy dẻo nhúng sô-cô-la là sự hòa quyện tinh tế giữa vị ngọt nhiệt đới và nét sang trọng đầy lôi cuốn. Đội ngũ R&D của Lê Trung Thiên đã làm mới món xoài sấy dẻo kinh điển bằng cách nhúng một nửa trong lớp sô-cô-la đen mịn mượt — tạo nên sự tương phản hài hòa giữa vị trái cây tươi sáng và hương ca cao nồng nàn. Mỗi miếng mang đến sự cân bằng hoàn hảo giữa vị chua ngọt thanh của xoài và độ mượt ngọt dịu của sô-cô-la, nâng tầm món ăn vặt quen thuộc thành trải nghiệm tinh tế.'}
+          </p>
+          <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+            <li>
+              <strong className="text-[#1A261B]">Tên sản phẩm:</strong> {viName} ({enName})
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Thành phần:</strong> Xoài sấy dẻo (68%) (xoài, đường (đường kính trắng và dextrose monohydrate), chất điều chỉnh độ axit (citric acid &ndash; INS 330), chất chống oxy hóa (sodium metabisulfite &ndash; INS 223)); Sô-cô-la đen nguyên chất (32%) (ca cao mass, đường, bơ ca cao, chất nhũ hóa (INS 322(i)), hương vani tự nhiên).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Hạn sử dụng:</strong> 18 tháng khi bảo quản ở 16&ndash;25 &deg;C; 12 tháng khi bảo quản ở 25&ndash;30 &deg;C.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Điều kiện bảo quản:</strong> Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-5">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            2. Lợi ích của xoài &mdash; thành phần chính trong xoài sấy dẻo nhúng sô-cô-la
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Xoài là siêu trái cây nhiệt đới giàu vitamin, khoáng chất và chất chống oxy hóa. Xoài giúp nuôi dưỡng cơ thể đồng thời đánh thức giác quan &mdash; kết hợp hài hòa giữa hương vị thưởng thức và lợi ích sức khỏe tự nhiên.
+          </p>
+          <div className="space-y-5 pl-0 sm:pl-6">
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Cải thiện tiêu hóa và sức khỏe đường ruột
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Xoài cung cấp cả chất xơ hòa tan và không hòa tan, giúp hỗ trợ tiêu hóa, điều hòa cholesterol và duy trì hệ vi sinh đường ruột cân bằng.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ kiểm soát cân nặng lành mạnh
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Hàm lượng chất xơ cao giúp kiểm soát cảm giác thèm ăn và kéo dài cảm giác no. Xoài cung cấp nguồn năng lượng ổn định, hỗ trợ duy trì cân nặng lành mạnh mà vẫn trọn vẹn hương vị.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Tăng cường sức sống cho da và tóc
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Các vitamin A, C và E trong xoài hỗ trợ sản sinh collagen, phục hồi da và giúp tóc chắc khỏe, mang lại vẻ rạng rỡ tự nhiên và bảo vệ cơ thể trước stress oxy hóa.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ giảm mức cholesterol
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Chất xơ hòa tan liên kết với cholesterol và hỗ trợ đào thải ra ngoài, thúc đẩy chuyển hóa lipid lành mạnh và cân bằng sức khỏe tim mạch.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Điều hòa huyết áp
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Xoài chứa kali giúp cân bằng lượng natri, hỗ trợ duy trì huyết áp bình thường và chức năng tim mạch. Sử dụng thường xuyên góp phần giữ ổn định sức khỏe tim mạch.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            3. Quy cách đóng gói
+          </h2>
+          <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói bán lẻ:</strong> Túi zipper, túi giấy kraft, v.v., tùy chỉnh theo thương hiệu riêng của bạn (hỗ trợ OEM/ODM).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói hàng xá (Bulk):</strong> Thùng carton 20 kg (8 túi PE &times; 2,5 kg; 4 túi PE &times; 5 kg).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">MOQ linh hoạt:</strong> Điều chỉnh phù hợp với từng thị trường xuất khẩu.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Hỗ trợ:</strong> Thiết kế bao bì, in ấn và nhãn phụ đa ngôn ngữ (EN/FR/JP/KR/AR/ES...).
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            4. Chứng nhận
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            5. Thông tin vận chuyển
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Hỗ trợ vận chuyển toàn cầu.
+          </p>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            Thông điệp
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên. Lê Trung Thiên ứng dụng công nghệ tiên tiến nhằm lưu giữ tinh túy nguyên bản của trái cây, nâng cao giá trị nông sản Việt Nam và hướng tới phát triển bền vững.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            Liên hệ
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Liên hệ với chúng tôi để nhận báo giá, yêu cầu mẫu thử hoặc hợp tác OEM/nhãn hàng riêng.
+          </p>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          1. Product Information
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          {isCut
+            ? 'CHOCOLATE DIPPED CUT DRIED MANGO is a refined harmony of tropical sweetness and premium indulgence. Le Trung Thien’s R&D team reimagined the classic soft dried mango in convenient bite-sized cut pieces dipped halfway in smooth, dark chocolate — creating a contrast between bright fruitiness and rich cocoa aroma. Each piece delivers the perfect balance of tangy mango and velvety sweetness, transforming a familiar fruit snack into a sophisticated treat.'
+            : 'CHOCOLATE DIPPED DRIED MANGO is a refined harmony of tropical sweetness and premium indulgence. Le Trung Thien’s R&D team reimagined the classic soft dried mango by dipping it halfway in smooth, dark chocolate — creating a contrast between bright fruitiness and rich cocoa aroma. Each bite delivers the perfect balance of tangy mango and velvety sweetness, transforming a familiar fruit snack into a sophisticated treat.'}
+        </p>
+        <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+          <li>
+            <strong className="text-[#1A261B]">Product name:</strong> {enName}
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Ingredients:</strong> Soft dried mango (68%) (mango, sugar (white sugar and dextrose monohydrate), acidity regulator (citric acid &ndash; INS 330), antioxidant (sodium metabisulfite &ndash; INS 223)); Pure dark chocolate (32%) (cocoa mass, sugar, cocoa butter, emulsifier (INS 322(i)), natural flavor (vanilla)).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Shelf Life:</strong> 18 months when stored at 16&ndash;25 &deg;C; 12 months when stored at 25&ndash;30 &deg;C.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Storage Conditions:</strong> Store in a cool, dry place and avoid direct sunlight.
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-5">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          2. Benefits of mango, main ingredient of chocolate dipped dried mango
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Mango is a tropical superfruit, rich in vitamins, minerals, and antioxidants. It nourishes the body while delighting the senses &mdash; blending indulgence with natural wellness.
+        </p>
+        <div className="space-y-5 pl-0 sm:pl-6">
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Improve Digestive and Gut Health
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Mangoes provide soluble and insoluble fiber that support digestion, regulate cholesterol, and maintain a balanced gut microbiome.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Support Healthy Weight Management
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              High fiber content helps regulate appetite and prolong satiety. Mango provides steady energy, helping maintain healthy weight without sacrificing flavor.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Enhance Skin and Hair Vitality
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Vitamins A, C, and E in mango support collagen production, skin repair, and hair strength, promoting natural radiance and protection from oxidative stress.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Help Lower Cholesterol Levels
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Soluble fiber binds with cholesterol and aids its elimination, supporting healthy lipid metabolism and cardiovascular balance.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Regulate Blood Pressure
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Mangoes contain potassium, which balances sodium and supports normal blood pressure and heart function. Regular intake helps maintain cardiovascular stability.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          3. Package
+        </h2>
+        <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+          <li>
+            <strong className="text-[#1A261B]">Retail packaging:</strong> Zipper bags, kraft paper bags, etc., customized under your brand (OEM/ODM available).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Bulk packing:</strong> Carton 20 kg (2.5 kg &times; 8 PE bags; 5 kg &times; 4 PE bags).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Flexible MOQ:</strong> Adaptable for each export market.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Support:</strong> Multilingual packaging, printing, and sub-label design (EN/FR/JP/KR/AR/ES...).
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          4. Certifications
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+        </p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          5. Shipping Information
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Worldwide shipping available.
+        </p>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          Message
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Each product is a tribute to the Community and Nature. Le Trung Thien applies advanced technology to preserve the pure essence of fruits, enhancing the value of Vietnamese agriculture and supporting sustainable development.
+        </p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          Contact us
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          For quotations, sample requests, or OEM/private label collaboration.
+        </p>
+      </section>
+    </div>
+  );
+}
+
+function ChocolateDippedOrangeFullContent({
+  lang,
+  variant = 'whole',
+}: {
+  lang: 'en' | 'vi';
+  variant?: 'whole' | 'cut';
+}) {
+  const isCut = variant === 'cut';
+  const viName = isCut
+    ? 'Cam cắt sấy dẻo nhúng sô-cô-la'
+    : 'Cam sấy dẻo nhúng sô-cô-la';
+  const enName = isCut
+    ? 'CHOCOLATE DIPPED CUT DRIED ORANGE'
+    : 'CHOCOLATE DIPPED DRIED ORANGE';
+  if (lang === 'vi') {
+    return (
+      <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+        <section className="space-y-4">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            1. Thông tin sản phẩm
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            {isCut
+              ? 'Cam cắt sấy dẻo nhúng sô-cô-la sở hữu hương thơm quyến rũ và vị chua thanh sảng khoái đầy khác biệt, với phiên bản cắt miếng vừa ăn tiện lợi. Đội ngũ R&D của Lê Trung Thiên đã cân chỉnh tỉ mỉ sự hài hòa giữa vị cam tươi mát và chiều sâu đậm đà của sô-cô-la đen, chỉ nhúng một nửa miếng cam nhằm lưu giữ sắc cam tự nhiên cùng hương thơm tinh dầu. Sự giao thoa giữa vị hơi đắng nhẹ của vỏ cam và sô-cô-la đen tạo nên bản hòa âm hương vị tinh tế — như một miếng nắng ấm bọc trong ca cao, đầy bất ngờ và tôn vinh vẻ đẹp của sự tương phản.'
+              : 'Cam sấy dẻo nhúng sô-cô-la sở hữu hương thơm quyến rũ và vị chua thanh sảng khoái đầy khác biệt, biến những lát cam sấy dẻo đặc trưng thành món thưởng thức thượng hạng. Đội ngũ R&D của Lê Trung Thiên đã cân chỉnh tỉ mỉ sự hài hòa giữa vị cam tươi mát và chiều sâu đậm đà của sô-cô-la đen, chỉ nhúng một nửa lát cam nhằm lưu giữ sắc cam tự nhiên cùng hương thơm tinh dầu. Sự giao thoa giữa vị hơi đắng nhẹ của vỏ cam và sô-cô-la đen tạo nên bản hòa âm hương vị tinh tế — như một miếng nắng ấm bọc trong ca cao, đầy bất ngờ và tôn vinh vẻ đẹp của sự tương phản.'}
+          </p>
+          <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+            <li>
+              <strong className="text-[#1A261B]">Tên sản phẩm:</strong> {viName} ({enName})
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Thành phần:</strong> Cam sấy dẻo (68%) (cam, đường (bao gồm đường kính trắng và dextrose monohydrate), chất điều chỉnh độ axit (citric acid &ndash; INS 330), chất chống oxy hóa (sodium metabisulfite &ndash; INS 223)). Sô-cô-la đen nguyên chất (32%) (ca cao mass, đường, bơ ca cao, chất nhũ hóa (INS 322(i)), hương vani tự nhiên).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Hạn sử dụng:</strong> 18 tháng khi bảo quản ở 16&ndash;25 &deg;C; 12 tháng khi bảo quản ở 25&ndash;30 &deg;C.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Điều kiện bảo quản:</strong> Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-5">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            2. Lợi ích của cam &mdash; thành phần chính trong cam sấy dẻo nhúng sô-cô-la
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Cam vàng (Navel orange) được đánh giá cao nhờ hương vị tươi sáng và giá trị dinh dưỡng cân bằng vượt trội. Cam giàu vitamin C, chất xơ, folate, kali và flavonoid tự nhiên &mdash; cùng nhau hỗ trợ hệ miễn dịch, tim mạch, tiêu hóa và sức sống toàn diện.
+          </p>
+          <div className="space-y-5 pl-0 sm:pl-6">
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Tăng cường hệ miễn dịch
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Cam vàng cung cấp gần 100% nhu cầu vitamin C hàng ngày &mdash; dưỡng chất thiết yếu giúp tăng cường miễn dịch và hỗ trợ tổng hợp collagen. Vitamin C đồng thời là chất chống oxy hóa mạnh mẽ, bảo vệ tế bào khỏi tổn thương gốc tự do và củng cố hàng rào đề kháng tự nhiên.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ sức khỏe tim mạch
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Sự kết hợp giữa chất xơ hòa tan, kali và flavonoid góp phần bảo vệ hệ tim mạch khỏe mạnh. Chất xơ giúp giảm cholesterol xấu (LDL), kali hỗ trợ duy trì huyết áp ổn định, còn hợp chất hesperidin cải thiện chức năng mạch máu và tuần hoàn.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ tiêu hóa
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Mỗi trái cam cung cấp nguồn chất xơ dồi dào giúp điều hòa tiêu hóa và cân bằng đường ruột, thúc đẩy nhu động ruột êm ái, hạn chế táo bón và đóng vai trò như prebiotic nuôi dưỡng lợi khuẩn đường ruột.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Tăng cường sức khỏe làn da
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Vitamin C giữ vai trò trung tâm trong quá trình tổng hợp collagen, duy trì độ đàn hồi và săn chắc của làn da. Đặc tính chống oxy hóa còn giúp bảo vệ da trước tia UV và lão hóa sớm, mang lại vẻ rạng rỡ khỏe khoắn.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ ngăn ngừa sỏi thận
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Axit citric và hợp chất citrate tự nhiên trong cam vàng giúp tăng nồng độ citrate trong nước tiểu, từ đó giảm nguy cơ hình thành sỏi thận gốc canxi và hỗ trợ giữ sức khỏe thận, cấp nước tốt hơn.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Giảm viêm và stress oxy hóa
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Cam vàng chứa hơn 60 loại flavonoid, bao gồm hesperidin và naringenin, giúp trung hòa gốc tự do và giảm viêm. Nhóm chất chống oxy hóa này hỗ trợ sức khỏe bền vững lâu dài và giúp giảm nguy cơ các bệnh mạn tính.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            3. Quy cách đóng gói
+          </h2>
+          <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói bán lẻ:</strong> Túi zipper, túi giấy kraft, v.v., tùy chỉnh theo thương hiệu riêng của bạn (hỗ trợ OEM/ODM).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói hàng xá (Bulk):</strong> Thùng carton 20 kg (8 túi PE &times; 2,5 kg; 4 túi PE &times; 5 kg).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">MOQ linh hoạt:</strong> Điều chỉnh phù hợp với từng thị trường xuất khẩu.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Hỗ trợ:</strong> Thiết kế bao bì, in ấn và nhãn phụ đa ngôn ngữ (EN/FR/JP/KR/AR/ES...).
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            4. Chứng nhận
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            5. Thông tin vận chuyển
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Hỗ trợ vận chuyển toàn cầu.
+          </p>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            Thông điệp
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên! Lê Trung Thiên với đam mê phụng sự, nghiên cứu và ứng dụng tiến bộ khoa học công nghệ để lưu giữ hương vị tự nhiên nhất của trái cây trong quá trình chế biến, góp phần nâng cao giá trị nông sản Việt Nam và thúc đẩy nông nghiệp bền vững trên quê hương.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            Liên hệ
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Liên hệ với chúng tôi để nhận báo giá, yêu cầu mẫu thử hoặc hợp tác OEM/nhãn hàng riêng.
+          </p>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          1. Product Information
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          {isCut
+            ? 'CHOCOLATE DIPPED CUT DRIED ORANGE — Uniquely zesty and aromatic, this convenient bite-sized cut edition transforms our signature dried orange slices into an elegant gourmet delight. The R&D team at Le Trung Thien carefully perfected the balance between citrus tang and chocolate depth, coating only half each piece to preserve its natural color and fragrance. The interplay between slightly bitter orange peel and dark chocolate creates a sophisticated harmony of flavors. Every piece feels like a luxurious bite of sunshine wrapped in cocoa, an unexpected twist that highlights the beauty of contrasts.'
+            : 'CHOCOLATE DIPPED DRIED ORANGE — Uniquely zesty and aromatic, this product transforms our signature dried orange slices into an elegant gourmet delight. The R&D team at Le Trung Thien carefully perfected the balance between citrus tang and chocolate depth, coating only half the slice to preserve its natural color and fragrance. The interplay between slightly bitter orange peel and dark chocolate creates a sophisticated harmony of flavors. Every piece feels like a luxurious bite of sunshine wrapped in cocoa, an unexpected twist that highlights the beauty of contrasts.'}
+        </p>
+        <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+          <li>
+            <strong className="text-[#1A261B]">Product name:</strong> {enName}
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Ingredients:</strong> Soft dried orange (68%) (orange, sugar (including white sugar and dextrose monohydrate), acidity regulator (citric acid &ndash; INS 330), and antioxidant (sodium metabisulfite &ndash; INS 223)). Pure dark chocolate (32%) (cocoa mass, sugar, cocoa butter, emulsifier (INS 322(i)), natural flavor (vanilla)).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Shelf Life:</strong> 18 months when stored at 16&ndash;25 &deg;C; 12 months when stored at 25&ndash;30 &deg;C.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Storage Conditions:</strong> Store in a cool, dry place and avoid direct sunlight.
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-5">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          2. Benefits of orange, main ingredient of chocolate dipped dried orange
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Navel oranges are highly valued for their bright flavor and exceptional nutritional balance. They are naturally rich in vitamin C, fiber, folate, potassium, and flavonoids, which together promote immune health, heart function, digestion, and overall vitality.
+        </p>
+        <div className="space-y-5 pl-0 sm:pl-6">
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Strengthen the Immune System
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Navel oranges provide nearly 100% of the daily requirement for vitamin C, a vital nutrient that supports the immune system and helps the body produce collagen. Vitamin C also acts as a potent antioxidant, protecting cells from free radical damage and enhancing the body&rsquo;s natural defense against infections.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Support Heart Health
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              The combination of soluble fiber, potassium, and flavonoids contributes to a healthy cardiovascular system. Fiber helps lower LDL (&ldquo;bad&rdquo;) cholesterol, while potassium assists in maintaining normal blood pressure. Antioxidant compounds such as hesperidin improve blood vessel function and circulation, helping protect the heart from oxidative stress.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Aid Digestion
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Each orange provides a good source of dietary fiber that supports digestive regularity and gut balance. Fiber promotes smooth bowel movements, prevents constipation, and acts as a prebiotic that nourishes beneficial bacteria in the intestines.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Enhance Skin Health
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Vitamin C plays a central role in collagen synthesis, maintaining the skin&rsquo;s elasticity and firmness. Its antioxidant properties help protect the skin from UV exposure and premature aging, promoting a healthy, radiant appearance.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Help Prevent Kidney Stones
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              The citric acid and natural citrate compounds in navel oranges increase urinary citrate levels, reducing the likelihood of calcium-based kidney stone formation. Including oranges regularly in the diet can help maintain kidney health and hydration.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Reduce Inflammation and Oxidative Stress
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Navel oranges contain over sixty types of flavonoids, including hesperidin and naringenin, which help neutralize free radicals and reduce inflammation. These antioxidants support long-term wellness and help lower the risk of chronic diseases such as cardiovascular disorders and certain cancers.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          3. Package
+        </h2>
+        <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+          <li>
+            <strong className="text-[#1A261B]">Retail packaging:</strong> Zipper bags, kraft paper bags, etc., customized under your own brand (OEM/ODM available).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Bulk packing:</strong> Carton 20 kg (2.5 kg &times; 8 PE bags; 5 kg &times; 4 PE bags).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Flexible MOQ:</strong> According to each export market.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Support:</strong> Multilingual packaging, printing, and sub-label design (EN/FR/JP/KR/AR/ES...).
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          4. Certifications
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+        </p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          5. Shipping Information
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Worldwide shipping available.
+        </p>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          Message
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Each product is a tribute to the Community and Nature! Le Trung Thien, with a passion for serving, researching, and applying scientific and technological advances to preserve the most natural flavor of fruits in the processing process, contributes to raising the value of Vietnamese agricultural products and promoting sustainable agriculture in the homeland.
+        </p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          Contact us
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          For quotations, sample requests, or OEM/private label collaboration.
+        </p>
+      </section>
+    </div>
+  );
+}
+
+function ChocolateDippedPineappleFullContent({
+  lang,
+  variant = 'whole',
+}: {
+  lang: 'en' | 'vi';
+  variant?: 'whole' | 'cut';
+}) {
+  const isCut = variant === 'cut';
+  const viName = isCut
+    ? 'Dứa cắt sấy dẻo nhúng sô-cô-la'
+    : 'Dứa sấy dẻo nhúng sô-cô-la';
+  const enName = isCut
+    ? 'CHOCOLATE DIPPED CUT DRIED PINEAPPLE'
+    : 'CHOCOLATE DIPPED DRIED PINEAPPLE';
+  if (lang === 'vi') {
+    return (
+      <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+        <section className="space-y-4">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            1. Thông tin sản phẩm
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            {isCut
+              ? 'Dứa cắt sấy dẻo nhúng sô-cô-la là bước phát triển táo bạo từ món dứa sấy truyền thống, kết hợp nét tươi sáng nhiệt đới cùng chiều sâu đậm đà của sô-cô-la đen trong phiên bản cắt miếng vừa ăn tiện lợi. Mỗi miếng dứa vàng ươm được nhúng một nửa, giúp vị chua thanh tự nhiên hòa quyện hài hòa với lớp phủ sô-cô-la đắng dịu mịn mượt. Thành quả là món ăn vặt thanh mát nhưng đầy sang trọng — mọng vị, tươi mới và cân bằng hoàn hảo. Được phát triển bởi đội ngũ R&D của Lê Trung Thiên, sản phẩm lưu giữ trọn vẹn tinh thần nắng ấm nhiệt đới và sự tinh tế của nghệ thuật làm bánh kẹo cao cấp.'
+              : 'Dứa sấy dẻo nhúng sô-cô-la là bước phát triển táo bạo từ món dứa sấy truyền thống, kết hợp nét tươi sáng nhiệt đới cùng chiều sâu đậm đà của sô-cô-la đen. Mỗi khoanh dứa vàng ươm được nhúng một nửa, giúp vị chua thanh tự nhiên hòa quyện hài hòa với lớp phủ sô-cô-la đắng dịu mịn mượt. Thành quả là món ăn vặt thanh mát nhưng đầy sang trọng — mọng vị, tươi mới và cân bằng hoàn hảo. Được phát triển bởi đội ngũ R&D của Lê Trung Thiên, sản phẩm lưu giữ trọn vẹn tinh thần nắng ấm nhiệt đới và sự tinh tế của nghệ thuật làm bánh kẹo cao cấp.'}
+          </p>
+          <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+            <li>
+              <strong className="text-[#1A261B]">Tên sản phẩm:</strong> {viName} ({enName})
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Thành phần:</strong> Dứa sấy dẻo (68%) (dứa, đường (đường kính trắng và dextrose monohydrate), chất điều chỉnh độ axit (citric acid &ndash; INS 330), chất chống oxy hóa (sodium metabisulfite &ndash; INS 223)); Sô-cô-la đen nguyên chất (32%) (ca cao mass, đường, bơ ca cao, chất nhũ hóa (INS 322(i)), hương vani tự nhiên).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Hạn sử dụng:</strong> 18 tháng khi bảo quản ở 16&ndash;25 &deg;C; 12 tháng khi bảo quản ở 25&ndash;30 &deg;C.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Điều kiện bảo quản:</strong> Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-5">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            2. Lợi ích của dứa &mdash; thành phần chính trong dứa sấy dẻo nhúng sô-cô-la
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Dứa là loại trái cây nhiệt đới nổi tiếng với hương vị tươi sáng và nguồn dinh dưỡng dồi dào. Giàu vitamin C, mangan và enzyme bromelain, dứa giúp hỗ trợ tiêu hóa, giảm viêm và tăng cường sức sống toàn diện.
+          </p>
+          <div className="space-y-5 pl-0 sm:pl-6">
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Thúc đẩy phục hồi và tái tạo mô
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Enzyme bromelain trong dứa hỗ trợ làm lành mô và tái tạo da, giúp giảm sưng viêm và đẩy nhanh quá trình phục hồi tự nhiên của cơ thể.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Giảm viêm
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Đặc tính kháng viêm tự nhiên của bromelain góp phần bảo vệ cơ thể trước các tình trạng mạn tính như viêm khớp và các vấn đề tim mạch.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ tiêu hóa
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Sự kết hợp giữa chất xơ và bromelain hỗ trợ hệ tiêu hóa khỏe mạnh bằng cách tăng cường phân giải protein và duy trì nhu động ruột đều đặn.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Giảm khó chịu ở khớp
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Các hợp chất kháng viêm trong dứa giúp xoa dịu cảm giác cứng khớp và đau nhức, hỗ trợ sự dẻo dai và thoải mái cho lối sống năng động.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ kiểm soát cân nặng lành mạnh
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Ít calo và giàu chất xơ, dứa giúp thỏa mãn cơn thèm ngọt tự nhiên đồng thời hỗ trợ kiểm soát cảm giác thèm ăn và cân bằng chuyển hóa.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Tăng cường phục hồi sau tập luyện
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Bromelain cùng các chất chống oxy hóa trong dứa giúp giảm đau nhức cơ và phản ứng viêm, là món ăn nhẹ lý tưởng sau khi vận động.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            3. Quy cách đóng gói
+          </h2>
+          <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói bán lẻ:</strong> Túi zipper, túi giấy kraft, v.v., tùy chỉnh theo thương hiệu riêng của bạn (hỗ trợ OEM/ODM).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói hàng xá (Bulk):</strong> Thùng carton 20 kg (8 túi PE &times; 2,5 kg; 4 túi PE &times; 5 kg).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">MOQ linh hoạt:</strong> Điều chỉnh phù hợp với từng thị trường xuất khẩu.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Hỗ trợ:</strong> Thiết kế bao bì, in ấn và nhãn phụ đa ngôn ngữ (EN/FR/JP/KR/AR/ES...).
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            4. Chứng nhận
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            5. Thông tin vận chuyển
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Hỗ trợ vận chuyển toàn cầu.
+          </p>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            Thông điệp
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên. Lê Trung Thiên ứng dụng đổi mới khoa học và công nghệ để lưu giữ hương vị đích thực của trái cây, nâng cao giá trị toàn cầu của nông sản Việt Nam và thúc đẩy phát triển bền vững.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            Liên hệ
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Liên hệ với chúng tôi để nhận báo giá, yêu cầu mẫu thử hoặc hợp tác OEM/nhãn hàng riêng.
+          </p>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          1. Product Information
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          {isCut
+            ? 'CHOCOLATE DIPPED CUT DRIED PINEAPPLE is a bold evolution of traditional dried pineapple, combining tropical brightness with the deep richness of dark chocolate in convenient bite-sized cut pieces. Each golden piece is half-dipped, allowing the pineapple’s natural acidity to blend harmoniously with the smooth bittersweet coating. The result is a refreshing yet indulgent snack — bright, juicy, and perfectly balanced. Developed by Le Trung Thien’s R&D team, this product captures the spirit of tropical sunshine and the refinement of premium confectionery in one modern creation.'
+            : 'CHOCOLATE DIPPED DRIED PINEAPPLE is a bold evolution of traditional dried pineapple, combining tropical brightness with the deep richness of dark chocolate. Each golden slice is half-dipped, allowing the pineapple’s natural acidity to blend harmoniously with the smooth bittersweet coating. The result is a refreshing yet indulgent snack — bright, juicy, and perfectly balanced. Developed by Le Trung Thien’s R&D team, this product captures the spirit of tropical sunshine and the refinement of premium confectionery in one modern creation.'}
+        </p>
+        <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+          <li>
+            <strong className="text-[#1A261B]">Product name:</strong> {enName}
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Ingredients:</strong> Soft dried pineapple (68%) (pineapple, sugar (white sugar and dextrose monohydrate), acidity regulator (citric acid &ndash; INS 330), antioxidant (sodium metabisulfite &ndash; INS 223)); Pure dark chocolate (32%) (cocoa mass, sugar, cocoa butter, emulsifier (INS 322(i)), natural flavor (vanilla)).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Shelf Life:</strong> 18 months when stored at 16&ndash;25 &deg;C; 12 months when stored at 25&ndash;30 &deg;C.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Storage Conditions:</strong> Store in a cool, dry place and avoid direct sunlight.
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-5">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          2. Benefits of pineapple, main ingredient of chocolate dipped dried pineapple
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Pineapple is a tropical fruit renowned for its bright flavor and rich nutrient profile. High in vitamin C, manganese, and the enzyme bromelain, it supports digestion, reduces inflammation, and promotes overall vitality.
+        </p>
+        <div className="space-y-5 pl-0 sm:pl-6">
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Promote Tissue Repair and Recovery
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Bromelain in pineapple assists tissue healing and skin regeneration, reducing swelling and promoting anti-inflammatory activity for faster recovery.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Reduce Inflammation
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Bromelain&rsquo;s natural anti-inflammatory properties help protect against chronic conditions such as arthritis and cardiovascular disease.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Aid Digestion
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              The combination of fiber and bromelain supports digestive health by improving protein breakdown and maintaining regular bowel movements.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Relieve Joint Discomfort
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Pineapple&rsquo;s anti-inflammatory compounds can help ease stiffness and pain, promoting flexibility and comfort for active lifestyles.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Support Healthy Weight Management
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Low in calories and rich in fiber, pineapple satisfies sweet cravings while supporting appetite control and balanced metabolism.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Enhance Post-Workout Recovery
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Bromelain and antioxidants in pineapple aid in reducing muscle soreness and inflammation, making it an ideal post-exercise snack.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          3. Package
+        </h2>
+        <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+          <li>
+            <strong className="text-[#1A261B]">Retail packaging:</strong> Zipper bags, kraft paper bags, etc., customized under your brand (OEM/ODM available).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Bulk packing:</strong> Carton 20 kg (2.5 kg &times; 8 PE bags; 5 kg &times; 4 PE bags).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Flexible MOQ:</strong> Adaptable for each export market.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Support:</strong> Multilingual packaging, printing, and sub-label design (EN/FR/JP/KR/AR/ES...).
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          4. Certifications
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+        </p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          5. Shipping Information
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Worldwide shipping available.
+        </p>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          Message
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Each product is a tribute to the Community and Nature. Le Trung Thien applies scientific and technological innovation to preserve the authentic flavor of fruits, enhancing the global value of Vietnamese agriculture and promoting sustainability.
+        </p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          Contact us
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          For quotations, sample requests, or OEM/private label collaboration.
+        </p>
+      </section>
+    </div>
+  );
+}
+
 export function ProductDetailPage({
   product,
   relatedProducts,
@@ -3880,6 +4852,18 @@ export function ProductDetailPage({
     product.id === 'prod-dua-say-gion' && !hasCustomContent;
   const isChocoBanana =
     product.id === 'prod-chuoi-socola' && !hasCustomContent;
+  const isChocoMango =
+    product.id === 'prod-xoai-socola' && !hasCustomContent;
+  const isChocoCutMango =
+    product.id === 'prod-xoai-cat-socola' && !hasCustomContent;
+  const isChocoOrange =
+    product.id === 'prod-cam-socola' && !hasCustomContent;
+  const isChocoCutOrange =
+    product.id === 'prod-cam-cat-socola' && !hasCustomContent;
+  const isChocoPineapple =
+    product.id === 'prod-thom-socola' && !hasCustomContent;
+  const isChocoCutPineapple =
+    product.id === 'prod-thom-cat-socola' && !hasCustomContent;
 
   const galleryImages =
     displayProduct.galleryImages && displayProduct.galleryImages.length > 0
@@ -3905,6 +4889,12 @@ export function ProductDetailPage({
     ...COCONUT_CHIPS_GALLERY_META,
     ...WHITE_GUAVA_GALLERY_META,
     ...CHOCO_BANANA_GALLERY_META,
+    ...CHOCO_MANGO_GALLERY_META,
+    ...CHOCO_CUT_MANGO_GALLERY_META,
+    ...CHOCO_ORANGE_GALLERY_META,
+    ...CHOCO_CUT_ORANGE_GALLERY_META,
+    ...CHOCO_PINEAPPLE_GALLERY_META,
+    ...CHOCO_CUT_PINEAPPLE_GALLERY_META,
   ];
 
   return (
@@ -5457,6 +6447,20 @@ export function ProductDetailPage({
         {isSoftDriedWhiteDragon && <SoftDriedWhiteDragonFullContent lang={lang} />}
         {isCrispyCoconutChips && <CrispyCoconutChipsFullContent lang={lang} />}
         {isChocoBanana && <ChocolateDippedBananaFullContent lang={lang} />}
+        {isChocoMango && <ChocolateDippedMangoFullContent lang={lang} />}
+        {isChocoCutMango && (
+          <ChocolateDippedMangoFullContent lang={lang} variant="cut" />
+        )}
+        {isChocoOrange && <ChocolateDippedOrangeFullContent lang={lang} />}
+        {isChocoCutOrange && (
+          <ChocolateDippedOrangeFullContent lang={lang} variant="cut" />
+        )}
+        {isChocoPineapple && (
+          <ChocolateDippedPineappleFullContent lang={lang} />
+        )}
+        {isChocoCutPineapple && (
+          <ChocolateDippedPineappleFullContent lang={lang} variant="cut" />
+        )}
         {isSoftDriedMix && <SoftDriedMixFruitsFullContent lang={lang} />}
         {isSoftDriedPinkGuava && <SoftDriedPinkGuavaFullContent lang={lang} />}
         {isSoftDriedWhiteGuava && <SoftDriedWhiteGuavaFullContent lang={lang} />}
