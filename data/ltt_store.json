@@ -558,12 +558,41 @@
       "origin": "Việt Nam",
       "priceVnd": null,
       "priceUnit": "Túi 250g",
-      "imageUrl": "/assets/aistudio/image_34b90065.png",
+      "imageUrl": "/src/assets/images/banana_unsweetened_bowl_clean_1797845247963.jpg",
       "galleryImages": [
-        "/assets/aistudio/image_34b90065.png"
+        "/src/assets/images/banana_unsweetened_bowl_clean_1797845247963.jpg"
       ],
       "isFeatured": true,
-      "updatedAt": "2026-12-21T00:36:00.000Z"
+      "updatedAt": "2026-12-21T01:28:00.000Z"
+    },
+    {
+      "id": "prod-mango-bar",
+      "slug": "mango-bar",
+      "name": "Thanh xoài sấy dẻo (Mango Bar)",
+      "fruitCategory": "Xoài",
+      "flavor": "Nguyên bản",
+      "shortDescription": "Làm từ 95% xoài chín thật nghiền ép thành thanh dẻo mềm, tiện lợi mang theo — giữ trọn vị chua ngọt nhiệt đới tự nhiên và hương thơm đặc trưng.",
+      "fullDescription": "Thanh xoài sấy dẻo (Mango Bar) Lê Trung Thiên được chế biến từ 95% xoài chín mọng vùng nhiệt đới Việt Nam, xay nhuyễn và ép nhẹ thành từng thanh dẻo mềm vừa ăn. Sản phẩm mang trọn vị chua ngọt hài hòa, thơm dịu đặc trưng của xoài tươi trong định dạng thanh đóng gói riêng từng chiếc nhỏ gọn (15g hoặc 30g), tiện lợi thưởng thức mọi lúc mọi nơi. Giàu chất xơ hòa tan & không hòa tan, vitamin và chất chống oxy hóa tự nhiên, đây là món ăn vặt lành mạnh và nguồn năng lượng nhanh lý tưởng cho nhịp sống năng động.",
+      "ingredients": "Xoài (95%), đường (đường tinh luyện và dextrose monohydrate), chất điều chỉnh độ axit (citric acid – INS 330), chất chống oxy hóa (sodium metabisulfite – INS 223).",
+      "highlights": [
+        "Chế biến từ 95% xoài chín thật ép thanh dẻo mềm, thơm ngon tự nhiên",
+        "Đóng gói riêng từng thanh tiện lợi (15g hoặc 30g) — dễ kiểm soát khẩu phần và mang theo",
+        "Giàu chất xơ hòa tan & không hòa tan, vitamin A, C và chất chống oxy hóa tốt cho tiêu hóa và miễn dịch",
+        "Đóng gói bán lẻ túi PET/OEM/ODM hoặc thùng sỉ 10 kg đạt chuẩn BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA"
+      ],
+      "packagingSpecs": "Bán lẻ: Thanh 15g/30g đóng túi PET trong hoặc OEM/ODM nhãn hàng riêng · Thùng sỉ 10 kg (các thanh đóng gói riêng lẻ)",
+      "storageInfo": "18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp.",
+      "origin": "Việt Nam",
+      "priceVnd": null,
+      "priceUnit": "Thanh 30g",
+      "imageUrl": "/src/assets/images/mango_bar_tray_clean_1797845248881.jpg",
+      "galleryImages": [
+        "/src/assets/images/mango_bar_tray_clean_1797845248881.jpg",
+        "/src/assets/images/mango_bar_wrapped_clean_1797845248454.jpg",
+        "/src/assets/images/mango_bar_nuts_wrapped_clean_1797845250516.jpg"
+      ],
+      "isFeatured": true,
+      "updatedAt": "2026-12-21T01:28:00.000Z"
     }
   ],
   "suppliers": [

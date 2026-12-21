@@ -283,11 +283,251 @@ const UNSWEETENED_MANGO_GALLERY_META = [
 
 const UNSWEETENED_BANANA_GALLERY_META = [
   {
-    src: '/assets/aistudio/image_34b90065.png',
+    src: '/src/assets/images/banana_unsweetened_bowl_clean_1797845247963.jpg',
     enAlt: 'Soft dried unsweetened banana pieces served in a wooden bowl',
     viAlt: 'Chuối sấy dẻo không đường trưng bày trong tô gỗ',
   },
 ];
+
+const MANGO_BAR_GALLERY_META = [
+  {
+    src: '/src/assets/images/mango_bar_tray_clean_1797845248881.jpg',
+    enAlt: 'Golden mango fruit bars arranged in a wooden serving dish',
+    viAlt: 'Thanh xoài sấy dẻo (Mango Bar) vàng óng bày trong khay gỗ',
+  },
+  {
+    src: '/src/assets/images/mango_bar_wrapped_clean_1797845248454.jpg',
+    enAlt: 'Individually clear-wrapped mango fruit bars close-up',
+    viAlt: 'Cận cảnh thanh xoài sấy dẻo đóng gói riêng lẻ trong túi trong suốt',
+  },
+  {
+    src: '/src/assets/images/mango_bar_nuts_wrapped_clean_1797845250516.jpg',
+    enAlt: 'Assorted individually wrapped mango bars with seeds and nuts',
+    viAlt: 'Thanh xoài sấy dẻo đóng gói riêng lẻ phiên bản kết hợp hạt dinh dưỡng',
+  },
+];
+
+function MangoBarFullContent({lang}: {lang: 'en' | 'vi'}) {
+  if (lang === 'vi') {
+    return (
+      <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+        <section className="space-y-4">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            2. Thông tin cần biết về THANH XOÀI SẤY DẺO (MANGO BAR)
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Thanh xoài sấy dẻo (Mango Bar) Lê Trung Thiên được chế biến từ 95% xoài chín mọng vùng nhiệt đới Việt Nam, xay nhuyễn và ép nhẹ thành từng thanh dẻo mềm vừa ăn. Nhờ quy trình kiểm soát nhiệt độ cẩn thận, mỗi thanh xoài giữ trọn sắc vàng cam rực rỡ, hương thơm dịu đặc trưng và vị chua ngọt hài hòa của trái xoài thật.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Với định dạng đóng gói riêng từng thanh tiện lợi (15g hoặc 30g), sản phẩm rất dễ kiểm soát khẩu phần, đảm bảo vệ sinh và phù hợp mang theo khi đi làm, đi học, du lịch hay luyện tập thể thao.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Bên cạnh dòng thanh xoài nguyên bản, Lê Trung Thiên còn hỗ trợ tùy chỉnh công thức (kết hợp hạt dinh dưỡng, ngũ cốc) và bao bì nhãn hàng riêng OEM/ODM đáp ứng tiêu chuẩn xuất khẩu sang các thị trường EU, Mỹ, Nhật Bản, Hàn Quốc và Trung Đông.
+          </p>
+        </section>
+
+        <section className="space-y-5">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            3. Lợi ích của xoài — thành phần chính của thanh xoài sấy dẻo
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Xoài là loại trái cây nhiệt đới giàu dinh dưỡng với hương vị ngọt thanh và nguồn năng lượng tự nhiên. Chiếm đến 95% thành phần sản phẩm, xoài giúp Mango Bar mang lại nhiều lợi ích thiết thực cho sức khỏe hằng ngày.
+          </p>
+          <div className="space-y-5 pl-0 sm:pl-6">
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Cải thiện sức khỏe tiêu hóa và đường ruột
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Xoài giàu cả chất xơ hòa tan và chất xơ không hòa tan. Chất xơ hòa tan hỗ trợ hấp thu dưỡng chất và cân bằng cholesterol, trong khi chất xơ không hòa tan giúp tăng thể tích phân, ngăn ngừa táo bón và nuôi dưỡng lợi khuẩn đường ruột.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Giàu vitamin, khoáng chất và chất chống oxy hóa
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Cung cấp vitamin A, C cùng các chất chống oxy hóa tự nhiên hỗ trợ tăng cường sức đề kháng, nuôi dưỡng làn da tươi trẻ và bảo vệ tế bào trước tác nhân oxy hóa.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Nguồn năng lượng tiện lợi mang theo mọi lúc
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Định dạng thanh nhỏ gọn đóng gói riêng giúp bổ sung năng lượng nhanh chóng, sạch sẽ từ 95% trái cây thật cho học sinh, nhân viên văn phòng và người thường xuyên vận động.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ cân bằng cholesterol và tim mạch
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Hàm lượng chất xơ hòa tan và khoáng chất tự nhiên trong xoài góp phần duy trì mức cholesterol ổn định và hỗ trợ sức khỏe tim mạch.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            4. Quy cách đóng gói
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chúng tôi cung cấp giải pháp đóng gói linh hoạt, phù hợp với từng thị trường và mô hình phân phối:
+          </p>
+          <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói bán lẻ:</strong> Thanh tiện lợi 15g hoặc 30g đóng túi PET trong suốt hoặc bao bì tùy chỉnh theo thương hiệu riêng (hỗ trợ OEM/ODM).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói hàng xá (Bulk):</strong> Thùng carton 10 kg gồm các thanh đóng gói riêng lẻ chống ẩm.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">MOQ linh hoạt:</strong> Điều chỉnh phù hợp với từng thị trường xuất khẩu.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Hỗ trợ:</strong> Thiết kế bao bì, in ấn và nhãn phụ đa ngôn ngữ (EN/FR/JP/KR/AR/ES...).
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            5. Chứng nhận
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+          </p>
+        </section>
+
+        <section className="space-y-4">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            6. Thông tin vận chuyển
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Hỗ trợ vận chuyển toàn cầu.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên. Lê Trung Thiên ứng dụng nghiên cứu và công nghệ để lưu giữ hương vị tự nhiên nhất của trái cây, nâng cao giá trị nông sản Việt Nam và thúc đẩy phát triển nông nghiệp bền vững.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            <strong className="text-[#1A261B]">Liên hệ:</strong> Để nhận báo giá, yêu cầu mẫu thử hoặc hợp tác OEM/nhãn hàng riêng.
+          </p>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          2. Good to know about MANGO BAR
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Le Trung Thien Mango Bar is crafted from 95% real sun-ripened Vietnamese mangoes, smoothly blended and gently pressed into a tender, chewy fruit bar. Careful temperature control preserves the vibrant golden-orange color, authentic tropical aroma, and bright sweet-tart flavor of fresh mango.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Designed in convenient individually wrapped single-serve bars (15 g or 30 g), it offers effortless portion control, moisture-barrier protection, and grab-and-go convenience for work, school, travel, or active lifestyles.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Alongside the classic pure mango bar, Le Trung Thien supports customized formulations (such as nut and seed blends) and private-label OEM/ODM packaging tailored to export standards in the EU, USA, Japan, South Korea, and the Middle East.
+        </p>
+      </section>
+
+      <section className="space-y-5">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          3. Benefits of mango, main ingredient of Mango Bar
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Mango is a beloved tropical fruit bursting with natural sweetness and vital nutrients. Making up 95% of every bar, real mango delivers wholesome everyday nourishment in a satisfying chew.
+        </p>
+        <div className="space-y-5 pl-0 sm:pl-6">
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Improve Digestive and Gut Health
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Mangoes are rich in both soluble and insoluble fibers. Soluble fiber supports nutrient absorption and balanced cholesterol levels, while insoluble fiber adds bulk to stool, helps prevent constipation, and nourishes beneficial gut bacteria.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Rich in Vitamins, Minerals &amp; Antioxidants
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Naturally packed with vitamins A and C alongside protective antioxidants that help support immune health, skin vitality, and everyday cellular wellness.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Convenient Clean Energy On the Go
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Individually wrapped single-serve portions provide quick, mess-free energy from 95% real fruit for students, busy professionals, and active consumers.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Support Balanced Cholesterol &amp; Heart Health
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Soluble dietary fiber and natural minerals in mango help support healthy cholesterol balance and overall cardiovascular wellness.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          4. Packaging
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          We provide flexible packaging solutions, suitable for each market and distribution model:
+        </p>
+        <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+          <li>
+            <strong className="text-[#1A261B]">Retail packaging:</strong> Convenient single-serve sizes (15 g or 30 g per bar) packed in clear PET bags or customized private-label OEM/ODM packaging.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Bulk packing:</strong> Carton 10 kg containing individually wrapped moisture-barrier bars.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Flexible MOQ:</strong> Adaptable for each export market.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Support:</strong> Multilingual packaging, printing, and sub-label design (EN/FR/JP/KR/AR/ES...).
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          5. Certifications
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+        </p>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          6. Shipping Information
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Worldwide shipping available.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Each product is a tribute to the Community and Nature. Le Trung Thien applies research and technology to preserve the natural flavors of fruits, elevate the value of Vietnamese agriculture, and promote sustainable development.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          <strong className="text-[#1A261B]">Contact us:</strong> For quotations, sample requests, or OEM/private label collaboration.
+        </p>
+      </section>
+    </div>
+  );
+}
 
 function SoftDriedUnsweetenedBananaFullContent({lang}: {lang: 'en' | 'vi'}) {
   if (lang === 'vi') {
@@ -5309,6 +5549,8 @@ export function ProductDetailPage({
     product.id === 'prod-xoai-khong-duong' && !hasCustomContent;
   const isSoftDriedUnsweetenedBanana =
     product.id === 'prod-chuoi-khong-duong' && !hasCustomContent;
+  const isMangoBar =
+    product.id === 'prod-mango-bar' && !hasCustomContent;
   const isSoftDriedPineapple =
     product.id === 'prod-thom-say-deo' && !hasCustomContent;
   const isSoftDriedPassion =
@@ -5382,6 +5624,7 @@ export function ProductDetailPage({
     ...CHOCO_CUT_PINEAPPLE_GALLERY_META,
     ...UNSWEETENED_MANGO_GALLERY_META,
     ...UNSWEETENED_BANANA_GALLERY_META,
+    ...MANGO_BAR_GALLERY_META,
   ];
 
   return (
@@ -5589,6 +5832,42 @@ export function ProductDetailPage({
                       <p>
                         <strong className="text-[#1A261B]">Nguồn năng lượng lành mạnh:</strong>{' '}
                         Giàu kali, vitamin B6, vitamin C và chất xơ prebiotic hỗ trợ miễn dịch, tiêu hóa, tim mạch và thể lực bền bỉ.
+                      </p>
+                    </>
+                  )}
+                </div>
+              ) : isMangoBar ? (
+                <div className="mt-4 space-y-3 text-base text-[#465548] leading-relaxed">
+                  {lang === 'en' ? (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        95% Real Ripe Mango &mdash; Smooth, Chewy, Grab-and-Go Bar
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">
+                          On-the-Go Convenience:
+                        </strong>{' '}
+                        Crafted from 95% sun-ripened mango blended and gently pressed into individually wrapped 15 g or 30 g fruit bars for effortless portion control.
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">Wholesome Tropical Flavor:</strong>{' '}
+                        Naturally rich in soluble and insoluble fiber, vitamins A and C, and antioxidants with bright tangy-sweet mango taste.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        95% Xoài Chín Thật &mdash; Thanh Dẻo Mềm Tiện Lợi
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">
+                          Tiện lợi mang theo:
+                        </strong>{' '}
+                        Chế biến từ 95% xoài chín nghiền ép thành từng thanh 15g hoặc 30g đóng gói riêng lẻ chống ẩm, dễ kiểm soát khẩu phần.
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">Vị nhiệt đới thuần khiết:</strong>{' '}
+                        Giàu chất xơ hòa tan &amp; không hòa tan, vitamin A, C và chất chống oxy hóa tự nhiên với vị chua ngọt hài hòa.
                       </p>
                     </>
                   )}
@@ -6366,6 +6645,59 @@ export function ProductDetailPage({
                   )}
                 </ul>
               </div>
+            ) : isMangoBar ? (
+              <div className="border-y border-[#EAEDE4] py-5 space-y-3">
+                <h2 className="font-display text-xl font-bold text-[#1A261B]">
+                  {lang === 'en' ? '1. Product Information' : '1. Thông tin sản phẩm'}
+                </h2>
+                <ul className="space-y-2 text-sm text-[#4B5B4D] leading-relaxed list-disc pl-5">
+                  {lang === 'en' ? (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Product name:</strong>{' '}
+                        MANGO BAR
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Ingredients:</strong>{' '}
+                        Mango (95%), sugar (white sugar and dextrose monohydrate), acidity regulator (citric acid &ndash; INS 330), antioxidant (sodium metabisulfite &ndash; INS 223).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Shelf Life:</strong>{' '}
+                        18 months when stored at 16&ndash;25 &deg;C; 12 months when stored at 25&ndash;30 &deg;C.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Storage Conditions:</strong>{' '}
+                        Store in a cool, dry place and avoid direct sunlight.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Origin:</strong> Vietnam
+                      </li>
+                    </>
+                  ) : (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Tên sản phẩm:</strong>{' '}
+                        THANH XOÀI SẤY DẺO (MANGO BAR)
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Thành phần:</strong>{' '}
+                        Xoài (95%), đường (đường tinh luyện và dextrose monohydrate), chất điều chỉnh độ axit (citric acid &ndash; INS 330), chất chống oxy hóa (sodium metabisulfite &ndash; INS 223).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Hạn sử dụng:</strong>{' '}
+                        18 tháng khi bảo quản ở 16&ndash;25 &deg;C; 12 tháng khi bảo quản ở 25&ndash;30 &deg;C.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Điều kiện bảo quản:</strong>{' '}
+                        Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Xuất xứ:</strong> Việt Nam
+                      </li>
+                    </>
+                  )}
+                </ul>
+              </div>
             ) : isSoftDriedPineapple ? (
               <div className="border-y border-[#EAEDE4] py-5 space-y-3">
                 <h2 className="font-display text-xl font-bold text-[#1A261B]">
@@ -7110,6 +7442,7 @@ export function ProductDetailPage({
         {isSoftDriedUnsweetenedBanana && (
           <SoftDriedUnsweetenedBananaFullContent lang={lang} />
         )}
+        {isMangoBar && <MangoBarFullContent lang={lang} />}
         {isSoftDriedPineapple && <SoftDriedPineappleFullContent lang={lang} />}
         {isSoftDriedPassion && <SoftDriedPassionFruitFullContent lang={lang} />}
         {isSoftDriedPomelo && <SoftDriedPomeloPeelFullContent lang={lang} />}

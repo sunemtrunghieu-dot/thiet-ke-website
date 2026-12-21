@@ -337,7 +337,7 @@ export default function App() {
       <main className="flex-1">
         {activePage === 'home' && (
           <>
-            {/* Storefront Opening Showcase Banner (vietnamdriedfruits.vn style) */}
+            {/* Storefront Opening Showcase Banner */}
             <section className="relative overflow-hidden bg-[#172C18] border-b border-[#29472A]">
               <img
                 src={

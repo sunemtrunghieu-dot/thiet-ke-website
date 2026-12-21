@@ -280,7 +280,22 @@ const SOFT_DRIED_COCONUT_CHIPS_GALLERY = [
   '/src/assets/images/coconut_chips_slices_clean_1797577259905.jpg',
 ];
 
-const UNSWEETENED_BANANA_IMAGE = '/assets/aistudio/image_34b90065.png';
+const UNSWEETENED_BANANA_IMAGE =
+  '/src/assets/images/banana_unsweetened_bowl_clean_1797845247963.jpg';
+const LEGACY_UNSWEETENED_BANANA_IMAGES = new Set([
+  '/assets/aistudio/image_34b90065.png',
+]);
+
+const MANGO_BAR_GALLERY = [
+  '/src/assets/images/mango_bar_tray_clean_1797845248881.jpg',
+  '/src/assets/images/mango_bar_wrapped_clean_1797845248454.jpg',
+  '/src/assets/images/mango_bar_nuts_wrapped_clean_1797845250516.jpg',
+];
+const LEGACY_MANGO_BAR_IMAGES = new Set([
+  '/assets/aistudio/image_b783f58b.png',
+  '/assets/aistudio/image_37ae56bb.png',
+  '/assets/aistudio/image_7eff1075.png',
+]);
 
 const CHOCO_BANANA_GALLERY = [
   '/assets/aistudio/image_ff07ead0.png',
@@ -355,6 +370,26 @@ const PRODUCT_EN_OVERRIDES: Record<string, ProductEnglishOverride> = {
     ],
     packagingSpecs:
       'Retail packaging: Zipper bags, kraft paper bags (OEM/ODM) · Bulk packing: Carton 20 kg (2.5 kg × 8 PE bags; 5 kg × 4 PE bags)',
+    storageInfo:
+      '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
+    origin: 'Vietnam',
+  },
+  'prod-mango-bar': {
+    name: 'MANGO BAR',
+    shortDescription:
+      'Made from 95% real ripe mango blended and pressed into a smooth, tender, chewy bar — bright tropical sweetness in an easy-to-carry format.',
+    fullDescription:
+      'Le Trung Thien Mango Bar is crafted from 95% real sun-ripened Vietnamese mangoes, smoothly blended and gently pressed into a tender, chewy fruit bar. Designed for on-the-go convenience and portion control (15 g or 30 g per bar), each individually wrapped piece delivers authentic bright tangy-sweet tropical flavor. Rich in soluble and insoluble dietary fiber, natural vitamins, and antioxidants, it makes a wholesome everyday snack for active lifestyles.',
+    ingredients:
+      'Mango (95%), sugar (white sugar and dextrose monohydrate), acidity regulator (citric acid – INS 330), antioxidant (sodium metabisulfite – INS 223).',
+    highlights: [
+      'Crafted from 95% real ripe mango pressed into a smooth, chewy bar',
+      'Individually wrapped single-serve bars (15 g or 30 g) for portion control and on-the-go convenience',
+      'Rich in soluble and insoluble dietary fiber, vitamins A and C, minerals, and antioxidants',
+      'Clear PET retail packs, OEM/ODM custom branding, and 10 kg bulk cartons certified BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA',
+    ],
+    packagingSpecs:
+      'Retail packaging: 15 g or 30 g bars in clear PET bags or OEM/ODM private label · Bulk packing: Carton 10 kg with individually wrapped bars',
     storageInfo:
       '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
     origin: 'Vietnam',
@@ -1017,7 +1052,20 @@ export function isUnsweetenedMangoProductRecord(product: Product): boolean {
   );
 }
 
+export function isMangoBarProductRecord(product: Product): boolean {
+  if (product.id === 'prod-mango-bar') return true;
+  const lower = `${product.name} ${product.slug}`.toLowerCase();
+  return (
+    lower.includes('mango-bar') ||
+    lower.includes('mango bar') ||
+    lower.includes('thanh xoài') ||
+    lower.includes('thanh-xoai') ||
+    lower.includes('thanh xoai')
+  );
+}
+
 function getCategoryFallbackId(product: Product): string | undefined {
+  if (isMangoBarProductRecord(product)) return 'prod-mango-bar';
   if (isChocoCutPineappleProductRecord(product)) return 'prod-thom-cat-socola';
   if (isChocoPineappleProductRecord(product)) return 'prod-thom-socola';
   if (isPineappleProductRecord(product)) return 'prod-thom-say-deo';
@@ -1068,6 +1116,7 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
   const isChocoOrange = isSeededProduct && isChocoOrangeProductRecord(product);
   const isUnsweetenedMango =
     isSeededProduct && isUnsweetenedMangoProductRecord(product);
+  const isMangoBar = isSeededProduct && isMangoBarProductRecord(product);
   const isWhiteGuava = isSeededProduct && isWhiteGuavaProductRecord(product);
   const isMix = isSeededProduct && product.id === 'prod-mix-nhiet-doi';
   const categoryFallbackId = isSeededProduct
@@ -1078,7 +1127,9 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
       ? SOFT_DRIED_MANGO_GALLERY
       : isUnsweetenedMango
         ? UNSWEETENED_MANGO_GALLERY
-        : isUnsweetenedBanana
+        : isMangoBar
+          ? MANGO_BAR_GALLERY
+          : isUnsweetenedBanana
           ? [UNSWEETENED_BANANA_IMAGE]
           : isPineapple
         ? SOFT_DRIED_PINEAPPLE_GALLERY
@@ -1278,6 +1329,25 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
           LEGACY_UNSWEETENED_MANGO_IMAGES.has(u),
         ),
     );
+  const isLegacyUnsweetenedBananaImg =
+    isUnsweetenedBanana &&
+    LEGACY_UNSWEETENED_BANANA_IMAGES.has(product.imageUrl);
+  const isLegacyUnsweetenedBananaGallery =
+    isUnsweetenedBanana &&
+    Boolean(
+      product.galleryImages?.length &&
+        product.galleryImages.some((u) =>
+          LEGACY_UNSWEETENED_BANANA_IMAGES.has(u),
+        ),
+    );
+  const isLegacyMangoBarImg =
+    isMangoBar && LEGACY_MANGO_BAR_IMAGES.has(product.imageUrl);
+  const isLegacyMangoBarGallery =
+    isMangoBar &&
+    Boolean(
+      product.galleryImages?.length &&
+        product.galleryImages.some((u) => LEGACY_MANGO_BAR_IMAGES.has(u)),
+    );
 
   const hasCustomImage = Boolean(
     !seed ||
@@ -1286,6 +1356,8 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
         !isLegacyPineappleImg &&
         !isLegacyMangoImg &&
         !isLegacyUnsweetenedMangoImg &&
+        !isLegacyUnsweetenedBananaImg &&
+        !isLegacyMangoBarImg &&
         !isLegacyJackfruitImg &&
         !isLegacyPassionImg &&
         !isLegacyPomeloImg &&
@@ -1301,6 +1373,8 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
       !isLegacyPineappleGallery &&
       !isLegacyMangoGallery &&
       !isLegacyUnsweetenedMangoGallery &&
+      !isLegacyUnsweetenedBananaGallery &&
+      !isLegacyMangoBarGallery &&
       !isLegacyJackfruitGallery &&
       !isLegacyPassionGallery &&
       !isLegacyPomeloGallery &&
