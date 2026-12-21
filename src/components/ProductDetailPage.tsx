@@ -177,6 +177,24 @@ const WHITE_GUAVA_GALLERY_META = [
   },
 ];
 
+const CHOCO_BANANA_GALLERY_META = [
+  {
+    src: '/assets/aistudio/image_ff07ead0.png',
+    enAlt: 'Chocolate dipped dried banana slices served in a wooden bowl',
+    viAlt: 'Chuối sấy dẻo nhúng sô-cô-la đen trưng bày trong tô gỗ',
+  },
+  {
+    src: '/assets/aistudio/image_48ac3d97.png',
+    enAlt: 'Top view of dark chocolate dipped soft dried banana slices beside wooden bowl',
+    viAlt: 'Góc nhìn từ trên xuống các lát chuối sấy dẻo nhúng sô-cô-la đen cùng tô gỗ',
+  },
+  {
+    src: '/assets/aistudio/image_d0195830.png',
+    enAlt: 'Half-dipped dark chocolate dried banana slices arranged cleanly beside a wooden bowl',
+    viAlt: 'Cận cảnh các lát chuối sấy dẻo nhúng một nửa sô-cô-la đen xếp cạnh tô gỗ',
+  },
+];
+
 function SoftDriedMangoFullContent({lang}: {lang: 'en' | 'vi'}) {
   if (lang === 'vi') {
     return (
@@ -3543,6 +3561,278 @@ function CrispyCoconutChipsFullContent({lang}: {lang: 'en' | 'vi'}) {
   );
 }
 
+function ChocolateDippedBananaFullContent({lang}: {lang: 'en' | 'vi'}) {
+  if (lang === 'vi') {
+    return (
+      <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+        <section className="space-y-4">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            1. Thông tin sản phẩm
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chuối sấy dẻo nhúng sô-cô-la là sự tái hiện tinh tế của món ăn vặt nhiệt đới truyền thống. Đội ngũ R&amp;D của Lê Trung Thiên tuyển chọn kỹ lưỡng những trái chuối chín tới, sấy nhẹ để giữ trọn kết cấu mềm mịn và vị ngọt tự nhiên, sau đó nhúng một nửa trong sô-cô-la đen nguyên chất. Kết quả là sự hòa quyện êm dịu nhưng đầy tinh tế giữa vị ngọt béo, mượt mà và thơm nhẹ mùi ca cao — kết hợp hài hòa giữa nét quen thuộc và sáng tạo hiện đại, lý tưởng cho người yêu thích món tráng miệng mới lạ và đích thực.
+          </p>
+          <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+            <li>
+              <strong className="text-[#1A261B]">Tên sản phẩm:</strong> Chuối sấy dẻo nhúng sô-cô-la (CHOCOLATE DIPPED DRIED BANANA)
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Thành phần:</strong> Chuối sấy dẻo (68%) (chuối, chất chống oxy hóa (sodium metabisulfite – INS 223)); Sô-cô-la đen nguyên chất (32%) (ca cao mass, đường, bơ ca cao, chất nhũ hóa (INS 322(i)), hương vani tự nhiên).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Hạn sử dụng:</strong> 18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Điều kiện bảo quản:</strong> Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-5">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            2. Lợi ích của chuối — thành phần chính trong chuối sấy dẻo nhúng sô-cô-la
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chuối là nguồn năng lượng và dưỡng chất thiết yếu cô đọng của tự nhiên. Giàu vitamin, khoáng chất và chất xơ prebiotic, chuối giúp tăng cường miễn dịch, hỗ trợ tiêu hóa, cân bằng huyết áp và duy trì sức bền dẻo dai.
+          </p>
+          <div className="space-y-5 pl-0 sm:pl-6">
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Tăng cường hệ miễn dịch
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Chuối chứa vitamin B6 và vitamin C — những dưỡng chất thiết yếu để tổng hợp protein miễn dịch và chất chống oxy hóa. Là một prebiotic tự nhiên, chuối còn nuôi dưỡng lợi khuẩn đường ruột, giúp tăng sức đề kháng và khả năng phục hồi của cơ thể.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ tim mạch và kiểm soát huyết áp
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Hàm lượng kali cao trong chuối giúp điều hòa nhịp tim và cân bằng lượng natri, góp phần duy trì huyết áp ổn định và bảo vệ sức khỏe tim mạch.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Cải thiện cân bằng tiêu hóa
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Tinh bột kháng và chất xơ prebiotic trong chuối hỗ trợ hệ vi sinh đường ruột khỏe mạnh, giảm đầy hơi và giúp tiêu hóa êm ái. Chuối chín cung cấp chất xơ hòa tan giúp tạo cảm giác no lâu và dễ chịu đường ruột.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Tăng cường thể lực và sức bền
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Với lượng glucose tự nhiên và carbohydrate dễ tiêu hóa, chuối mang lại nguồn năng lượng nhanh cho vận động viên và người năng động, hỗ trợ phục hồi cơ bắp và duy trì sức bền sau khi vận động.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Chắc khỏe xương và tăng hấp thu khoáng chất
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Các hợp chất prebiotic trong chuối giúp tăng cường khả năng hấp thu canxi và mật độ xương, trong khi kali giúp trung hòa tải lượng axit có thể làm yếu xương, hỗ trợ bảo vệ hệ xương lâu dài.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            3. Quy cách đóng gói
+          </h2>
+          <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói bán lẻ:</strong> Túi zipper, túi giấy kraft, v.v., tùy chỉnh theo thương hiệu riêng của bạn (hỗ trợ OEM/ODM).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói hàng xá (Bulk):</strong> Thùng carton 20 kg (8 túi PE &times; 2,5 kg; 4 túi PE &times; 5 kg).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">MOQ linh hoạt:</strong> Điều chỉnh phù hợp với từng thị trường xuất khẩu.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Hỗ trợ:</strong> Thiết kế bao bì, in ấn và nhãn phụ đa ngôn ngữ (EN/FR/JP/KR/AR/ES...).
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            4. Chứng nhận
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            5. Thông tin vận chuyển
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Hỗ trợ vận chuyển toàn cầu.
+          </p>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            Thông điệp
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên. Lê Trung Thiên ứng dụng nghiên cứu và công nghệ để lưu giữ hương vị tự nhiên nhất của trái cây, nâng cao giá trị nông sản Việt Nam và thúc đẩy phát triển bền vững.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            Liên hệ
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Liên hệ với chúng tôi để nhận báo giá, yêu cầu mẫu thử hoặc hợp tác OEM/nhãn hàng riêng.
+          </p>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          1. Product Information
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          CHOCOLATE DIPPED DRIED BANANA is a refined reinterpretation of a traditional tropical snack. Le Trung Thien&rsquo;s R&amp;D team carefully selected ripe bananas, gently dried to maintain their creamy texture and natural sweetness, then dipped halfway in fine dark chocolate. The result is a comforting yet sophisticated fusion of flavor &mdash; smooth, sweet, and delicately nutty. This modern creation transforms a familiar favorite into an artisanal experience that blends nostalgia with innovation, ideal for dessert lovers seeking something both new and authentic.
+        </p>
+        <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+          <li>
+            <strong className="text-[#1A261B]">Product name:</strong> CHOCOLATE DIPPED DRIED BANANA
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Ingredients:</strong> Soft dried banana (68%) (banana, antioxidant (sodium metabisulfite &ndash; INS 223)); Pure dark chocolate (32%) (cocoa mass, sugar, cocoa butter, emulsifier (INS 322(i)), natural flavor (vanilla)).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Shelf Life:</strong> 18 months when stored at 16&ndash;25 &deg;C; 12 months when stored at 25&ndash;30 &deg;C.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Storage Conditions:</strong> Store in a cool, dry place and avoid direct sunlight.
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-5">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          2. Benefits of banana, main ingredient of chocolate dipped dried banana
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Bananas are nature&rsquo;s compact source of energy and essential nutrients. Rich in vitamins, minerals, and prebiotic fibers, they help strengthen immunity, support digestion, balance blood pressure, and maintain sustained vitality.
+        </p>
+        <div className="space-y-5 pl-0 sm:pl-6">
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Strengthen the Immune System
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Bananas contain vitamin B6 and vitamin C, essential for producing immune proteins and antioxidants. As a natural prebiotic, bananas also nurture beneficial gut bacteria, enhancing the body&rsquo;s ability to fight infections and maintain overall resilience.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Support Heart Function and Blood Pressure Control
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              High in potassium, bananas help regulate heart rhythm and reduce sodium levels, contributing to lower blood pressure and better cardiovascular balance.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Improve Digestive Balance
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Resistant starch and prebiotic fibers in bananas support gut health, ease bloating, and promote smooth digestion. Ripe bananas provide soluble fiber that aids satiety and intestinal comfort.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Enhance Physical Performance
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              With natural glucose and easy-to-digest carbohydrates, bananas deliver quick energy for athletes and active individuals, supporting muscle recovery and endurance after physical activity.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Strengthen Bones and Improve Mineral Absorption
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Prebiotic compounds in bananas enhance calcium absorption and bone density, while potassium neutralizes acid loads that can weaken bones, helping preserve skeletal health over time.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          3. Package
+        </h2>
+        <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+          <li>
+            <strong className="text-[#1A261B]">Retail packaging:</strong> Zipper bags, kraft paper bags, etc., customized under your brand (OEM/ODM available).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Bulk packing:</strong> Carton 20 kg (2.5 kg &times; 8 PE bags; 5 kg &times; 4 PE bags).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Flexible MOQ:</strong> Adaptable for each export market.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Support:</strong> Multilingual packaging, printing, and sub-label design (EN/FR/JP/KR/AR/ES...).
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          4. Certifications
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+        </p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          5. Shipping Information
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Worldwide shipping available.
+        </p>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          Message
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Each product is a tribute to the Community and Nature. Le Trung Thien applies research and technology to preserve the natural flavors of fruits, elevate the value of Vietnamese agriculture, and promote sustainable development.
+        </p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          Contact us
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          For quotations, sample requests, or OEM/private label collaboration.
+        </p>
+      </section>
+    </div>
+  );
+}
+
 export function ProductDetailPage({
   product,
   relatedProducts,
@@ -3588,6 +3878,8 @@ export function ProductDetailPage({
     product.id === 'prod-thanh-long-trang' && !hasCustomContent;
   const isCrispyCoconutChips =
     product.id === 'prod-dua-say-gion' && !hasCustomContent;
+  const isChocoBanana =
+    product.id === 'prod-chuoi-socola' && !hasCustomContent;
 
   const galleryImages =
     displayProduct.galleryImages && displayProduct.galleryImages.length > 0
@@ -3612,6 +3904,7 @@ export function ProductDetailPage({
     ...RED_DRAGON_GALLERY_META,
     ...COCONUT_CHIPS_GALLERY_META,
     ...WHITE_GUAVA_GALLERY_META,
+    ...CHOCO_BANANA_GALLERY_META,
   ];
 
   return (
@@ -5163,6 +5456,7 @@ export function ProductDetailPage({
         {isSoftDriedRedDragon && <SoftDriedRedDragonFullContent lang={lang} />}
         {isSoftDriedWhiteDragon && <SoftDriedWhiteDragonFullContent lang={lang} />}
         {isCrispyCoconutChips && <CrispyCoconutChipsFullContent lang={lang} />}
+        {isChocoBanana && <ChocolateDippedBananaFullContent lang={lang} />}
         {isSoftDriedMix && <SoftDriedMixFruitsFullContent lang={lang} />}
         {isSoftDriedPinkGuava && <SoftDriedPinkGuavaFullContent lang={lang} />}
         {isSoftDriedWhiteGuava && <SoftDriedWhiteGuavaFullContent lang={lang} />}

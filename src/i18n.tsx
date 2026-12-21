@@ -270,6 +270,12 @@ const SOFT_DRIED_COCONUT_CHIPS_GALLERY = [
   '/src/assets/images/coconut_chips_slices_clean_1797577259905.jpg',
 ];
 
+const CHOCO_BANANA_GALLERY = [
+  '/assets/aistudio/image_ff07ead0.png',
+  '/assets/aistudio/image_48ac3d97.png',
+  '/assets/aistudio/image_d0195830.png',
+];
+
 const LEGACY_JACKFRUIT_IMAGES = new Set([
   '/src/assets/images/product_mit_say_deo_1796193457306.jpg',
 ]);
@@ -554,6 +560,26 @@ const PRODUCT_EN_OVERRIDES: Record<string, ProductEnglishOverride> = {
       '12 months from manufacturing date. Store in a cool, dry place and avoid direct sunlight; seal tightly after opening to keep crispness.',
     origin: 'Vietnam',
   },
+  'prod-chuoi-socola': {
+    name: 'CHOCOLATE DIPPED DRIED BANANA',
+    shortDescription:
+      'A refined reinterpretation of a traditional tropical snack — gently dried ripe bananas dipped halfway in pure dark chocolate (32%).',
+    fullDescription:
+      'CHOCOLATE DIPPED DRIED BANANA is a refined reinterpretation of a traditional tropical snack. Le Trung Thien’s R&D team carefully selected ripe bananas, gently dried to maintain their creamy texture and natural sweetness, then dipped halfway in fine dark chocolate. The result is a comforting yet sophisticated fusion of flavor — smooth, sweet, and delicately nutty. This modern creation transforms a familiar favorite into an artisanal experience that blends nostalgia with innovation, ideal for dessert lovers seeking something both new and authentic.',
+    ingredients:
+      'Soft dried banana (68%) (banana, antioxidant (sodium metabisulfite – INS 223)); Pure dark chocolate (32%) (cocoa mass, sugar, cocoa butter, emulsifier (INS 322(i)), natural flavor (vanilla)).',
+    highlights: [
+      'Balanced pairing of soft dried banana (68%) and pure dark chocolate (32%)',
+      'Smooth, sweet, and delicately nutty artisanal flavor profile with natural vanilla',
+      'Rich in vitamin B6, vitamin C, potassium, resistant starch, and prebiotic fiber',
+      'Retail OEM/ODM bags and 20 kg bulk cartons certified BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA',
+    ],
+    packagingSpecs:
+      'Retail packaging: Zipper bags, kraft paper bags (OEM/ODM) · Bulk packing: Carton 20 kg (2.5 kg × 8 PE bags; 5 kg × 4 PE bags)',
+    storageInfo:
+      '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
+    origin: 'Vietnam',
+  },
 };
 
 export function isPineappleProductRecord(product: Product): boolean {
@@ -661,6 +687,19 @@ export function isWhiteGuavaProductRecord(product: Product): boolean {
   );
 }
 
+export function isChocoBananaProductRecord(product: Product): boolean {
+  if (product.id === 'prod-chuoi-socola') return true;
+  const lower = `${product.name} ${product.slug}`.toLowerCase();
+  return (
+    lower.includes('chuối sấy') ||
+    lower.includes('chuoi-say') ||
+    lower.includes('chocolate dipped dried banana') ||
+    lower.includes('chocolate-dipped-dried-banana') ||
+    (lower.includes('chuối') && lower.includes('sô-cô-la')) ||
+    (lower.includes('chuoi') && lower.includes('socola'))
+  );
+}
+
 function getCategoryFallbackId(product: Product): string | undefined {
   if (isPineappleProductRecord(product)) return 'prod-thom-say-deo';
   if (isJackfruitProductRecord(product)) return 'prod-mit-say-deo';
@@ -670,6 +709,7 @@ function getCategoryFallbackId(product: Product): string | undefined {
   if (isWhiteDragonProductRecord(product)) return 'prod-thanh-long-trang';
   if (isRedDragonProductRecord(product)) return 'prod-thanh-long';
   if (isCoconutChipsProductRecord(product)) return 'prod-dua-say-gion';
+  if (isChocoBananaProductRecord(product)) return 'prod-chuoi-socola';
   if (isWhiteGuavaProductRecord(product)) return 'prod-oi-trang-say-deo';
   if (product.fruitCategory === 'Ổi') return 'prod-oi-say-deo';
   if (product.fruitCategory === 'Cam') return 'prod-cam-say-deo';
@@ -688,6 +728,7 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
   const isWhiteDragon = isSeededProduct && isWhiteDragonProductRecord(product);
   const isRedDragon = isSeededProduct && isRedDragonProductRecord(product);
   const isCoconutChips = isSeededProduct && isCoconutChipsProductRecord(product);
+  const isChocoBanana = isSeededProduct && isChocoBananaProductRecord(product);
   const isWhiteGuava = isSeededProduct && isWhiteGuavaProductRecord(product);
   const isMix = isSeededProduct && product.id === 'prod-mix-nhiet-doi';
   const categoryFallbackId = isSeededProduct
@@ -710,19 +751,21 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
                   ? SOFT_DRIED_RED_DRAGON_GALLERY
                   : isCoconutChips
                     ? SOFT_DRIED_COCONUT_CHIPS_GALLERY
-                    : isWhiteGuava
-                      ? SOFT_DRIED_WHITE_GUAVA_GALLERY
-                      : isMix
-                        ? [SOFT_DRIED_MIX_IMAGE]
-                        : product.id === 'prod-oi-say-deo'
-                          ? [SOFT_DRIED_PINK_GUAVA_IMAGE]
-                          : product.id === 'prod-cam-say-deo'
-                            ? [SOFT_DRIED_ORANGE_IMAGE]
-                            : product.id === 'prod-du-du-say-deo'
-                              ? SOFT_DRIED_PAPAYA_GALLERY
-                              : isJackfruit
-                                ? SOFT_DRIED_JACKFRUIT_GALLERY
-                                : undefined
+                    : isChocoBanana
+                      ? CHOCO_BANANA_GALLERY
+                      : isWhiteGuava
+                        ? SOFT_DRIED_WHITE_GUAVA_GALLERY
+                        : isMix
+                          ? [SOFT_DRIED_MIX_IMAGE]
+                          : product.id === 'prod-oi-say-deo'
+                            ? [SOFT_DRIED_PINK_GUAVA_IMAGE]
+                            : product.id === 'prod-cam-say-deo'
+                              ? [SOFT_DRIED_ORANGE_IMAGE]
+                              : product.id === 'prod-du-du-say-deo'
+                                ? SOFT_DRIED_PAPAYA_GALLERY
+                                : isJackfruit
+                                  ? SOFT_DRIED_JACKFRUIT_GALLERY
+                                  : undefined
     : undefined;
 
   const isLegacyMangoRecord =

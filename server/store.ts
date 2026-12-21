@@ -375,6 +375,40 @@ const SEED_PRODUCTS: Product[] = [
     isFeatured: true,
     updatedAt: '2026-12-17T23:25:00.000Z',
   },
+  {
+    id: 'prod-chuoi-socola',
+    slug: 'chuoi-say-deo-nhung-socola',
+    name: 'Chuối sấy dẻo nhúng sô-cô-la',
+    fruitCategory: 'Khác',
+    flavor: 'Nguyên bản',
+    shortDescription:
+      'Sự tái hiện tinh tế của món ăn vặt nhiệt đới truyền thống — chuối chín sấy dẻo mềm mịn nhúng một nửa trong sô-cô-la đen nguyên chất 32%.',
+    fullDescription:
+      'Chuối sấy dẻo nhúng sô-cô-la là sự tái hiện tinh tế của món ăn vặt nhiệt đới truyền thống. Đội ngũ R&D của Lê Trung Thiên tuyển chọn những trái chuối chín tới, sấy nhẹ để giữ nguyên kết cấu mềm mịn và vị ngọt tự nhiên, sau đó nhúng một nửa trong sô-cô-la đen nguyên chất. Kết quả là sự hòa quyện êm dịu nhưng đầy tinh tế giữa vị ngọt béo, mượt mà và thơm nhẹ mùi ca cao — lý tưởng cho người yêu thích tráng miệng mới lạ và đích thực.',
+    ingredients:
+      'Chuối sấy dẻo (68%) (chuối, chất chống oxy hóa (sodium metabisulfite – INS 223)); Sô-cô-la đen nguyên chất (32%) (ca cao mass, đường, bơ ca cao, chất nhũ hóa (INS 322(i)), hương vani tự nhiên).',
+    highlights: [
+      'Kết hợp hài hòa 68% chuối sấy dẻo mềm mịn và 32% sô-cô-la đen nguyên chất',
+      'Hương vị mượt mà, ngọt dịu, đắng nhẹ ca cao và thơm thoang thoảng hương vani tự nhiên',
+      'Chuối giàu vitamin B6, vitamin C, kali, chất xơ prebiotic và tinh bột kháng tự nhiên',
+      'Hỗ trợ đóng gói bán lẻ OEM/ODM và thùng sỉ 20 kg đạt chuẩn BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA',
+    ],
+    packagingSpecs:
+      'Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (8 túi PE × 2,5 kg; 4 túi PE × 5 kg)',
+    storageInfo:
+      '18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.',
+    origin: 'Việt Nam',
+    priceVnd: null,
+    priceUnit: 'Túi 250g',
+    imageUrl: '/assets/aistudio/image_ff07ead0.png',
+    galleryImages: [
+      '/assets/aistudio/image_ff07ead0.png',
+      '/assets/aistudio/image_48ac3d97.png',
+      '/assets/aistudio/image_d0195830.png',
+    ],
+    isFeatured: true,
+    updatedAt: '2026-12-20T18:15:00.000Z',
+  },
 ];
 
 const SEED_SUPPLIERS: Supplier[] = [

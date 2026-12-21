@@ -713,6 +713,37 @@ export async function ensureInitialFirestoreSeed(
           });
           hasWrites = true;
         }
+        const chocoBananaSeed = SEED_PRODUCTS_BY_ID['prod-chuoi-socola'];
+        const chocoBananaAlreadyDeleted =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_deleted_prod_chuoi_socola') === '1';
+        const chocoBananaAlreadySeeded =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_seeded_choco_banana_v1') === '1';
+        if (
+          chocoBananaSeed &&
+          !existingProductIds.has(chocoBananaSeed.id) &&
+          !chocoBananaAlreadyDeleted &&
+          !chocoBananaAlreadySeeded
+        ) {
+          const {
+            priceVnd: cbPrice,
+            updatedAt: _cbUpdated,
+            ...cbPublicFields
+          } = chocoBananaSeed;
+          batch.set(doc(db, 'products', chocoBananaSeed.id), {
+            ...cbPublicFields,
+            updatedAt: serverTimestamp(),
+          });
+          batch.set(doc(db, 'product_prices', chocoBananaSeed.id), {
+            productId: chocoBananaSeed.id,
+            priceVnd: cbPrice ?? null,
+            priceUnit: chocoBananaSeed.priceUnit,
+            updatedBy: 'Hệ thống',
+            updatedAt: serverTimestamp(),
+          });
+          hasWrites = true;
+        }
       }
 
       if (newsSnap && newsSnap.empty) {
@@ -769,6 +800,7 @@ export async function ensureInitialFirestoreSeed(
           window.localStorage.setItem('ltt_seeded_white_dragon_v1', '1');
           window.localStorage.setItem('ltt_seeded_coconut_chips_v1', '1');
           window.localStorage.setItem('ltt_seeded_white_guava_v1', '1');
+          window.localStorage.setItem('ltt_seeded_choco_banana_v1', '1');
         }
       }
     } catch (error) {
@@ -1038,6 +1070,17 @@ export function subscribePublicProducts(
         !items.some((p) => p.id === whiteGuavaSeed.id)
       ) {
         items.push({...whiteGuavaSeed, priceVnd: null});
+      }
+      const chocoBananaSeed = SEED_PRODUCTS_BY_ID['prod-chuoi-socola'];
+      const chocoBananaDeleted =
+        typeof window !== 'undefined' &&
+        window.localStorage.getItem('ltt_deleted_prod_chuoi_socola') === '1';
+      if (
+        chocoBananaSeed &&
+        !chocoBananaDeleted &&
+        !items.some((p) => p.id === chocoBananaSeed.id)
+      ) {
+        items.push({...chocoBananaSeed, priceVnd: null});
       }
       onData(items, false);
     },
@@ -1937,6 +1980,9 @@ export async function deleteProductAndPrice(
   }
   if (typeof window !== 'undefined' && productId === 'prod-oi-trang-say-deo') {
     window.localStorage.setItem('ltt_deleted_prod_oi_trang_say_deo', '1');
+  }
+  if (typeof window !== 'undefined' && productId === 'prod-chuoi-socola') {
+    window.localStorage.setItem('ltt_deleted_prod_chuoi_socola', '1');
   }
   const savedToServer = await deleteProductOverride(productId);
   try {
