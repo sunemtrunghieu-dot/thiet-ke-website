@@ -153,6 +153,14 @@ const WATERMARKED_IMAGE_REPLACEMENTS: Record<string, string> = {
     '/src/assets/images/mango_bar_wrapped_clean_1797845248454.jpg',
   '/assets/aistudio/image_7eff1075.png':
     '/src/assets/images/mango_bar_nuts_wrapped_clean_1797845250516.jpg',
+  '/assets/aistudio/image_dca2f6b1.png':
+    '/src/assets/images/passion_fruit_bar_tray_clean_1797919478718.jpg',
+  '/assets/aistudio/image_cf3f691e.png':
+    '/src/assets/images/red_dragon_bar_tray_clean_1797920680895.jpg',
+  '/assets/aistudio/image_402df185.png':
+    '/src/assets/images/papaya_bar_tray_clean_1797921632405.jpg',
+  '/assets/aistudio/image_7eca5e31.png':
+    '/src/assets/images/pineapple_bar_tray_clean_1797923118706.jpg',
 };
 
 function sanitizeCleanImageUrl(url: string): string {
@@ -602,6 +610,14 @@ export async function ensureInitialFirestoreSeed(
             updates.galleryImages = soursopSeed.galleryImages;
             updates.isFeatured = soursopSeed.isFeatured;
           }
+          if (
+            (d.id === 'prod-mix-nhiet-doi' ||
+              d.id === 'prod-mang-cau' ||
+              curCat === 'Mãng cầu') &&
+            String(raw.flavor || '') !== 'Ít đường'
+          ) {
+            updates.flavor = 'Ít đường';
+          }
           const isLegacyRedDragonDoc =
             d.id === 'prod-thanh-long' &&
             (curImg.includes('product_thanh_long_say_deo_1796193456071') ||
@@ -628,6 +644,18 @@ export async function ensureInitialFirestoreSeed(
             updates.imageUrl = redDragonSeed.imageUrl;
             updates.galleryImages = redDragonSeed.galleryImages;
             updates.isFeatured = redDragonSeed.isFeatured;
+          }
+          if (
+            d.id === 'prod-thanh-long' &&
+            redDragonSeed &&
+            !updates.name &&
+            (!curName.toLowerCase().includes('không đường') ||
+              !String(raw.slug || '').includes('khong-duong') ||
+              String(raw.flavor || '') === 'Ít đường')
+          ) {
+            updates.slug = redDragonSeed.slug;
+            updates.name = redDragonSeed.name;
+            updates.flavor = redDragonSeed.flavor;
           }
           if (Object.keys(updates).length > 0) {
             updates.updatedAt = serverTimestamp();
@@ -1080,6 +1108,196 @@ export async function ensureInitialFirestoreSeed(
           });
           hasWrites = true;
         }
+        const passionBarSeed = SEED_PRODUCTS_BY_ID['prod-passion-fruit-bar'];
+        const passionBarAlreadyDeleted =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_deleted_prod_passion_fruit_bar') ===
+            '1';
+        const passionBarAlreadySeeded =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_seeded_passion_bar_v1') === '1';
+        if (
+          passionBarSeed &&
+          !existingProductIds.has(passionBarSeed.id) &&
+          !passionBarAlreadyDeleted &&
+          !passionBarAlreadySeeded
+        ) {
+          const {
+            priceVnd: pbPrice,
+            updatedAt: _pbUpdated,
+            ...pbPublicFields
+          } = passionBarSeed;
+          batch.set(doc(db, 'products', passionBarSeed.id), {
+            ...pbPublicFields,
+            updatedAt: serverTimestamp(),
+          });
+          batch.set(doc(db, 'product_prices', passionBarSeed.id), {
+            productId: passionBarSeed.id,
+            priceVnd: pbPrice ?? null,
+            priceUnit: passionBarSeed.priceUnit,
+            updatedBy: 'Hệ thống',
+            updatedAt: serverTimestamp(),
+          });
+          hasWrites = true;
+        }
+        const guavaBarSeed = SEED_PRODUCTS_BY_ID['prod-guava-bar'];
+        const guavaBarAlreadyDeleted =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_deleted_prod_guava_bar') === '1';
+        const guavaBarAlreadySeeded =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_seeded_guava_bar_v1') === '1';
+        if (
+          guavaBarSeed &&
+          !existingProductIds.has(guavaBarSeed.id) &&
+          !guavaBarAlreadyDeleted &&
+          !guavaBarAlreadySeeded
+        ) {
+          const {
+            priceVnd: gbPrice,
+            updatedAt: _gbUpdated,
+            ...gbPublicFields
+          } = guavaBarSeed;
+          batch.set(doc(db, 'products', guavaBarSeed.id), {
+            ...gbPublicFields,
+            updatedAt: serverTimestamp(),
+          });
+          batch.set(doc(db, 'product_prices', guavaBarSeed.id), {
+            productId: guavaBarSeed.id,
+            priceVnd: gbPrice ?? null,
+            priceUnit: guavaBarSeed.priceUnit,
+            updatedBy: 'Hệ thống',
+            updatedAt: serverTimestamp(),
+          });
+          hasWrites = true;
+        }
+        const redDragonBarSeed =
+          SEED_PRODUCTS_BY_ID['prod-red-dragon-fruit-bar'];
+        const redDragonBarAlreadyDeleted =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem(
+            'ltt_deleted_prod_red_dragon_fruit_bar',
+          ) === '1';
+        const redDragonBarAlreadySeeded =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_seeded_red_dragon_bar_v1') === '1';
+        if (
+          redDragonBarSeed &&
+          !existingProductIds.has(redDragonBarSeed.id) &&
+          !redDragonBarAlreadyDeleted &&
+          !redDragonBarAlreadySeeded
+        ) {
+          const {
+            priceVnd: rdbPrice,
+            updatedAt: _rdbUpdated,
+            ...rdbPublicFields
+          } = redDragonBarSeed;
+          batch.set(doc(db, 'products', redDragonBarSeed.id), {
+            ...rdbPublicFields,
+            updatedAt: serverTimestamp(),
+          });
+          batch.set(doc(db, 'product_prices', redDragonBarSeed.id), {
+            productId: redDragonBarSeed.id,
+            priceVnd: rdbPrice ?? null,
+            priceUnit: redDragonBarSeed.priceUnit,
+            updatedBy: 'Hệ thống',
+            updatedAt: serverTimestamp(),
+          });
+          hasWrites = true;
+        }
+        const papayaBarSeed = SEED_PRODUCTS_BY_ID['prod-papaya-bar'];
+        const papayaBarAlreadyDeleted =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_deleted_prod_papaya_bar') === '1';
+        const papayaBarAlreadySeeded =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_seeded_papaya_bar_v1') === '1';
+        if (
+          papayaBarSeed &&
+          !existingProductIds.has(papayaBarSeed.id) &&
+          !papayaBarAlreadyDeleted &&
+          !papayaBarAlreadySeeded
+        ) {
+          const {
+            priceVnd: ppPrice,
+            updatedAt: _ppUpdated,
+            ...ppPublicFields
+          } = papayaBarSeed;
+          batch.set(doc(db, 'products', papayaBarSeed.id), {
+            ...ppPublicFields,
+            updatedAt: serverTimestamp(),
+          });
+          batch.set(doc(db, 'product_prices', papayaBarSeed.id), {
+            productId: papayaBarSeed.id,
+            priceVnd: ppPrice ?? null,
+            priceUnit: papayaBarSeed.priceUnit,
+            updatedBy: 'Hệ thống',
+            updatedAt: serverTimestamp(),
+          });
+          hasWrites = true;
+        }
+        const jackfruitBarSeed = SEED_PRODUCTS_BY_ID['prod-jackfruit-bar'];
+        const jackfruitBarAlreadyDeleted =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_deleted_prod_jackfruit_bar') === '1';
+        const jackfruitBarAlreadySeeded =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_seeded_jackfruit_bar_v1') === '1';
+        if (
+          jackfruitBarSeed &&
+          !existingProductIds.has(jackfruitBarSeed.id) &&
+          !jackfruitBarAlreadyDeleted &&
+          !jackfruitBarAlreadySeeded
+        ) {
+          const {
+            priceVnd: jbPrice,
+            updatedAt: _jbUpdated,
+            ...jbPublicFields
+          } = jackfruitBarSeed;
+          batch.set(doc(db, 'products', jackfruitBarSeed.id), {
+            ...jbPublicFields,
+            updatedAt: serverTimestamp(),
+          });
+          batch.set(doc(db, 'product_prices', jackfruitBarSeed.id), {
+            productId: jackfruitBarSeed.id,
+            priceVnd: jbPrice ?? null,
+            priceUnit: jackfruitBarSeed.priceUnit,
+            updatedBy: 'Hệ thống',
+            updatedAt: serverTimestamp(),
+          });
+          hasWrites = true;
+        }
+        const pineappleBarSeed = SEED_PRODUCTS_BY_ID['prod-pineapple-bar'];
+        const pineappleBarAlreadyDeleted =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_deleted_prod_pineapple_bar') === '1';
+        const pineappleBarAlreadySeeded =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_seeded_pineapple_bar_v1') === '1';
+        if (
+          pineappleBarSeed &&
+          !existingProductIds.has(pineappleBarSeed.id) &&
+          !pineappleBarAlreadyDeleted &&
+          !pineappleBarAlreadySeeded
+        ) {
+          const {
+            priceVnd: pbPrice2,
+            updatedAt: _pbUpdated2,
+            ...pbPublicFields2
+          } = pineappleBarSeed;
+          batch.set(doc(db, 'products', pineappleBarSeed.id), {
+            ...pbPublicFields2,
+            updatedAt: serverTimestamp(),
+          });
+          batch.set(doc(db, 'product_prices', pineappleBarSeed.id), {
+            productId: pineappleBarSeed.id,
+            priceVnd: pbPrice2 ?? null,
+            priceUnit: pineappleBarSeed.priceUnit,
+            updatedBy: 'Hệ thống',
+            updatedAt: serverTimestamp(),
+          });
+          hasWrites = true;
+        }
       }
 
       if (newsSnap && newsSnap.empty) {
@@ -1147,6 +1365,12 @@ export async function ensureInitialFirestoreSeed(
           window.localStorage.setItem('ltt_seeded_unsweetened_mango_v1', '1');
           window.localStorage.setItem('ltt_seeded_unsweetened_banana_v1', '1');
           window.localStorage.setItem('ltt_seeded_mango_bar_v1', '1');
+          window.localStorage.setItem('ltt_seeded_passion_bar_v1', '1');
+          window.localStorage.setItem('ltt_seeded_guava_bar_v1', '1');
+          window.localStorage.setItem('ltt_seeded_red_dragon_bar_v1', '1');
+          window.localStorage.setItem('ltt_seeded_papaya_bar_v1', '1');
+          window.localStorage.setItem('ltt_seeded_jackfruit_bar_v1', '1');
+          window.localStorage.setItem('ltt_seeded_pineapple_bar_v1', '1');
         }
       }
     } catch (error) {
@@ -1542,6 +1766,75 @@ export function subscribePublicProducts(
         !items.some((p) => p.id === mangoBarSeed.id)
       ) {
         items.push({...mangoBarSeed, priceVnd: null});
+      }
+      const passionBarSeed = SEED_PRODUCTS_BY_ID['prod-passion-fruit-bar'];
+      const passionBarDeleted =
+        typeof window !== 'undefined' &&
+        window.localStorage.getItem('ltt_deleted_prod_passion_fruit_bar') ===
+          '1';
+      if (
+        passionBarSeed &&
+        !passionBarDeleted &&
+        !items.some((p) => p.id === passionBarSeed.id)
+      ) {
+        items.push({...passionBarSeed, priceVnd: null});
+      }
+      const guavaBarSeed = SEED_PRODUCTS_BY_ID['prod-guava-bar'];
+      const guavaBarDeleted =
+        typeof window !== 'undefined' &&
+        window.localStorage.getItem('ltt_deleted_prod_guava_bar') === '1';
+      if (
+        guavaBarSeed &&
+        !guavaBarDeleted &&
+        !items.some((p) => p.id === guavaBarSeed.id)
+      ) {
+        items.push({...guavaBarSeed, priceVnd: null});
+      }
+      const redDragonBarSeed =
+        SEED_PRODUCTS_BY_ID['prod-red-dragon-fruit-bar'];
+      const redDragonBarDeleted =
+        typeof window !== 'undefined' &&
+        window.localStorage.getItem('ltt_deleted_prod_red_dragon_fruit_bar') ===
+          '1';
+      if (
+        redDragonBarSeed &&
+        !redDragonBarDeleted &&
+        !items.some((p) => p.id === redDragonBarSeed.id)
+      ) {
+        items.push({...redDragonBarSeed, priceVnd: null});
+      }
+      const papayaBarSeed = SEED_PRODUCTS_BY_ID['prod-papaya-bar'];
+      const papayaBarDeleted =
+        typeof window !== 'undefined' &&
+        window.localStorage.getItem('ltt_deleted_prod_papaya_bar') === '1';
+      if (
+        papayaBarSeed &&
+        !papayaBarDeleted &&
+        !items.some((p) => p.id === papayaBarSeed.id)
+      ) {
+        items.push({...papayaBarSeed, priceVnd: null});
+      }
+      const jackfruitBarSeed = SEED_PRODUCTS_BY_ID['prod-jackfruit-bar'];
+      const jackfruitBarDeleted =
+        typeof window !== 'undefined' &&
+        window.localStorage.getItem('ltt_deleted_prod_jackfruit_bar') === '1';
+      if (
+        jackfruitBarSeed &&
+        !jackfruitBarDeleted &&
+        !items.some((p) => p.id === jackfruitBarSeed.id)
+      ) {
+        items.push({...jackfruitBarSeed, priceVnd: null});
+      }
+      const pineappleBarSeed = SEED_PRODUCTS_BY_ID['prod-pineapple-bar'];
+      const pineappleBarDeleted =
+        typeof window !== 'undefined' &&
+        window.localStorage.getItem('ltt_deleted_prod_pineapple_bar') === '1';
+      if (
+        pineappleBarSeed &&
+        !pineappleBarDeleted &&
+        !items.some((p) => p.id === pineappleBarSeed.id)
+      ) {
+        items.push({...pineappleBarSeed, priceVnd: null});
       }
       onData(items, false);
     },
@@ -2474,6 +2767,30 @@ export async function deleteProductAndPrice(
   }
   if (typeof window !== 'undefined' && productId === 'prod-mango-bar') {
     window.localStorage.setItem('ltt_deleted_prod_mango_bar', '1');
+  }
+  if (
+    typeof window !== 'undefined' &&
+    productId === 'prod-passion-fruit-bar'
+  ) {
+    window.localStorage.setItem('ltt_deleted_prod_passion_fruit_bar', '1');
+  }
+  if (typeof window !== 'undefined' && productId === 'prod-guava-bar') {
+    window.localStorage.setItem('ltt_deleted_prod_guava_bar', '1');
+  }
+  if (
+    typeof window !== 'undefined' &&
+    productId === 'prod-red-dragon-fruit-bar'
+  ) {
+    window.localStorage.setItem('ltt_deleted_prod_red_dragon_fruit_bar', '1');
+  }
+  if (typeof window !== 'undefined' && productId === 'prod-papaya-bar') {
+    window.localStorage.setItem('ltt_deleted_prod_papaya_bar', '1');
+  }
+  if (typeof window !== 'undefined' && productId === 'prod-jackfruit-bar') {
+    window.localStorage.setItem('ltt_deleted_prod_jackfruit_bar', '1');
+  }
+  if (typeof window !== 'undefined' && productId === 'prod-pineapple-bar') {
+    window.localStorage.setItem('ltt_deleted_prod_pineapple_bar', '1');
   }
   const savedToServer = await deleteProductOverride(productId);
   try {

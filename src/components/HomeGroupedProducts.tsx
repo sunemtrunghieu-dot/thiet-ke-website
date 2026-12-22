@@ -225,8 +225,8 @@ export function HomeGroupedProducts({
           </div>
           <p className="text-base text-[#526054] mb-7">
             {lang === 'en'
-              ? 'Products are grouped into focused lines — low sugar, no sugar added, chocolate-dipped, and oil-free crispy baked — for faster browsing.'
-              : 'Sản phẩm được gộp gọn theo từng dòng: ít đường, không đường, nhúng sô-cô-la và sấy giòn để bạn dễ chọn xem theo nhu cầu.'}
+              ? 'Products are grouped into focused lines — low sugar, no sugar added, chocolate-dipped, oil-free crispy baked, and fruit bars — for faster browsing.'
+              : 'Sản phẩm được gộp gọn theo từng dòng: ít đường, không đường, nhúng sô-cô-la, sấy giòn và thanh bar để bạn dễ chọn xem theo nhu cầu.'}
           </p>
 
           {/* Smart Search Input */}

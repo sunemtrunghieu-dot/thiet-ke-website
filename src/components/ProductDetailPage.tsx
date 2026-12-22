@@ -307,6 +307,1386 @@ const MANGO_BAR_GALLERY_META = [
   },
 ];
 
+const PASSION_BAR_GALLERY_META = [
+  {
+    src: '/src/assets/images/passion_fruit_bar_tray_clean_1797919478718.jpg',
+    enAlt: 'Pressed passion fruit bars arranged upright in a wooden dish',
+    viAlt: 'Thanh chanh dây sấy dẻo (Passion Fruit Bar) bày trong khay gỗ',
+  },
+];
+
+const GUAVA_BAR_GALLERY_META = [
+  {
+    src: '/assets/aistudio/image_62da50d9.png',
+    enAlt: 'Four pressed guava fruit bars arranged upright in a wooden dish',
+    viAlt: 'Thanh ổi sấy dẻo (Guava Bar) bày trong khay gỗ',
+  },
+];
+
+const RED_DRAGON_BAR_GALLERY_META = [
+  {
+    src: '/src/assets/images/red_dragon_bar_tray_clean_1797920680895.jpg',
+    enAlt: 'Four pressed red dragon fruit bars arranged upright in a wooden dish',
+    viAlt: 'Thanh thanh long đỏ sấy dẻo (Red Dragon Fruit Bar) bày trong khay gỗ',
+  },
+];
+
+const PAPAYA_BAR_GALLERY_META = [
+  {
+    src: '/src/assets/images/papaya_bar_tray_clean_1797921632405.jpg',
+    enAlt: 'Four pressed coral-orange papaya fruit bars arranged upright in a wooden dish',
+    viAlt: 'Thanh đu đủ sấy dẻo (Papaya Bar) bày trong khay gỗ',
+  },
+];
+
+const JACKFRUIT_BAR_GALLERY_META = [
+  {
+    src: '/assets/aistudio/image_da24e276.png',
+    enAlt: 'Four pressed golden-orange jackfruit bars arranged upright in a wooden dish',
+    viAlt: 'Thanh mít sấy dẻo (Jackfruit Bar) bày trong khay gỗ',
+  },
+];
+
+const PINEAPPLE_BAR_GALLERY_META = [
+  {
+    src: '/src/assets/images/pineapple_bar_tray_clean_1797923118706.jpg',
+    enAlt: 'Four pressed golden-amber pineapple fruit bars arranged upright in a wooden dish',
+    viAlt: 'Thanh dứa sấy dẻo (Pineapple Bar) bày trong khay gỗ',
+  },
+];
+
+function PineappleBarFullContent({lang}: {lang: 'en' | 'vi'}) {
+  if (lang === 'vi') {
+    return (
+      <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+        <section className="space-y-4">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            2. Thông tin cần biết về THANH DỨA SẤY DẺO (PINEAPPLE BAR)
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Thanh dứa sấy dẻo (Pineapple Bar) Lê Trung Thiên được chế biến từ 95% dứa (thơm) chín tuyển chọn tại Việt Nam, nghiền mịn và ép nhẹ thành từng thanh dẻo mềm màu vàng hổ phách bắt mắt. Sản phẩm lưu giữ những thớ dứa tự nhiên, hương thơm tươi mát và vị chua ngọt hài hòa đặc trưng của dứa chín cây.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Thiết kế dạng thanh nhỏ gọn đóng gói riêng lẻ giúp dễ kiểm soát khẩu phần, chống ẩm tối ưu và tiện lợi mang theo khi đi làm, đi học, tập luyện hay du lịch.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chúng tôi cung cấp linh hoạt cả dạng đóng gói bán lẻ OEM/ODM nhãn hàng riêng lẫn thùng sỉ xuất khẩu 10 kg đáp ứng tiêu chuẩn các thị trường EU, Mỹ, Nhật Bản, Hàn Quốc và Trung Đông.
+          </p>
+        </section>
+
+        <section className="space-y-5">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            3. Lợi ích của dứa — thành phần chính của thanh dứa sấy dẻo
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chiếm 95% thành phần mỗi thanh, dứa nổi bật với hàm lượng vitamin C, mangan và enzyme bromelain độc đáo mang đến nhiều lợi ích thiết thực cho sức khỏe.
+          </p>
+          <div className="space-y-5 pl-0 sm:pl-6">
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ phục hồi mô &amp; tái tạo da
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Sự kết hợp giữa vitamin C, mangan và bromelain thúc đẩy phục hồi mô, tái tạo làn da và đẩy nhanh quá trình hồi phục cơ bắp sau vận động.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Kháng viêm tự nhiên
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Enzyme bromelain trong dứa sở hữu đặc tính kháng viêm tự nhiên, giúp giảm sưng và bảo vệ cơ thể trước tình trạng viêm mạn tính.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ tiêu hóa &amp; hấp thu dưỡng chất
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Bromelain giúp hỗ trợ phân giải protein, cải thiện tiêu hóa nhẹ nhàng và tăng cường khả năng hấp thu chất dinh dưỡng hằng ngày.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ giảm đau &amp; cứng khớp
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Các hoạt chất chống oxy hóa và enzyme tự nhiên giúp hỗ trợ làm dịu cảm giác khó chịu và căng cứng ở khớp cho lối sống năng động.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            4. Quy cách đóng gói
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chúng tôi cung cấp giải pháp đóng gói linh hoạt, phù hợp với từng thị trường và mô hình phân phối:
+          </p>
+          <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói bán lẻ:</strong> Thanh tiện lợi 15g hoặc 30g đóng túi PET trong suốt hoặc bao bì tùy chỉnh theo thương hiệu riêng (hỗ trợ OEM/ODM).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói hàng xá (Bulk):</strong> Thùng carton 10 kg gồm các thanh đóng gói riêng lẻ chống ẩm.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">MOQ linh hoạt:</strong> Điều chỉnh phù hợp với từng thị trường xuất khẩu.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Hỗ trợ:</strong> Thiết kế bao bì, in ấn và nhãn phụ đa ngôn ngữ (EN/FR/JP/KR/AR/ES...).
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            5. Chứng nhận
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+          </p>
+        </section>
+
+        <section className="space-y-4">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            6. Thông tin vận chuyển
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Hỗ trợ vận chuyển toàn cầu.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên. Lê Trung Thiên ứng dụng nghiên cứu và công nghệ để lưu giữ hương vị tự nhiên nhất của trái cây, nâng cao giá trị nông sản Việt Nam và thúc đẩy phát triển nông nghiệp bền vững.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            <strong className="text-[#1A261B]">Liên hệ:</strong> Để nhận báo giá, yêu cầu mẫu thử hoặc hợp tác OEM/nhãn hàng riêng.
+          </p>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          2. Good to know about PINEAPPLE BAR
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Le Trung Thien Pineapple Bar is crafted from 95% sun-ripened Vietnamese pineapple, blended and gently pressed into a golden-amber chewy fruit bar with tender pineapple bits and lively sweet-tart flavor. Careful temperature control preserves its natural aroma and wholesome tropical character.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Designed as individually wrapped single-serve bars, it offers effortless portion control, moisture-barrier protection, and grab-and-go convenience for work, school, workouts, or travel.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          We support both private-label OEM/ODM retail packs and 10 kg wholesale export cartons tailored for international markets across the EU, USA, Japan, South Korea, and the Middle East.
+        </p>
+      </section>
+
+      <section className="space-y-5">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          3. Benefits of pineapple, main ingredient of Pineapple Bar
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Making up 95% of every bar, pineapple is naturally rich in Vitamin C, manganese, and bromelain — a unique plant enzyme valued for everyday wellness.
+        </p>
+        <div className="space-y-5 pl-0 sm:pl-6">
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Supports Tissue Repair &amp; Recovery
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Vitamin C, manganese, and bromelain work together to promote tissue repair, skin regeneration, and faster post-workout muscle recovery.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Natural Anti-Inflammatory Properties
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Bromelain exhibits natural anti-inflammatory effects that help reduce swelling and protect against chronic inflammation.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Aids Digestion &amp; Nutrient Absorption
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Helps break down dietary proteins smoothly to support comfortable digestion and improved nutrient absorption.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Supports Joint Comfort
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Natural enzymes and antioxidants help ease joint discomfort and stiffness for an active everyday lifestyle.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          4. Packaging
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          We provide flexible packaging solutions, suitable for each market and distribution model:
+        </p>
+        <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+          <li>
+            <strong className="text-[#1A261B]">Retail packaging:</strong> Single-serve 15 g or 30 g bars in clear PET bags or custom private-label packaging (OEM/ODM supported).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Bulk packing:</strong> Carton 10 kg with individually wrapped bars for moisture protection.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Flexible MOQ:</strong> Adaptable for each export market.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Support:</strong> Multilingual packaging, printing, and sub-label design (EN/FR/JP/KR/AR/ES...).
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          5. Certifications
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+        </p>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          6. Shipping Information
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Worldwide shipping available.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Each product is a tribute to the Community and Nature. Le Trung Thien applies research and technology to preserve the natural flavors of fruits, elevate the value of Vietnamese agriculture, and promote sustainable development.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          <strong className="text-[#1A261B]">Contact us:</strong> For quotations, sample requests, or OEM/private label collaboration.
+        </p>
+      </section>
+    </div>
+  );
+}
+
+function JackfruitBarFullContent({lang}: {lang: 'en' | 'vi'}) {
+  if (lang === 'vi') {
+    return (
+      <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+        <section className="space-y-4">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            2. Thông tin cần biết về THANH MÍT SẤY DẺO (JACKFRUIT BAR)
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Thanh mít sấy dẻo (Jackfruit Bar) Lê Trung Thiên được chế biến từ 95% mít chín tuyển chọn tại Việt Nam, nghiền mịn và ép nhẹ giữ nguyên những sợi mít vàng óng cùng hương thơm nồng nàn đặc trưng. Không sử dụng chất tẩy màu, sản phẩm mang vị ngọt đậm đà tự nhiên và kết cấu dẻo mềm vừa ăn.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Thiết kế dạng thanh nhỏ gọn đóng gói riêng lẻ giúp dễ kiểm soát khẩu phần, chống ẩm tối ưu và tiện lợi mang theo khi đi làm, đi học, tập luyện hay du lịch.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chúng tôi cung cấp linh hoạt cả dạng đóng gói bán lẻ OEM/ODM nhãn hàng riêng lẫn thùng sỉ xuất khẩu 10 kg đáp ứng tiêu chuẩn các thị trường EU, Mỹ, Nhật Bản, Hàn Quốc và Trung Đông.
+          </p>
+        </section>
+
+        <section className="space-y-5">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            3. Lợi ích của mít — thành phần chính của thanh mít sấy dẻo
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chiếm 95% thành phần mỗi thanh, mít là trái cây nhiệt đới nổi bật với hương thơm quyến rũ, vị ngọt đậm và nguồn dưỡng chất dồi dào tốt cho sức khỏe mỗi ngày.
+          </p>
+          <div className="space-y-5 pl-0 sm:pl-6">
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ sức khỏe tim mạch
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Sự kết hợp giữa kali, chất xơ và chất chống oxy hóa giúp điều hòa huyết áp bằng cách cân bằng tác động của natri trong cơ thể.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ tiêu hóa &amp; tạo cảm giác no lâu
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Hàm lượng chất xơ tự nhiên dồi dào giúp thúc đẩy nhu động ruột trơn tru, chăm sóc hệ tiêu hóa và duy trì cảm giác no lành mạnh.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Giảm viêm &amp; bảo vệ tế bào
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Giàu hợp chất thực vật tự nhiên như vitamin C, flavonoid và lignan đóng vai trò chất chống oxy hóa giúp bảo vệ tế bào khỏi stress oxy hóa và giảm viêm mạn tính.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Năng lượng cân bằng &amp; tăng sức sống
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Cung cấp vitamin và khoáng chất thiết yếu từ 95% trái cây thật, là món ăn nhẹ nạp năng lượng tiện lợi mọi lúc mọi nơi.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            4. Quy cách đóng gói
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chúng tôi cung cấp giải pháp đóng gói linh hoạt, phù hợp với từng thị trường và mô hình phân phối:
+          </p>
+          <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói bán lẻ:</strong> Thanh tiện lợi 15g hoặc 30g đóng túi PET trong suốt hoặc bao bì tùy chỉnh theo thương hiệu riêng (hỗ trợ OEM/ODM).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói hàng xá (Bulk):</strong> Thùng carton 10 kg gồm các thanh đóng gói riêng lẻ chống ẩm.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">MOQ linh hoạt:</strong> Điều chỉnh phù hợp với từng thị trường xuất khẩu.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Hỗ trợ:</strong> Thiết kế bao bì, in ấn và nhãn phụ đa ngôn ngữ (EN/FR/JP/KR/AR/ES...).
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            5. Chứng nhận
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+          </p>
+        </section>
+
+        <section className="space-y-4">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            6. Thông tin vận chuyển
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Hỗ trợ vận chuyển toàn cầu.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên. Lê Trung Thiên ứng dụng nghiên cứu và công nghệ để lưu giữ hương vị tự nhiên nhất của trái cây, nâng cao giá trị nông sản Việt Nam và thúc đẩy phát triển nông nghiệp bền vững.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            <strong className="text-[#1A261B]">Liên hệ:</strong> Để nhận báo giá, yêu cầu mẫu thử hoặc hợp tác OEM/nhãn hàng riêng.
+          </p>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          2. Good to know about JACKFRUIT BAR
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Le Trung Thien Jackfruit Bar is crafted from 95% sun-ripened Vietnamese jackfruit, blended and gently pressed to preserve its golden hue, rich tropical aroma, and natural chewy fruit bits. Formulated without sulfites, it offers authentic jackfruit sweetness in a convenient modern snack format.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Designed as individually wrapped single-serve bars, it offers effortless portion control, moisture-barrier protection, and grab-and-go convenience for work, school, workouts, or travel.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          We support both private-label OEM/ODM retail packs and 10 kg wholesale export cartons tailored for international markets across the EU, USA, Japan, South Korea, and the Middle East.
+        </p>
+      </section>
+
+      <section className="space-y-5">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          3. Benefits of jackfruit, main ingredient of Jackfruit Bar
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Making up 95% of every bar, jackfruit is prized for its rich aroma, pleasant natural sweetness, and dense nutritional profile.
+        </p>
+        <div className="space-y-5 pl-0 sm:pl-6">
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Supports Cardiovascular Health
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Combines potassium, dietary fiber, and antioxidants to help regulate blood pressure by counteracting the effects of sodium.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Aids Digestion &amp; Provides Fiber
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Naturally rich in dietary fiber to support smooth bowel movements, digestive wellness, and lasting satiety.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Reduces Inflammation
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Contains naturally occurring Vitamin C, flavonoids, and lignans that protect cells from oxidative stress and help minimize chronic inflammation.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Balanced Energy &amp; Well-Being
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Packed with essential vitamins and minerals from 95% real fruit for a wholesome energy-boosting snack anytime, anywhere.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          4. Packaging
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          We provide flexible packaging solutions, suitable for each market and distribution model:
+        </p>
+        <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+          <li>
+            <strong className="text-[#1A261B]">Retail packaging:</strong> Single-serve 15 g or 30 g bars in clear PET bags or custom private-label packaging (OEM/ODM supported).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Bulk packing:</strong> Carton 10 kg with individually wrapped bars for moisture protection.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Flexible MOQ:</strong> Adaptable for each export market.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Support:</strong> Multilingual packaging, printing, and sub-label design (EN/FR/JP/KR/AR/ES...).
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          5. Certifications
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+        </p>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          6. Shipping Information
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Worldwide shipping available.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Each product is a tribute to the Community and Nature. Le Trung Thien applies research and technology to preserve the natural flavors of fruits, elevate the value of Vietnamese agriculture, and promote sustainable development.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          <strong className="text-[#1A261B]">Contact us:</strong> For quotations, sample requests, or OEM/private label collaboration.
+        </p>
+      </section>
+    </div>
+  );
+}
+
+function PapayaBarFullContent({lang}: {lang: 'en' | 'vi'}) {
+  if (lang === 'vi') {
+    return (
+      <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+        <section className="space-y-4">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            2. Thông tin cần biết về THANH ĐU ĐỦ SẤY DẺO (PAPAYA BAR)
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Thanh đu đủ sấy dẻo (Papaya Bar) Lê Trung Thiên được chế biến từ 95% đu đủ chín tuyển chọn tại Việt Nam, nghiền mịn và ép nhẹ thành từng thanh dẻo mềm màu cam đỏ bắt mắt. Sản phẩm lưu giữ vị ngọt dịu nhẹ, thanh mát đặc trưng và hương thơm tự nhiên của đu đủ chín cây.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Thiết kế dạng thanh nhỏ gọn đóng gói riêng lẻ giúp dễ kiểm soát khẩu phần, chống ẩm tối ưu và tiện lợi mang theo khi đi làm, đi học, tập luyện hay du lịch.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chúng tôi cung cấp linh hoạt cả dạng đóng gói bán lẻ OEM/ODM nhãn hàng riêng lẫn thùng sỉ xuất khẩu 10 kg đáp ứng tiêu chuẩn các thị trường EU, Mỹ, Nhật Bản, Hàn Quốc và Trung Đông.
+          </p>
+        </section>
+
+        <section className="space-y-5">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            3. Lợi ích của đu đủ — thành phần chính của thanh đu đủ sấy dẻo
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chiếm 95% thành phần mỗi thanh, đu đủ là loại trái cây nhiệt đới được yêu thích nhờ vị ngọt dịu và nguồn dưỡng chất thiết yếu như vitamin A, C, kali, lycopene và enzyme papain.
+          </p>
+          <div className="space-y-5 pl-0 sm:pl-6">
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ thị lực sáng khỏe
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Giàu carotenoid như beta-carotene mà cơ thể chuyển hóa thành vitamin A — dưỡng chất thiết yếu giúp bảo vệ mắt khỏi tổn thương oxy hóa và duy trì thị lực rõ nét.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Tăng cường miễn dịch &amp; bảo vệ tế bào
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Hàm lượng vitamin C, lycopene và dưỡng chất thực vật dồi dào giúp củng cố hệ miễn dịch, thúc đẩy sản sinh collagen, hỗ trợ phục hồi và bảo vệ tế bào trước gốc tự do.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Giảm viêm tự nhiên nhờ enzyme Papain
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Đu đủ chứa papain — enzyme thực vật tự nhiên giúp giảm stress oxy hóa và hỗ trợ hạn chế phản ứng viêm trong cơ thể.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Tốt cho tiêu hóa &amp; năng lượng mỗi ngày
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Cung cấp kali, chất xơ và chất chống oxy hóa hỗ trợ tiêu hóa nhẹ nhàng, tim mạch khỏe mạnh và nạp năng lượng tự nhiên tiện lợi mọi lúc mọi nơi.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            4. Quy cách đóng gói
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chúng tôi cung cấp giải pháp đóng gói linh hoạt, phù hợp với từng thị trường và mô hình phân phối:
+          </p>
+          <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói bán lẻ:</strong> Thanh tiện lợi 15g hoặc 30g đóng túi PET trong suốt hoặc bao bì tùy chỉnh theo thương hiệu riêng (hỗ trợ OEM/ODM).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói hàng xá (Bulk):</strong> Thùng carton 10 kg gồm các thanh đóng gói riêng lẻ chống ẩm.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">MOQ linh hoạt:</strong> Điều chỉnh phù hợp với từng thị trường xuất khẩu.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Hỗ trợ:</strong> Thiết kế bao bì, in ấn và nhãn phụ đa ngôn ngữ (EN/FR/JP/KR/AR/ES...).
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            5. Chứng nhận
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+          </p>
+        </section>
+
+        <section className="space-y-4">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            6. Thông tin vận chuyển
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Hỗ trợ vận chuyển toàn cầu.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên. Lê Trung Thiên ứng dụng nghiên cứu và công nghệ để lưu giữ hương vị tự nhiên nhất của trái cây, nâng cao giá trị nông sản Việt Nam và thúc đẩy phát triển nông nghiệp bền vững.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            <strong className="text-[#1A261B]">Liên hệ:</strong> Để nhận báo giá, yêu cầu mẫu thử hoặc hợp tác OEM/nhãn hàng riêng.
+          </p>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          2. Good to know about PAPAYA BAR
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Le Trung Thien Papaya Bar is crafted from 95% ripe Vietnamese tropical papaya, finely blended and gently pressed into a tender, chewy fruit bar with a naturally vibrant coral-orange hue. It delivers a light, soothing tropical sweetness and delicate aroma in a convenient modern snack format.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Designed as individually wrapped single-serve bars, it offers effortless portion control, moisture-barrier protection, and grab-and-go convenience for work, school, workouts, or travel.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          We support both private-label OEM/ODM retail packs and 10 kg wholesale export cartons tailored for international markets across the EU, USA, Japan, South Korea, and the Middle East.
+        </p>
+      </section>
+
+      <section className="space-y-5">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          3. Benefits of papaya, main ingredient of Papaya Bar
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Making up 95% of every bar, papaya is naturally rich in vitamins A and C, potassium, lycopene, and papain — bringing everyday wellness into a soft, delicious fruit bar.
+        </p>
+        <div className="space-y-5 pl-0 sm:pl-6">
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Supports Healthy Vision
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Rich in carotenoids like beta-carotene, which the body converts into Vitamin A to help protect the eyes from oxidative damage and support clear, healthy eyesight.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Strengthens Immunity &amp; Protects Cells
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Packed with Vitamin C, lycopene, and phytonutrients that help boost the immune system, promote collagen production, support healing, and protect cells against free radicals.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Reduces Inflammation
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Contains papain, a natural plant enzyme that helps ease oxidative stress and inflammation in the body.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Digestive Vitality &amp; Everyday Energy
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Naturally provides potassium, fiber, and antioxidants supporting gentle digestion, heart wellness, and steady real-fruit energy on the go.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          4. Packaging
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          We provide flexible packaging solutions, suitable for each market and distribution model:
+        </p>
+        <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+          <li>
+            <strong className="text-[#1A261B]">Retail packaging:</strong> Single-serve 15 g or 30 g bars in clear PET bags or custom private-label packaging (OEM/ODM supported).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Bulk packing:</strong> Carton 10 kg with individually wrapped bars for moisture protection.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Flexible MOQ:</strong> Adaptable for each export market.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Support:</strong> Multilingual packaging, printing, and sub-label design (EN/FR/JP/KR/AR/ES...).
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          5. Certifications
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+        </p>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          6. Shipping Information
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Worldwide shipping available.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Each product is a tribute to the Community and Nature. Le Trung Thien applies research and technology to preserve the natural flavors of fruits, elevate the value of Vietnamese agriculture, and promote sustainable development.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          <strong className="text-[#1A261B]">Contact us:</strong> For quotations, sample requests, or OEM/private label collaboration.
+        </p>
+      </section>
+    </div>
+  );
+}
+
+function RedDragonFruitBarFullContent({lang}: {lang: 'en' | 'vi'}) {
+  if (lang === 'vi') {
+    return (
+      <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+        <section className="space-y-4">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            2. Thông tin cần biết về THANH THANH LONG ĐỎ SẤY DẺO (RED DRAGON FRUIT BAR)
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Thanh thanh long đỏ sấy dẻo (Red Dragon Fruit Bar) Lê Trung Thiên được chế biến từ 99,9% thịt thanh long đỏ tươi tuyển chọn tại Việt Nam, nghiền mịn và ép nhẹ để giữ nguyên những hạt nhỏ li ti cùng hương thơm dịu tự nhiên. Sản phẩm nổi bật với sắc tím đỏ rực rỡ tự nhiên, kết cấu dẻo mềm xen lẫn độ giòn nhẹ từ hạt và vị ngọt thanh tươi mát.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Thiết kế dạng thanh nhỏ gọn đóng gói riêng lẻ giúp dễ kiểm soát khẩu phần, chống ẩm tối ưu và tiện lợi mang theo khi đi làm, đi học, tập luyện hay du lịch.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chúng tôi cung cấp linh hoạt cả dạng đóng gói bán lẻ OEM/ODM nhãn hàng riêng lẫn thùng sỉ xuất khẩu 10 kg đáp ứng tiêu chuẩn các thị trường EU, Mỹ, Nhật Bản, Hàn Quốc và Trung Đông.
+          </p>
+        </section>
+
+        <section className="space-y-5">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            3. Lợi ích của thanh long đỏ — thành phần chính của thanh thanh long đỏ sấy dẻo
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chiếm đến 99,9% thành phần mỗi thanh, thanh long đỏ là siêu trái cây nhiệt đới giàu sắc tố chống oxy hóa tự nhiên, axit béo lành mạnh từ hạt và chất xơ prebiotic tốt cho sức khỏe.
+          </p>
+          <div className="space-y-5 pl-0 sm:pl-6">
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ sức khỏe tim mạch
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Chứa betalain (sắc tố đỏ tím tự nhiên) giúp hỗ trợ giảm cholesterol xấu (LDL) và tăng cholesterol tốt (HDL). Những hạt nhỏ bên trong còn cung cấp axit béo omega-3, omega-9, chất béo không bão hòa đơn và flavonoid góp phần bảo vệ mạch máu.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Cân bằng hệ tiêu hóa
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Giàu chất xơ và prebiotic tự nhiên giúp làm sạch đường tiêu hóa, ngăn ngừa táo bón và nuôi dưỡng hệ vi sinh đường ruột khỏe mạnh.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ cân bằng chuyển hóa
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Hàm lượng chất xơ hòa tan cao giúp duy trì năng lượng ổn định và hỗ trợ chuyển hóa tự nhiên trong cơ thể.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Tươi trẻ làn da &amp; năng lượng bền vững
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Cung cấp vitamin, khoáng chất và chất chống oxy hóa từ 99,9% trái cây thật giúp tiếp thêm sinh lực lành mạnh mỗi ngày trong từng thanh tiện lợi.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            4. Quy cách đóng gói
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chúng tôi cung cấp giải pháp đóng gói linh hoạt, phù hợp với từng thị trường và mô hình phân phối:
+          </p>
+          <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói bán lẻ:</strong> Thanh tiện lợi 15g hoặc 30g đóng túi PET trong suốt hoặc bao bì tùy chỉnh theo thương hiệu riêng (hỗ trợ OEM/ODM).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói hàng xá (Bulk):</strong> Thùng carton 10 kg gồm các thanh đóng gói riêng lẻ chống ẩm.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">MOQ linh hoạt:</strong> Điều chỉnh phù hợp với từng thị trường xuất khẩu.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Hỗ trợ:</strong> Thiết kế bao bì, in ấn và nhãn phụ đa ngôn ngữ (EN/FR/JP/KR/AR/ES...).
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            5. Chứng nhận
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+          </p>
+        </section>
+
+        <section className="space-y-4">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            6. Thông tin vận chuyển
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Hỗ trợ vận chuyển toàn cầu.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên. Lê Trung Thiên ứng dụng nghiên cứu và công nghệ để lưu giữ hương vị tự nhiên nhất của trái cây, nâng cao giá trị nông sản Việt Nam và thúc đẩy phát triển nông nghiệp bền vững.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            <strong className="text-[#1A261B]">Liên hệ:</strong> Để nhận báo giá, yêu cầu mẫu thử hoặc hợp tác OEM/nhãn hàng riêng.
+          </p>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          2. Good to know about RED DRAGON FRUIT BAR
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Le Trung Thien Red Dragon Fruit Bar is crafted from 99.9% vibrant Vietnamese red dragon fruit flesh, blended and gently pressed to keep its tiny natural seeds and delicate aroma intact. It features a soft chewy texture with a gentle seed crunch, striking natural magenta-purple color, and light refreshing sweetness in a modern snack format.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Designed as individually wrapped single-serve bars, it offers effortless portion control, moisture-barrier protection, and grab-and-go convenience for work, school, workouts, or travel.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          We support both private-label OEM/ODM retail packs and 10 kg wholesale export cartons tailored for international markets across the EU, USA, Japan, South Korea, and the Middle East.
+        </p>
+      </section>
+
+      <section className="space-y-5">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          3. Benefits of red dragon fruit, main ingredient of Red Dragon Fruit Bar
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Making up 99.9% of every bar, red dragon fruit is rich in valuable natural pigments, essential fatty acids from its tiny seeds, and digestive-friendly fiber.
+        </p>
+        <div className="space-y-5 pl-0 sm:pl-6">
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Supports Heart Health
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Contains natural pigments called betalains that help lower LDL cholesterol while supporting HDL cholesterol levels. The tiny black seeds also provide omega-3 and omega-9 fatty acids, monounsaturated fats, and flavonoids that help protect blood vessels.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Promotes Digestive Balance
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              High in dietary fiber and natural prebiotics to help cleanse the digestive tract, prevent constipation, and support a healthy gut microbiome.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Metabolic Balance
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Soluble fiber supports steady energy release and balanced everyday metabolism.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Skin Vitality &amp; Sustained Energy
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Delivers natural vitamins, minerals, and antioxidants from 99.9% real fruit flesh for wholesome vitality anytime, anywhere.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          4. Packaging
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          We provide flexible packaging solutions, suitable for each market and distribution model:
+        </p>
+        <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+          <li>
+            <strong className="text-[#1A261B]">Retail packaging:</strong> Single-serve 15 g or 30 g bars in clear PET bags or custom private-label packaging (OEM/ODM supported).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Bulk packing:</strong> Carton 10 kg with individually wrapped bars for moisture protection.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Flexible MOQ:</strong> Adaptable for each export market.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Support:</strong> Multilingual packaging, printing, and sub-label design (EN/FR/JP/KR/AR/ES...).
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          5. Certifications
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+        </p>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          6. Shipping Information
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Worldwide shipping available.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Each product is a tribute to the Community and Nature. Le Trung Thien applies research and technology to preserve the natural flavors of fruits, elevate the value of Vietnamese agriculture, and promote sustainable development.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          <strong className="text-[#1A261B]">Contact us:</strong> For quotations, sample requests, or OEM/private label collaboration.
+        </p>
+      </section>
+    </div>
+  );
+}
+
+function GuavaBarFullContent({lang}: {lang: 'en' | 'vi'}) {
+  if (lang === 'vi') {
+    return (
+      <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+        <section className="space-y-4">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            2. Thông tin cần biết về THANH ỔI SẤY DẺO (GUAVA BAR)
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Thanh ổi sấy dẻo (Guava Bar) Lê Trung Thiên được chế biến từ 95% ổi tươi nhiệt đới Việt Nam, nghiền mịn và ép nhẹ thành từng thanh dẻo mềm vừa ăn. Quy trình kiểm soát nhiệt độ cẩn thận giúp lưu giữ trọn vẹn hương thơm đặc trưng, vị chua thanh dịu nhẹ và hậu ngọt tự nhiên của quả ổi chín.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Thiết kế dạng thanh nhỏ gọn đóng gói riêng lẻ giúp dễ kiểm soát khẩu phần, chống ẩm tối ưu và tiện lợi mang theo khi đi làm, đi học, tập luyện hay du lịch.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chúng tôi cung cấp linh hoạt cả dạng đóng gói bán lẻ OEM/ODM nhãn hàng riêng lẫn thùng sỉ xuất khẩu 10 kg đáp ứng tiêu chuẩn các thị trường EU, Mỹ, Nhật Bản, Hàn Quốc và Trung Đông.
+          </p>
+        </section>
+
+        <section className="space-y-5">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            3. Lợi ích của quả ổi — thành phần chính của thanh ổi sấy dẻo
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Ổi là loại trái cây nhiệt đới giàu dinh dưỡng nổi bật với hàm lượng vitamin C và chất chống oxy hóa cao. Chiếm 95% thành phần mỗi thanh, ổi mang đến nhiều lợi ích thiết thực cho sức khỏe hằng ngày.
+          </p>
+          <div className="space-y-5 pl-0 sm:pl-6">
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hàm lượng Vitamin C dồi dào
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Tăng cường sức đề kháng, hỗ trợ hệ miễn dịch khỏe mạnh và thúc đẩy tổng hợp collagen giúp làn da săn chắc, đàn hồi.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Giàu chất chống oxy hóa (Polyphenol &amp; Carotenoid)
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Giúp trung hòa gốc tự do, bảo vệ tế bào và góp phần làm chậm quá trình lão hóa da tự nhiên.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Bổ sung chất xơ và vi chất thiết yếu
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Hỗ trợ hệ tiêu hóa hoạt động trơn tru, đồng thời góp phần cân bằng nội tiết và chuyển hóa năng lượng cho cơ thể.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Nguồn năng lượng tự nhiên tiện lợi
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Dạng thanh ép gọn nhẹ đóng gói riêng giúp nạp năng lượng lành mạnh từ trái cây thật mọi lúc mọi nơi mà không bị dây bẩn.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            4. Quy cách đóng gói
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chúng tôi cung cấp giải pháp đóng gói linh hoạt, phù hợp với từng thị trường và mô hình phân phối:
+          </p>
+          <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói bán lẻ:</strong> Thanh tiện lợi 15g hoặc 30g đóng túi PET trong suốt hoặc bao bì tùy chỉnh theo thương hiệu riêng (hỗ trợ OEM/ODM).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói hàng xá (Bulk):</strong> Thùng carton 10 kg gồm các thanh đóng gói riêng lẻ chống ẩm.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">MOQ linh hoạt:</strong> Điều chỉnh phù hợp với từng thị trường xuất khẩu.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Hỗ trợ:</strong> Thiết kế bao bì, in ấn và nhãn phụ đa ngôn ngữ (EN/FR/JP/KR/AR/ES...).
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            5. Chứng nhận
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+          </p>
+        </section>
+
+        <section className="space-y-4">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            6. Thông tin vận chuyển
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Hỗ trợ vận chuyển toàn cầu.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên. Lê Trung Thiên ứng dụng nghiên cứu và công nghệ để lưu giữ hương vị tự nhiên nhất của trái cây, nâng cao giá trị nông sản Việt Nam và thúc đẩy phát triển nông nghiệp bền vững.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            <strong className="text-[#1A261B]">Liên hệ:</strong> Để nhận báo giá, yêu cầu mẫu thử hoặc hợp tác OEM/nhãn hàng riêng.
+          </p>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          2. Good to know about GUAVA BAR
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Le Trung Thien Guava Bar is crafted from 95% real Vietnamese tropical guava, finely blended and gently pressed into a tender, chewy fruit bar. Careful temperature control preserves its natural olive-gold color, signature guava aroma, subtle tartness, and lingering sweet aftertaste.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Designed as individually wrapped single-serve bars, it offers effortless portion control, moisture-barrier protection, and grab-and-go convenience for work, school, workouts, or travel.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          We support both private-label OEM/ODM retail packs and 10 kg wholesale export cartons tailored for international markets across the EU, USA, Japan, South Korea, and the Middle East.
+        </p>
+      </section>
+
+      <section className="space-y-5">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          3. Benefits of guava, main ingredient of Guava Bar
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Guava is a powerhouse tropical fruit celebrated for its remarkably high Vitamin C content and rich antioxidant profile. Making up 95% of every bar, it brings everyday wellness benefits to a convenient snack format.
+        </p>
+        <div className="space-y-5 pl-0 sm:pl-6">
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Rich in Vitamin C
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Helps strengthen the immune system and supports natural collagen production for healthy skin elasticity.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Packed with Antioxidants (Polyphenols &amp; Carotenoids)
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Helps neutralize free radicals, protect cells, and slow visible signs of skin aging naturally.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Dietary Fiber &amp; Micronutrients
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Supports smooth digestive function while contributing to balanced endocrine and metabolic health.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Natural On-the-Go Energy Boost
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Individually wrapped single-serve portions provide wholesome real-fruit energy anytime, anywhere without mess.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          4. Packaging
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          We provide flexible packaging solutions, suitable for each market and distribution model:
+        </p>
+        <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+          <li>
+            <strong className="text-[#1A261B]">Retail packaging:</strong> Single-serve 15 g or 30 g bars in clear PET bags or custom private-label packaging (OEM/ODM supported).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Bulk packing:</strong> Carton 10 kg with individually wrapped bars for moisture protection.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Flexible MOQ:</strong> Adaptable for each export market.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Support:</strong> Multilingual packaging, printing, and sub-label design (EN/FR/JP/KR/AR/ES...).
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          5. Certifications
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+        </p>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          6. Shipping Information
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Worldwide shipping available.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Each product is a tribute to the Community and Nature. Le Trung Thien applies research and technology to preserve the natural flavors of fruits, elevate the value of Vietnamese agriculture, and promote sustainable development.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          <strong className="text-[#1A261B]">Contact us:</strong> For quotations, sample requests, or OEM/private label collaboration.
+        </p>
+      </section>
+    </div>
+  );
+}
+
+function PassionFruitBarFullContent({lang}: {lang: 'en' | 'vi'}) {
+  if (lang === 'vi') {
+    return (
+      <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+        <section className="space-y-4">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            2. Thông tin cần biết về THANH CHANH DÂY SẤY DẺO (PASSION FRUIT BAR)
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Thanh chanh dây sấy dẻo (Passion Fruit Bar) Lê Trung Thiên được chế biến từ 93,3% chanh dây tươi vùng cao nguyên Việt Nam, nghiền mịn và ép nhẹ thành từng thanh dẻo mềm vừa ăn. Nhờ quy trình kiểm soát nhiệt độ cẩn thận, sản phẩm lưu giữ sắc nâu hồng tự nhiên, hương thơm nồng nàn và vị chua ngọt hài hòa đặc trưng của chanh dây chín.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Định dạng thanh nhỏ gọn đóng gói riêng lẻ giúp dễ kiểm soát khẩu phần, chống ẩm tối ưu và tiện lợi mang theo khi đi làm, đi học, du lịch hay vận động ngoài trời.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chúng tôi cung cấp linh hoạt cả dạng đóng gói bán lẻ OEM/ODM nhãn hàng riêng lẫn thùng sỉ xuất khẩu 10 kg đáp ứng tiêu chuẩn các thị trường EU, Mỹ, Nhật Bản, Hàn Quốc và Trung Đông.
+          </p>
+        </section>
+
+        <section className="space-y-5">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            3. Lợi ích của chanh dây — thành phần chính của thanh chanh dây sấy dẻo
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chanh dây là loại quả nhiệt đới giàu dinh dưỡng với hương thơm đặc trưng và vị chua thanh sảng khoái. Chiếm đến 93,3% thành phần thanh, chanh dây mang đến nhiều lợi ích thiết thực cho sức khỏe hằng ngày.
+          </p>
+          <div className="space-y-5 pl-0 sm:pl-6">
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ tiêu hóa và ngăn ngừa táo bón
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Giàu chất xơ tự nhiên giúp thúc đẩy hoạt động đường ruột khỏe mạnh, điều hòa tiêu hóa và hỗ trợ phòng ngừa táo bón hiệu quả.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Tăng cường hệ miễn dịch
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Hàm lượng vitamin C cao trong chanh dây giúp củng cố hàng rào miễn dịch và hỗ trợ cơ thể phục hồi nhanh hơn trước các triệu chứng cảm nhẹ.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Bảo vệ mắt, làn da và sức khỏe gan
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Chứa dồi dào chất chống oxy hóa và vi chất thiết yếu giúp duy trì sức khỏe tế bào, nuôi dưỡng làn da tươi tắn, bảo vệ thị lực và hỗ trợ chức năng gan.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Tiện lợi kiểm soát khẩu phần mỗi ngày
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Dạng thanh ép gọn nhẹ đóng gói riêng giúp thưởng thức vị chua ngọt tươi mới từ 93,3% trái cây thật mọi lúc mọi nơi mà không bị dây bẩn.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            4. Quy cách đóng gói
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Chúng tôi cung cấp giải pháp đóng gói linh hoạt, phù hợp với từng thị trường và mô hình phân phối:
+          </p>
+          <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói bán lẻ:</strong> Thanh tiện lợi 15g hoặc 30g đóng túi PET trong suốt hoặc bao bì tùy chỉnh theo thương hiệu riêng (hỗ trợ OEM/ODM).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói hàng xá (Bulk):</strong> Thùng carton 10 kg gồm các thanh đóng gói riêng lẻ chống ẩm.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">MOQ linh hoạt:</strong> Điều chỉnh phù hợp với từng thị trường xuất khẩu.
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Hỗ trợ:</strong> Thiết kế bao bì, in ấn và nhãn phụ đa ngôn ngữ (EN/FR/JP/KR/AR/ES...).
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            5. Chứng nhận
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+          </p>
+        </section>
+
+        <section className="space-y-4">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            6. Thông tin vận chuyển
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Hỗ trợ vận chuyển toàn cầu.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Mỗi sản phẩm là lời tri ân dành cho Cộng đồng và Thiên nhiên. Lê Trung Thiên ứng dụng nghiên cứu và công nghệ để lưu giữ hương vị tự nhiên nhất của trái cây, nâng cao giá trị nông sản Việt Nam và thúc đẩy phát triển nông nghiệp bền vững.
+          </p>
+          <p className="text-base text-[#465548] leading-relaxed">
+            <strong className="text-[#1A261B]">Liên hệ:</strong> Để nhận báo giá, yêu cầu mẫu thử hoặc hợp tác OEM/nhãn hàng riêng.
+          </p>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          2. Good to know about PASSION FRUIT BAR
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Le Trung Thien Passion Fruit Bar is crafted from 93.3% real Central Highlands passion fruit, finely blended and gently pressed into a tender, chewy fruit bar. Careful temperature control preserves its natural reddish-amber hue, vibrant tropical aroma, and refreshing sweet-tart taste.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Designed as individually wrapped single-serve bars, it offers effortless portion control, moisture-barrier protection, and grab-and-go convenience for work, school, travel, or outdoor activities.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          We support both private-label OEM/ODM retail packs and 10 kg wholesale export cartons tailored for international markets across the EU, USA, Japan, South Korea, and the Middle East.
+        </p>
+      </section>
+
+      <section className="space-y-5">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          3. Benefits of passion fruit, main ingredient of Passion Fruit Bar
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Passion fruit is a naturally nutrient-dense tropical fruit loved for its refreshing aroma and lively sweet-tart character. Making up 93.3% of each bar, it offers practical everyday wellness benefits.
+        </p>
+        <div className="space-y-5 pl-0 sm:pl-6">
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Supports Digestion &amp; Prevents Constipation
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Rich in dietary fiber that promotes a healthy digestive tract and helps regulate bowel movements naturally.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Boosts Immunity
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              High in Vitamin C to help strengthen the immune system and support faster recovery from minor seasonal illnesses like colds.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Protects Eyes, Skin, and Liver Health
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Packed with natural antioxidants and vital micronutrients that help maintain overall cellular wellness, skin vitality, eye function, and liver support.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Convenient Everyday Portion Control
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Individually wrapped single-serve portions let you enjoy bright tangy flavor from 93.3% real fruit anytime, anywhere without mess.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          4. Packaging
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          We provide flexible packaging solutions, suitable for each market and distribution model:
+        </p>
+        <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+          <li>
+            <strong className="text-[#1A261B]">Retail packaging:</strong> Convenient single-serve sizes (15 g or 30 g per bar) packed in clear PET bags or customized private-label OEM/ODM packaging.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Bulk packing:</strong> Carton 10 kg containing individually wrapped moisture-barrier bars.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Flexible MOQ:</strong> Adaptable for each export market.
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Support:</strong> Multilingual packaging, printing, and sub-label design (EN/FR/JP/KR/AR/ES...).
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          5. Certifications
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+        </p>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          6. Shipping Information
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Worldwide shipping available.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Each product is a tribute to the Community and Nature. Le Trung Thien applies research and technology to preserve the natural flavors of fruits, elevate the value of Vietnamese agriculture, and promote sustainable development.
+        </p>
+        <p className="text-base text-[#465548] leading-relaxed">
+          <strong className="text-[#1A261B]">Contact us:</strong> For quotations, sample requests, or OEM/private label collaboration.
+        </p>
+      </section>
+    </div>
+  );
+}
+
 function MangoBarFullContent({lang}: {lang: 'en' | 'vi'}) {
   if (lang === 'vi') {
     return (
@@ -5551,6 +6931,16 @@ export function ProductDetailPage({
     product.id === 'prod-chuoi-khong-duong' && !hasCustomContent;
   const isMangoBar =
     product.id === 'prod-mango-bar' && !hasCustomContent;
+  const isPassionFruitBar =
+    product.id === 'prod-passion-fruit-bar' && !hasCustomContent;
+  const isGuavaBar = product.id === 'prod-guava-bar' && !hasCustomContent;
+  const isRedDragonBar =
+    product.id === 'prod-red-dragon-fruit-bar' && !hasCustomContent;
+  const isPapayaBar = product.id === 'prod-papaya-bar' && !hasCustomContent;
+  const isJackfruitBar =
+    product.id === 'prod-jackfruit-bar' && !hasCustomContent;
+  const isPineappleBar =
+    product.id === 'prod-pineapple-bar' && !hasCustomContent;
   const isSoftDriedPineapple =
     product.id === 'prod-thom-say-deo' && !hasCustomContent;
   const isSoftDriedPassion =
@@ -5625,6 +7015,12 @@ export function ProductDetailPage({
     ...UNSWEETENED_MANGO_GALLERY_META,
     ...UNSWEETENED_BANANA_GALLERY_META,
     ...MANGO_BAR_GALLERY_META,
+    ...PASSION_BAR_GALLERY_META,
+    ...GUAVA_BAR_GALLERY_META,
+    ...RED_DRAGON_BAR_GALLERY_META,
+    ...PAPAYA_BAR_GALLERY_META,
+    ...JACKFRUIT_BAR_GALLERY_META,
+    ...PINEAPPLE_BAR_GALLERY_META,
   ];
 
   return (
@@ -5868,6 +7264,222 @@ export function ProductDetailPage({
                       <p>
                         <strong className="text-[#1A261B]">Vị nhiệt đới thuần khiết:</strong>{' '}
                         Giàu chất xơ hòa tan &amp; không hòa tan, vitamin A, C và chất chống oxy hóa tự nhiên với vị chua ngọt hài hòa.
+                      </p>
+                    </>
+                  )}
+                </div>
+              ) : isPassionFruitBar ? (
+                <div className="mt-4 space-y-3 text-base text-[#465548] leading-relaxed">
+                  {lang === 'en' ? (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        93.3% Real Passion Fruit &mdash; Tangy, Aromatic, Grab-and-Go Bar
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">
+                          On-the-Go Convenience:
+                        </strong>{' '}
+                        Finely blended and gently pressed into compact individually wrapped fruit bars (15 g or 30 g) for effortless portion control and portability.
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">Nutrient-Dense Wellness:</strong>{' '}
+                        Naturally rich in dietary fiber, Vitamin C, and antioxidants supporting digestion, immunity, eyes, skin, and liver health.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        93,3% Chanh Dây Tươi &mdash; Thanh Dẻo Mềm Chua Ngọt Thanh Mát
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">
+                          Tiện lợi mang theo:
+                        </strong>{' '}
+                        Chế biến từ 93,3% chanh dây tươi nghiền mịn và ép thành từng thanh 15g hoặc 30g đóng gói riêng lẻ chống ẩm, dễ kiểm soát khẩu phần.
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">Dinh dưỡng tự nhiên:</strong>{' '}
+                        Giàu chất xơ, vitamin C và chất chống oxy hóa hỗ trợ tiêu hóa, tăng miễn dịch và bảo vệ mắt, làn da, gan.
+                      </p>
+                    </>
+                  )}
+                </div>
+              ) : isGuavaBar ? (
+                <div className="mt-4 space-y-3 text-base text-[#465548] leading-relaxed">
+                  {lang === 'en' ? (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        95% Real Tropical Guava &mdash; Chewy, Vitamin C&ndash;Rich Fruit Bar
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">
+                          On-the-Go Convenience:
+                        </strong>{' '}
+                        Crafted from 95% real guava blended and gently pressed into compact individually wrapped 15 g or 30 g bars for effortless portion control.
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">Everyday Wellness:</strong>{' '}
+                        Naturally rich in Vitamin C, polyphenols, carotenoids, and dietary fiber supporting immunity, skin elasticity, digestion, and natural energy.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        95% Ổi Tươi Nhiệt Đới &mdash; Thanh Dẻo Mềm Giàu Vitamin C
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">
+                          Tiện lợi mang theo:
+                        </strong>{' '}
+                        Chế biến từ 95% ổi tươi nghiền mịn và ép thành từng thanh 15g hoặc 30g đóng gói riêng lẻ chống ẩm, dễ kiểm soát khẩu phần.
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">Dinh dưỡng mỗi ngày:</strong>{' '}
+                        Giàu vitamin C, polyphenol, carotenoid và chất xơ giúp tăng đề kháng, hỗ trợ tổng hợp collagen, tiêu hóa và cung cấp năng lượng tự nhiên.
+                      </p>
+                    </>
+                  )}
+                </div>
+              ) : isRedDragonBar ? (
+                <div className="mt-4 space-y-3 text-base text-[#465548] leading-relaxed">
+                  {lang === 'en' ? (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        99.9% Real Red Dragon Fruit &mdash; Soft, Seed-Crunched Fruit Bar
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">
+                          Pure Fruit Craft:
+                        </strong>{' '}
+                        Made from 99.9% blended and gently pressed red dragon fruit flesh keeping the tiny natural seeds, vivid color, and light tropical sweetness intact.
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">Heart &amp; Gut Wellness:</strong>{' '}
+                        Naturally rich in betalains, omega-3 &amp; omega-9 fatty acids, dietary fiber, and prebiotics in convenient individually wrapped 15 g or 30 g bars.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        99,9% Thịt Thanh Long Đỏ &mdash; Thanh Dẻo Mềm Giòn Hạt Tự Nhiên
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">
+                          Trọn vị nguyên bản:
+                        </strong>{' '}
+                        Làm từ 99,9% thịt thanh long đỏ nghiền ép nhẹ, giữ trọn sắc tím đỏ rực rỡ, hạt nhỏ giòn nhẹ và vị ngọt thanh tươi mát.
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">Tốt cho tim mạch &amp; tiêu hóa:</strong>{' '}
+                        Giàu betalain, omega-3 &amp; omega-9, chất xơ và prebiotic trong từng thanh 15g hoặc 30g đóng gói riêng tiện lợi.
+                      </p>
+                    </>
+                  )}
+                </div>
+              ) : isPapayaBar ? (
+                <div className="mt-4 space-y-3 text-base text-[#465548] leading-relaxed">
+                  {lang === 'en' ? (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        95% Real Ripe Papaya &mdash; Soft, Chewy Tropical Fruit Bar
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">
+                          On-the-Go Convenience:
+                        </strong>{' '}
+                        Crafted from 95% ripe papaya blended and gently pressed into vibrant coral-orange 15 g or 30 g individually wrapped bars.
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">Wholesome Nutrition:</strong>{' '}
+                        Naturally rich in vitamins A and C, potassium, lycopene, and papain supporting vision, immunity, digestion, and inflammation balance.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        95% Đu Đủ Chín &mdash; Thanh Dẻo Mềm Ngọt Dịu Tự Nhiên
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">
+                          Tiện lợi mang theo:
+                        </strong>{' '}
+                        Làm từ 95% đu đủ chín nghiền ép nhẹ thành từng thanh cam đỏ bắt mắt 15g hoặc 30g đóng gói riêng lẻ chống ẩm.
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">Dinh dưỡng mỗi ngày:</strong>{' '}
+                        Giàu vitamin A, C, kali, lycopene và enzyme papain hỗ trợ thị lực, miễn dịch, tiêu hóa và giảm viêm tự nhiên.
+                      </p>
+                    </>
+                  )}
+                </div>
+              ) : isJackfruitBar ? (
+                <div className="mt-4 space-y-3 text-base text-[#465548] leading-relaxed">
+                  {lang === 'en' ? (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        95% Real Golden Jackfruit &mdash; Aromatic, Chewy Fruit Bar
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">
+                          On-the-Go Convenience:
+                        </strong>{' '}
+                        Made from 95% sun-ripened jackfruit gently pressed into vibrant golden-orange 15 g or 30 g individually wrapped bars with no sulfites.
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">Wholesome Benefits:</strong>{' '}
+                        Naturally rich in potassium, dietary fiber, Vitamin C, flavonoids, and lignans supporting heart, digestive, and anti-inflammatory wellness.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        95% Mít Chín Vàng Óng &mdash; Thanh Dẻo Mềm Thơm Lừng Tự Nhiên
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">
+                          Tiện lợi mang theo:
+                        </strong>{' '}
+                        Làm từ 95% mít chín nghiền ép nhẹ thành từng thanh vàng óng 15g hoặc 30g đóng gói riêng lẻ chống ẩm, không chất tẩy màu.
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">Dinh dưỡng mỗi ngày:</strong>{' '}
+                        Giàu kali, chất xơ, vitamin C, flavonoid và lignan hỗ trợ tim mạch, tiêu hóa và giảm viêm tự nhiên.
+                      </p>
+                    </>
+                  )}
+                </div>
+              ) : isPineappleBar ? (
+                <div className="mt-4 space-y-3 text-base text-[#465548] leading-relaxed">
+                  {lang === 'en' ? (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        95% Real Ripe Pineapple &mdash; Golden, Sweet-Tart Fruit Bar
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">
+                          On-the-Go Convenience:
+                        </strong>{' '}
+                        Crafted from 95% sun-ripened pineapple blended and gently pressed into golden-amber 15 g or 30 g individually wrapped bars.
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">Bromelain-Rich Wellness:</strong>{' '}
+                        Naturally packed with Vitamin C, manganese, and bromelain supporting digestion, tissue recovery, and anti-inflammatory balance.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        95% Dứa Chín Tự Nhiên &mdash; Thanh Dẻo Mềm Chua Ngọt Hài Hòa
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">
+                          Tiện lợi mang theo:
+                        </strong>{' '}
+                        Làm từ 95% dứa chín nghiền ép nhẹ thành từng thanh vàng hổ phách 15g hoặc 30g đóng gói riêng lẻ chống ẩm.
+                      </p>
+                      <p>
+                        <strong className="text-[#1A261B]">Dinh dưỡng mỗi ngày:</strong>{' '}
+                        Giàu vitamin C, mangan và enzyme bromelain hỗ trợ tiêu hóa đạm, phục hồi mô và kháng viêm tự nhiên.
                       </p>
                     </>
                   )}
@@ -6698,6 +8310,324 @@ export function ProductDetailPage({
                   )}
                 </ul>
               </div>
+            ) : isPassionFruitBar ? (
+              <div className="border-y border-[#EAEDE4] py-5 space-y-3">
+                <h2 className="font-display text-xl font-bold text-[#1A261B]">
+                  {lang === 'en' ? '1. Product Information' : '1. Thông tin sản phẩm'}
+                </h2>
+                <ul className="space-y-2 text-sm text-[#4B5B4D] leading-relaxed list-disc pl-5">
+                  {lang === 'en' ? (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Product name:</strong>{' '}
+                        PASSION FRUIT BAR
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Ingredients:</strong>{' '}
+                        Passion fruit (93.3%), sugar (white sugar and dextrose monohydrate), acidity regulator (citric acid &ndash; INS 330), antioxidant (sodium metabisulfite &ndash; INS 223).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Shelf Life:</strong>{' '}
+                        18 months when stored at 16&ndash;25 &deg;C; 12 months when stored at 25&ndash;30 &deg;C.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Storage Conditions:</strong>{' '}
+                        Store in a cool, dry place and avoid direct sunlight.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Origin:</strong> Vietnam
+                      </li>
+                    </>
+                  ) : (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Tên sản phẩm:</strong>{' '}
+                        THANH CHANH DÂY SẤY DẺO (PASSION FRUIT BAR)
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Thành phần:</strong>{' '}
+                        Chanh dây (93,3%), đường (đường tinh luyện và dextrose monohydrate), chất điều chỉnh độ axit (citric acid &ndash; INS 330), chất chống oxy hóa (sodium metabisulfite &ndash; INS 223).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Hạn sử dụng:</strong>{' '}
+                        18 tháng khi bảo quản ở 16&ndash;25 &deg;C; 12 tháng khi bảo quản ở 25&ndash;30 &deg;C.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Điều kiện bảo quản:</strong>{' '}
+                        Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Xuất xứ:</strong> Việt Nam
+                      </li>
+                    </>
+                  )}
+                </ul>
+              </div>
+            ) : isGuavaBar ? (
+              <div className="border-y border-[#EAEDE4] py-5 space-y-3">
+                <h2 className="font-display text-xl font-bold text-[#1A261B]">
+                  {lang === 'en' ? '1. Product Information' : '1. Thông tin sản phẩm'}
+                </h2>
+                <ul className="space-y-2 text-sm text-[#4B5B4D] leading-relaxed list-disc pl-5">
+                  {lang === 'en' ? (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Product name:</strong>{' '}
+                        GUAVA BAR
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Ingredients:</strong>{' '}
+                        Guava (95%), sugar (white sugar and dextrose monohydrate), acidity regulator (citric acid &ndash; INS 330), antioxidant (sodium metabisulfite &ndash; INS 223).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Shelf Life:</strong>{' '}
+                        18 months when stored at 16&ndash;25 &deg;C; 12 months when stored at 25&ndash;30 &deg;C.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Storage Conditions:</strong>{' '}
+                        Store in a cool, dry place and avoid direct sunlight.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Origin:</strong> Vietnam
+                      </li>
+                    </>
+                  ) : (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Tên sản phẩm:</strong>{' '}
+                        THANH ỔI SẤY DẺO (GUAVA BAR)
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Thành phần:</strong>{' '}
+                        Ổi (95%), đường (đường tinh luyện và dextrose monohydrate), chất điều chỉnh độ axit (citric acid &ndash; INS 330), chất chống oxy hóa (sodium metabisulfite &ndash; INS 223).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Hạn sử dụng:</strong>{' '}
+                        18 tháng khi bảo quản ở 16&ndash;25 &deg;C; 12 tháng khi bảo quản ở 25&ndash;30 &deg;C.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Điều kiện bảo quản:</strong>{' '}
+                        Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Xuất xứ:</strong> Việt Nam
+                      </li>
+                    </>
+                  )}
+                </ul>
+              </div>
+            ) : isRedDragonBar ? (
+              <div className="border-y border-[#EAEDE4] py-5 space-y-3">
+                <h2 className="font-display text-xl font-bold text-[#1A261B]">
+                  {lang === 'en' ? '1. Product Information' : '1. Thông tin sản phẩm'}
+                </h2>
+                <ul className="space-y-2 text-sm text-[#4B5B4D] leading-relaxed list-disc pl-5">
+                  {lang === 'en' ? (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Product name:</strong>{' '}
+                        RED DRAGON FRUIT BAR
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Ingredients:</strong>{' '}
+                        Red dragon fruit flesh (99.9%), antioxidant (sodium metabisulfite &ndash; INS 223).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Shelf Life:</strong>{' '}
+                        18 months when stored at 16&ndash;25 &deg;C; 12 months when stored at 25&ndash;30 &deg;C.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Storage Conditions:</strong>{' '}
+                        Store in a cool, dry place and avoid direct sunlight.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Origin:</strong> Vietnam
+                      </li>
+                    </>
+                  ) : (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Tên sản phẩm:</strong>{' '}
+                        THANH THANH LONG ĐỎ SẤY DẺO (RED DRAGON FRUIT BAR)
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Thành phần:</strong>{' '}
+                        Thịt thanh long đỏ (99,9%), chất chống oxy hóa (sodium metabisulfite &ndash; INS 223).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Hạn sử dụng:</strong>{' '}
+                        18 tháng khi bảo quản ở 16&ndash;25 &deg;C; 12 tháng khi bảo quản ở 25&ndash;30 &deg;C.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Điều kiện bảo quản:</strong>{' '}
+                        Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Xuất xứ:</strong> Việt Nam
+                      </li>
+                    </>
+                  )}
+                </ul>
+              </div>
+            ) : isPapayaBar ? (
+              <div className="border-y border-[#EAEDE4] py-5 space-y-3">
+                <h2 className="font-display text-xl font-bold text-[#1A261B]">
+                  {lang === 'en' ? '1. Product Information' : '1. Thông tin sản phẩm'}
+                </h2>
+                <ul className="space-y-2 text-sm text-[#4B5B4D] leading-relaxed list-disc pl-5">
+                  {lang === 'en' ? (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Product name:</strong>{' '}
+                        PAPAYA BAR
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Ingredients:</strong>{' '}
+                        Papaya (95%), sugar (white sugar and dextrose monohydrate), acidity regulator (citric acid &ndash; INS 330), antioxidant (sodium metabisulfite &ndash; INS 223).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Shelf Life:</strong>{' '}
+                        18 months when stored at 16&ndash;25 &deg;C; 12 months when stored at 25&ndash;30 &deg;C.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Storage Conditions:</strong>{' '}
+                        Store in a cool, dry place and avoid direct sunlight.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Origin:</strong> Vietnam
+                      </li>
+                    </>
+                  ) : (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Tên sản phẩm:</strong>{' '}
+                        THANH ĐU ĐỦ SẤY DẺO (PAPAYA BAR)
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Thành phần:</strong>{' '}
+                        Đu đủ (95%), đường (đường tinh luyện và dextrose monohydrate), chất điều chỉnh độ axit (citric acid &ndash; INS 330), chất chống oxy hóa (sodium metabisulfite &ndash; INS 223).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Hạn sử dụng:</strong>{' '}
+                        18 tháng khi bảo quản ở 16&ndash;25 &deg;C; 12 tháng khi bảo quản ở 25&ndash;30 &deg;C.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Điều kiện bảo quản:</strong>{' '}
+                        Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Xuất xứ:</strong> Việt Nam
+                      </li>
+                    </>
+                  )}
+                </ul>
+              </div>
+            ) : isJackfruitBar ? (
+              <div className="border-y border-[#EAEDE4] py-5 space-y-3">
+                <h2 className="font-display text-xl font-bold text-[#1A261B]">
+                  {lang === 'en' ? '1. Product Information' : '1. Thông tin sản phẩm'}
+                </h2>
+                <ul className="space-y-2 text-sm text-[#4B5B4D] leading-relaxed list-disc pl-5">
+                  {lang === 'en' ? (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Product name:</strong>{' '}
+                        JACKFRUIT BAR
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Ingredients:</strong>{' '}
+                        Jackfruit (95%), sugar (white sugar and dextrose monohydrate), acidity regulator (citric acid &ndash; INS 330).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Shelf Life:</strong>{' '}
+                        18 months when stored at 16&ndash;25 &deg;C; 12 months when stored at 25&ndash;30 &deg;C.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Storage Conditions:</strong>{' '}
+                        Store in a cool, dry place and avoid direct sunlight.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Origin:</strong> Vietnam
+                      </li>
+                    </>
+                  ) : (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Tên sản phẩm:</strong>{' '}
+                        THANH MÍT SẤY DẺO (JACKFRUIT BAR)
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Thành phần:</strong>{' '}
+                        Mít (95%), đường (đường tinh luyện và dextrose monohydrate), chất điều chỉnh độ axit (citric acid &ndash; INS 330).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Hạn sử dụng:</strong>{' '}
+                        18 tháng khi bảo quản ở 16&ndash;25 &deg;C; 12 tháng khi bảo quản ở 25&ndash;30 &deg;C.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Điều kiện bảo quản:</strong>{' '}
+                        Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Xuất xứ:</strong> Việt Nam
+                      </li>
+                    </>
+                  )}
+                </ul>
+              </div>
+            ) : isPineappleBar ? (
+              <div className="border-y border-[#EAEDE4] py-5 space-y-3">
+                <h2 className="font-display text-xl font-bold text-[#1A261B]">
+                  {lang === 'en' ? '1. Product Information' : '1. Thông tin sản phẩm'}
+                </h2>
+                <ul className="space-y-2 text-sm text-[#4B5B4D] leading-relaxed list-disc pl-5">
+                  {lang === 'en' ? (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Product name:</strong>{' '}
+                        PINEAPPLE BAR
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Ingredients:</strong>{' '}
+                        Pineapple (95%), sugar (white sugar and dextrose monohydrate), acidity regulator (citric acid &ndash; INS 330), antioxidant (sodium metabisulfite &ndash; INS 223).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Shelf Life:</strong>{' '}
+                        18 months when stored at 16&ndash;25 &deg;C; 12 months when stored at 25&ndash;30 &deg;C.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Storage Conditions:</strong>{' '}
+                        Store in a cool, dry place and avoid direct sunlight.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Origin:</strong> Vietnam
+                      </li>
+                    </>
+                  ) : (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Tên sản phẩm:</strong>{' '}
+                        THANH DỨA SẤY DẺO (PINEAPPLE BAR)
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Thành phần:</strong>{' '}
+                        Dứa (95%), đường (đường tinh luyện và dextrose monohydrate), chất điều chỉnh độ axit (citric acid &ndash; INS 330), chất chống oxy hóa (sodium metabisulfite &ndash; INS 223).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Hạn sử dụng:</strong>{' '}
+                        18 tháng khi bảo quản ở 16&ndash;25 &deg;C; 12 tháng khi bảo quản ở 25&ndash;30 &deg;C.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Điều kiện bảo quản:</strong>{' '}
+                        Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Xuất xứ:</strong> Việt Nam
+                      </li>
+                    </>
+                  )}
+                </ul>
+              </div>
             ) : isSoftDriedPineapple ? (
               <div className="border-y border-[#EAEDE4] py-5 space-y-3">
                 <h2 className="font-display text-xl font-bold text-[#1A261B]">
@@ -7443,6 +9373,12 @@ export function ProductDetailPage({
           <SoftDriedUnsweetenedBananaFullContent lang={lang} />
         )}
         {isMangoBar && <MangoBarFullContent lang={lang} />}
+        {isPassionFruitBar && <PassionFruitBarFullContent lang={lang} />}
+        {isGuavaBar && <GuavaBarFullContent lang={lang} />}
+        {isRedDragonBar && <RedDragonFruitBarFullContent lang={lang} />}
+        {isPapayaBar && <PapayaBarFullContent lang={lang} />}
+        {isJackfruitBar && <JackfruitBarFullContent lang={lang} />}
+        {isPineappleBar && <PineappleBarFullContent lang={lang} />}
         {isSoftDriedPineapple && <SoftDriedPineappleFullContent lang={lang} />}
         {isSoftDriedPassion && <SoftDriedPassionFruitFullContent lang={lang} />}
         {isSoftDriedPomelo && <SoftDriedPomeloPeelFullContent lang={lang} />}

@@ -297,6 +297,34 @@ const LEGACY_MANGO_BAR_IMAGES = new Set([
   '/assets/aistudio/image_7eff1075.png',
 ]);
 
+const PASSION_BAR_IMAGE =
+  '/src/assets/images/passion_fruit_bar_tray_clean_1797919478718.jpg';
+const LEGACY_PASSION_BAR_IMAGES = new Set([
+  '/assets/aistudio/image_dca2f6b1.png',
+]);
+
+const GUAVA_BAR_IMAGE = '/assets/aistudio/image_62da50d9.png';
+
+const RED_DRAGON_BAR_IMAGE =
+  '/src/assets/images/red_dragon_bar_tray_clean_1797920680895.jpg';
+const LEGACY_RED_DRAGON_BAR_IMAGES = new Set([
+  '/assets/aistudio/image_cf3f691e.png',
+]);
+
+const PAPAYA_BAR_IMAGE =
+  '/src/assets/images/papaya_bar_tray_clean_1797921632405.jpg';
+const LEGACY_PAPAYA_BAR_IMAGES = new Set([
+  '/assets/aistudio/image_402df185.png',
+]);
+
+const JACKFRUIT_BAR_IMAGE = '/assets/aistudio/image_da24e276.png';
+
+const PINEAPPLE_BAR_IMAGE =
+  '/src/assets/images/pineapple_bar_tray_clean_1797923118706.jpg';
+const LEGACY_PINEAPPLE_BAR_IMAGES = new Set([
+  '/assets/aistudio/image_7eca5e31.png',
+]);
+
 const CHOCO_BANANA_GALLERY = [
   '/assets/aistudio/image_ff07ead0.png',
   '/assets/aistudio/image_48ac3d97.png',
@@ -494,6 +522,26 @@ const PRODUCT_EN_OVERRIDES: Record<string, ProductEnglishOverride> = {
       '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
     origin: 'Vietnam',
   },
+  'prod-passion-fruit-bar': {
+    name: 'PASSION FRUIT BAR',
+    shortDescription:
+      'Made from 93.3% real passion fruit blended and pressed into a compact, chewy bar — bold tangy-sweet aroma rich in vitamin C and fiber.',
+    fullDescription:
+      'Le Trung Thien Passion Fruit Bar is crafted from 93.3% real Central Highlands passion fruit, finely blended and gently pressed into a tender, chewy fruit bar. Designed for effortless portability and portion control, every bar retains the vibrant aroma, sweet-tart flavor, and natural reddish-amber color of fresh passion fruit. Rich in dietary fiber, vitamin C, and antioxidants, it supports digestion, immunity, and everyday skin and eye vitality.',
+    ingredients:
+      'Passion fruit (93.3%), sugar (white sugar and dextrose monohydrate), acidity regulator (citric acid – INS 330), antioxidant (sodium metabisulfite – INS 223).',
+    highlights: [
+      'Crafted from 93.3% real passion fruit finely blended and pressed into a chewy bar',
+      'Compact individually wrapped single-serve bars (15 g or 30 g) for easy portion control and portability',
+      'Rich in dietary fiber, vitamin C, and antioxidants supporting digestion, immunity, eyes, skin, and liver health',
+      'Clear PET retail packs, OEM/ODM custom branding, and 10 kg bulk cartons certified BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA',
+    ],
+    packagingSpecs:
+      'Retail packaging: 15 g or 30 g bars in clear PET bags or OEM/ODM private label · Bulk packing: Carton 10 kg with individually wrapped bars',
+    storageInfo:
+      '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
+    origin: 'Vietnam',
+  },
   'prod-vo-buoi': {
     name: 'PREMIUM SOFT DRIED POMELO PEEL',
     shortDescription:
@@ -570,6 +618,106 @@ const PRODUCT_EN_OVERRIDES: Record<string, ProductEnglishOverride> = {
     ],
     packagingSpecs:
       'Retail packaging: Zipper bags, kraft paper bags (OEM/ODM) · Bulk packing: Carton 20 kg (2.5 kg × 8 PE bags; 5 kg × 4 PE bags)',
+    storageInfo:
+      '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
+    origin: 'Vietnam',
+  },
+  'prod-guava-bar': {
+    name: 'GUAVA BAR',
+    shortDescription:
+      'Crafted from 95% real tropical guava into a chewy, vitamin C–rich fruit bar with subtle tartness, sweet aftertaste, and individually wrapped convenience.',
+    fullDescription:
+      'Le Trung Thien Guava Bar is crafted from 95% real guava gently blended and pressed into a compact, chewy fruit bar. Naturally packed with Vitamin C, polyphenols, carotenoids, and dietary fiber, it delivers a refreshing tropical taste in an individually wrapped grab-and-go portion ideal for retail OEM/ODM and bulk export.',
+    ingredients:
+      'Guava (95%), sugar (white sugar and dextrose monohydrate), acidity regulator (citric acid – INS 330), antioxidant (sodium metabisulfite – INS 223).',
+    highlights: [
+      'High Vitamin C content supporting immunity and collagen production for skin elasticity',
+      'Polyphenols & carotenoids act as antioxidants helping slow skin aging',
+      'Rich in dietary fiber and micronutrients for digestive, endocrine, and metabolic health',
+      'Individually wrapped 15g or 30g single-serve bars and 10 kg bulk export cartons',
+    ],
+    packagingSpecs:
+      'Retail packaging: Single-serve 15 g or 30 g bars in clear PET bags (OEM/ODM) · Bulk packing: Carton 10 kg (individually wrapped bars)',
+    storageInfo:
+      '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
+    origin: 'Vietnam',
+  },
+  'prod-red-dragon-fruit-bar': {
+    name: 'RED DRAGON FRUIT BAR',
+    shortDescription:
+      'Crafted from 99.9% real red dragon fruit flesh gently pressed with tiny natural seeds intact — rich in betalains, omega-3/9, fiber, and prebiotics.',
+    fullDescription:
+      'Le Trung Thien Red Dragon Fruit Bar is crafted from 99.9% real Vietnamese red dragon fruit flesh, blended and gently pressed to keep its tiny black seeds and delicate natural aroma intact. It delivers a soft, chewy texture with a subtle seed crunch, striking natural magenta color, and light refreshing sweetness in an individually wrapped grab-and-go bar.',
+    ingredients:
+      'Red dragon fruit flesh (99.9%), antioxidant (sodium metabisulfite – INS 223).',
+    highlights: [
+      '99.9% real red dragon fruit flesh with vibrant natural color and subtle crunch from tiny seeds',
+      'Supports heart health with betalains, omega-3 & omega-9 fatty acids, monounsaturated fats, and flavonoids',
+      'Promotes digestive balance with high dietary fiber and natural prebiotics',
+      'Individually wrapped 15g or 30g single-serve bars and 10 kg bulk export cartons',
+    ],
+    packagingSpecs:
+      'Retail packaging: Single-serve 15 g or 30 g bars in clear PET bags (OEM/ODM) · Bulk packing: Carton 10 kg (individually wrapped bars)',
+    storageInfo:
+      '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
+    origin: 'Vietnam',
+  },
+  'prod-papaya-bar': {
+    name: 'PAPAYA BAR',
+    shortDescription:
+      'Crafted from 95% real ripe papaya into a soft, chewy fruit bar with gentle tropical sweetness — rich in vitamins A & C, lycopene, potassium, and papain.',
+    fullDescription:
+      'Le Trung Thien Papaya Bar is crafted from 95% real Vietnamese ripe papaya, finely blended and gently pressed into a tender, chewy fruit bar with a vibrant coral-orange hue. Naturally rich in beta-carotene (Vitamin A), Vitamin C, lycopene, potassium, and papain, it supports eye health, immunity, inflammation balance, and digestion in a convenient individually wrapped format.',
+    ingredients:
+      'Papaya (95%), sugar (white sugar and dextrose monohydrate), acidity regulator (citric acid – INS 330), antioxidant (sodium metabisulfite – INS 223).',
+    highlights: [
+      '95% real ripe papaya with vibrant natural coral-orange color and soothing tropical sweetness',
+      'Supports healthy vision with beta-carotene (Vitamin A) protecting eyes from oxidative stress',
+      'Strengthens immunity and reduces inflammation with Vitamin C, lycopene, and natural papain enzyme',
+      'Individually wrapped 15g or 30g single-serve bars and 10 kg bulk export cartons',
+    ],
+    packagingSpecs:
+      'Retail packaging: Single-serve 15 g or 30 g bars in clear PET bags (OEM/ODM) · Bulk packing: Carton 10 kg (individually wrapped bars)',
+    storageInfo:
+      '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
+    origin: 'Vietnam',
+  },
+  'prod-jackfruit-bar': {
+    name: 'JACKFRUIT BAR',
+    shortDescription:
+      'Crafted from 95% real golden ripe jackfruit into a chewy, aromatic fruit bar — rich in potassium, fiber, vitamin C, flavonoids, and lignans.',
+    fullDescription:
+      'Le Trung Thien Jackfruit Bar is crafted from 95% real Vietnamese ripe jackfruit, blended and gently pressed into a golden-orange chewy bar packed with fragrant tropical aroma and naturally rich sweetness. Made without sulfites, it offers everyday heart, digestive, and anti-inflammatory benefits in an individually wrapped single-serve snack format.',
+    ingredients:
+      'Jackfruit (95%), sugar (white sugar and dextrose monohydrate), acidity regulator (citric acid – INS 330).',
+    highlights: [
+      '95% real ripe jackfruit with vibrant natural golden-orange color and rich aroma',
+      'Supports cardiovascular health with potassium, fiber, and antioxidants',
+      'Aids digestion, promotes satiety, and reduces inflammation with flavonoids & lignans',
+      'Individually wrapped 15g or 30g single-serve bars and 10 kg bulk export cartons',
+    ],
+    packagingSpecs:
+      'Retail packaging: Single-serve 15 g or 30 g bars in clear PET bags (OEM/ODM) · Bulk packing: Carton 10 kg (individually wrapped bars)',
+    storageInfo:
+      '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
+    origin: 'Vietnam',
+  },
+  'prod-pineapple-bar': {
+    name: 'PINEAPPLE BAR',
+    shortDescription:
+      'Crafted from 95% real ripe pineapple into a golden-amber chewy fruit bar with balanced sweet-tart flavor — rich in bromelain, Vitamin C, and manganese.',
+    fullDescription:
+      'Le Trung Thien Pineapple Bar is crafted from 95% real Vietnamese ripe pineapple, blended and gently pressed into a golden-amber chewy bar with tender pineapple fibers and lively sweet-tart flavor. Naturally rich in Vitamin C, manganese, and bromelain, it supports digestion, tissue recovery, anti-inflammatory balance, and joint comfort in a convenient individually wrapped format.',
+    ingredients:
+      'Pineapple (95%), sugar (white sugar and dextrose monohydrate), acidity regulator (citric acid – INS 330), antioxidant (sodium metabisulfite – INS 223).',
+    highlights: [
+      '95% real ripe pineapple with vibrant golden-amber color and balanced sweet-tart taste',
+      'Rich in bromelain, Vitamin C, and manganese supporting tissue repair and muscle recovery',
+      'Natural anti-inflammatory enzyme aids protein digestion and relieves joint discomfort',
+      'Individually wrapped 15g or 30g single-serve bars and 10 kg bulk export cartons',
+    ],
+    packagingSpecs:
+      'Retail packaging: Single-serve 15 g or 30 g bars in clear PET bags (OEM/ODM) · Bulk packing: Carton 10 kg (individually wrapped bars)',
     storageInfo:
       '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
     origin: 'Vietnam',
@@ -816,7 +964,25 @@ const PRODUCT_EN_OVERRIDES: Record<string, ProductEnglishOverride> = {
   },
 };
 
+export function isPineappleBarProductRecord(product: Product): boolean {
+  if (product.id === 'prod-pineapple-bar') return true;
+  const lower = `${product.name} ${product.slug}`.toLowerCase();
+  return (
+    lower.includes('pineapple-bar') ||
+    lower.includes('pineapple bar') ||
+    lower.includes('thanh dứa') ||
+    lower.includes('thanh-dua') ||
+    lower.includes('thanh dua') ||
+    lower.includes('thanh thơm') ||
+    lower.includes('thanh-thom') ||
+    lower.includes('thanh thom') ||
+    lower.includes('dứa bar') ||
+    lower.includes('dua bar')
+  );
+}
+
 export function isPineappleProductRecord(product: Product): boolean {
+  if (isPineappleBarProductRecord(product)) return false;
   if (isChocoCutPineappleProductRecord(product)) return false;
   if (isChocoPineappleProductRecord(product)) return false;
   if (product.id === 'prod-thom-say-deo') return true;
@@ -829,7 +995,22 @@ export function isPineappleProductRecord(product: Product): boolean {
   );
 }
 
+export function isJackfruitBarProductRecord(product: Product): boolean {
+  if (product.id === 'prod-jackfruit-bar') return true;
+  const lower = `${product.name} ${product.slug}`.toLowerCase();
+  return (
+    lower.includes('jackfruit-bar') ||
+    lower.includes('jackfruit bar') ||
+    lower.includes('thanh mít') ||
+    lower.includes('thanh-mit') ||
+    lower.includes('thanh mit') ||
+    lower.includes('mít bar') ||
+    lower.includes('mit bar')
+  );
+}
+
 export function isJackfruitProductRecord(product: Product): boolean {
+  if (isJackfruitBarProductRecord(product)) return false;
   if (product.id === 'prod-mit-say-deo') return true;
   if (product.fruitCategory === 'Mít') return true;
   const lower = `${product.name} ${product.slug}`.toLowerCase();
@@ -840,7 +1021,36 @@ export function isJackfruitProductRecord(product: Product): boolean {
   );
 }
 
+export function isPassionFruitBarProductRecord(product: Product): boolean {
+  if (product.id === 'prod-passion-fruit-bar') return true;
+  const lower = `${product.name} ${product.slug}`.toLowerCase();
+  return (
+    lower.includes('passion-fruit-bar') ||
+    lower.includes('passion fruit bar') ||
+    lower.includes('thanh chanh dây') ||
+    lower.includes('thanh-chanh-day') ||
+    lower.includes('thanh chanh day') ||
+    lower.includes('chanh dây bar') ||
+    lower.includes('chanh day bar')
+  );
+}
+
+export function isGuavaBarProductRecord(product: Product): boolean {
+  if (product.id === 'prod-guava-bar') return true;
+  const lower = `${product.name} ${product.slug}`.toLowerCase();
+  return (
+    lower.includes('guava-bar') ||
+    lower.includes('guava bar') ||
+    lower.includes('thanh ổi') ||
+    lower.includes('thanh-oi') ||
+    lower.includes('thanh oi') ||
+    lower.includes('ổi bar') ||
+    lower.includes('oi bar')
+  );
+}
+
 export function isPassionProductRecord(product: Product): boolean {
+  if (isPassionFruitBarProductRecord(product)) return false;
   if (product.id === 'prod-chanh-day') return true;
   if (product.fruitCategory === 'Chanh dây') return true;
   const lower = `${product.name} ${product.slug}`.toLowerCase();
@@ -874,7 +1084,37 @@ export function isSoursopProductRecord(product: Product): boolean {
   );
 }
 
+export function isRedDragonBarProductRecord(product: Product): boolean {
+  if (product.id === 'prod-red-dragon-fruit-bar') return true;
+  const lower = `${product.name} ${product.slug}`.toLowerCase();
+  return (
+    lower.includes('red-dragon-fruit-bar') ||
+    lower.includes('red dragon fruit bar') ||
+    lower.includes('dragon-fruit-bar') ||
+    lower.includes('dragon fruit bar') ||
+    lower.includes('thanh long bar') ||
+    lower.includes('thanh thanh long') ||
+    lower.includes('thanh-thanh-long') ||
+    lower.includes('thanh-long-bar')
+  );
+}
+
+export function isPapayaBarProductRecord(product: Product): boolean {
+  if (product.id === 'prod-papaya-bar') return true;
+  const lower = `${product.name} ${product.slug}`.toLowerCase();
+  return (
+    lower.includes('papaya-bar') ||
+    lower.includes('papaya bar') ||
+    lower.includes('thanh đu đủ') ||
+    lower.includes('thanh-du-du') ||
+    lower.includes('thanh du du') ||
+    lower.includes('đu đủ bar') ||
+    lower.includes('du du bar')
+  );
+}
+
 export function isWhiteDragonProductRecord(product: Product): boolean {
+  if (isRedDragonBarProductRecord(product)) return false;
   if (product.id === 'prod-thanh-long-trang') return true;
   const lower = `${product.name} ${product.slug}`.toLowerCase();
   return (
@@ -889,6 +1129,7 @@ export function isWhiteDragonProductRecord(product: Product): boolean {
 }
 
 export function isRedDragonProductRecord(product: Product): boolean {
+  if (isRedDragonBarProductRecord(product)) return false;
   if (isWhiteDragonProductRecord(product)) return false;
   if (product.id === 'prod-thanh-long') return true;
   if (product.fruitCategory === 'Thanh long') return true;
@@ -922,6 +1163,7 @@ export function isCoconutChipsProductRecord(product: Product): boolean {
 }
 
 export function isWhiteGuavaProductRecord(product: Product): boolean {
+  if (isGuavaBarProductRecord(product)) return false;
   if (product.id === 'prod-oi-trang-say-deo') return true;
   const lower = `${product.name} ${product.slug}`.toLowerCase();
   return (
@@ -1065,6 +1307,12 @@ export function isMangoBarProductRecord(product: Product): boolean {
 }
 
 function getCategoryFallbackId(product: Product): string | undefined {
+  if (isPineappleBarProductRecord(product)) return 'prod-pineapple-bar';
+  if (isJackfruitBarProductRecord(product)) return 'prod-jackfruit-bar';
+  if (isPapayaBarProductRecord(product)) return 'prod-papaya-bar';
+  if (isRedDragonBarProductRecord(product)) return 'prod-red-dragon-fruit-bar';
+  if (isGuavaBarProductRecord(product)) return 'prod-guava-bar';
+  if (isPassionFruitBarProductRecord(product)) return 'prod-passion-fruit-bar';
   if (isMangoBarProductRecord(product)) return 'prod-mango-bar';
   if (isChocoCutPineappleProductRecord(product)) return 'prod-thom-cat-socola';
   if (isChocoPineappleProductRecord(product)) return 'prod-thom-socola';
@@ -1117,6 +1365,16 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
   const isUnsweetenedMango =
     isSeededProduct && isUnsweetenedMangoProductRecord(product);
   const isMangoBar = isSeededProduct && isMangoBarProductRecord(product);
+  const isPassionBar =
+    isSeededProduct && isPassionFruitBarProductRecord(product);
+  const isGuavaBar = isSeededProduct && isGuavaBarProductRecord(product);
+  const isRedDragonBar =
+    isSeededProduct && isRedDragonBarProductRecord(product);
+  const isPapayaBar = isSeededProduct && isPapayaBarProductRecord(product);
+  const isJackfruitBar =
+    isSeededProduct && isJackfruitBarProductRecord(product);
+  const isPineappleBar =
+    isSeededProduct && isPineappleBarProductRecord(product);
   const isWhiteGuava = isSeededProduct && isWhiteGuavaProductRecord(product);
   const isMix = isSeededProduct && product.id === 'prod-mix-nhiet-doi';
   const categoryFallbackId = isSeededProduct
@@ -1127,8 +1385,20 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
       ? SOFT_DRIED_MANGO_GALLERY
       : isUnsweetenedMango
         ? UNSWEETENED_MANGO_GALLERY
-        : isMangoBar
-          ? MANGO_BAR_GALLERY
+        : isPineappleBar
+          ? [PINEAPPLE_BAR_IMAGE]
+          : isJackfruitBar
+            ? [JACKFRUIT_BAR_IMAGE]
+          : isPapayaBar
+            ? [PAPAYA_BAR_IMAGE]
+          : isRedDragonBar
+            ? [RED_DRAGON_BAR_IMAGE]
+            : isGuavaBar
+              ? [GUAVA_BAR_IMAGE]
+            : isPassionBar
+              ? [PASSION_BAR_IMAGE]
+              : isMangoBar
+                ? MANGO_BAR_GALLERY
           : isUnsweetenedBanana
           ? [UNSWEETENED_BANANA_IMAGE]
           : isPineapple
@@ -1348,6 +1618,38 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
       product.galleryImages?.length &&
         product.galleryImages.some((u) => LEGACY_MANGO_BAR_IMAGES.has(u)),
     );
+  const isLegacyPassionBarImg =
+    isPassionBar && LEGACY_PASSION_BAR_IMAGES.has(product.imageUrl);
+  const isLegacyPassionBarGallery =
+    isPassionBar &&
+    Boolean(
+      product.galleryImages?.length &&
+        product.galleryImages.some((u) => LEGACY_PASSION_BAR_IMAGES.has(u)),
+    );
+  const isLegacyRedDragonBarImg =
+    isRedDragonBar && LEGACY_RED_DRAGON_BAR_IMAGES.has(product.imageUrl);
+  const isLegacyRedDragonBarGallery =
+    isRedDragonBar &&
+    Boolean(
+      product.galleryImages?.length &&
+        product.galleryImages.some((u) => LEGACY_RED_DRAGON_BAR_IMAGES.has(u)),
+    );
+  const isLegacyPapayaBarImg =
+    isPapayaBar && LEGACY_PAPAYA_BAR_IMAGES.has(product.imageUrl);
+  const isLegacyPapayaBarGallery =
+    isPapayaBar &&
+    Boolean(
+      product.galleryImages?.length &&
+        product.galleryImages.some((u) => LEGACY_PAPAYA_BAR_IMAGES.has(u)),
+    );
+  const isLegacyPineappleBarImg =
+    isPineappleBar && LEGACY_PINEAPPLE_BAR_IMAGES.has(product.imageUrl);
+  const isLegacyPineappleBarGallery =
+    isPineappleBar &&
+    Boolean(
+      product.galleryImages?.length &&
+        product.galleryImages.some((u) => LEGACY_PINEAPPLE_BAR_IMAGES.has(u)),
+    );
 
   const hasCustomImage = Boolean(
     !seed ||
@@ -1358,6 +1660,10 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
         !isLegacyUnsweetenedMangoImg &&
         !isLegacyUnsweetenedBananaImg &&
         !isLegacyMangoBarImg &&
+        !isLegacyPassionBarImg &&
+        !isLegacyRedDragonBarImg &&
+        !isLegacyPapayaBarImg &&
+        !isLegacyPineappleBarImg &&
         !isLegacyJackfruitImg &&
         !isLegacyPassionImg &&
         !isLegacyPomeloImg &&
@@ -1375,6 +1681,10 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
       !isLegacyUnsweetenedMangoGallery &&
       !isLegacyUnsweetenedBananaGallery &&
       !isLegacyMangoBarGallery &&
+      !isLegacyPassionBarGallery &&
+      !isLegacyRedDragonBarGallery &&
+      !isLegacyPapayaBarGallery &&
+      !isLegacyPineappleBarGallery &&
       !isLegacyJackfruitGallery &&
       !isLegacyPassionGallery &&
       !isLegacyPomeloGallery &&

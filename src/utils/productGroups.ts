@@ -6,6 +6,7 @@ export type ProductLineId =
   | 'no-sugar'
   | 'chocolate'
   | 'crispy'
+  | 'fruit-bar'
   | 'other';
 
 export interface ProductLineMeta {
@@ -24,6 +25,7 @@ export const PRODUCT_LINE_ORDER: ProductLineId[] = [
   'no-sugar',
   'chocolate',
   'crispy',
+  'fruit-bar',
   'other',
 ];
 
@@ -76,9 +78,21 @@ export const PRODUCT_LINE_META: Record<ProductLineId, ProductLineMeta> = {
     descriptionEn:
       'Specially baked through a 100% oil-free drying process for an airy, non-greasy crunch rich in natural nutrients.',
   },
+  'fruit-bar': {
+    id: 'fruit-bar',
+    order: 5,
+    titleVi: 'Thanh trái cây sấy dẻo (Fruit Bar)',
+    titleEn: 'Natural Fruit Bars',
+    shortLabelVi: 'Thanh bar',
+    shortLabelEn: 'Fruit Bar',
+    descriptionVi:
+      'Trái cây nhiệt đới chín nghiền ép thành thanh dẻo mềm đóng gói riêng lẻ (15g/30g), tiện lợi mang theo và kiểm soát khẩu phần.',
+    descriptionEn:
+      'Real tropical fruits blended and gently pressed into individually wrapped single-serve bars (15g/30g) for effortless on-the-go snacking.',
+  },
   other: {
     id: 'other',
-    order: 5,
+    order: 6,
     titleVi: 'Dòng đặc biệt & hương vị khác',
     titleEn: 'Specialty & Other Lines',
     shortLabelVi: 'Dòng khác',
@@ -111,7 +125,11 @@ export function classifyProductLine(product: Product): ProductLineId {
   ) {
     return 'chocolate';
   }
+  if (/\bbar\b/.test(haystack)) {
+    return 'fruit-bar';
+  }
   if (
+    product.id === 'prod-thanh-long' ||
     haystack.includes('khong duong') ||
     haystack.includes('khong-duong') ||
     haystack.includes('no sugar') ||
@@ -130,7 +148,14 @@ export function classifyProductLine(product: Product): ProductLineId {
   if (
     product.flavor === 'Ít đường' ||
     haystack.includes('it duong') ||
-    haystack.includes('it-duong')
+    haystack.includes('it-duong') ||
+    product.id === 'prod-mang-cau' ||
+    product.id === 'prod-mix-nhiet-doi' ||
+    haystack.includes('mang cau') ||
+    haystack.includes('soursop') ||
+    haystack.includes('trai cay say deo tong hop') ||
+    haystack.includes('mixed fruit') ||
+    /\bmix\b/.test(haystack)
   ) {
     return 'low-sugar';
   }

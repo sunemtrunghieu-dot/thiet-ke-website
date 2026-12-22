@@ -593,6 +593,168 @@
       ],
       "isFeatured": true,
       "updatedAt": "2026-12-21T01:28:00.000Z"
+    },
+    {
+      "id": "prod-passion-fruit-bar",
+      "slug": "passion-fruit-bar",
+      "name": "Thanh chanh dây sấy dẻo (Passion Fruit Bar)",
+      "fruitCategory": "Chanh dây",
+      "flavor": "Nguyên bản",
+      "shortDescription": "Làm từ 93,3% chanh dây tươi nghiền mịn và ép thanh dẻo mềm — vị chua ngọt thanh mát, giàu vitamin C và chất xơ, tiện lợi mang theo.",
+      "fullDescription": "Thanh chanh dây sấy dẻo (Passion Fruit Bar) Lê Trung Thiên được chế biến từ 93,3% chanh dây tươi vùng cao nguyên Việt Nam, xay nhuyễn và ép nhẹ thành từng thanh dẻo mềm vừa ăn. Sản phẩm lưu giữ hương thơm nồng nàn, vị chua ngọt đặc trưng của trái chanh dây chín cùng màu nâu hồng tự nhiên trong định dạng thanh đóng gói riêng nhỏ gọn, dễ kiểm soát khẩu phần. Giàu chất xơ, vitamin C và chất chống oxy hóa tự nhiên, đây là món ăn vặt lành mạnh giúp hỗ trợ tiêu hóa, tăng đề kháng và chăm sóc làn da mỗi ngày.",
+      "ingredients": "Chanh dây (93,3%), đường (đường tinh luyện và dextrose monohydrate), chất điều chỉnh độ axit (citric acid – INS 330), chất chống oxy hóa (sodium metabisulfite – INS 223).",
+      "highlights": [
+        "Chế biến từ 93,3% chanh dây tươi xay mịn và ép thanh dẻo mềm, thơm nồng tự nhiên",
+        "Định dạng thanh đóng gói riêng nhỏ gọn (15g hoặc 30g) — tiện lợi mang theo và kiểm soát khẩu phần",
+        "Giàu chất xơ, vitamin C và chất chống oxy hóa hỗ trợ tiêu hóa, tăng miễn dịch và bảo vệ mắt, da, gan",
+        "Đóng gói bán lẻ túi PET/OEM/ODM hoặc thùng sỉ 10 kg đạt chuẩn BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA"
+      ],
+      "packagingSpecs": "Bán lẻ: Thanh 15g/30g đóng túi PET trong hoặc OEM/ODM nhãn hàng riêng · Thùng sỉ 10 kg (các thanh đóng gói riêng lẻ)",
+      "storageInfo": "18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp.",
+      "origin": "Việt Nam",
+      "priceVnd": null,
+      "priceUnit": "Thanh 30g",
+      "imageUrl": "/src/assets/images/passion_fruit_bar_tray_clean_1797919478718.jpg",
+      "galleryImages": [
+        "/src/assets/images/passion_fruit_bar_tray_clean_1797919478718.jpg"
+      ],
+      "isFeatured": true,
+      "updatedAt": "2026-12-21T22:05:00.000Z"
+    },
+    {
+      "id": "prod-guava-bar",
+      "slug": "guava-bar",
+      "name": "Thanh ổi sấy dẻo (Guava Bar)",
+      "fruitCategory": "Ổi",
+      "flavor": "Nguyên bản",
+      "shortDescription": "Làm từ 95% ổi tươi nghiền mịn ép thành thanh dẻo mềm thơm ngọt dịu — giàu vitamin C, chất chống oxy hóa và chất xơ, tiện lợi mang theo.",
+      "fullDescription": "Thanh ổi sấy dẻo (Guava Bar) Lê Trung Thiên được chế biến từ 95% ổi tươi tuyển chọn tại Việt Nam, xay nhuyễn và ép nhẹ thành từng thanh dẻo mềm vừa ăn. Sản phẩm lưu giữ hương thơm dịu đặc trưng, vị ngọt thanh tự nhiên và hàm lượng dinh dưỡng dồi dào của trái ổi trong định dạng thanh đóng gói riêng nhỏ gọn (15g hoặc 30g). Đặc biệt giàu vitamin C, polyphenol, carotenoid và chất xơ, đây là món ăn vặt lành mạnh giúp tăng cường miễn dịch, hỗ trợ làn da và cân bằng chuyển hóa mỗi ngày.",
+      "ingredients": "Ổi (95%), đường (đường tinh luyện và dextrose monohydrate), chất điều chỉnh độ axit (citric acid – INS 330), chất chống oxy hóa (sodium metabisulfite – INS 223).",
+      "highlights": [
+        "Chế biến từ 95% ổi tươi nghiền ép thành thanh dẻo mềm, thơm ngon tự nhiên",
+        "Đóng gói riêng từng thanh tiện lợi (15g hoặc 30g) — dễ kiểm soát khẩu phần và mang theo",
+        "Giàu vitamin C, polyphenol, carotenoid và chất xơ hỗ trợ miễn dịch, làn da và sức khỏe chuyển hóa",
+        "Đóng gói bán lẻ túi PET/OEM/ODM hoặc thùng sỉ 10 kg đạt chuẩn BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA"
+      ],
+      "packagingSpecs": "Bán lẻ: Thanh 15g/30g đóng túi PET trong hoặc OEM/ODM nhãn hàng riêng · Thùng sỉ 10 kg (các thanh đóng gói riêng lẻ)",
+      "storageInfo": "18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp.",
+      "origin": "Việt Nam",
+      "priceVnd": null,
+      "priceUnit": "Thanh 30g",
+      "imageUrl": "/assets/aistudio/image_62da50d9.png",
+      "galleryImages": [
+        "/assets/aistudio/image_62da50d9.png"
+      ],
+      "isFeatured": true,
+      "updatedAt": "2026-12-21T22:14:00.000Z"
+    },
+    {
+      "id": "prod-red-dragon-fruit-bar",
+      "slug": "red-dragon-fruit-bar",
+      "name": "Thanh thanh long đỏ sấy dẻo (Red Dragon Fruit Bar)",
+      "fruitCategory": "Thanh long",
+      "flavor": "Nguyên bản",
+      "shortDescription": "Làm từ 99,9% thịt thanh long đỏ tự nhiên nghiền ép giữ nguyên hạt giòn nhẹ — giàu betalain, omega-3/9, chất xơ và prebiotic, tiện lợi mang theo.",
+      "fullDescription": "Thanh thanh long đỏ sấy dẻo (Red Dragon Fruit Bar) Lê Trung Thiên được chế biến từ 99,9% thịt quả thanh long đỏ tươi tuyển chọn tại Việt Nam, nghiền mịn và ép nhẹ giữ nguyên những hạt nhỏ li ti cùng hương thơm tự nhiên. Sản phẩm nổi bật với sắc tím đỏ tự nhiên bắt mắt, kết cấu dẻo mềm xen lẫn độ giòn nhẹ từ hạt và vị ngọt thanh dịu nhẹ trong định dạng thanh đóng gói riêng (15g hoặc 30g). Giàu betalain, axit béo omega-3 & omega-9 từ hạt, chất xơ và prebiotic, đây là món ăn vặt lành mạnh hỗ trợ tim mạch, cân bằng tiêu hóa và cung cấp năng lượng tự nhiên mỗi ngày.",
+      "ingredients": "Thịt thanh long đỏ (99,9%), chất chống oxy hóa (sodium metabisulfite – INS 223).",
+      "highlights": [
+        "99,9% thịt thanh long đỏ thật — giữ nguyên màu sắc rực rỡ, hương thơm dịu và hạt giòn nhẹ tự nhiên",
+        "Hỗ trợ tim mạch nhờ betalain, omega-3 & omega-9, chất béo không bão hòa đơn và flavonoid",
+        "Cân bằng tiêu hóa với hàm lượng chất xơ dồi dào và prebiotic nuôi dưỡng hệ vi sinh đường ruột",
+        "Đóng gói riêng thanh 15g/30g (OEM/ODM) hoặc thùng sỉ 10 kg đạt chuẩn BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA"
+      ],
+      "packagingSpecs": "Bán lẻ: Thanh 15g/30g đóng túi PET trong hoặc OEM/ODM nhãn hàng riêng · Thùng sỉ 10 kg (các thanh đóng gói riêng lẻ)",
+      "storageInfo": "18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp.",
+      "origin": "Việt Nam",
+      "priceVnd": null,
+      "priceUnit": "Thanh 30g",
+      "imageUrl": "/src/assets/images/red_dragon_bar_tray_clean_1797920680895.jpg",
+      "galleryImages": [
+        "/src/assets/images/red_dragon_bar_tray_clean_1797920680895.jpg"
+      ],
+      "isFeatured": true,
+      "updatedAt": "2026-12-21T22:25:00.000Z"
+    },
+    {
+      "id": "prod-papaya-bar",
+      "slug": "papaya-bar",
+      "name": "Thanh đu đủ sấy dẻo (Papaya Bar)",
+      "fruitCategory": "Đu đủ",
+      "flavor": "Nguyên bản",
+      "shortDescription": "Làm từ 95% đu đủ chín nghiền ép thành thanh dẻo mềm ngọt dịu — giàu vitamin A, C, lycopene, kali và enzyme papain, tiện lợi mang theo.",
+      "fullDescription": "Thanh đu đủ sấy dẻo (Papaya Bar) Lê Trung Thiên được chế biến từ 95% đu đủ chín tuyển chọn tại Việt Nam, nghiền mịn và ép nhẹ thành từng thanh dẻo mềm màu cam đỏ bắt mắt. Sản phẩm lưu giữ vị ngọt dịu nhẹ, thanh mát đặc trưng của đu đủ chín cùng nguồn dưỡng chất dồi dào như beta-carotene (vitamin A), vitamin C, lycopene, kali và enzyme papain trong định dạng thanh đóng gói riêng (15g hoặc 30g) tiện lợi hỗ trợ thị lực, tăng đề kháng và giảm viêm tự nhiên.",
+      "ingredients": "Đu đủ (95%), đường (đường tinh luyện và dextrose monohydrate), chất điều chỉnh độ axit (citric acid – INS 330), chất chống oxy hóa (sodium metabisulfite – INS 223).",
+      "highlights": [
+        "Chế biến từ 95% đu đủ chín tự nhiên — màu cam đỏ tươi tắn, vị ngọt dịu nhẹ và kết cấu dẻo mềm",
+        "Hỗ trợ thị lực khỏe mạnh nhờ beta-carotene (vitamin A) bảo vệ mắt khỏi oxy hóa",
+        "Tăng cường miễn dịch & giảm viêm nhờ vitamin C, lycopene và enzyme papain tự nhiên",
+        "Đóng gói riêng thanh 15g/30g (OEM/ODM) hoặc thùng sỉ 10 kg đạt chuẩn BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA"
+      ],
+      "packagingSpecs": "Bán lẻ: Thanh 15g/30g đóng túi PET trong hoặc OEM/ODM nhãn hàng riêng · Thùng sỉ 10 kg (các thanh đóng gói riêng lẻ)",
+      "storageInfo": "18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp.",
+      "origin": "Việt Nam",
+      "priceVnd": null,
+      "priceUnit": "Thanh 30g",
+      "imageUrl": "/src/assets/images/papaya_bar_tray_clean_1797921632405.jpg",
+      "galleryImages": [
+        "/src/assets/images/papaya_bar_tray_clean_1797921632405.jpg"
+      ],
+      "isFeatured": true,
+      "updatedAt": "2026-12-21T22:42:00.000Z"
+    },
+    {
+      "id": "prod-jackfruit-bar",
+      "slug": "jackfruit-bar",
+      "name": "Thanh mít sấy dẻo (Jackfruit Bar)",
+      "fruitCategory": "Mít",
+      "flavor": "Nguyên bản",
+      "shortDescription": "Làm từ 95% mít chín nghiền ép thành thanh dẻo mềm vàng óng thơm lừng — giàu kali, chất xơ, vitamin C, flavonoid và lignan, tiện lợi mang theo.",
+      "fullDescription": "Thanh mít sấy dẻo (Jackfruit Bar) Lê Trung Thiên được chế biến từ 95% mít chín tuyển chọn tại Việt Nam, nghiền mịn và ép nhẹ giữ nguyên những sợi mít vàng óng cùng hương thơm nồng nàn đặc trưng. Không sử dụng chất tẩy màu, sản phẩm mang vị ngọt đậm đà tự nhiên, kết cấu dẻo mềm vừa ăn trong định dạng thanh đóng gói riêng (15g hoặc 30g). Giàu kali, chất xơ, vitamin C, flavonoid và lignan, đây là món ăn vặt tiện lợi hỗ trợ tim mạch, tiêu hóa và tiếp thêm năng lượng lành mạnh mỗi ngày.",
+      "ingredients": "Mít (95%), đường (đường tinh luyện và dextrose monohydrate), chất điều chỉnh độ axit (citric acid – INS 330).",
+      "highlights": [
+        "Chế biến từ 95% mít chín thật — sắc vàng óng tự nhiên, hương thơm đặc trưng và vị ngọt hài hòa",
+        "Hỗ trợ tim mạch nhờ kali, chất xơ và chất chống oxy hóa giúp cân bằng huyết áp",
+        "Tốt cho tiêu hóa & giảm viêm nhờ chất xơ dồi dào, vitamin C, flavonoid và lignan",
+        "Đóng gói riêng thanh 15g/30g (OEM/ODM) hoặc thùng sỉ 10 kg đạt chuẩn BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA"
+      ],
+      "packagingSpecs": "Bán lẻ: Thanh 15g/30g đóng túi PET trong hoặc OEM/ODM nhãn hàng riêng · Thùng sỉ 10 kg (các thanh đóng gói riêng lẻ)",
+      "storageInfo": "18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp.",
+      "origin": "Việt Nam",
+      "priceVnd": null,
+      "priceUnit": "Thanh 30g",
+      "imageUrl": "/assets/aistudio/image_da24e276.png",
+      "galleryImages": [
+        "/assets/aistudio/image_da24e276.png"
+      ],
+      "isFeatured": true,
+      "updatedAt": "2026-12-21T22:59:00.000Z"
+    },
+    {
+      "id": "prod-pineapple-bar",
+      "slug": "pineapple-bar",
+      "name": "Thanh dứa sấy dẻo (Pineapple Bar)",
+      "fruitCategory": "Thơm (Dứa)",
+      "flavor": "Nguyên bản",
+      "shortDescription": "Làm từ 95% dứa chín nghiền ép thành thanh dẻo mềm vàng hổ phách chua ngọt hài hòa — giàu bromelain, vitamin C và mangan, tiện lợi mang theo.",
+      "fullDescription": "Thanh dứa sấy dẻo (Pineapple Bar) Lê Trung Thiên được chế biến từ 95% dứa (thơm) chín tuyển chọn tại Việt Nam, nghiền mịn và ép nhẹ thành từng thanh dẻo mềm màu vàng hổ phách bắt mắt, lưu giữ trọn vẹn những thớ dứa thơm lừng và vị chua ngọt hài hòa tự nhiên. Giàu tự nhiên vitamin C, mangan và enzyme bromelain đặc trưng của quả dứa, sản phẩm đóng gói riêng từng thanh nhỏ gọn (15g hoặc 30g) hỗ trợ tiêu hóa, phục hồi mô, giảm viêm và tiếp thêm năng lượng lành mạnh mỗi ngày.",
+      "ingredients": "Dứa (95%), đường (đường tinh luyện và dextrose monohydrate), chất điều chỉnh độ axit (citric acid – INS 330), chất chống oxy hóa (sodium metabisulfite – INS 223).",
+      "highlights": [
+        "Chế biến từ 95% dứa chín thật — sắc vàng hổ phách tự nhiên, hương thơm đặc trưng và vị chua ngọt cân bằng",
+        "Giàu enzyme bromelain, vitamin C và mangan hỗ trợ phục hồi cơ bắp, tái tạo da và mô",
+        "Hỗ trợ tiêu hóa đạm, hấp thu dưỡng chất và giảm viêm, giảm cứng khớp tự nhiên",
+        "Đóng gói riêng thanh 15g/30g (OEM/ODM) hoặc thùng sỉ 10 kg đạt chuẩn BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA"
+      ],
+      "packagingSpecs": "Bán lẻ: Thanh 15g/30g đóng túi PET trong hoặc OEM/ODM nhãn hàng riêng · Thùng sỉ 10 kg (các thanh đóng gói riêng lẻ)",
+      "storageInfo": "18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp.",
+      "origin": "Việt Nam",
+      "priceVnd": null,
+      "priceUnit": "Thanh 30g",
+      "imageUrl": "/src/assets/images/pineapple_bar_tray_clean_1797923118706.jpg",
+      "galleryImages": [
+        "/src/assets/images/pineapple_bar_tray_clean_1797923118706.jpg"
+      ],
+      "isFeatured": true,
+      "updatedAt": "2026-12-21T23:06:00.000Z"
     }
   ],
   "suppliers": [
