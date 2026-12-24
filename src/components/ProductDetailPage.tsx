@@ -8,6 +8,11 @@ import {
   useLanguage,
 } from '../i18n';
 import type {Product} from '../types';
+import {
+  classifyProductLine,
+  getProductLineLabel,
+  type ProductLineId,
+} from '../utils/productGroups';
 import {ProductVisual} from './ProductVisual';
 import {WatermarkedImage} from './WatermarkedImage';
 
@@ -15,6 +20,7 @@ interface ProductDetailPageProps {
   product: Product;
   relatedProducts: Product[];
   onBack: () => void;
+  onSelectLine?: (lineId: ProductLineId) => void;
   onSelectProduct: (product: Product) => void;
 }
 
@@ -7053,9 +7059,11 @@ export function ProductDetailPage({
   product,
   relatedProducts,
   onBack,
+  onSelectLine,
   onSelectProduct,
 }: ProductDetailPageProps) {
   const {lang} = useLanguage();
+  const productLineId = classifyProductLine(product);
   const displayProduct = getLocalizedProduct(product, lang);
   const viProduct = getLocalizedProduct(product, 'vi');
   const seed = SEED_PRODUCTS_BY_ID[product.id];
@@ -7174,26 +7182,35 @@ export function ProductDetailPage({
     <div className="bg-white py-10 lg:py-14">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-xs text-[#5E6E60] mb-8">
+        <nav
+          aria-label={lang === 'en' ? 'Breadcrumb' : 'Đường dẫn danh mục'}
+          className="flex flex-wrap items-center gap-2 text-xs text-[#5E6E60] mb-8"
+        >
           <button
             type="button"
             onClick={onBack}
             className="inline-flex items-center gap-1.5 font-semibold text-[#315C32] hover:underline cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>
-              {lang === 'en'
-                ? 'Back to product catalog'
-                : 'Quay lại danh mục sản phẩm'}
-            </span>
+            <span>{lang === 'en' ? 'Products' : 'Sản phẩm'}</span>
           </button>
           <span aria-hidden="true">/</span>
-          <span>{translateCategory(displayProduct.fruitCategory, lang)}</span>
+          {onSelectLine ? (
+            <button
+              type="button"
+              onClick={() => onSelectLine(productLineId)}
+              className="hover:text-[#315C32] hover:underline transition-colors cursor-pointer"
+            >
+              {getProductLineLabel(productLineId, lang, true)}
+            </button>
+          ) : (
+            <span>{translateCategory(displayProduct.fruitCategory, lang)}</span>
+          )}
           <span aria-hidden="true">/</span>
           <span className="text-[#1A261B] font-medium truncate">
             {displayProduct.name}
           </span>
-        </div>
+        </nav>
 
         {/* Contiguous Product Detail Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">

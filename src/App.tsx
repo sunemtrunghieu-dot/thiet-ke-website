@@ -67,6 +67,18 @@ import type {
   PublicUser,
   SiteContent,
 } from './types';
+import {
+  getProductLineLabel,
+  type ProductLineId,
+} from './utils/productGroups';
+import {
+  findProductByRouteSlug,
+  getProductDetailPath,
+  getProductLinePath,
+  getRoutePath,
+  parseAppLocation,
+  type ParsedRoute,
+} from './utils/routes';
 
 const DEFAULT_HOME_SECTION_ORDER: HomeSectionId[] = [
   'hero',
@@ -77,23 +89,23 @@ const DEFAULT_HOME_SECTION_ORDER: HomeSectionId[] = [
   'b2b',
 ];
 
-function resolveRouteFromPathname(pathname: string): PageRoute {
-  const p = pathname.replace(/\/+$/, '').toLowerCase();
-  if (p === '/admin' || p.startsWith('/admin/')) return 'admin';
-  if (p === '/pg/rd' || p === '/rd') return 'rd';
-  return 'home';
-}
-
-function getInitialRoute(): PageRoute {
+function getInitialParsedRoute(): ParsedRoute {
   if (typeof window !== 'undefined') {
-    return resolveRouteFromPathname(window.location.pathname);
+    return parseAppLocation(window.location.pathname);
   }
-  return 'home';
+  return {page: 'home', productLine: 'all', productSlug: null};
 }
 
 export default function App() {
   const {lang} = useLanguage();
-  const [activePage, setActivePage] = useState<PageRoute>(getInitialRoute);
+  const initialRoute = useMemo(() => getInitialParsedRoute(), []);
+  const [activePage, setActivePage] = useState<PageRoute>(initialRoute.page);
+  const [selectedProductLine, setSelectedProductLine] = useState<
+    'all' | ProductLineId
+  >(initialRoute.productLine);
+  const [routeProductSlug, setRouteProductSlug] = useState<string | null>(
+    initialRoute.productSlug,
+  );
   const [publicProducts, setPublicProducts] = useState<Product[]>([]);
   const [productsLoading, setProductsLoading] = useState(true);
   const [publicNews, setPublicNews] =
@@ -184,12 +196,29 @@ export default function App() {
     [company, lang],
   );
   const activeSelectedProduct = useMemo(() => {
+    if (activePage === 'product-detail' && routeProductSlug) {
+      const matched = findProductByRouteSlug(
+        effectivePublicProducts,
+        routeProductSlug,
+      );
+      if (matched) return matched;
+    }
     if (!selectedProduct) return null;
+    if (
+      activePage === 'product-detail' &&
+      routeProductSlug &&
+      selectedProduct.slug?.trim().toLowerCase() !==
+        routeProductSlug.trim().toLowerCase() &&
+      selectedProduct.id.trim().toLowerCase() !==
+        routeProductSlug.trim().toLowerCase()
+    ) {
+      return null;
+    }
     return (
       effectivePublicProducts.find((p) => p.id === selectedProduct.id) ??
       selectedProduct
     );
-  }, [effectivePublicProducts, selectedProduct]);
+  }, [activePage, routeProductSlug, effectivePublicProducts, selectedProduct]);
 
   const adminProducts = useMemo(() => {
     return allMergedProducts.map((p) => {
@@ -272,16 +301,22 @@ export default function App() {
     };
   }, []);
 
-  // Browser URL history sync (/admin, /rd, /)
+  // Browser URL history sync (/, /about, /rd, /products, /products/:line, /products/:line/:slug, /partners, /contact, /admin)
   useEffect(() => {
     const onPopState = () => {
-      setActivePage(resolveRouteFromPathname(window.location.pathname));
+      const parsed = parseAppLocation(window.location.pathname);
+      setActivePage(parsed.page);
+      setSelectedProductLine(parsed.productLine);
+      setRouteProductSlug(parsed.productSlug);
+      if (parsed.page !== 'product-detail') {
+        setSelectedProduct(null);
+      }
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  // Dynamic robots meta protection for /admin
+  // Dynamic robots meta protection for /admin & page title sync
   useEffect(() => {
     if (typeof document === 'undefined') return;
     let meta = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
@@ -294,7 +329,37 @@ export default function App() {
       'content',
       activePage === 'admin' ? 'noindex, nofollow' : 'index, follow',
     );
-  }, [activePage]);
+
+    const brand =
+      lang === 'en' ? 'Le Trung Thien Ltd., Co.' : 'Công ty TNHH Lê Trung Thiên';
+    if (activePage === 'product-detail' && activeSelectedProduct) {
+      const titleName =
+        lang === 'en' && activeSelectedProduct.nameEn
+          ? activeSelectedProduct.nameEn
+          : activeSelectedProduct.name;
+      document.title = `${titleName} | ${brand}`;
+    } else if (activePage === 'products') {
+      const lineTitle =
+        selectedProductLine === 'all'
+          ? lang === 'en'
+            ? 'Products'
+            : 'Sản phẩm'
+          : getProductLineLabel(selectedProductLine, lang);
+      document.title = `${lineTitle} | ${brand}`;
+    } else if (activePage === 'about') {
+      document.title = `${lang === 'en' ? 'About Us' : 'Giới thiệu'} | ${brand}`;
+    } else if (activePage === 'rd') {
+      document.title = `${lang === 'en' ? 'Research & Development' : 'Nghiên cứu (R&D)'} | ${brand}`;
+    } else if (activePage === 'partners') {
+      document.title = `${lang === 'en' ? 'Partners' : 'Đối tác'} | ${brand}`;
+    } else if (activePage === 'contact') {
+      document.title = `${lang === 'en' ? 'Contact' : 'Liên hệ'} | ${brand}`;
+    } else if (activePage === 'admin') {
+      document.title = `Quản trị | ${brand}`;
+    } else {
+      document.title = brand;
+    }
+  }, [activePage, activeSelectedProduct, selectedProductLine, lang]);
 
   // Firebase Auth listener for /admin portal
   useEffect(() => {
@@ -358,28 +423,48 @@ export default function App() {
     setUnauthorizedEmail(null);
   };
 
+  const pushPath = (nextPath: string) => {
+    if (typeof window === 'undefined') return;
+    const current = window.location.pathname.replace(/\/+$/, '') || '/';
+    const target = nextPath.replace(/\/+$/, '') || '/';
+    if (current !== target) {
+      window.history.pushState(null, '', target);
+    }
+  };
+
   const navigate = (page: PageRoute) => {
     setActivePage(page);
-    if (typeof window !== 'undefined') {
-      const curPath = window.location.pathname.replace(/\/+$/, '').toLowerCase();
-      if (page === 'admin' && curPath !== '/admin') {
-        window.history.pushState(null, '', '/admin');
-      } else if (page === 'rd' && curPath !== '/rd') {
-        window.history.pushState(null, '', '/rd');
-      } else if (
-        page !== 'admin' &&
-        page !== 'rd' &&
-        (curPath === '/admin' || curPath.startsWith('/admin/') || curPath === '/rd' || curPath === '/pg/rd')
-      ) {
-        window.history.pushState(null, '', '/');
+    if (page === 'products') {
+      setSelectedProductLine('all');
+      setRouteProductSlug(null);
+      setSelectedProduct(null);
+      pushPath(getRoutePath('products'));
+    } else if (page !== 'product-detail') {
+      setRouteProductSlug(null);
+      if (page !== 'admin') {
+        setSelectedProduct(null);
       }
+      pushPath(getRoutePath(page));
     }
     window.scrollTo({top: 0, behavior: 'smooth'});
   };
 
+  const handleSelectProductLine = (line: 'all' | ProductLineId) => {
+    setSelectedProductLine(line);
+    setRouteProductSlug(null);
+    setSelectedProduct(null);
+    setActivePage('products');
+    pushPath(getProductLinePath(line));
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  };
+
   const handleSelectProduct = (product: Product) => {
+    const cleanSlug = (product.slug || product.id || '').trim().toLowerCase();
     setSelectedProduct({...product, priceVnd: null});
-    navigate('product-detail');
+    setRouteProductSlug(cleanSlug);
+    setActivePage('product-detail');
+    pushPath(getProductDetailPath(product));
+    window.scrollTo({top: 0, behavior: 'smooth'});
   };
 
   const handleGoToGeneralContact = () => {
@@ -594,6 +679,7 @@ export default function App() {
                     products={effectivePublicProducts}
                     loading={productsLoading}
                     onSelectProduct={handleSelectProduct}
+                    onOpenGroup={handleSelectProductLine}
                     onViewAllProducts={() => navigate('products')}
                     onContact={handleGoToGeneralContact}
                     editMode={isAdminUser && editMode}
@@ -684,10 +770,15 @@ export default function App() {
             loading={productsLoading}
             onSelectProduct={handleSelectProduct}
             onContact={handleGoToGeneralContact}
+            onNavigateHome={() => navigate('home')}
+            initialLine={selectedProductLine}
+            onSelectLine={handleSelectProductLine}
             title={
-              lang === 'en'
-                ? 'Soft-Dried Fruit Product Catalog'
-                : 'Danh mục sản phẩm trái cây sấy dẻo'
+              selectedProductLine !== 'all'
+                ? getProductLineLabel(selectedProductLine, lang)
+                : lang === 'en'
+                  ? 'Soft-Dried Fruit Product Catalog'
+                  : 'Danh mục sản phẩm trái cây sấy dẻo'
             }
             subtitle={
               lang === 'en'
@@ -712,8 +803,45 @@ export default function App() {
               .filter((p) => p.id !== activeSelectedProduct.id)
               .slice(0, 3)}
             onBack={() => navigate('products')}
+            onSelectLine={handleSelectProductLine}
             onSelectProduct={handleSelectProduct}
           />
+        )}
+
+        {activePage === 'product-detail' && !activeSelectedProduct && (
+          <section className="py-20 bg-white">
+            <div className="max-w-xl mx-auto px-4 text-center space-y-4">
+              {productsLoading ? (
+                <p className="text-sm text-[#556457]">
+                  {lang === 'en'
+                    ? 'Loading product details...'
+                    : 'Đang tải thông tin sản phẩm...'}
+                </p>
+              ) : (
+                <>
+                  <h1 className="font-display text-2xl font-bold text-[#1A261B]">
+                    {lang === 'en'
+                      ? 'Product not found'
+                      : 'Không tìm thấy sản phẩm'}
+                  </h1>
+                  <p className="text-sm text-[#556457]">
+                    {lang === 'en'
+                      ? 'This product URL may have changed or is currently hidden.'
+                      : 'Đường dẫn sản phẩm có thể đã thay đổi hoặc hiện đang tạm ẩn.'}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => navigate('products')}
+                    className="inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-white bg-[#315C32] hover:bg-[#254726] rounded-xl transition-colors cursor-pointer"
+                  >
+                    {lang === 'en'
+                      ? 'Browse all products'
+                      : 'Xem tất cả sản phẩm'}
+                  </button>
+                </>
+              )}
+            </div>
+          </section>
         )}
 
         {activePage === 'rd' && <ResearchPage />}

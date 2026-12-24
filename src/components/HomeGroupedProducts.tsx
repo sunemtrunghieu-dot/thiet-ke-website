@@ -20,6 +20,7 @@ interface HomeGroupedProductsProps {
   products: Product[];
   loading: boolean;
   onSelectProduct: (product: Product) => void;
+  onOpenGroup?: (lineId: ProductLineId) => void;
   onViewAllProducts: () => void;
   onContact: () => void;
   editMode?: boolean;
@@ -124,6 +125,7 @@ export function HomeGroupedProducts({
   products,
   loading,
   onSelectProduct,
+  onOpenGroup,
   onViewAllProducts,
   onContact,
   editMode = false,
@@ -180,6 +182,10 @@ export function HomeGroupedProducts({
   const handleOpenGroup = (lineId: ProductLineId) => {
     setQuery('');
     setSuggestionsOpen(false);
+    if (onOpenGroup) {
+      onOpenGroup(lineId);
+      return;
+    }
     setActiveGroupId(lineId);
     sectionRef.current?.scrollIntoView({behavior: 'smooth', block: 'start'});
   };

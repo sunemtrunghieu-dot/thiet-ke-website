@@ -1,5 +1,6 @@
 import {getLocalizedCompany, useLanguage} from '../i18n';
 import type {CompanyInfo} from '../types';
+import {getRoutePath} from '../utils/routes';
 import type {PageRoute} from './Navbar';
 
 interface FooterProps {
@@ -10,6 +11,17 @@ interface FooterProps {
 export function Footer({company, onNavigate}: FooterProps) {
   const {lang} = useLanguage();
   const displayCompany = getLocalizedCompany(company, lang);
+
+  const handleLinkClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    page: PageRoute,
+  ) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
+    e.preventDefault();
+    onNavigate(page);
+  };
 
   return (
     <footer className="bg-[#1B331C] text-[#E6ECE6] border-t border-[#2A4A2B]">
@@ -46,55 +58,55 @@ export function Footer({company, onNavigate}: FooterProps) {
             </h3>
             <ul className="space-y-2 text-sm text-[#D8E2D8]">
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('home')}
+                <a
+                  href={getRoutePath('home')}
+                  onClick={(e) => handleLinkClick(e, 'home')}
                   className="hover:text-white transition-colors cursor-pointer"
                 >
                   {lang === 'en' ? 'Home' : 'Trang chủ'}
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('about')}
+                <a
+                  href={getRoutePath('about')}
+                  onClick={(e) => handleLinkClick(e, 'about')}
                   className="hover:text-white transition-colors cursor-pointer"
                 >
                   {lang === 'en' ? 'About Us' : 'Giới thiệu doanh nghiệp'}
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('rd')}
+                <a
+                  href={getRoutePath('rd')}
+                  onClick={(e) => handleLinkClick(e, 'rd')}
                   className="hover:text-white transition-colors cursor-pointer"
                 >
                   {lang === 'en'
                     ? 'Research & Development (R&D)'
                     : 'Nghiên cứu & Phát triển (R&D)'}
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('products')}
+                <a
+                  href={getRoutePath('products')}
+                  onClick={(e) => handleLinkClick(e, 'products')}
                   className="hover:text-white transition-colors cursor-pointer"
                 >
                   {lang === 'en'
                     ? 'Soft-Dried Fruit Catalog'
                     : 'Sản phẩm trái cây sấy dẻo'}
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('partners')}
+                <a
+                  href={getRoutePath('partners')}
+                  onClick={(e) => handleLinkClick(e, 'partners')}
                   className="hover:text-white transition-colors cursor-pointer"
                 >
                   {lang === 'en'
                     ? 'B2B Partnerships'
                     : 'Hợp tác & Đối tác B2B'}
-                </button>
+                </a>
               </li>
             </ul>
           </div>

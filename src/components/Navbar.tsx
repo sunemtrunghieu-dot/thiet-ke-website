@@ -1,6 +1,7 @@
 import {Menu, X} from 'lucide-react';
 import {useState} from 'react';
 import {useLanguage} from '../i18n';
+import {getRoutePath} from '../utils/routes';
 
 export type PageRoute =
   | 'home'
@@ -35,15 +36,26 @@ export function Navbar({activePage, onNavigate}: NavbarProps) {
     onNavigate(page);
   };
 
+  const handleLinkClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    page: PageRoute,
+  ) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
+    e.preventDefault();
+    handleSelect(page);
+  };
+
   const ctaLabel = lang === 'en' ? 'Contact Us' : 'Liên hệ hợp tác';
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-[#E5E8E0]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
         {/* Zone 1: Company image logo */}
-        <button
-          type="button"
-          onClick={() => handleSelect('home')}
+        <a
+          href={getRoutePath('home')}
+          onClick={(e) => handleLinkClick(e, 'home')}
           aria-label={
             lang === 'en'
               ? 'Le Trung Thien Ltd., Co. Home'
@@ -60,7 +72,7 @@ export function Navbar({activePage, onNavigate}: NavbarProps) {
             }
             className="h-12 w-auto object-contain"
           />
-        </button>
+        </a>
 
         {/* Zone 2: Clean single-line text navigation links */}
         <nav
@@ -72,10 +84,10 @@ export function Navbar({activePage, onNavigate}: NavbarProps) {
               activePage === item.id ||
               (item.id === 'products' && activePage === 'product-detail');
             return (
-              <button
+              <a
                 key={item.id}
-                type="button"
-                onClick={() => handleSelect(item.id)}
+                href={getRoutePath(item.id)}
+                onClick={(e) => handleLinkClick(e, item.id)}
                 className={`relative py-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8DBF45] ${
                   active
                     ? 'text-[#315C32] font-semibold'
@@ -89,7 +101,7 @@ export function Navbar({activePage, onNavigate}: NavbarProps) {
                     className="absolute left-0 right-0 -bottom-0.5 h-0.5 bg-[#8DBF45]"
                   />
                 )}
-              </button>
+              </a>
             );
           })}
         </nav>

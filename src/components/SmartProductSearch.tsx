@@ -1,5 +1,5 @@
 import {ArrowRight, Pencil, Plus, Search, X} from 'lucide-react';
-import {useMemo, useRef, useState} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import {
   getLocalizedProduct,
   translateCategory,
@@ -22,6 +22,9 @@ interface SmartProductSearchProps {
   loading: boolean;
   onSelectProduct: (product: Product) => void;
   onContact: () => void;
+  onNavigateHome?: () => void;
+  initialLine?: 'all' | ProductLineId;
+  onSelectLine?: (line: 'all' | ProductLineId) => void;
   title?: string;
   subtitle?: string;
   editMode?: boolean;
@@ -70,6 +73,9 @@ export function SmartProductSearch({
   loading,
   onSelectProduct,
   onContact,
+  onNavigateHome,
+  initialLine = 'all',
+  onSelectLine,
   title,
   subtitle,
   editMode = false,
@@ -79,11 +85,22 @@ export function SmartProductSearch({
 }: SmartProductSearchProps) {
   const {lang} = useLanguage();
   const [query, setQuery] = useState('');
-  const [selectedLine, setSelectedLine] = useState<'all' | ProductLineId>('all');
+  const [selectedLine, setSelectedLine] = useState<'all' | ProductLineId>(
+    initialLine,
+  );
   const [selectedCategory, setSelectedCategory] = useState<'Tất cả' | FruitCategory>('Tất cả');
   const [selectedFlavor, setSelectedFlavor] = useState<'Tất cả vị' | FlavorProfile>('Tất cả vị');
   const [suggestionsOpen, setSuggestionsOpen] = useState(false);
   const searchBoxRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    setSelectedLine(initialLine);
+  }, [initialLine]);
+
+  const handleChooseLine = (line: 'all' | ProductLineId) => {
+    setSelectedLine(line);
+    onSelectLine?.(line);
+  };
 
   const headingTitle =
     title ??
@@ -189,15 +206,57 @@ export function SmartProductSearch({
 
   const resetFilters = () => {
     setQuery('');
-    setSelectedLine('all');
+    handleChooseLine('all');
     setSelectedCategory('Tất cả');
     setSelectedFlavor('Tất cả vị');
     setSuggestionsOpen(false);
   };
 
   return (
-    <section id="tim-kiem-san-pham" className="py-16 lg:py-20 bg-white">
+    <section id="tim-kiem-san-pham" className="py-12 lg:py-16 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Clean URL-backed Breadcrumb */}
+        <nav
+          aria-label={lang === 'en' ? 'Breadcrumb' : 'Đường dẫn danh mục'}
+          className="flex flex-wrap items-center gap-2 text-xs text-[#5E6E60] mb-8"
+        >
+          <a
+            href="/"
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+                return;
+              }
+              if (onNavigateHome) {
+                e.preventDefault();
+                onNavigateHome();
+              }
+            }}
+            className="hover:text-[#315C32] hover:underline transition-colors cursor-pointer"
+          >
+            {lang === 'en' ? 'Home' : 'Trang chủ'}
+          </a>
+          <span aria-hidden="true">/</span>
+          {selectedLine === 'all' ? (
+            <span className="text-[#1A261B] font-semibold">
+              {lang === 'en' ? 'Products' : 'Sản phẩm'}
+            </span>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => handleChooseLine('all')}
+                className="hover:text-[#315C32] hover:underline transition-colors cursor-pointer"
+              >
+                {lang === 'en' ? 'Products' : 'Sản phẩm'}
+              </button>
+              <span aria-hidden="true">/</span>
+              <span className="text-[#1A261B] font-semibold">
+                {getProductLineLabel(selectedLine, lang)}
+              </span>
+            </>
+          )}
+        </nav>
+
         {/* Heading + Search Console */}
         <div className="max-w-4xl mx-auto text-center mb-10">
           <div className="flex flex-wrap items-center justify-center gap-3 mb-3">
@@ -347,7 +406,7 @@ export function SmartProductSearch({
               </span>
               <button
                 type="button"
-                onClick={() => setSelectedLine('all')}
+                onClick={() => handleChooseLine('all')}
                 className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
                   selectedLine === 'all'
                     ? 'bg-[#315C32] text-white font-semibold'
@@ -364,7 +423,7 @@ export function SmartProductSearch({
                   <button
                     key={line.id}
                     type="button"
-                    onClick={() => setSelectedLine(line.id)}
+                    onClick={() => handleChooseLine(line.id)}
                     className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
                       active
                         ? 'bg-[#315C32] text-white font-semibold'
