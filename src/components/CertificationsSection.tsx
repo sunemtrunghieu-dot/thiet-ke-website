@@ -83,9 +83,41 @@ const CERTIFICATIONS: CertificationItem[] = [
     accentColor: '#2B5B3F',
   },
   {
+    id: 'gmp',
+    code: 'GMP',
+    subCode: 'CERTIFIED',
+    viName: 'Thực hành Sản xuất Tốt GMP (Good Manufacturing Practice)',
+    enName: 'Good Manufacturing Practice (GMP)',
+    viIssuer: 'Chuẩn thực hành sản xuất thực phẩm an toàn',
+    enIssuer: 'Certified Food Manufacturing Standard',
+    viScope:
+      'Kiểm soát toàn diện điều kiện nhà xưởng, thiết bị, vệ sinh cá nhân và quy trình thao tác chuẩn nhằm đảm bảo mỗi lô sản phẩm đều đạt chất lượng ổn định.',
+    enScope:
+      'Comprehensive control over facility design, equipment sanitation, personnel hygiene, and standard operating procedures for consistently safe batches.',
+    viMarkets: 'Việt Nam, Châu Á & xuất khẩu quốc tế',
+    enMarkets: 'Vietnam, Asia-Pacific & Global Export Markets',
+    accentColor: '#1E8A3E',
+  },
+  {
+    id: 'kosher',
+    code: 'KOSHER',
+    subCode: 'CERTIFIED',
+    viName: 'Chứng nhận Thực phẩm Kosher (cRc)',
+    enName: 'Kosher Dietary Certification (cRc)',
+    viIssuer: 'Kiểm định chuẩn thực phẩm Kosher quốc tế',
+    enIssuer: 'International Kosher Supervision Standard',
+    viScope:
+      'Kiểm soát độ tinh khiết của thành phần trái cây và thiết bị chế biến nhằm đáp ứng yêu cầu thực phẩm Kosher toàn cầu.',
+    enScope:
+      'Strict verification of fruit ingredient purity and equipment compliance meeting international Kosher standards.',
+    viMarkets: 'Hoa Kỳ, Châu Âu & cộng đồng tiêu dùng toàn cầu',
+    enMarkets: 'United States, Europe & Global Specialty Retail',
+    accentColor: '#2E435B',
+  },
+  {
     id: 'fda',
     code: 'FDA',
-    subCode: 'REGISTERED',
+    subCode: 'APPROVED',
     viName: 'Đăng ký Cơ sở Thực phẩm FDA Hoa Kỳ',
     enName: 'U.S. FDA Food Facility Registration',
     viIssuer: 'Cục Quản lý Thực phẩm & Dược phẩm Hoa Kỳ',
@@ -96,7 +128,7 @@ const CERTIFICATIONS: CertificationItem[] = [
       'Meets facility registration, food defense, and safety requirements for compliant commercial entry into the United States market.',
     viMarkets: 'Hoa Kỳ & Bắc Mỹ',
     enMarkets: 'United States & North America',
-    accentColor: '#1B365D',
+    accentColor: '#6EA82F',
   },
   {
     id: 'smeta',
@@ -129,22 +161,6 @@ const CERTIFICATIONS: CertificationItem[] = [
     viMarkets: 'Malaysia, Indonesia, Trung Đông & Đông Nam Á',
     enMarkets: 'Malaysia, Indonesia, Middle East & ASEAN',
     accentColor: '#1E6B47',
-  },
-  {
-    id: 'kosher',
-    code: 'KOSHER',
-    subCode: 'CERTIFIED',
-    viName: 'Chứng nhận Thực phẩm Kosher',
-    enName: 'Kosher Dietary Certification',
-    viIssuer: 'Kiểm định chuẩn thực phẩm Kosher quốc tế',
-    enIssuer: 'International Kosher Supervision Standard',
-    viScope:
-      'Kiểm soát độ tinh khiết của thành phần trái cây và thiết bị chế biến nhằm đáp ứng yêu cầu thực phẩm Kosher toàn cầu.',
-    enScope:
-      'Strict verification of fruit ingredient purity and equipment compliance meeting international Kosher standards.',
-    viMarkets: 'Hoa Kỳ, Châu Âu & cộng đồng tiêu dùng toàn cầu',
-    enMarkets: 'United States, Europe & Global Specialty Retail',
-    accentColor: '#2E435B',
   },
 ];
 
@@ -262,28 +278,36 @@ export function CertificationsSection() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-4">
-          {CERTIFICATIONS.map((cert) => (
-            <button
-              key={cert.id}
-              type="button"
-              onClick={() => setSelectedCert(cert)}
-              className="group bg-[#FAFBF7] hover:bg-white border border-[#E5E8E0] hover:border-[#8DBF45] rounded-xl p-4 text-center flex flex-col items-center justify-between transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8DBF45]"
-            >
-              <div className="py-1 transition-transform duration-200 group-hover:scale-[1.04]">
-                <CertificateSeal cert={cert} />
-              </div>
-              <div className="mt-3 space-y-1">
-                <div className="text-xs font-bold text-[#1A261B]">
-                  {cert.code}
-                </div>
-                <div className="text-[11px] text-[#5E6E60] leading-tight">
-                  {lang === 'en' ? cert.enIssuer : cert.viIssuer}
-                </div>
-              </div>
-            </button>
-          ))}
+        <div className="bg-white border border-[#E5E8E0] rounded-2xl px-2 py-4 sm:px-4 sm:py-6 overflow-x-auto">
+          <div className="relative min-w-[680px] w-full">
+            <img
+              src="/assets/aistudio/image_09d72887.png"
+              alt={
+                lang === 'en'
+                  ? 'BRC Food, IFS Food, ISO 22000, HACCP, GMP, cRc Kosher, FDA, SMETA, and Halal certifications'
+                  : 'Các chứng chỉ BRC Food, IFS Food, ISO 22000, HACCP, GMP, cRc Kosher, FDA, SMETA và Halal'
+              }
+              className="w-full h-auto block select-none"
+            />
+            <div className="absolute inset-y-0 left-[3.5%] right-[3.5%] grid grid-cols-9">
+              {CERTIFICATIONS.map((cert) => (
+                <button
+                  key={cert.id}
+                  type="button"
+                  onClick={() => setSelectedCert(cert)}
+                  aria-label={lang === 'en' ? cert.enName : cert.viName}
+                  title={lang === 'en' ? cert.enName : cert.viName}
+                  className="h-full w-full rounded-xl hover:bg-[#A7D65E]/10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#8DBF45] transition-colors cursor-pointer"
+                />
+              ))}
+            </div>
+          </div>
         </div>
+        <p className="mt-3 text-center text-xs text-[#647366]">
+          {lang === 'en'
+            ? 'Click any certification badge above to view details.'
+            : 'Nhấn vào từng chứng chỉ ở trên để xem chi tiết.'}
+        </p>
       </div>
 
       {/* Certificate Detail Modal */}
