@@ -179,17 +179,26 @@ export interface ProductGroupBucket {
   items: Product[];
 }
 
-export function groupProductsByLine(products: Product[]): ProductGroupBucket[] {
+export function groupProductsByLine(
+  products: Product[],
+  customOrder?: ProductLineId[],
+): ProductGroupBucket[] {
+  const order: ProductLineId[] =
+    customOrder && customOrder.length > 0
+      ? Array.from(new Set([...customOrder, ...PRODUCT_LINE_ORDER]))
+      : PRODUCT_LINE_ORDER;
   const map = new Map<ProductLineId, Product[]>();
-  for (const id of PRODUCT_LINE_ORDER) {
+  for (const id of order) {
     map.set(id, []);
   }
   for (const product of products) {
     const lineId = classifyProductLine(product);
     map.get(lineId)?.push(product);
   }
-  return PRODUCT_LINE_ORDER.map((id) => ({
-    meta: PRODUCT_LINE_META[id],
-    items: map.get(id) ?? [],
-  })).filter((bucket) => bucket.items.length > 0);
+  return order
+    .map((id) => ({
+      meta: PRODUCT_LINE_META[id],
+      items: map.get(id) ?? [],
+    }))
+    .filter((bucket) => bucket.items.length > 0);
 }

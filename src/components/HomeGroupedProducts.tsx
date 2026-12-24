@@ -25,6 +25,7 @@ interface HomeGroupedProductsProps {
   editMode?: boolean;
   onEditProduct?: (product: Product) => void;
   onCreateProduct?: () => void;
+  productLineOrder?: ProductLineId[];
 }
 
 function GroupCollage({
@@ -128,6 +129,7 @@ export function HomeGroupedProducts({
   editMode = false,
   onEditProduct,
   onCreateProduct,
+  productLineOrder,
 }: HomeGroupedProductsProps) {
   const {lang} = useLanguage();
   const [activeGroupId, setActiveGroupId] = useState<ProductLineId | null>(null);
@@ -146,7 +148,10 @@ export function HomeGroupedProducts({
     [products, lang],
   );
 
-  const groups = useMemo(() => groupProductsByLine(products), [products]);
+  const groups = useMemo(
+    () => groupProductsByLine(products, productLineOrder),
+    [products, productLineOrder],
+  );
 
   const activeGroup = useMemo(
     () => groups.find((g) => g.meta.id === activeGroupId) ?? null,

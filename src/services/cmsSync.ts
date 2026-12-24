@@ -1,5 +1,6 @@
 import {auth} from '../firebase';
 import type {NewsArticle, Product, SiteContent} from '../types';
+import {getAdminSessionToken} from './adminSession';
 
 export interface CmsOverridesState {
   siteContent: SiteContent | null;
@@ -16,7 +17,20 @@ export interface SaveSyncResult {
   savedToServer: boolean;
 }
 
-const LOCAL_STORAGE_KEY = 'ltt_cms_overrides_v1';
+export interface CmsDraftState {
+  draft: SiteContent | null;
+  published: SiteContent | null;
+  hasUndo: boolean;
+  undoCount: number;
+}
+
+export interface CmsIntegrationStatus {
+  database: 'supabase+disk' | 'disk';
+  storage: 'supabase' | 'server-disk';
+  resendConfigured: boolean;
+  adminPasscodeConfigured: boolean;
+}
+
 export const CMS_UPDATED_EVENT = 'ltt-cms-updated';
 
 function createEmptyOverrides(): CmsOverridesState {
@@ -30,45 +44,22 @@ function createEmptyOverrides(): CmsOverridesState {
   };
 }
 
+let memoryOverrides: CmsOverridesState = createEmptyOverrides();
+
 export function readLocalCmsOverrides(): CmsOverridesState {
-  if (typeof window === 'undefined') return createEmptyOverrides();
-  try {
-    const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY);
-    if (!raw) return createEmptyOverrides();
-    const parsed = JSON.parse(raw) as Partial<CmsOverridesState>;
-    return {
-      siteContent: parsed.siteContent ?? null,
-      news: Array.isArray(parsed.news) ? parsed.news : null,
-      newsUpdatedAt:
-        typeof parsed.newsUpdatedAt === 'string'
-          ? parsed.newsUpdatedAt
-          : undefined,
-      products:
-        parsed.products && typeof parsed.products === 'object'
-          ? parsed.products
-          : {},
-      deletedProductIds: Array.isArray(parsed.deletedProductIds)
-        ? parsed.deletedProductIds.map(String)
-        : [],
-      updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : '',
-      updatedBy: typeof parsed.updatedBy === 'string' ? parsed.updatedBy : '',
-    };
-  } catch {
-    return createEmptyOverrides();
-  }
+  return memoryOverrides;
 }
 
 function writeLocalCmsOverrides(next: CmsOverridesState): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(next));
-  } catch {
-    // Ignore localStorage quota errors
+  memoryOverrides = next;
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(CMS_UPDATED_EVENT, {detail: next}));
   }
-  window.dispatchEvent(new CustomEvent(CMS_UPDATED_EVENT, {detail: next}));
 }
 
 async function getAuthBearerToken(): Promise<string | null> {
+  const serverToken = getAdminSessionToken();
+  if (serverToken) return serverToken;
   const user = auth.currentUser;
   if (!user) return null;
   try {
@@ -110,22 +101,153 @@ export async function fetchServerCmsOverrides(): Promise<CmsOverridesState> {
         normalized.deletedProductIds.length > 0,
     );
     if (serverHasData) {
-      if (typeof window !== 'undefined') {
-        try {
-          window.localStorage.setItem(
-            LOCAL_STORAGE_KEY,
-            JSON.stringify(normalized),
-          );
-        } catch {
-          // Ignore quota issues
-        }
-      }
+      memoryOverrides = normalized;
       return normalized;
     }
     return local;
   } catch {
     return local;
   }
+}
+
+export async function fetchCmsIntegrationStatus(): Promise<CmsIntegrationStatus | null> {
+  const token = await getAuthBearerToken();
+  if (!token) return null;
+  try {
+    const resp = await fetch('/api/cms/status', {
+      headers: {Authorization: `Bearer ${token}`},
+      cache: 'no-store',
+    });
+    if (!resp.ok) return null;
+    return (await resp.json()) as CmsIntegrationStatus;
+  } catch {
+    return null;
+  }
+}
+
+export async function uploadImageFile(
+  file: File,
+  preferredName?: string,
+): Promise<{url: string; storage: 'supabase' | 'server-disk'}> {
+  const allowedTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
+  if (!allowedTypes.has(file.type)) {
+    throw new Error('Chỉ hỗ trợ ảnh JPG, PNG hoặc WEBP.');
+  }
+  if (file.size > 4 * 1024 * 1024) {
+    throw new Error('Dung lượng ảnh tối đa là 4 MB.');
+  }
+  const token = await getAuthBearerToken();
+  if (!token) {
+    throw new Error('Vui lòng đăng nhập Quản trị viên để tải ảnh lên.');
+  }
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        resolve(reader.result);
+      } else {
+        reject(new Error('Không thể đọc tệp ảnh.'));
+      }
+    };
+    reader.onerror = () => reject(new Error('Không thể đọc tệp ảnh.'));
+    reader.readAsDataURL(file);
+  });
+
+  const resp = await fetch('/api/uploads/image', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      dataUrl,
+      filename: preferredName || file.name,
+    }),
+  });
+  const json = (await resp.json().catch(() => ({}))) as {
+    url?: string;
+    storage?: 'supabase' | 'server-disk';
+    error?: string;
+  };
+  if (!resp.ok || !json.url) {
+    throw new Error(json.error || 'Không thể tải ảnh lên máy chủ.');
+  }
+  return {url: json.url, storage: json.storage || 'server-disk'};
+}
+
+export async function fetchSiteContentDraft(): Promise<CmsDraftState | null> {
+  const token = await getAuthBearerToken();
+  if (!token) return null;
+  try {
+    const resp = await fetch('/api/cms/draft', {
+      headers: {Authorization: `Bearer ${token}`},
+      cache: 'no-store',
+    });
+    if (!resp.ok) return null;
+    return (await resp.json()) as CmsDraftState;
+  } catch {
+    return null;
+  }
+}
+
+export async function persistSiteContentDraft(
+  content: SiteContent,
+): Promise<SiteContent> {
+  const token = await getAuthBearerToken();
+  if (!token) {
+    throw new Error('Vui lòng đăng nhập Quản trị viên để lưu nháp.');
+  }
+  const resp = await fetch('/api/cms/site-content/draft', {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(content),
+  });
+  const json = (await resp.json().catch(() => ({}))) as {
+    draft?: SiteContent;
+    error?: string;
+  };
+  if (!resp.ok || !json.draft) {
+    throw new Error(json.error || 'Không thể lưu bản nháp lên máy chủ.');
+  }
+  return json.draft;
+}
+
+export async function undoSiteContentPublish(): Promise<{
+  siteContent: SiteContent;
+  hasUndo: boolean;
+  undoCount: number;
+}> {
+  const token = await getAuthBearerToken();
+  if (!token) {
+    throw new Error('Vui lòng đăng nhập Quản trị viên để hoàn tác.');
+  }
+  const resp = await fetch('/api/cms/site-content/undo', {
+    method: 'POST',
+    headers: {Authorization: `Bearer ${token}`},
+  });
+  const json = (await resp.json().catch(() => ({}))) as {
+    siteContent?: SiteContent;
+    hasUndo?: boolean;
+    undoCount?: number;
+    error?: string;
+  };
+  if (!resp.ok || !json.siteContent) {
+    throw new Error(json.error || 'Không thể hoàn tác phiên bản trước.');
+  }
+  const current = readLocalCmsOverrides();
+  writeLocalCmsOverrides({
+    ...current,
+    siteContent: json.siteContent,
+    updatedAt: json.siteContent.updatedAt || new Date().toISOString(),
+  });
+  return {
+    siteContent: json.siteContent,
+    hasUndo: Boolean(json.hasUndo),
+    undoCount: Number(json.undoCount || 0),
+  };
 }
 
 export async function persistSiteContentOverride(
@@ -141,10 +263,12 @@ export async function persistSiteContentOverride(
     siteContent: stamped,
     updatedAt: stamped.updatedAt || new Date().toISOString(),
   };
-  writeLocalCmsOverrides(nextLocal);
 
   const token = await getAuthBearerToken();
-  if (!token) return false;
+  if (!token) {
+    writeLocalCmsOverrides(nextLocal);
+    return false;
+  }
   try {
     const resp = await fetch('/api/cms/site-content', {
       method: 'PUT',
@@ -156,18 +280,17 @@ export async function persistSiteContentOverride(
     });
     if (resp.ok) {
       const json = (await resp.json()) as {siteContent?: SiteContent};
-      if (json.siteContent) {
-        writeLocalCmsOverrides({
-          ...nextLocal,
-          siteContent: json.siteContent,
-          updatedAt: json.siteContent.updatedAt || nextLocal.updatedAt,
-        });
-      }
+      writeLocalCmsOverrides({
+        ...nextLocal,
+        siteContent: json.siteContent || stamped,
+        updatedAt: json.siteContent?.updatedAt || nextLocal.updatedAt,
+      });
       return true;
     }
   } catch {
-    // Fallback already persisted in localStorage
+    // Keep UI synced with attempted edit only if needed
   }
+  writeLocalCmsOverrides(nextLocal);
   return false;
 }
 

@@ -43,6 +43,9 @@ export interface Product {
   priceUnitEn?: string;
   imageUrl: string;
   galleryImages?: string[];
+  sku?: string;
+  stockQuantity?: number | null;
+  isVisible?: boolean;
   isFeatured: boolean;
   updatedAt: string;
 }
@@ -144,12 +147,35 @@ export interface SiteFactoryPhoto {
   captionEn: string;
 }
 
+export type HomeSectionId =
+  | 'hero'
+  | 'story'
+  | 'certifications'
+  | 'products'
+  | 'news'
+  | 'b2b';
+
+export type SiteProductLineId =
+  | 'low-sugar'
+  | 'no-sugar'
+  | 'chocolate'
+  | 'crispy'
+  | 'fruit-bar'
+  | 'other';
+
 export interface SiteContent {
   heroImageUrl: string;
   heroTitleVi: string;
   heroTitleEn: string;
   heroSubtitleVi: string;
   heroSubtitleEn: string;
+  heroPrimaryCtaVi?: string;
+  heroPrimaryCtaEn?: string;
+  heroSecondaryCtaVi?: string;
+  heroSecondaryCtaEn?: string;
+  homeSectionOrder?: HomeSectionId[];
+  homeSectionVisibility?: Partial<Record<HomeSectionId, boolean>>;
+  productLineOrder?: SiteProductLineId[];
   storyTitleVi: string;
   storyTitleEn: string;
   storyBodyVi: string;

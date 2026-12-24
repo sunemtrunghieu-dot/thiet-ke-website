@@ -36,6 +36,10 @@ import {
 import {auth} from './firebase';
 import {getLocalizedCompany, useLanguage} from './i18n';
 import {
+  clearAdminSessionToken,
+  getAdminSessionToken,
+} from './services/adminSession';
+import {
   CMS_UPDATED_EVENT,
   fetchServerCmsOverrides,
   mergeNewsWithOverrides,
@@ -57,11 +61,21 @@ import {
 } from './services/firestoreStore';
 import type {
   CompanyInfo,
+  HomeSectionId,
   NewsArticle,
   Product,
   PublicUser,
   SiteContent,
 } from './types';
+
+const DEFAULT_HOME_SECTION_ORDER: HomeSectionId[] = [
+  'hero',
+  'story',
+  'certifications',
+  'products',
+  'news',
+  'b2b',
+];
 
 function resolveRouteFromPathname(pathname: string): PageRoute {
   const p = pathname.replace(/\/+$/, '').toLowerCase();
@@ -155,9 +169,14 @@ export default function App() {
     [publicNews, newsIsLive, cmsOverrides],
   );
 
-  const effectivePublicProducts = useMemo(
+  const allMergedProducts = useMemo(
     () => mergeProductsWithOverrides(publicProducts, cmsOverrides),
     [publicProducts, cmsOverrides],
+  );
+
+  const effectivePublicProducts = useMemo(
+    () => allMergedProducts.filter((p) => p.isVisible !== false),
+    [allMergedProducts],
   );
 
   const displayCompany = useMemo(
@@ -173,7 +192,7 @@ export default function App() {
   }, [effectivePublicProducts, selectedProduct]);
 
   const adminProducts = useMemo(() => {
-    return effectivePublicProducts.map((p) => {
+    return allMergedProducts.map((p) => {
       const priceRec = internalPriceMap[p.id];
       return priceRec
         ? {
@@ -183,7 +202,29 @@ export default function App() {
           }
         : p;
     });
-  }, [effectivePublicProducts, internalPriceMap]);
+  }, [allMergedProducts, internalPriceMap]);
+
+  const orderedHomeSections = useMemo<HomeSectionId[]>(() => {
+    const rawOrder = effectiveSiteContent.homeSectionOrder;
+    if (!Array.isArray(rawOrder) || rawOrder.length === 0) {
+      return DEFAULT_HOME_SECTION_ORDER;
+    }
+    const seen = new Set<HomeSectionId>();
+    const result: HomeSectionId[] = [];
+    for (const id of rawOrder) {
+      if (DEFAULT_HOME_SECTION_ORDER.includes(id) && !seen.has(id)) {
+        seen.add(id);
+        result.push(id);
+      }
+    }
+    for (const id of DEFAULT_HOME_SECTION_ORDER) {
+      if (!seen.has(id)) result.push(id);
+    }
+    return result;
+  }, [effectiveSiteContent.homeSectionOrder]);
+
+  const homeSectionVisibility =
+    effectiveSiteContent.homeSectionVisibility || {};
 
   const [quoteSubject, setQuoteSubject] = useState<
     {type: 'general'} | {type: 'partner'; viTitle: string; enTitle: string}
@@ -240,12 +281,29 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
+  // Dynamic robots meta protection for /admin
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    let meta = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.setAttribute('name', 'robots');
+      document.head.appendChild(meta);
+    }
+    meta.setAttribute(
+      'content',
+      activePage === 'admin' ? 'noindex, nofollow' : 'index, follow',
+    );
+  }, [activePage]);
+
   // Firebase Auth listener for /admin portal
   useEffect(() => {
     const unsubAuth = onAuthStateChanged(auth, async (fbUser) => {
       if (!fbUser) {
-        setCurrentUser(null);
-        setUnauthorizedEmail(null);
+        if (!getAdminSessionToken()) {
+          setCurrentUser(null);
+          setUnauthorizedEmail(null);
+        }
         setAuthLoading(false);
         return;
       }
@@ -270,10 +328,11 @@ export default function App() {
     return () => unsubAuth();
   }, []);
 
-  // Internal product prices subscription (authenticated staff/admin only)
+  // Internal product prices subscription (authenticated Firebase staff/admin only)
   useEffect(() => {
     if (
       !currentUser ||
+      !auth.currentUser ||
       (!userCanAccessModule(currentUser, 'products') &&
         !userCanAccessModule(currentUser, 'costing'))
     ) {
@@ -287,7 +346,14 @@ export default function App() {
   }, [currentUser]);
 
   const handleLogout = async () => {
-    await signOut(auth);
+    clearAdminSessionToken();
+    try {
+      if (auth.currentUser) {
+        await signOut(auth);
+      }
+    } catch {
+      // Ignore Firebase signOut failure if using server session only
+    }
     setCurrentUser(null);
     setUnauthorizedEmail(null);
   };
@@ -337,232 +403,270 @@ export default function App() {
       <main className="flex-1">
         {activePage === 'home' && (
           <>
-            {/* Storefront Opening Showcase Banner */}
-            <section className="relative overflow-hidden bg-[#172C18] border-b border-[#29472A]">
-              <img
-                src={
-                  effectiveSiteContent.heroImageUrl ||
-                  DEFAULT_SITE_CONTENT.heroImageUrl
-                }
-                alt={
-                  lang === 'en'
-                    ? 'Vietnamese tropical fruits and Le Trung Thien soft-dried fruit products'
-                    : 'Trái cây nhiệt đới Việt Nam và các sản phẩm trái cây sấy dẻo Lê Trung Thiên'
-                }
-                referrerPolicy="no-referrer"
-                className="absolute inset-0 w-full h-full object-cover"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-r from-[#132414]/92 via-[#183019]/80 to-[#183019]/35"
-              />
+            {orderedHomeSections.map((sectionId) => {
+              if (homeSectionVisibility[sectionId] === false) {
+                return null;
+              }
+              if (sectionId === 'hero') {
+                return (
+                  <section
+                    key="hero"
+                    className="relative overflow-hidden bg-[#172C18] border-b border-[#29472A]"
+                  >
+                    <img
+                      src={
+                        effectiveSiteContent.heroImageUrl ||
+                        DEFAULT_SITE_CONTENT.heroImageUrl
+                      }
+                      alt={
+                        lang === 'en'
+                          ? 'Vietnamese tropical fruits and Le Trung Thien soft-dried fruit products'
+                          : 'Trái cây nhiệt đới Việt Nam và các sản phẩm trái cây sấy dẻo Lê Trung Thiên'
+                      }
+                      referrerPolicy="no-referrer"
+                      className="absolute inset-0 w-full h-full object-cover"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-gradient-to-r from-[#132414]/92 via-[#183019]/80 to-[#183019]/35"
+                    />
 
-              <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28">
-                {isAdminUser && editMode && (
-                  <div className="flex justify-end mb-4 sm:mb-0 sm:absolute sm:top-5 sm:right-6 lg:right-8 z-10">
-                    <button
-                      type="button"
-                      onClick={() => setInlineEditTarget({type: 'hero'})}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#1A261B] bg-[#A7D65E] hover:bg-[#95C849] rounded-lg shadow-md cursor-pointer"
-                    >
-                      <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>
-                        {lang === 'en'
-                          ? 'Edit Banner & Headline'
-                          : 'Sửa Banner & Tiêu đề'}
-                      </span>
-                    </button>
-                  </div>
-                )}
+                    <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28">
+                      {isAdminUser && editMode && (
+                        <div className="flex justify-end mb-4 sm:mb-0 sm:absolute sm:top-5 sm:right-6 lg:right-8 z-10">
+                          <button
+                            type="button"
+                            onClick={() => setInlineEditTarget({type: 'hero'})}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#1A261B] bg-[#A7D65E] hover:bg-[#95C849] rounded-lg shadow-md cursor-pointer"
+                          >
+                            <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>
+                              {lang === 'en'
+                                ? 'Edit Banner & Headline'
+                                : 'Sửa Banner & Tiêu đề'}
+                            </span>
+                          </button>
+                        </div>
+                      )}
 
-                <div className="max-w-2xl space-y-5">
-                  <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#C7E09E]">
-                    <Leaf className="w-4 h-4 text-[#A7D65E]" aria-hidden="true" />
-                    <span>{displayCompany.companyName}</span>
-                  </div>
+                      <div className="max-w-2xl space-y-5">
+                        <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#C7E09E]">
+                          <Leaf className="w-4 h-4 text-[#A7D65E]" aria-hidden="true" />
+                          <span>{displayCompany.companyName}</span>
+                        </div>
 
-                  <h1 className="font-display text-3xl sm:text-5xl lg:text-[56px] font-bold text-white leading-[1.12] tracking-tight">
-                    {lang === 'en'
-                      ? effectiveSiteContent.heroTitleEn || displayCompany.slogan
-                      : effectiveSiteContent.heroTitleVi !==
-                          DEFAULT_SITE_CONTENT.heroTitleVi
-                        ? effectiveSiteContent.heroTitleVi
-                        : displayCompany.slogan}
-                  </h1>
+                        <h1 className="font-display text-3xl sm:text-5xl lg:text-[56px] font-bold text-white leading-[1.12] tracking-tight">
+                          {lang === 'en'
+                            ? effectiveSiteContent.heroTitleEn || displayCompany.slogan
+                            : effectiveSiteContent.heroTitleVi !==
+                                DEFAULT_SITE_CONTENT.heroTitleVi
+                              ? effectiveSiteContent.heroTitleVi
+                              : displayCompany.slogan}
+                        </h1>
 
-                  <p className="text-base sm:text-lg font-medium text-[#EEF4E8] leading-relaxed">
-                    {lang === 'en'
-                      ? effectiveSiteContent.heroSubtitleEn ||
-                        DEFAULT_SITE_CONTENT.heroSubtitleEn
-                      : effectiveSiteContent.heroSubtitleVi ||
-                        DEFAULT_SITE_CONTENT.heroSubtitleVi}
-                  </p>
+                        <p className="text-base sm:text-lg font-medium text-[#EEF4E8] leading-relaxed">
+                          {lang === 'en'
+                            ? effectiveSiteContent.heroSubtitleEn ||
+                              DEFAULT_SITE_CONTENT.heroSubtitleEn
+                            : effectiveSiteContent.heroSubtitleVi ||
+                              DEFAULT_SITE_CONTENT.heroSubtitleVi}
+                        </p>
 
-                  <div className="flex flex-wrap items-center gap-3 pt-2">
-                    <button
-                      type="button"
-                      onClick={handleExploreProductsFromHome}
-                      className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-[#1A261B] bg-[#A7D65E] hover:bg-[#95C849] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                    >
-                      <span>
-                        {lang === 'en'
-                          ? 'Explore Products'
-                          : 'Khám phá sản phẩm'}
-                      </span>
-                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                    </button>
+                        <div className="flex flex-wrap items-center gap-3 pt-2">
+                          <button
+                            type="button"
+                            onClick={handleExploreProductsFromHome}
+                            className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-[#1A261B] bg-[#A7D65E] hover:bg-[#95C849] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                          >
+                            <span>
+                              {lang === 'en'
+                                ? effectiveSiteContent.heroPrimaryCtaEn ||
+                                  'Explore Products'
+                                : effectiveSiteContent.heroPrimaryCtaVi ||
+                                  'Khám phá sản phẩm'}
+                            </span>
+                            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                          </button>
 
-                    <button
-                      type="button"
-                      onClick={handleGoToGeneralContact}
-                      className="px-6 py-3 text-sm font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/35 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                    >
-                      {lang === 'en' ? 'Partner With Us' : 'Liên hệ hợp tác'}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* Manufacturer Story Section */}
-            <section className="relative bg-[#FAF9F4] border-b border-[#E7EBE0]">
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
-                {isAdminUser && editMode && (
-                  <div className="flex justify-end mb-5">
-                    <button
-                      type="button"
-                      onClick={() => setInlineEditTarget({type: 'story'})}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#1A261B] bg-[#A7D65E] hover:bg-[#95C849] rounded-lg shadow-xs cursor-pointer"
-                    >
-                      <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>
-                        {lang === 'en'
-                          ? 'Edit Brand Story & Factory Photos'
-                          : 'Sửa Giới thiệu & Ảnh Nhà máy'}
-                      </span>
-                    </button>
-                  </div>
-                )}
-
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-                  <div className="lg:col-span-7 flex flex-col justify-center">
-                    <p className="w-full text-sm sm:text-[15px] text-[#465548] leading-relaxed text-justify space-y-3">
-                      <span className="block text-left font-semibold text-[#1A261B]">
-                        {lang === 'en'
-                          ? effectiveSiteContent.storyTitleEn
-                          : effectiveSiteContent.storyTitleVi}
-                      </span>
-                      {(lang === 'en'
-                        ? effectiveSiteContent.storyBodyEn
-                        : effectiveSiteContent.storyBodyVi
-                      )
-                        .split(/\n{2,}/)
-                        .map((para) => para.trim())
-                        .filter(Boolean)
-                        .map((para, idx) => (
-                          <span key={idx} className="block">
-                            {para}
-                          </span>
-                        ))}
-                    </p>
-                  </div>
-
-                  <div className="lg:col-span-5 flex flex-col justify-center">
-                    <div className="grid grid-cols-2 gap-3">
-                      {effectiveSiteContent.factoryPhotos.map((photo, idx) => (
-                        <figure
-                          key={`${photo.imageUrl.slice(0, 24)}-${idx}`}
-                          className={`rounded-xl overflow-hidden border border-[#E2E6DA] bg-[#F3F5EE] ${
-                            effectiveSiteContent.factoryPhotos.length === 3 &&
-                            idx === 0
-                              ? 'col-span-2 aspect-[16/9]'
-                              : 'aspect-[4/3]'
-                          }`}
-                        >
-                          <WatermarkedImage
-                            src={photo.imageUrl}
-                            alt={
-                              lang === 'en' ? photo.captionEn : photo.captionVi
-                            }
-                            referrerPolicy="no-referrer"
-                            className="w-full h-full object-cover"
-                          />
-                        </figure>
-                      ))}
+                          <button
+                            type="button"
+                            onClick={handleGoToGeneralContact}
+                            className="px-6 py-3 text-sm font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/35 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                          >
+                            {lang === 'en'
+                              ? effectiveSiteContent.heroSecondaryCtaEn ||
+                                'Partner With Us'
+                              : effectiveSiteContent.heroSecondaryCtaVi ||
+                                'Liên hệ hợp tác'}
+                          </button>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* International Food Safety & Quality Certifications */}
-            <CertificationsSection />
-
-            {/* Grouped Product Lines Showcase (public prices hidden) */}
-            <HomeGroupedProducts
-              products={effectivePublicProducts}
-              loading={productsLoading}
-              onSelectProduct={handleSelectProduct}
-              onViewAllProducts={() => navigate('products')}
-              onContact={handleGoToGeneralContact}
-              editMode={isAdminUser && editMode}
-              onEditProduct={(product) =>
-                setInlineEditTarget({type: 'product', product})
+                  </section>
+                );
               }
-              onCreateProduct={() =>
-                setInlineEditTarget({type: 'product', product: null})
-              }
-            />
 
-            {/* News & Events Layout */}
-            <NewsSection
-              articles={effectivePublicNews}
-              editMode={isAdminUser && editMode}
-              onEditArticle={(article) =>
-                setInlineEditTarget({type: 'news', article})
-              }
-              onCreateArticle={() =>
-                setInlineEditTarget({type: 'news', article: null})
-              }
-            />
+              if (sectionId === 'story') {
+                return (
+                  <section
+                    key="story"
+                    className="relative bg-[#FAF9F4] border-b border-[#E7EBE0]"
+                  >
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+                      {isAdminUser && editMode && (
+                        <div className="flex justify-end mb-5">
+                          <button
+                            type="button"
+                            onClick={() => setInlineEditTarget({type: 'story'})}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#1A261B] bg-[#A7D65E] hover:bg-[#95C849] rounded-lg shadow-xs cursor-pointer"
+                          >
+                            <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>
+                              {lang === 'en'
+                                ? 'Edit Brand Story & Factory Photos'
+                                : 'Sửa Giới thiệu & Ảnh Nhà máy'}
+                            </span>
+                          </button>
+                        </div>
+                      )}
 
-            {/* B2B & Sourcing Quick Action Strip */}
-            <section className="py-16 bg-white">
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="rounded-2xl bg-[#315C32] text-white p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                  <div className="lg:col-span-8 space-y-3">
-                    <h2 className="font-display text-2xl sm:text-3xl font-bold text-white">
-                      {lang === 'en'
-                        ? 'Connecting Agricultural Supply Chains & Nationwide Distribution'
-                        : 'Kết nối nguồn cung ứng nông sản & hợp tác phân phối toàn quốc'}
-                    </h2>
-                    <p className="text-sm sm:text-base text-[#DCE7DC] leading-relaxed max-w-2xl">
-                      {lang === 'en'
-                        ? 'We fulfill wholesale bulk orders, private-label OEM manufacturing, and procure fresh tropical fruits directly from certified orchards and cooperatives.'
-                        : 'Chúng tôi cung ứng đơn hàng sỉ, gia công OEM nhãn hiệu riêng và trực tiếp thu mua trái cây tươi từ nhà vườn, hợp tác xã đạt chuẩn chất lượng.'}
-                    </p>
-                  </div>
-                  <div className="lg:col-span-4 flex flex-wrap lg:justify-end gap-3">
-                    <button
-                      type="button"
-                      onClick={() => navigate('partners')}
-                      className="px-5 py-3 text-sm font-semibold text-[#1A261B] bg-[#A7D65E] hover:bg-[#95C849] rounded-xl transition-colors cursor-pointer"
-                    >
-                      {lang === 'en'
-                        ? 'Explore Partnerships'
-                        : 'Tìm hiểu hợp tác'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleGoToGeneralContact}
-                      className="px-5 py-3 text-sm font-semibold text-white border border-white/30 hover:bg-white/10 rounded-xl transition-colors cursor-pointer"
-                    >
-                      {lang === 'en' ? 'Contact Us' : 'Liên hệ hợp tác'}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </section>
+                      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+                        <div className="lg:col-span-7 flex flex-col justify-center">
+                          <p className="w-full text-sm sm:text-[15px] text-[#465548] leading-relaxed text-justify space-y-3">
+                            <span className="block text-left font-semibold text-[#1A261B]">
+                              {lang === 'en'
+                                ? effectiveSiteContent.storyTitleEn
+                                : effectiveSiteContent.storyTitleVi}
+                            </span>
+                            {(lang === 'en'
+                              ? effectiveSiteContent.storyBodyEn
+                              : effectiveSiteContent.storyBodyVi
+                            )
+                              .split(/\n{2,}/)
+                              .map((para) => para.trim())
+                              .filter(Boolean)
+                              .map((para, idx) => (
+                                <span key={idx} className="block">
+                                  {para}
+                                </span>
+                              ))}
+                          </p>
+                        </div>
+
+                        <div className="lg:col-span-5 flex flex-col justify-center">
+                          <div className="grid grid-cols-2 gap-3">
+                            {effectiveSiteContent.factoryPhotos.map((photo, idx) => (
+                              <figure
+                                key={`${photo.imageUrl.slice(0, 24)}-${idx}`}
+                                className={`rounded-xl overflow-hidden border border-[#E2E6DA] bg-[#F3F5EE] ${
+                                  effectiveSiteContent.factoryPhotos.length === 3 &&
+                                  idx === 0
+                                    ? 'col-span-2 aspect-[16/9]'
+                                    : 'aspect-[4/3]'
+                                }`}
+                              >
+                                <WatermarkedImage
+                                  src={photo.imageUrl}
+                                  alt={
+                                    lang === 'en' ? photo.captionEn : photo.captionVi
+                                  }
+                                  referrerPolicy="no-referrer"
+                                  className="w-full h-full object-cover"
+                                />
+                              </figure>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+                );
+              }
+
+              if (sectionId === 'certifications') {
+                return <CertificationsSection key="certifications" />;
+              }
+
+              if (sectionId === 'products') {
+                return (
+                  <HomeGroupedProducts
+                    key="products"
+                    products={effectivePublicProducts}
+                    loading={productsLoading}
+                    onSelectProduct={handleSelectProduct}
+                    onViewAllProducts={() => navigate('products')}
+                    onContact={handleGoToGeneralContact}
+                    editMode={isAdminUser && editMode}
+                    onEditProduct={(product) =>
+                      setInlineEditTarget({type: 'product', product})
+                    }
+                    onCreateProduct={() =>
+                      setInlineEditTarget({type: 'product', product: null})
+                    }
+                    productLineOrder={effectiveSiteContent.productLineOrder}
+                  />
+                );
+              }
+
+              if (sectionId === 'news') {
+                return (
+                  <NewsSection
+                    key="news"
+                    articles={effectivePublicNews}
+                    editMode={isAdminUser && editMode}
+                    onEditArticle={(article) =>
+                      setInlineEditTarget({type: 'news', article})
+                    }
+                    onCreateArticle={() =>
+                      setInlineEditTarget({type: 'news', article: null})
+                    }
+                  />
+                );
+              }
+
+              if (sectionId === 'b2b') {
+                return (
+                  <section key="b2b" className="py-16 bg-white">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                      <div className="rounded-2xl bg-[#315C32] text-white p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div className="lg:col-span-8 space-y-3">
+                          <h2 className="font-display text-2xl sm:text-3xl font-bold text-white">
+                            {lang === 'en'
+                              ? 'Connecting Agricultural Supply Chains & Nationwide Distribution'
+                              : 'Kết nối nguồn cung ứng nông sản & hợp tác phân phối toàn quốc'}
+                          </h2>
+                          <p className="text-sm sm:text-base text-[#DCE7DC] leading-relaxed max-w-2xl">
+                            {lang === 'en'
+                              ? 'We fulfill wholesale bulk orders, private-label OEM manufacturing, and procure fresh tropical fruits directly from certified orchards and cooperatives.'
+                              : 'Chúng tôi cung ứng đơn hàng sỉ, gia công OEM nhãn hiệu riêng và trực tiếp thu mua trái cây tươi từ nhà vườn, hợp tác xã đạt chuẩn chất lượng.'}
+                          </p>
+                        </div>
+                        <div className="lg:col-span-4 flex flex-wrap lg:justify-end gap-3">
+                          <button
+                            type="button"
+                            onClick={() => navigate('partners')}
+                            className="px-5 py-3 text-sm font-semibold text-[#1A261B] bg-[#A7D65E] hover:bg-[#95C849] rounded-xl transition-colors cursor-pointer"
+                          >
+                            {lang === 'en'
+                              ? 'Explore Partnerships'
+                              : 'Tìm hiểu hợp tác'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleGoToGeneralContact}
+                            className="px-5 py-3 text-sm font-semibold text-white border border-white/30 hover:bg-white/10 rounded-xl transition-colors cursor-pointer"
+                          >
+                            {lang === 'en' ? 'Contact Us' : 'Liên hệ hợp tác'}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+                );
+              }
+
+              return null;
+            })}
           </>
         )}
 
@@ -597,6 +701,7 @@ export default function App() {
             onCreateProduct={() =>
               setInlineEditTarget({type: 'product', product: null})
             }
+            productLineOrder={effectiveSiteContent.productLineOrder}
           />
         )}
 
@@ -645,6 +750,11 @@ export default function App() {
             company={company}
             siteContent={effectiveSiteContent}
             onLogout={handleLogout}
+            onServerAuthSuccess={(user) => {
+              setCurrentUser(user);
+              setUnauthorizedEmail(null);
+              setAuthLoading(false);
+            }}
             onBackToWebsite={() => navigate('home')}
           />
         )}

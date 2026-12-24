@@ -4,15 +4,19 @@ import path from 'node:path';
 import type {
   FlavorProfile,
   FruitCategory,
+  HomeSectionId,
   NewsArticle,
   NewsCategoryId,
   Product,
   SiteContent,
   SiteFactoryPhoto,
+  SiteProductLineId,
 } from '../src/types.ts';
 
 export interface CmsOverridesSchema {
   siteContent: SiteContent | null;
+  siteContentDraft: SiteContent | null;
+  siteContentHistory: SiteContent[];
   news: NewsArticle[] | null;
   newsUpdatedAt?: string;
   products: Record<string, Product>;
@@ -62,6 +66,124 @@ const ALLOWED_NEWS_CATEGORIES = new Set<NewsCategoryId>([
 
 let cmsWriteLock: Promise<void> = Promise.resolve();
 
+const ALLOWED_HOME_SECTIONS: HomeSectionId[] = [
+  'hero',
+  'story',
+  'certifications',
+  'products',
+  'news',
+  'b2b',
+];
+
+const ALLOWED_PRODUCT_LINES: SiteProductLineId[] = [
+  'low-sugar',
+  'no-sugar',
+  'chocolate',
+  'crispy',
+  'fruit-bar',
+  'other',
+];
+
+function getSupabaseRestConfig(): {
+  url: string;
+  serviceRoleKey: string;
+} | null {
+  const url = (process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
+  const serviceRoleKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  if (!url || !serviceRoleKey) return null;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      return null;
+    }
+    return {url: parsed.origin, serviceRoleKey};
+  } catch {
+    return null;
+  }
+}
+
+export function isSupabaseDbConfigured(): boolean {
+  return getSupabaseRestConfig() !== null;
+}
+
+async function syncCmsToSupabase(snapshot: CmsOverridesSchema): Promise<void> {
+  const sb = getSupabaseRestConfig();
+  if (!sb) return;
+  try {
+    await fetch(`${sb.url}/rest/v1/ltt_cms_state?on_conflict=id`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${sb.serviceRoleKey}`,
+        apikey: sb.serviceRoleKey,
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=merge-duplicates,return=minimal',
+      },
+      body: JSON.stringify({
+        id: 'primary',
+        payload: snapshot,
+        updated_at: snapshot.updatedAt || new Date().toISOString(),
+        updated_by: snapshot.updatedBy || 'Admin',
+      }),
+      signal: AbortSignal.timeout(8000),
+    });
+  } catch {
+    // Non-fatal: disk snapshot remains intact
+  }
+}
+
+export async function hydrateCmsFromSupabase(): Promise<CmsOverridesSchema | null> {
+  const sb = getSupabaseRestConfig();
+  if (!sb) return null;
+  try {
+    const resp = await fetch(
+      `${sb.url}/rest/v1/ltt_cms_state?id=eq.primary&select=payload`,
+      {
+        headers: {
+          Authorization: `Bearer ${sb.serviceRoleKey}`,
+          apikey: sb.serviceRoleKey,
+        },
+        signal: AbortSignal.timeout(8000),
+      },
+    );
+    if (!resp.ok) return null;
+    const rows = (await resp.json()) as Array<{payload?: Partial<CmsOverridesSchema>}>;
+    const remote = rows[0]?.payload;
+    if (!remote || typeof remote !== 'object') return null;
+    const normalized = normalizeCmsSchema(remote);
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, {recursive: true});
+    }
+    const tmpFile = `${CMS_FILE}.${crypto.randomBytes(6).toString('hex')}.tmp`;
+    fs.writeFileSync(tmpFile, JSON.stringify(normalized, null, 2), 'utf-8');
+    fs.renameSync(tmpFile, CMS_FILE);
+    return normalized;
+  } catch {
+    return null;
+  }
+}
+
+function normalizeCmsSchema(parsed: Partial<CmsOverridesSchema>): CmsOverridesSchema {
+  return {
+    siteContent: parsed.siteContent ?? null,
+    siteContentDraft: parsed.siteContentDraft ?? null,
+    siteContentHistory: Array.isArray(parsed.siteContentHistory)
+      ? parsed.siteContentHistory.slice(0, 10)
+      : [],
+    news: Array.isArray(parsed.news) ? parsed.news : null,
+    newsUpdatedAt:
+      typeof parsed.newsUpdatedAt === 'string' ? parsed.newsUpdatedAt : undefined,
+    products:
+      parsed.products && typeof parsed.products === 'object'
+        ? parsed.products
+        : {},
+    deletedProductIds: Array.isArray(parsed.deletedProductIds)
+      ? parsed.deletedProductIds.map(String)
+      : [],
+    updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : '',
+    updatedBy: typeof parsed.updatedBy === 'string' ? parsed.updatedBy : '',
+  };
+}
+
 function ensureCmsFile(): CmsOverridesSchema {
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, {recursive: true});
@@ -69,6 +191,8 @@ function ensureCmsFile(): CmsOverridesSchema {
   if (!fs.existsSync(CMS_FILE)) {
     const initial: CmsOverridesSchema = {
       siteContent: null,
+      siteContentDraft: null,
+      siteContentHistory: [],
       news: null,
       products: {},
       deletedProductIds: [],
@@ -81,24 +205,12 @@ function ensureCmsFile(): CmsOverridesSchema {
   try {
     const raw = fs.readFileSync(CMS_FILE, 'utf-8');
     const parsed = JSON.parse(raw) as Partial<CmsOverridesSchema>;
-    return {
-      siteContent: parsed.siteContent ?? null,
-      news: Array.isArray(parsed.news) ? parsed.news : null,
-      newsUpdatedAt:
-        typeof parsed.newsUpdatedAt === 'string' ? parsed.newsUpdatedAt : undefined,
-      products:
-        parsed.products && typeof parsed.products === 'object'
-          ? parsed.products
-          : {},
-      deletedProductIds: Array.isArray(parsed.deletedProductIds)
-        ? parsed.deletedProductIds.map(String)
-        : [],
-      updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : '',
-      updatedBy: typeof parsed.updatedBy === 'string' ? parsed.updatedBy : '',
-    };
+    return normalizeCmsSchema(parsed);
   } catch {
     return {
       siteContent: null,
+      siteContentDraft: null,
+      siteContentHistory: [],
       news: null,
       products: {},
       deletedProductIds: [],
@@ -116,15 +228,18 @@ export async function updateCmsOverrides<T>(
   mutator: (draft: CmsOverridesSchema) => T | Promise<T>,
 ): Promise<T> {
   let result!: T;
+  let snapshot!: CmsOverridesSchema;
   const next = cmsWriteLock.then(async () => {
     const current = ensureCmsFile();
     result = await mutator(current);
+    snapshot = current;
     const tmpFile = `${CMS_FILE}.${crypto.randomBytes(6).toString('hex')}.tmp`;
     fs.writeFileSync(tmpFile, JSON.stringify(current, null, 2), 'utf-8');
     fs.renameSync(tmpFile, CMS_FILE);
   });
   cmsWriteLock = next.catch(() => {});
   await next;
+  void syncCmsToSupabase(snapshot);
   return result;
 }
 
@@ -144,6 +259,7 @@ export function sanitizeCmsImageUrl(
   if (
     trimmed.startsWith('/src/assets/') ||
     trimmed.startsWith('/assets/') ||
+    trimmed.startsWith('/uploads/') ||
     trimmed.startsWith('botanical:') ||
     /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)
   ) {
@@ -187,6 +303,39 @@ export function sanitizeSiteContentInput(
       };
     });
 
+  const rawOrder = Array.isArray(obj.homeSectionOrder)
+    ? obj.homeSectionOrder
+        .map((s) => String(s))
+        .filter((s): s is HomeSectionId =>
+          ALLOWED_HOME_SECTIONS.includes(s as HomeSectionId),
+        )
+    : [];
+  const homeSectionOrder: HomeSectionId[] = Array.from(
+    new Set([...rawOrder, ...ALLOWED_HOME_SECTIONS]),
+  );
+
+  const rawLineOrder = Array.isArray(obj.productLineOrder)
+    ? obj.productLineOrder
+        .map((s) => String(s))
+        .filter((s): s is SiteProductLineId =>
+          ALLOWED_PRODUCT_LINES.includes(s as SiteProductLineId),
+        )
+    : [];
+  const productLineOrder: SiteProductLineId[] = Array.from(
+    new Set([...rawLineOrder, ...ALLOWED_PRODUCT_LINES]),
+  );
+
+  const rawVis =
+    obj.homeSectionVisibility &&
+    typeof obj.homeSectionVisibility === 'object' &&
+    !Array.isArray(obj.homeSectionVisibility)
+      ? (obj.homeSectionVisibility as Record<string, unknown>)
+      : {};
+  const homeSectionVisibility: Partial<Record<HomeSectionId, boolean>> = {};
+  for (const sec of ALLOWED_HOME_SECTIONS) {
+    homeSectionVisibility[sec] = rawVis[sec] !== false;
+  }
+
   return {
     heroImageUrl: sanitizeCmsImageUrl(
       obj.heroImageUrl,
@@ -197,6 +346,21 @@ export function sanitizeSiteContentInput(
     heroTitleEn: safeStr(obj.heroTitleEn, 220),
     heroSubtitleVi: safeStr(obj.heroSubtitleVi, 400),
     heroSubtitleEn: safeStr(obj.heroSubtitleEn, 400),
+    ...(safeStr(obj.heroPrimaryCtaVi, 80)
+      ? {heroPrimaryCtaVi: safeStr(obj.heroPrimaryCtaVi, 80)}
+      : {}),
+    ...(safeStr(obj.heroPrimaryCtaEn, 80)
+      ? {heroPrimaryCtaEn: safeStr(obj.heroPrimaryCtaEn, 80)}
+      : {}),
+    ...(safeStr(obj.heroSecondaryCtaVi, 80)
+      ? {heroSecondaryCtaVi: safeStr(obj.heroSecondaryCtaVi, 80)}
+      : {}),
+    ...(safeStr(obj.heroSecondaryCtaEn, 80)
+      ? {heroSecondaryCtaEn: safeStr(obj.heroSecondaryCtaEn, 80)}
+      : {}),
+    homeSectionOrder,
+    homeSectionVisibility,
+    productLineOrder,
     storyTitleVi: safeStr(obj.storyTitleVi, 300),
     storyTitleEn: safeStr(obj.storyTitleEn, 300),
     storyBodyVi: safeStr(obj.storyBodyVi, 4000),
@@ -350,6 +514,15 @@ export function sanitizeProductInput(raw: unknown): Product | null {
       : {}),
     imageUrl: sanitizeCmsImageUrl(obj.imageUrl, 'botanical:default', 350_000),
     ...(galleryImages.length > 0 ? {galleryImages} : {}),
+    ...(safeStr(obj.sku, 60) ? {sku: safeStr(obj.sku, 60)} : {}),
+    ...(obj.stockQuantity !== undefined && obj.stockQuantity !== null && obj.stockQuantity !== ''
+      ? {
+          stockQuantity: Number.isFinite(Number(obj.stockQuantity))
+            ? Math.max(0, Math.min(10_000_000, Math.round(Number(obj.stockQuantity))))
+            : null,
+        }
+      : {stockQuantity: null}),
+    isVisible: obj.isVisible !== false,
     isFeatured: Boolean(obj.isFeatured),
     updatedAt: new Date().toISOString(),
   };

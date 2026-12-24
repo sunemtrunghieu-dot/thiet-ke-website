@@ -18,6 +18,12 @@ import {useEffect, useMemo, useState} from 'react';
 import {DEFAULT_SITE_CONTENT} from '../data/seedData';
 import {useLanguage} from '../i18n';
 import {
+  fetchServerAuthStatus,
+  loginWithServerCredentials,
+  setupInitialServerAdmin,
+  type ServerAuthStatus,
+} from '../services/adminSession';
+import {
   CMS_UPDATED_EVENT,
   mergeNewsWithOverrides,
   readLocalCmsOverrides,
@@ -96,6 +102,7 @@ interface InternalPortalProps {
   company: CompanyInfo;
   siteContent?: SiteContent;
   onLogout: () => Promise<void>;
+  onServerAuthSuccess?: (user: PublicUser) => void;
   onBackToWebsite?: () => void;
 }
 
@@ -186,6 +193,7 @@ export function InternalPortal({
   company,
   siteContent,
   onLogout,
+  onServerAuthSuccess,
   onBackToWebsite,
 }: InternalPortalProps) {
   const {lang} = useLanguage();
@@ -194,6 +202,14 @@ export function InternalPortal({
   const [loginPassword, setLoginPassword] = useState('');
   const [authError, setAuthError] = useState('');
   const [signingIn, setSigningIn] = useState(false);
+  const [serverAuthStatus, setServerAuthStatus] =
+    useState<ServerAuthStatus | null>(null);
+  const [setupUsername, setSetupUsername] = useState('admin');
+  const [setupDisplayName, setSetupDisplayName] = useState(
+    'Quản trị viên Lê Trung Thiên',
+  );
+  const [setupPassword, setSetupPassword] = useState('');
+  const [settingUpAdmin, setSettingUpAdmin] = useState(false);
 
   // Protected Workspace Data (Live Firestore Subscriptions)
   const [newsArticles, setNewsArticles] = useState<NewsArticle[]>([]);
@@ -362,10 +378,26 @@ export function InternalPortal({
   }, [company]);
 
   useEffect(() => {
-    if (!currentUser) {
+    if (currentUser) return;
+    let cancelled = false;
+    fetchServerAuthStatus()
+      .then((status) => {
+        if (!cancelled) setServerAuthStatus(status);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [currentUser]);
+
+  useEffect(() => {
+    if (!currentUser || !auth.currentUser) {
       setNewsArticles([]);
+      setNewsRulesPending(false);
       setSuppliers([]);
+      setSuppliersLoading(false);
       setProcurementFruits([]);
+      setProcurementLoading(false);
       setInquiries([]);
       setUsers([]);
       setEmailUsers([]);
@@ -459,31 +491,71 @@ export function InternalPortal({
     }
     setSigningIn(true);
     try {
-      const authEmail = toAccountAuthEmail(loginUsername);
-      await signInWithEmailAndPassword(auth, authEmail, loginPassword);
+      // 1) Server SESSION_SECRET login (ADMIN_PASSCODE or server-managed admin account)
+      const serverUser = await loginWithServerCredentials(
+        loginUsername,
+        loginPassword,
+      );
       setLoginPassword('');
-    } catch (err) {
-      const code = extractAuthErrorCode(err);
-      if (code === 'auth/operation-not-allowed') {
-        setAuthError(
-          'Phương thức đăng nhập Email/Mật khẩu chưa được bật trên Firebase Console. Vui lòng bật Email/Password trong mục Authentication > Sign-in method (hoặc dùng nút Đăng nhập bằng Google ở trên).',
-        );
-      } else if (
-        code === 'auth/invalid-credential' ||
-        code === 'auth/wrong-password' ||
-        code === 'auth/user-not-found' ||
-        code === 'auth/invalid-email'
-      ) {
-        setAuthError('Tên đăng nhập hoặc mật khẩu không chính xác.');
-      } else if (code === 'auth/too-many-requests') {
-        setAuthError(
-          'Bạn đã thử đăng nhập sai quá nhiều lần. Vui lòng đợi ít phút rồi thử lại.',
-        );
-      } else {
-        setAuthError('Không thể đăng nhập lúc này. Vui lòng thử lại.');
+      onServerAuthSuccess?.(serverUser);
+      return;
+    } catch (serverErr) {
+      // 2) Fallback to Firebase Email/Password for internal staff accounts
+      try {
+        const authEmail = toAccountAuthEmail(loginUsername);
+        await signInWithEmailAndPassword(auth, authEmail, loginPassword);
+        setLoginPassword('');
+        return;
+      } catch (fbErr) {
+        const code = extractAuthErrorCode(fbErr);
+        if (code === 'auth/too-many-requests') {
+          setAuthError(
+            'Bạn đã thử đăng nhập sai quá nhiều lần. Vui lòng đợi ít phút rồi thử lại.',
+          );
+        } else {
+          setAuthError(
+            serverErr instanceof Error && serverErr.message
+              ? serverErr.message
+              : 'Tên đăng nhập hoặc mật khẩu không chính xác.',
+          );
+        }
       }
     } finally {
       setSigningIn(false);
+    }
+  };
+
+  const handleInitialSetupSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError('');
+    if (!setupUsername.trim() || !setupDisplayName.trim()) {
+      setAuthError('Vui lòng nhập Tên đăng nhập và Tên hiển thị.');
+      return;
+    }
+    if (setupPassword.length < 6) {
+      setAuthError('Mật khẩu quản trị phải có ít nhất 6 ký tự.');
+      return;
+    }
+    setSettingUpAdmin(true);
+    try {
+      const serverUser = await setupInitialServerAdmin({
+        username: setupUsername.trim(),
+        displayName: setupDisplayName.trim(),
+        password: setupPassword,
+      });
+      setSetupPassword('');
+      setServerAuthStatus((prev) =>
+        prev ? {...prev, needsInitialSetup: false, authenticated: true} : prev,
+      );
+      onServerAuthSuccess?.(serverUser);
+    } catch (err) {
+      setAuthError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Không thể khởi tạo tài khoản quản trị ban đầu.',
+      );
+    } finally {
+      setSettingUpAdmin(false);
     }
   };
 
@@ -869,65 +941,158 @@ export function InternalPortal({
                   <div className="flex-grow border-t border-[#E5E8E0]" />
                 </div>
 
-                <form onSubmit={handlePasswordSignIn} className="space-y-3.5">
-                  <div>
-                    <label
-                      htmlFor="portal-username"
-                      className="block text-xs font-semibold text-[#334134] mb-1"
-                    >
-                      {lang === 'en'
-                        ? 'Account (Username or Email)'
-                        : 'Tài khoản (Tên đăng nhập hoặc Email)'}
-                    </label>
-                    <input
-                      id="portal-username"
-                      type="text"
-                      required
-                      autoComplete="username"
-                      value={loginUsername}
-                      onChange={(e) => setLoginUsername(e.target.value)}
-                      placeholder={
-                        lang === 'en'
-                          ? 'e.g. manager or sourcing1'
-                          : 'VD: quanly hoặc thumua1'
-                      }
-                      className="w-full px-3.5 py-2.5 text-sm border border-[#D8DFCE] rounded-lg"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="portal-password"
-                      className="block text-xs font-semibold text-[#334134] mb-1"
-                    >
-                      {lang === 'en' ? 'Password' : 'Mật khẩu'}
-                    </label>
-                    <input
-                      id="portal-password"
-                      type="password"
-                      required
-                      autoComplete="current-password"
-                      value={loginPassword}
-                      onChange={(e) => setLoginPassword(e.target.value)}
-                      placeholder="••••••••"
-                      className="w-full px-3.5 py-2.5 text-sm border border-[#D8DFCE] rounded-lg"
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={signingIn}
-                    className="w-full py-2.5 px-4 text-sm font-semibold text-[#315C32] bg-[#F2F7EA] hover:bg-[#E4EED6] border border-[#CFE0B8] rounded-lg cursor-pointer"
+                {serverAuthStatus?.needsInitialSetup ? (
+                  <form
+                    onSubmit={handleInitialSetupSubmit}
+                    className="space-y-3.5 p-4 rounded-xl bg-[#F4F8EE] border border-[#CFE0B8]"
                   >
-                    {signingIn
-                      ? lang === 'en'
-                        ? 'Signing in...'
-                        : 'Đang đăng nhập...'
-                      : lang === 'en'
-                        ? 'Sign in with Password'
-                        : 'Đăng nhập bằng mật khẩu'}
-                  </button>
-                </form>
+                    <div className="space-y-1">
+                      <div className="text-xs font-bold uppercase tracking-wide text-[#315C32]">
+                        {lang === 'en'
+                          ? 'First-Time Admin Setup'
+                          : 'Thiết lập quản trị lần đầu'}
+                      </div>
+                      <p className="text-xs text-[#4C5C4E] leading-relaxed">
+                        {lang === 'en'
+                          ? 'Create your password-based admin account (or configure ADMIN_PASSCODE on the server).'
+                          : 'Tạo tài khoản mật khẩu quản trị đầu tiên cho /admin (hoặc cấu hình ADMIN_PASSCODE trong biến môi trường máy chủ).'}
+                      </p>
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="setup-username"
+                        className="block text-xs font-semibold text-[#334134] mb-1"
+                      >
+                        {lang === 'en' ? 'Admin Username' : 'Tên đăng nhập Admin'}
+                      </label>
+                      <input
+                        id="setup-username"
+                        type="text"
+                        required
+                        value={setupUsername}
+                        onChange={(e) => setSetupUsername(e.target.value)}
+                        className="w-full px-3 py-2 text-sm bg-white border border-[#D8DFCE] rounded-lg"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="setup-display-name"
+                        className="block text-xs font-semibold text-[#334134] mb-1"
+                      >
+                        {lang === 'en' ? 'Display Name' : 'Tên hiển thị'}
+                      </label>
+                      <input
+                        id="setup-display-name"
+                        type="text"
+                        required
+                        value={setupDisplayName}
+                        onChange={(e) => setSetupDisplayName(e.target.value)}
+                        className="w-full px-3 py-2 text-sm bg-white border border-[#D8DFCE] rounded-lg"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="setup-password"
+                        className="block text-xs font-semibold text-[#334134] mb-1"
+                      >
+                        {lang === 'en'
+                          ? 'Password (min 6 characters)'
+                          : 'Mật khẩu (tối thiểu 6 ký tự)'}
+                      </label>
+                      <input
+                        id="setup-password"
+                        type="password"
+                        required
+                        minLength={6}
+                        autoComplete="new-password"
+                        value={setupPassword}
+                        onChange={(e) => setSetupPassword(e.target.value)}
+                        placeholder="••••••••"
+                        className="w-full px-3 py-2 text-sm bg-white border border-[#D8DFCE] rounded-lg"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={settingUpAdmin}
+                      className="w-full py-2.5 px-4 text-sm font-semibold text-[#1A261B] bg-[#A7D65E] hover:bg-[#95C849] rounded-lg cursor-pointer"
+                    >
+                      {settingUpAdmin
+                        ? lang === 'en'
+                          ? 'Creating admin...'
+                          : 'Đang khởi tạo...'
+                        : lang === 'en'
+                          ? 'Create Admin Account & Sign In'
+                          : 'Tạo tài khoản quản trị & Đăng nhập'}
+                    </button>
+                  </form>
+                ) : (
+                  <form onSubmit={handlePasswordSignIn} className="space-y-3.5">
+                    <div>
+                      <label
+                        htmlFor="portal-username"
+                        className="block text-xs font-semibold text-[#334134] mb-1"
+                      >
+                        {lang === 'en'
+                          ? 'Account (Username or Email)'
+                          : 'Tài khoản (Tên đăng nhập hoặc Email)'}
+                      </label>
+                      <input
+                        id="portal-username"
+                        type="text"
+                        required
+                        autoComplete="username"
+                        value={loginUsername}
+                        onChange={(e) => setLoginUsername(e.target.value)}
+                        placeholder={
+                          lang === 'en'
+                            ? 'e.g. admin or manager'
+                            : 'VD: admin hoặc quanly'
+                        }
+                        className="w-full px-3.5 py-2.5 text-sm border border-[#D8DFCE] rounded-lg"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="portal-password"
+                        className="block text-xs font-semibold text-[#334134] mb-1"
+                      >
+                        {lang === 'en' ? 'Password' : 'Mật khẩu'}
+                      </label>
+                      <input
+                        id="portal-password"
+                        type="password"
+                        required
+                        autoComplete="current-password"
+                        value={loginPassword}
+                        onChange={(e) => setLoginPassword(e.target.value)}
+                        placeholder="••••••••"
+                        className="w-full px-3.5 py-2.5 text-sm border border-[#D8DFCE] rounded-lg"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={signingIn}
+                      className="w-full py-2.5 px-4 text-sm font-semibold text-[#315C32] bg-[#F2F7EA] hover:bg-[#E4EED6] border border-[#CFE0B8] rounded-lg cursor-pointer"
+                    >
+                      {signingIn
+                        ? lang === 'en'
+                          ? 'Signing in...'
+                          : 'Đang đăng nhập...'
+                        : lang === 'en'
+                          ? 'Sign in with Password'
+                          : 'Đăng nhập bằng mật khẩu'}
+                    </button>
+                    {serverAuthStatus?.hasEnvOverride && (
+                      <p className="text-[11px] text-[#5E6E60] text-center">
+                        {lang === 'en'
+                          ? 'Tip: Use username "admin" with your server ADMIN_PASSCODE.'
+                          : 'Gợi ý: Có thể đăng nhập bằng tài khoản "admin" và mã ADMIN_PASSCODE đã cấu hình.'}
+                      </p>
+                    )}
+                  </form>
+                )}
               </div>
             )}
           </div>
@@ -983,7 +1148,7 @@ export function InternalPortal({
                     : 'bg-[#F4F6F0] text-[#415042] hover:bg-[#E7EFE0]'
                 }`}
               >
-                {lang === 'en' ? 'Homepage & Photos' : 'Trang chủ & Ảnh'}
+                {lang === 'en' ? 'Visual Editor' : 'Visual Editor Trang chủ'}
               </button>
             )}
             {canSuppliers && (

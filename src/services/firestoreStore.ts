@@ -32,6 +32,7 @@ import {
   SEED_SUPPLIERS,
 } from '../data/seedData';
 import {
+  auth,
   BOOTSTRAPPED_ADMIN_EMAIL,
   db,
   emailToKey,
@@ -223,6 +224,7 @@ export function sanitizeImageForFirestore(
   if (
     trimmed.startsWith('/src/assets/') ||
     trimmed.startsWith('/assets/') ||
+    trimmed.startsWith('/uploads/') ||
     trimmed.startsWith('botanical:') ||
     /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)
   ) {
@@ -1476,6 +1478,28 @@ export function subscribePublicSiteContent(
             typeof d.heroSubtitleEn === 'string'
               ? d.heroSubtitleEn
               : DEFAULT_SITE_CONTENT.heroSubtitleEn,
+          ...(typeof d.heroPrimaryCtaVi === 'string' && d.heroPrimaryCtaVi.trim()
+            ? {heroPrimaryCtaVi: d.heroPrimaryCtaVi}
+            : {}),
+          ...(typeof d.heroPrimaryCtaEn === 'string' && d.heroPrimaryCtaEn.trim()
+            ? {heroPrimaryCtaEn: d.heroPrimaryCtaEn}
+            : {}),
+          ...(typeof d.heroSecondaryCtaVi === 'string' && d.heroSecondaryCtaVi.trim()
+            ? {heroSecondaryCtaVi: d.heroSecondaryCtaVi}
+            : {}),
+          ...(typeof d.heroSecondaryCtaEn === 'string' && d.heroSecondaryCtaEn.trim()
+            ? {heroSecondaryCtaEn: d.heroSecondaryCtaEn}
+            : {}),
+          ...(Array.isArray(d.homeSectionOrder)
+            ? {homeSectionOrder: d.homeSectionOrder}
+            : {}),
+          ...(d.homeSectionVisibility &&
+          typeof d.homeSectionVisibility === 'object'
+            ? {homeSectionVisibility: d.homeSectionVisibility}
+            : {}),
+          ...(Array.isArray(d.productLineOrder)
+            ? {productLineOrder: d.productLineOrder}
+            : {}),
           storyTitleVi:
             typeof d.storyTitleVi === 'string'
               ? d.storyTitleVi
@@ -1599,6 +1623,16 @@ export function subscribePublicProducts(
               String(raw.imageUrl || 'botanical:default'),
             ),
             galleryImages: gallery && gallery.length > 0 ? gallery : undefined,
+            sku:
+              typeof raw.sku === 'string' && raw.sku.trim()
+                ? raw.sku.trim()
+                : undefined,
+            stockQuantity:
+              typeof raw.stockQuantity === 'number' &&
+              Number.isFinite(raw.stockQuantity)
+                ? raw.stockQuantity
+                : null,
+            isVisible: raw.isVisible !== false,
             isFeatured: Boolean(raw.isFeatured),
             updatedAt: toIsoString(raw.updatedAt),
           };
@@ -2595,6 +2629,15 @@ export async function saveProductWithPrice(
     isFeatured: Boolean(input.isFeatured),
   };
 
+  const cleanSku = (input.sku || '').trim().slice(0, 60);
+  const cleanStock =
+    input.stockQuantity !== undefined &&
+    input.stockQuantity !== null &&
+    Number.isFinite(Number(input.stockQuantity))
+      ? Math.max(0, Math.min(10_000_000, Math.round(Number(input.stockQuantity))))
+      : null;
+  const cleanIsVisible = input.isVisible !== false;
+
   const overrideProduct: Product = {
     ...publicFieldsBase,
     ...(cleanNameEn ? {nameEn: cleanNameEn} : {}),
@@ -2607,11 +2650,18 @@ export async function saveProductWithPrice(
     ...(cleanOriginEn ? {originEn: cleanOriginEn} : {}),
     ...(cleanPriceUnitEn ? {priceUnitEn: cleanPriceUnitEn} : {}),
     ...(dedupedGallery.length > 0 ? {galleryImages: dedupedGallery} : {}),
+    ...(cleanSku ? {sku: cleanSku} : {}),
+    stockQuantity: cleanStock,
+    isVisible: cleanIsVisible,
     priceVnd: null,
     updatedAt: new Date().toISOString(),
   };
 
   const savedToServer = await persistProductOverride(overrideProduct);
+
+  if (!auth.currentUser) {
+    return {savedToCloud: false, savedToServer};
+  }
 
   const publicDoc: Record<string, unknown> = {
     ...publicFieldsBase,
@@ -2625,6 +2675,9 @@ export async function saveProductWithPrice(
     ...(cleanOriginEn ? {originEn: cleanOriginEn} : {}),
     ...(cleanPriceUnitEn ? {priceUnitEn: cleanPriceUnitEn} : {}),
     ...(dedupedGallery.length > 0 ? {galleryImages: dedupedGallery} : {}),
+    ...(cleanSku ? {sku: cleanSku} : {}),
+    stockQuantity: cleanStock,
+    isVisible: cleanIsVisible,
     updatedAt: serverTimestamp(),
   };
 
@@ -2793,6 +2846,9 @@ export async function deleteProductAndPrice(
     window.localStorage.setItem('ltt_deleted_prod_pineapple_bar', '1');
   }
   const savedToServer = await deleteProductOverride(productId);
+  if (!auth.currentUser) {
+    return {savedToCloud: false, savedToServer};
+  }
   try {
     const batch = writeBatch(db);
     batch.delete(doc(db, 'products', productId));
@@ -3228,6 +3284,23 @@ export async function saveSiteContent(
     heroTitleEn: input.heroTitleEn.trim().slice(0, 220),
     heroSubtitleVi: input.heroSubtitleVi.trim().slice(0, 400),
     heroSubtitleEn: input.heroSubtitleEn.trim().slice(0, 400),
+    ...(input.heroPrimaryCtaVi?.trim()
+      ? {heroPrimaryCtaVi: input.heroPrimaryCtaVi.trim().slice(0, 80)}
+      : {}),
+    ...(input.heroPrimaryCtaEn?.trim()
+      ? {heroPrimaryCtaEn: input.heroPrimaryCtaEn.trim().slice(0, 80)}
+      : {}),
+    ...(input.heroSecondaryCtaVi?.trim()
+      ? {heroSecondaryCtaVi: input.heroSecondaryCtaVi.trim().slice(0, 80)}
+      : {}),
+    ...(input.heroSecondaryCtaEn?.trim()
+      ? {heroSecondaryCtaEn: input.heroSecondaryCtaEn.trim().slice(0, 80)}
+      : {}),
+    ...(input.homeSectionOrder ? {homeSectionOrder: input.homeSectionOrder} : {}),
+    ...(input.homeSectionVisibility
+      ? {homeSectionVisibility: input.homeSectionVisibility}
+      : {}),
+    ...(input.productLineOrder ? {productLineOrder: input.productLineOrder} : {}),
     storyTitleVi: input.storyTitleVi.trim().slice(0, 300),
     storyTitleEn: input.storyTitleEn.trim().slice(0, 300),
     storyBodyVi: input.storyBodyVi.trim().slice(0, 4000),
@@ -3240,6 +3313,10 @@ export async function saveSiteContent(
     ...baseFields,
     updatedAt: new Date().toISOString(),
   });
+
+  if (!auth.currentUser) {
+    return {savedToCloud: false, savedToServer};
+  }
 
   const payload = {
     ...baseFields,

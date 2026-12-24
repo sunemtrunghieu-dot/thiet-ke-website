@@ -6,6 +6,8 @@ import express from 'express';
 import type {NextFunction, Request, Response} from 'express';
 import {createServer as createViteServer} from 'vite';
 import {
+  hydrateCmsFromSupabase,
+  isSupabaseDbConfigured,
   readCmsOverrides,
   sanitizeNewsArticleInput,
   sanitizeProductInput,
@@ -15,6 +17,12 @@ import {
   type VerifiedFirebasePortalUser,
 } from './server/cmsStore.ts';
 import {sendInquiryNotificationEmail} from './server/inquiryMailer.ts';
+import {
+  getSafeUploadFilePath,
+  isSupabaseStorageConfigured,
+  parseImageDataUrl,
+  storeUploadedImage,
+} from './server/mediaStore.ts';
 import {
   hashPassword,
   isValidRole,
@@ -266,9 +274,42 @@ const INQUIRY_STATUSES: InquiryStatus[] = [
 ];
 
 async function startServer() {
+  await hydrateCmsFromSupabase();
   const app = express();
   app.set('trust proxy', 1);
-  app.use(express.json({limit: '4mb'}));
+  app.use(express.json({limit: '6mb'}));
+
+  // Prevent search engine indexing of /admin and private API routes
+  app.use((req, res, next) => {
+    const p = req.path.toLowerCase();
+    if (
+      p === '/admin' ||
+      p.startsWith('/admin/') ||
+      p.startsWith('/api/auth') ||
+      p.startsWith('/api/users') ||
+      p.startsWith('/api/uploads') ||
+      p.startsWith('/api/cms/draft') ||
+      p.startsWith('/api/cms/site-content') ||
+      p.startsWith('/api/cms/firestore-rules')
+    ) {
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+      res.setHeader('Cache-Control', 'no-store');
+    }
+    next();
+  });
+
+  // Serve persisted uploaded images safely (disk fallback when Supabase Storage isn't configured)
+  app.get('/uploads/:filename', (req, res) => {
+    const safe = getSafeUploadFilePath(req.params.filename);
+    if (!safe || !fs.existsSync(safe.fullPath)) {
+      res.status(404).end();
+      return;
+    }
+    res.setHeader('Content-Type', safe.mimeType);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    res.sendFile(safe.fullPath);
+  });
 
   // Public: Company Info
   app.get('/api/company', (_req, res) => {
@@ -1159,6 +1200,34 @@ async function startServer() {
       return null;
     }
     const token = authHeader.slice(7).trim();
+
+    // 1. Accept server-issued HMAC SESSION_SECRET token
+    const sessionUser = getBearerUser(req);
+    if (sessionUser) {
+      if (requiredModule === 'admin' && sessionUser.role !== 'admin') {
+        res.status(403).json({
+          error: 'Chỉ Quản trị viên mới có quyền thực hiện thao tác này.',
+        });
+        return null;
+      }
+      return {
+        uid: sessionUser.id,
+        email: sessionUser.username,
+        displayName: sessionUser.displayName,
+        role: sessionUser.role,
+        allowedTabs: [
+          'products',
+          'news',
+          'suppliers',
+          'procurement',
+          'costing',
+          'sales',
+          'inquiries',
+        ],
+      };
+    }
+
+    // 2. Accept verified Firebase ID token
     const user = await verifyFirebasePortalToken(token);
     if (!user) {
       res.status(401).json({error: 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn.'});
@@ -1180,11 +1249,95 @@ async function startServer() {
     return user;
   }
 
-  app.get('/api/cms/content', (_req, res) => {
-    const data = readCmsOverrides();
-    res.json(data);
+  // Admin-only: storage & email integration status (boolean flags only, never secrets)
+  app.get('/api/cms/status', async (req, res) => {
+    const user = await requireFirebasePortalModule(req, res, 'admin');
+    if (!user) return;
+    res.json({
+      database: isSupabaseDbConfigured() ? 'supabase+disk' : 'disk',
+      storage: isSupabaseStorageConfigured() ? 'supabase' : 'server-disk',
+      resendConfigured: Boolean((process.env.RESEND_API_KEY || '').trim()),
+      adminPasscodeConfigured: Boolean((process.env.ADMIN_PASSCODE || '').trim()),
+    });
   });
 
+  // Protected: Upload JPG / PNG / WEBP image to Supabase Storage or persistent disk (/uploads/*)
+  app.post('/api/uploads/image', async (req, res) => {
+    const user = await requireFirebasePortalModule(req, res, 'products');
+    if (!user) return;
+    const parsed = parseImageDataUrl(req.body?.dataUrl);
+    if ('error' in parsed) {
+      res.status(400).json({error: parsed.error});
+      return;
+    }
+    try {
+      const preferredName = safeStr(req.body?.filename, 60);
+      const stored = await storeUploadedImage(
+        parsed.buffer,
+        parsed.ext,
+        parsed.mimeType,
+        preferredName,
+      );
+      res.status(201).json({ok: true, ...stored});
+    } catch (err) {
+      console.error('Upload error:', err);
+      res.status(500).json({error: 'Không thể lưu tệp ảnh lên máy chủ.'});
+    }
+  });
+
+  // Public: ONLY published content (never expose draft or history)
+  app.get('/api/cms/content', (_req, res) => {
+    const data = readCmsOverrides();
+    res.json({
+      siteContent: data.siteContent,
+      news: data.news,
+      newsUpdatedAt: data.newsUpdatedAt,
+      products: data.products,
+      deletedProductIds: data.deletedProductIds,
+      updatedAt: data.updatedAt,
+      updatedBy: data.updatedBy,
+    });
+  });
+
+  // Admin-only: Read draft, published siteContent & undo availability
+  app.get('/api/cms/draft', async (req, res) => {
+    const user = await requireFirebasePortalModule(req, res, 'admin');
+    if (!user) return;
+    const data = readCmsOverrides();
+    res.json({
+      draft: data.siteContentDraft,
+      published: data.siteContent,
+      hasUndo: data.siteContentHistory.length > 0,
+      undoCount: data.siteContentHistory.length,
+    });
+  });
+
+  // Admin-only: Save Visual Editor draft persistently (does NOT alter live homepage)
+  app.put('/api/cms/site-content/draft', async (req, res) => {
+    const user = await requireFirebasePortalModule(req, res, 'admin');
+    if (!user) return;
+    const sanitized = sanitizeSiteContentInput(
+      req.body,
+      user.displayName || user.email,
+    );
+    const totalBytes =
+      sanitized.heroImageUrl.length +
+      sanitized.factoryPhotos.reduce((sum, p) => sum + p.imageUrl.length, 0);
+    if (totalBytes > 750_000) {
+      res.status(400).json({
+        error:
+          'Tổng dung lượng ảnh giao diện quá lớn (>750KB). Vui lòng tải ảnh qua nút Upload ảnh.',
+      });
+      return;
+    }
+    const saved = await updateCmsOverrides((draft) => {
+      draft.siteContentDraft = sanitized;
+      return sanitized;
+    });
+    res.json({ok: true, draft: saved});
+  });
+
+  // Admin-only: Publish Visual Editor changes live & record undo snapshot
   app.put('/api/cms/site-content', async (req, res) => {
     const user = await requireFirebasePortalModule(req, res, 'admin');
     if (!user) return;
@@ -1198,17 +1351,59 @@ async function startServer() {
     if (totalBytes > 750_000) {
       res.status(400).json({
         error:
-          'Tổng dung lượng ảnh giao diện quá lớn (>750KB). Vui lòng dùng ảnh nhẹ hơn hoặc URL.',
+          'Tổng dung lượng ảnh giao diện quá lớn (>750KB). Vui lòng dùng ảnh nhẹ hơn hoặc tải qua nút Upload ảnh.',
       });
       return;
     }
-    const saved = await updateCmsOverrides((draft) => {
+    const result = await updateCmsOverrides((draft) => {
+      if (draft.siteContent) {
+        draft.siteContentHistory = [
+          draft.siteContent,
+          ...draft.siteContentHistory,
+        ].slice(0, 10);
+      }
       draft.siteContent = sanitized;
+      draft.siteContentDraft = null;
       draft.updatedAt = sanitized.updatedAt || new Date().toISOString();
       draft.updatedBy = user.displayName || user.email;
-      return draft.siteContent;
+      return {
+        siteContent: draft.siteContent,
+        hasUndo: draft.siteContentHistory.length > 0,
+        undoCount: draft.siteContentHistory.length,
+      };
     });
-    res.json({ok: true, siteContent: saved});
+    res.json({ok: true, ...result});
+  });
+
+  // Admin-only: Undo last published site content change
+  app.post('/api/cms/site-content/undo', async (req, res) => {
+    const user = await requireFirebasePortalModule(req, res, 'admin');
+    if (!user) return;
+    const result = await updateCmsOverrides((draft) => {
+      if (draft.siteContentHistory.length === 0) {
+        return null;
+      }
+      const [previous, ...rest] = draft.siteContentHistory;
+      draft.siteContent = {
+        ...previous,
+        updatedAt: new Date().toISOString(),
+        updatedBy: user.displayName || user.email,
+      };
+      draft.siteContentHistory = rest;
+      draft.siteContentDraft = null;
+      draft.updatedAt = draft.siteContent.updatedAt || new Date().toISOString();
+      draft.updatedBy = user.displayName || user.email;
+      return {
+        siteContent: draft.siteContent,
+        hasUndo: rest.length > 0,
+        undoCount: rest.length,
+      };
+    });
+    if (!result) {
+      res.status(400).json({error: 'Chưa có phiên bản trước đó để hoàn tác.'});
+      return;
+    }
+    res.json({ok: true, ...result});
   });
 
   app.put('/api/cms/news', async (req, res) => {

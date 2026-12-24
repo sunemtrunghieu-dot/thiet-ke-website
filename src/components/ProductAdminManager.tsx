@@ -1,15 +1,18 @@
 import {
   CheckCircle2,
+  Eye,
+  EyeOff,
   Link2,
   Pencil,
   Plus,
+  Star,
   Trash2,
   Upload,
   X,
 } from 'lucide-react';
 import {useEffect, useState} from 'react';
-import {compressImageFileToDataUrl} from '../data/seedData';
 import {useLanguage} from '../i18n';
+import {uploadImageFile} from '../services/cmsSync';
 import {
   deleteProductAndPrice,
   saveProductWithPrice,
@@ -82,6 +85,9 @@ interface ProductFormState {
   priceUnitEn: string;
   imageUrl: string;
   galleryImages: string[];
+  sku: string;
+  stockQuantity: string;
+  isVisible: boolean;
   isFeatured: boolean;
 }
 
@@ -109,6 +115,9 @@ const EMPTY_PRODUCT: ProductFormState = {
   priceUnitEn: '250g Pouch',
   imageUrl: CATEGORY_IMAGE_DEFAULTS['Xoài'],
   galleryImages: [],
+  sku: '',
+  stockQuantity: '',
+  isVisible: true,
   isFeatured: false,
 };
 
@@ -173,6 +182,12 @@ export function ProductAdminManager({
       priceUnitEn: p.priceUnitEn || '',
       imageUrl: p.imageUrl,
       galleryImages: p.galleryImages ? [...p.galleryImages] : [],
+      sku: p.sku || '',
+      stockQuantity:
+        p.stockQuantity !== null && p.stockQuantity !== undefined
+          ? String(p.stockQuantity)
+          : '',
+      isVisible: p.isVisible !== false,
       isFeatured: p.isFeatured,
     });
     setFormLangTab('vi');
@@ -183,6 +198,7 @@ export function ProductAdminManager({
 
   const handleImageFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
       setError(
@@ -193,14 +209,16 @@ export function ProductAdminManager({
       return;
     }
     try {
-      const compressed = await compressImageFileToDataUrl(file, 140_000);
-      setForm((prev) => ({...prev, imageUrl: compressed}));
+      const uploaded = await uploadImageFile(file, form.sku || form.name || 'product');
+      setForm((prev) => ({...prev, imageUrl: uploaded.url}));
       setError('');
-    } catch {
+    } catch (err) {
       setError(
-        lang === 'en'
-          ? 'Could not process the selected image file.'
-          : 'Không thể xử lý tệp ảnh đã chọn.',
+        err instanceof Error && err.message
+          ? err.message
+          : lang === 'en'
+            ? 'Could not upload the selected image file.'
+            : 'Không thể tải tệp ảnh lên máy chủ.',
       );
     }
   };
@@ -228,17 +246,22 @@ export function ProductAdminManager({
       return;
     }
     try {
-      const compressed = await compressImageFileToDataUrl(file, 95_000);
+      const uploaded = await uploadImageFile(
+        file,
+        `${form.sku || form.name || 'product'}-gallery`,
+      );
       setForm((prev) => ({
         ...prev,
-        galleryImages: [...prev.galleryImages, compressed].slice(0, 6),
+        galleryImages: [...prev.galleryImages, uploaded.url].slice(0, 6),
       }));
       setError('');
-    } catch {
+    } catch (err) {
       setError(
-        lang === 'en'
-          ? 'Could not process gallery image.'
-          : 'Không thể xử lý ảnh phụ đã chọn.',
+        err instanceof Error && err.message
+          ? err.message
+          : lang === 'en'
+            ? 'Could not upload gallery image.'
+            : 'Không thể tải ảnh phụ lên máy chủ.',
       );
     }
   };
@@ -269,6 +292,73 @@ export function ProductAdminManager({
       ...prev,
       galleryImages: prev.galleryImages.filter((_, i) => i !== idx),
     }));
+  };
+
+  const handleSetCoverImage = (url: string) => {
+    setForm((prev) => ({
+      ...prev,
+      imageUrl: url,
+      galleryImages: prev.galleryImages.includes(prev.imageUrl)
+        ? prev.galleryImages
+        : [prev.imageUrl, ...prev.galleryImages].filter(Boolean).slice(0, 6),
+    }));
+  };
+
+  const handleToggleVisibility = async (p: Product) => {
+    setError('');
+    setSuccessMsg('');
+    const nextVisible = p.isVisible === false;
+    try {
+      await saveProductWithPrice(
+        {
+          slug: p.slug,
+          name: p.name,
+          nameEn: p.nameEn,
+          fruitCategory: p.fruitCategory,
+          flavor: p.flavor,
+          shortDescription: p.shortDescription,
+          shortDescriptionEn: p.shortDescriptionEn,
+          fullDescription: p.fullDescription,
+          fullDescriptionEn: p.fullDescriptionEn,
+          ingredients: p.ingredients,
+          ingredientsEn: p.ingredientsEn,
+          highlights: p.highlights,
+          highlightsEn: p.highlightsEn,
+          packagingSpecs: p.packagingSpecs,
+          packagingSpecsEn: p.packagingSpecsEn,
+          storageInfo: p.storageInfo,
+          storageInfoEn: p.storageInfoEn,
+          origin: p.origin,
+          originEn: p.originEn,
+          priceVnd: p.priceVnd,
+          priceUnit: p.priceUnit,
+          priceUnitEn: p.priceUnitEn,
+          imageUrl: p.imageUrl,
+          galleryImages: p.galleryImages,
+          sku: p.sku,
+          stockQuantity: p.stockQuantity ?? null,
+          isVisible: nextVisible,
+          isFeatured: p.isFeatured,
+        },
+        p.id,
+        currentUser.displayName || currentUser.email,
+      );
+      setSuccessMsg(
+        nextVisible
+          ? lang === 'en'
+            ? `Shown "${p.name}" on the public storefront.`
+            : `Đã bật hiển thị "${p.name}" trên website chính.`
+          : lang === 'en'
+            ? `Hidden "${p.name}" from the public storefront.`
+            : `Đã ẩn "${p.name}" khỏi website chính.`,
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Không thể thay đổi trạng thái hiển thị.',
+      );
+    }
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -316,6 +406,10 @@ export function ProductAdminManager({
         priceUnitEn: form.priceUnitEn.trim(),
         imageUrl: form.imageUrl.trim() || CATEGORY_IMAGE_DEFAULTS[form.fruitCategory],
         galleryImages: form.galleryImages,
+        sku: form.sku.trim(),
+        stockQuantity:
+          form.stockQuantity.trim() === '' ? null : Number(form.stockQuantity),
+        isVisible: form.isVisible,
         isFeatured: form.isFeatured,
       };
       const res = await saveProductWithPrice(
@@ -445,7 +539,10 @@ export function ProductAdminManager({
                   {lang === 'en' ? 'Flavor' : 'Hương vị'}
                 </th>
                 <th className="py-3 px-3">
-                  {lang === 'en' ? 'Packaging' : 'Quy cách'}
+                  {lang === 'en' ? 'SKU / Qty' : 'SKU / SL'}
+                </th>
+                <th className="py-3 px-3">
+                  {lang === 'en' ? 'Status' : 'Hiển thị'}
                 </th>
                 <th className="py-3 px-3 text-right">
                   {lang === 'en' ? 'Internal Price' : 'Giá bán'}
@@ -457,7 +554,10 @@ export function ProductAdminManager({
             </thead>
             <tbody className="divide-y divide-[#EEF0EA] text-sm">
               {products.map((p) => (
-                <tr key={p.id} className="hover:bg-[#FAFBF7]">
+                <tr
+                  key={p.id}
+                  className={`hover:bg-[#FAFBF7] ${p.isVisible === false ? 'opacity-65' : ''}`}
+                >
                   <td className="py-3 px-4">
                     <div className="flex items-center gap-3">
                       <div className="w-14 h-10 rounded-lg overflow-hidden border border-[#E5E8E0] shrink-0">
@@ -485,8 +585,37 @@ export function ProductAdminManager({
                   <td className="py-3 px-3 whitespace-nowrap text-[#415042]">
                     {p.flavor}
                   </td>
-                  <td className="py-3 px-3 text-xs text-[#556457] max-w-[220px] truncate">
-                    {p.packagingSpecs}
+                  <td className="py-3 px-3 text-xs text-[#556457] whitespace-nowrap font-mono tabular-nums">
+                    <div>{p.sku || '—'}</div>
+                    {p.stockQuantity !== null &&
+                      p.stockQuantity !== undefined && (
+                        <div className="text-[11px] text-[#315C32]">
+                          SL: {p.stockQuantity}
+                        </div>
+                      )}
+                  </td>
+                  <td className="py-3 px-3 whitespace-nowrap">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleVisibility(p)}
+                      className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold rounded-md cursor-pointer ${
+                        p.isVisible === false
+                          ? 'bg-[#F3F4F6] text-[#6B7280] border border-[#E5E7EB]'
+                          : 'bg-[#F2F7EA] text-[#315C32] border border-[#CFE0B8]'
+                      }`}
+                    >
+                      {p.isVisible === false ? (
+                        <>
+                          <EyeOff className="w-3 h-3" aria-hidden="true" />
+                          <span>{lang === 'en' ? 'Hidden' : 'Đang ẩn'}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Eye className="w-3 h-3" aria-hidden="true" />
+                          <span>{lang === 'en' ? 'Visible' : 'Hiển thị'}</span>
+                        </>
+                      )}
+                    </button>
                   </td>
                   <td className="py-3 px-3 whitespace-nowrap text-right font-mono font-medium text-[#1A261B] tabular-nums">
                     {formatVnd(p.priceVnd)}
@@ -650,7 +779,22 @@ export function ProductAdminManager({
                   />
                 </div>
 
-                <div className="flex items-end pb-2">
+                <div className="flex flex-col gap-2 justify-end pb-1">
+                  <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#334134] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={form.isVisible}
+                      onChange={(e) =>
+                        setForm({...form, isVisible: e.target.checked})
+                      }
+                      className="rounded border-[#CFE0B8] text-[#315C32]"
+                    />
+                    <span>
+                      {lang === 'en'
+                        ? 'Visible on storefront'
+                        : 'Hiển thị trên website'}
+                    </span>
+                  </label>
                   <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#334134] cursor-pointer">
                     <input
                       type="checkbox"
@@ -664,6 +808,39 @@ export function ProductAdminManager({
                       {lang === 'en' ? 'Featured item' : 'Sản phẩm nổi bật'}
                     </span>
                   </label>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-[#334134] mb-1">
+                    {lang === 'en' ? 'SKU Code' : 'Mã SKU (tùy chọn)'}
+                  </label>
+                  <input
+                    type="text"
+                    value={form.sku}
+                    onChange={(e) => setForm({...form, sku: e.target.value})}
+                    placeholder="VD: LTT-MANGO-250"
+                    className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#334134] mb-1">
+                    {lang === 'en'
+                      ? 'Stock Quantity'
+                      : 'Số lượng tồn kho (tùy chọn)'}
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    step={1}
+                    value={form.stockQuantity}
+                    onChange={(e) =>
+                      setForm({...form, stockQuantity: e.target.value})
+                    }
+                    placeholder="VD: 500"
+                    className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg tabular-nums"
+                  />
                 </div>
               </div>
 
@@ -754,12 +931,24 @@ export function ProductAdminManager({
                       {form.galleryImages.map((img, idx) => (
                         <div
                           key={`${img.slice(0, 24)}-${idx}`}
-                          className="relative w-16 h-16 rounded-lg overflow-hidden border border-[#D8DFCE] bg-white"
+                          className="relative w-20 h-20 rounded-lg overflow-hidden border border-[#D8DFCE] bg-white group"
                         >
                           <ProductVisual
                             imageUrl={img}
                             alt={`Gallery ${idx + 1}`}
                           />
+                          <button
+                            type="button"
+                            onClick={() => handleSetCoverImage(img)}
+                            title={
+                              lang === 'en'
+                                ? 'Set as main photo'
+                                : 'Đặt làm ảnh đại diện'
+                            }
+                            className="absolute bottom-0.5 left-0.5 w-5 h-5 rounded-full bg-[#315C32]/90 text-[#A7D65E] flex items-center justify-center cursor-pointer"
+                          >
+                            <Star className="w-3 h-3" />
+                          </button>
                           <button
                             type="button"
                             onClick={() => handleRemoveGalleryImage(idx)}

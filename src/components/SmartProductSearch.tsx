@@ -27,6 +27,7 @@ interface SmartProductSearchProps {
   editMode?: boolean;
   onEditProduct?: (product: Product) => void;
   onCreateProduct?: () => void;
+  productLineOrder?: ProductLineId[];
 }
 
 const FRUIT_CATEGORIES: Array<'Tất cả' | FruitCategory> = [
@@ -74,6 +75,7 @@ export function SmartProductSearch({
   editMode = false,
   onEditProduct,
   onCreateProduct,
+  productLineOrder,
 }: SmartProductSearchProps) {
   const {lang} = useLanguage();
   const [query, setQuery] = useState('');
@@ -110,13 +112,28 @@ export function SmartProductSearch({
     for (const item of localizedProducts) {
       counts.set(item.lineId, (counts.get(item.lineId) ?? 0) + 1);
     }
-    return PRODUCT_LINE_ORDER.filter((id) => (counts.get(id) ?? 0) > 0).map(
-      (id) => ({
+    const baseOrder: ProductLineId[] =
+      productLineOrder && productLineOrder.length > 0
+        ? [
+            ...productLineOrder.filter((id) => PRODUCT_LINE_ORDER.includes(id)),
+            ...PRODUCT_LINE_ORDER.filter((id) => !productLineOrder.includes(id)),
+          ]
+        : PRODUCT_LINE_ORDER;
+    const seen = new Set<ProductLineId>();
+    const ordered: ProductLineId[] = [];
+    for (const id of baseOrder) {
+      if (!seen.has(id)) {
+        seen.add(id);
+        ordered.push(id);
+      }
+    }
+    return ordered
+      .filter((id) => (counts.get(id) ?? 0) > 0)
+      .map((id) => ({
         id,
         count: counts.get(id) ?? 0,
-      }),
-    );
-  }, [localizedProducts]);
+      }));
+  }, [localizedProducts, productLineOrder]);
 
   const visibleCategories = useMemo(() => {
     if (loading || products.length === 0) return FRUIT_CATEGORIES;
