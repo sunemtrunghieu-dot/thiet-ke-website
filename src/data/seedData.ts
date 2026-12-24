@@ -481,27 +481,46 @@ export const SEED_PRODUCTS: Product[] = [
     id: 'prod-du-du-say-deo',
     slug: 'du-du-say-deo',
     name: 'Đu đủ sấy dẻo',
+    nameEn: 'SOFT DRIED PAPAYA',
     fruitCategory: 'Đu đủ',
     flavor: 'Ít đường',
     shortDescription:
       'Chín cây, mọng nước và ngọt dịu tự nhiên — từng lát đu đủ mềm dẻo tan nhẹ trong miệng, không xơ cứng, giữ trọn hương vị nhiệt đới hài hòa.',
+    shortDescriptionEn:
+      'Tree-ripened, juicy, and naturally sweet — tender, melt-in-your-mouth texture with zero fibrous feel and balanced tropical flavor.',
     fullDescription:
       'Chín cây, mọng nước và ngọt dịu tự nhiên. Đu đủ sấy dẻo là một trong những sản phẩm bán chạy nhất của chúng tôi với kết cấu mềm dẻo tan nhẹ trong miệng, hoàn toàn không xơ. Thu hoạch khi đạt độ chín tối ưu tại các vùng trồng nhiệt đới màu mỡ, sản phẩm mang lại hương vị cân bằng tinh tế phù hợp mọi lứa tuổi.',
+    fullDescriptionEn:
+      'Tree-ripened, juicy, and naturally sweet. Soft Dried Papaya is one of our best-selling products. This premium snack features a tender, melt-in-your-mouth texture with zero fibrous feel. Harvested at peak ripeness in rich tropical regions, it offers a beautifully balanced flavor across global markets.',
     ingredients:
       'Đu đủ (95%), đường (bao gồm đường trắng và dextrose monohydrate), chất điều chỉnh độ acid (citric acid – INS 330), chất chống oxy hóa (sodium metabisulfite – INS 223).',
+    ingredientsEn:
+      'Papaya (95%), sugar (including white sugar and dextrose monohydrate), acidity regulator (citric acid – INS 330), antioxidant (sodium metabisulfite – INS 223).',
     highlights: [
       'Đu đủ chín cây tuyển chọn, kết cấu dẻo mềm tan trong miệng, không xơ',
       'Thích hợp làm topping kem, bánh ngọt, ngũ cốc, sữa chua và pha trà',
       'Hỗ trợ đóng gói bán lẻ OEM/ODM hoặc thùng sỉ 20 kg xuất khẩu',
       'Đạt tiêu chuẩn BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA',
     ],
+    highlightsEn: [
+      'Tree-ripened, juicy, and naturally sweet with zero fibrous feel',
+      'Ideal for ice cream/pastry toppings, cereals, yogurt, tea infusions, or chocolate dipping',
+      'Retail OEM/ODM bags and 20 kg bulk wholesale cartons available',
+      'Certified BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA',
+    ],
     packagingSpecs:
       'Túi zip, túi giấy kraft OEM/ODM · Thùng sỉ 20 kg (8 túi PE × 2,5 kg; 4 túi PE × 5 kg)',
+    packagingSpecsEn:
+      'Retail packaging: Zipper bags, kraft paper bags (OEM/ODM) · Bulk packing: Carton 20 kg (2.5 kg × 8 PE bags; 5 kg × 4 PE bags)',
     storageInfo:
       '18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.',
+    storageInfoEn:
+      '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
     origin: 'Việt Nam',
+    originEn: 'Vietnam',
     priceVnd: 128000,
     priceUnit: 'Túi 250g',
+    priceUnitEn: '250g pouch',
     imageUrl: '/src/assets/images/papaya_bowl_clean_1797312262501.jpg',
     galleryImages: [
       '/src/assets/images/papaya_bowl_clean_1797312262501.jpg',
@@ -509,7 +528,7 @@ export const SEED_PRODUCTS: Product[] = [
       '/src/assets/images/papaya_tray_clean_1797312263882.jpg',
     ],
     isFeatured: true,
-    updatedAt: '2026-12-14T21:25:00.000Z',
+    updatedAt: '2026-12-23T20:50:00.000Z',
   },
   {
     id: 'prod-mix-nhiet-doi',

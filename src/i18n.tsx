@@ -274,6 +274,11 @@ const SOFT_DRIED_PAPAYA_GALLERY = [
   '/src/assets/images/papaya_pile_clean_1797312265901.jpg',
   '/src/assets/images/papaya_tray_clean_1797312263882.jpg',
 ];
+const LEGACY_SOFT_DRIED_PAPAYA_IMAGES = new Set([
+  '/assets/aistudio/image_2d7ab1d7.png',
+  '/assets/aistudio/image_698c9fcc.png',
+  '/assets/aistudio/image_6655c920.png',
+]);
 const SOFT_DRIED_JACKFRUIT_GALLERY = [
   '/src/assets/images/jackfruit_bowl_clean_1797312731063.jpg',
   '/src/assets/images/jackfruit_racks_yellow_clean_1797312729152.jpg',
@@ -1700,6 +1705,16 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
         product.galleryImages.some((u) => LEGACY_PINEAPPLE_BAR_IMAGES.has(u)),
     );
 
+  const isLegacySoftDriedPapayaImg =
+    product.id === 'prod-du-du-say-deo' &&
+    LEGACY_SOFT_DRIED_PAPAYA_IMAGES.has(product.imageUrl);
+  const isLegacySoftDriedPapayaGallery =
+    product.id === 'prod-du-du-say-deo' &&
+    Boolean(
+      product.galleryImages?.length &&
+        product.galleryImages.some((u) => LEGACY_SOFT_DRIED_PAPAYA_IMAGES.has(u)),
+    );
+
   const hasCustomImage = Boolean(
     !seed ||
       (product.imageUrl &&
@@ -1720,6 +1735,7 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
         !isLegacySoursopImg &&
         !isLegacyRedDragonImg &&
         !isLegacyWhiteGuavaImg &&
+        !isLegacySoftDriedPapayaImg &&
         product.imageUrl !== 'botanical:default'),
   );
   const isLegacySoftDriedOrangeGallery =
@@ -1732,6 +1748,7 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
     product.galleryImages &&
       product.galleryImages.length > 0 &&
       !isLegacySoftDriedOrangeGallery &&
+      !isLegacySoftDriedPapayaGallery &&
       !isLegacyPineappleGallery &&
       !isLegacyMangoGallery &&
       !isLegacyUnsweetenedMangoGallery &&

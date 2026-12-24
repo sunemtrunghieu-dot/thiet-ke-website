@@ -162,6 +162,12 @@ const WATERMARKED_IMAGE_REPLACEMENTS: Record<string, string> = {
     '/src/assets/images/papaya_bar_tray_clean_1797921632405.jpg',
   '/assets/aistudio/image_7eca5e31.png':
     '/src/assets/images/pineapple_bar_tray_clean_1797923118706.jpg',
+  '/assets/aistudio/image_2d7ab1d7.png':
+    '/src/assets/images/papaya_bowl_clean_1797312262501.jpg',
+  '/assets/aistudio/image_698c9fcc.png':
+    '/src/assets/images/papaya_pile_clean_1797312265901.jpg',
+  '/assets/aistudio/image_6655c920.png':
+    '/src/assets/images/papaya_tray_clean_1797312263882.jpg',
 };
 
 function sanitizeCleanImageUrl(url: string): string {
@@ -1363,6 +1369,37 @@ export async function ensureInitialFirestoreSeed(
           });
           hasWrites = true;
         }
+        const papayaSeed = SEED_PRODUCTS_BY_ID['prod-du-du-say-deo'];
+        const papayaAlreadyDeleted =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_deleted_prod_du_du_say_deo') === '1';
+        const papayaAlreadySeeded =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_seeded_papaya_v1') === '1';
+        if (
+          papayaSeed &&
+          !existingProductIds.has(papayaSeed.id) &&
+          !papayaAlreadyDeleted &&
+          !papayaAlreadySeeded
+        ) {
+          const {
+            priceVnd: pyPrice,
+            updatedAt: _pyUpdated,
+            ...pyPublicFields
+          } = papayaSeed;
+          batch.set(doc(db, 'products', papayaSeed.id), {
+            ...pyPublicFields,
+            updatedAt: serverTimestamp(),
+          });
+          batch.set(doc(db, 'product_prices', papayaSeed.id), {
+            productId: papayaSeed.id,
+            priceVnd: pyPrice ?? null,
+            priceUnit: papayaSeed.priceUnit,
+            updatedBy: 'Hệ thống',
+            updatedAt: serverTimestamp(),
+          });
+          hasWrites = true;
+        }
       }
 
       if (newsSnap && newsSnap.empty) {
@@ -1438,6 +1475,7 @@ export async function ensureInitialFirestoreSeed(
           window.localStorage.setItem('ltt_seeded_pineapple_bar_v1', '1');
           window.localStorage.setItem('ltt_seeded_orange_slices_v1', '1');
           window.localStorage.setItem('ltt_seeded_pomelo_passion_v1', '1');
+          window.localStorage.setItem('ltt_seeded_papaya_v1', '1');
         }
       }
     } catch (error) {
@@ -1957,6 +1995,17 @@ export function subscribePublicProducts(
         !items.some((p) => p.id === pomeloPassionSeed.id)
       ) {
         items.push({...pomeloPassionSeed, priceVnd: null});
+      }
+      const papayaSeed = SEED_PRODUCTS_BY_ID['prod-du-du-say-deo'];
+      const papayaDeleted =
+        typeof window !== 'undefined' &&
+        window.localStorage.getItem('ltt_deleted_prod_du_du_say_deo') === '1';
+      if (
+        papayaSeed &&
+        !papayaDeleted &&
+        !items.some((p) => p.id === papayaSeed.id)
+      ) {
+        items.push({...papayaSeed, priceVnd: null});
       }
       onData(items, false);
     },
@@ -2893,6 +2942,9 @@ export async function deleteProductAndPrice(
     productId === 'prod-vo-buoi-chanh-day'
   ) {
     window.localStorage.setItem('ltt_deleted_prod_vo_buoi_chanh_day', '1');
+  }
+  if (typeof window !== 'undefined' && productId === 'prod-du-du-say-deo') {
+    window.localStorage.setItem('ltt_deleted_prod_du_du_say_deo', '1');
   }
   if (typeof window !== 'undefined' && productId === 'prod-cam-socola') {
     window.localStorage.setItem('ltt_deleted_prod_cam_socola', '1');

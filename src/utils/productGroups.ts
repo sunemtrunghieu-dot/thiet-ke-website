@@ -151,11 +151,14 @@ export function classifyProductLine(product: Product): ProductLineId {
     haystack.includes('it-duong') ||
     product.id === 'prod-cam-say-deo' ||
     product.id === 'prod-vo-buoi-chanh-day' ||
+    product.id === 'prod-du-du-say-deo' ||
     product.id === 'prod-mang-cau' ||
     product.id === 'prod-mix-nhiet-doi' ||
     haystack.includes('cam say deo') ||
     haystack.includes('soft dried orange') ||
     haystack.includes('orange slices') ||
+    haystack.includes('du du say deo') ||
+    haystack.includes('soft dried papaya') ||
     haystack.includes('vo buoi') ||
     haystack.includes('pomelo peel') ||
     haystack.includes('mang cau') ||
