@@ -264,6 +264,11 @@ const LEGACY_WHITE_GUAVA_IMAGES = new Set([
 ]);
 const SOFT_DRIED_ORANGE_IMAGE =
   '/src/assets/images/orange_bowl_clean_1797303604660.jpg';
+const SOFT_DRIED_ORANGE_GALLERY = [
+  SOFT_DRIED_ORANGE_IMAGE,
+  '/assets/aistudio/image_78897620.png',
+];
+const POMELO_PASSION_IMAGE = '/assets/aistudio/image_53d4aaa1.png';
 const SOFT_DRIED_PAPAYA_GALLERY = [
   '/src/assets/images/papaya_bowl_clean_1797312262501.jpg',
   '/src/assets/images/papaya_pile_clean_1797312265901.jpg',
@@ -558,6 +563,26 @@ const PRODUCT_EN_OVERRIDES: Record<string, ProductEnglishOverride> = {
     ],
     packagingSpecs:
       'Retail packaging: Zipper bags, kraft paper bags (OEM/ODM) · Bulk packing: Carton 12 kg (4 kg × 3 PE bags)',
+    storageInfo:
+      '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
+    origin: 'Vietnam',
+  },
+  'prod-vo-buoi-chanh-day': {
+    name: 'SOFT DRIED POMELO PEEL WITH PASSION FRUIT',
+    shortDescription:
+      'A refreshing fusion of fiber-rich, aromatic pomelo peel infused with tangy natural passion fruit juice and gentle low-sugar chewiness.',
+    fullDescription:
+      'Le Trung Thien Soft Dried Pomelo Peel with Passion Fruit blends carefully selected Vietnamese pomelo peel—naturally rich in pectin, dietary fiber, and naringin flavonoids—with the vibrant, tangy aroma of real passion fruit juice. Crafted using advanced drying technology developed from a collaborative research project funded by VLIR-UOS (Belgium), each piece delivers a tender chewy texture, balanced sweet-tart flavor, and refreshing essential oils.',
+    ingredients:
+      'Pomelo peel (87.7%), passion fruit juice, sugar (including white sugar and dextrose monohydrate), acidity regulator (citric acid – INS 330), and antioxidant (sodium metabisulfite – INS 223).',
+    highlights: [
+      'Crafted from 87.7% pomelo peel infused with real passion fruit juice for a bright sweet-tart flavor',
+      'Rich in dietary fiber, pectin, and polyphenols (naringin) to support digestion and heart health',
+      'Enhanced with natural passion fruit vitamins and tropical citrus aroma to support immunity',
+      'Available in retail OEM/ODM zipper or kraft bags and 12 kg export bulk cartons',
+    ],
+    packagingSpecs:
+      'Retail packaging: Zipper bags, kraft paper bags, jars/boxes (OEM/ODM) · Bulk packing: Carton 12 kg (4 kg × 3 PE bags)',
     storageInfo:
       '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
     origin: 'Vietnam',
@@ -1049,8 +1074,26 @@ export function isGuavaBarProductRecord(product: Product): boolean {
   );
 }
 
+export function isPomeloPassionProductRecord(product: Product): boolean {
+  if (product.id === 'prod-vo-buoi-chanh-day') return true;
+  const lower = `${product.name} ${product.slug}`.toLowerCase();
+  const hasPomelo =
+    lower.includes('vỏ bưởi') ||
+    lower.includes('vo-buoi') ||
+    lower.includes('bưởi') ||
+    lower.includes('buoi') ||
+    lower.includes('pomelo');
+  const hasPassion =
+    lower.includes('chanh dây') ||
+    lower.includes('chanh-day') ||
+    lower.includes('chanh day') ||
+    lower.includes('passion');
+  return hasPomelo && hasPassion;
+}
+
 export function isPassionProductRecord(product: Product): boolean {
   if (isPassionFruitBarProductRecord(product)) return false;
+  if (isPomeloPassionProductRecord(product)) return false;
   if (product.id === 'prod-chanh-day') return true;
   if (product.fruitCategory === 'Chanh dây') return true;
   const lower = `${product.name} ${product.slug}`.toLowerCase();
@@ -1062,6 +1105,7 @@ export function isPassionProductRecord(product: Product): boolean {
 }
 
 export function isPomeloProductRecord(product: Product): boolean {
+  if (isPomeloPassionProductRecord(product)) return false;
   if (product.id === 'prod-vo-buoi') return true;
   if (product.fruitCategory === 'Vỏ bưởi') return true;
   const lower = `${product.name} ${product.slug}`.toLowerCase();
@@ -1318,6 +1362,7 @@ function getCategoryFallbackId(product: Product): string | undefined {
   if (isChocoPineappleProductRecord(product)) return 'prod-thom-socola';
   if (isPineappleProductRecord(product)) return 'prod-thom-say-deo';
   if (isJackfruitProductRecord(product)) return 'prod-mit-say-deo';
+  if (isPomeloPassionProductRecord(product)) return 'prod-vo-buoi-chanh-day';
   if (isPassionProductRecord(product)) return 'prod-chanh-day';
   if (isPomeloProductRecord(product)) return 'prod-vo-buoi';
   if (isSoursopProductRecord(product)) return 'prod-mang-cau';
@@ -1347,6 +1392,8 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
     isSeededProduct && isChocoPineappleProductRecord(product);
   const isPineapple = isSeededProduct && isPineappleProductRecord(product);
   const isJackfruit = isSeededProduct && isJackfruitProductRecord(product);
+  const isPomeloPassion =
+    isSeededProduct && isPomeloPassionProductRecord(product);
   const isPassion = isSeededProduct && isPassionProductRecord(product);
   const isPomelo = isSeededProduct && isPomeloProductRecord(product);
   const isSoursop = isSeededProduct && isSoursopProductRecord(product);
@@ -1405,6 +1452,8 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
         ? SOFT_DRIED_PINEAPPLE_GALLERY
         : isPassion
           ? SOFT_DRIED_PASSION_GALLERY
+          : isPomeloPassion
+            ? [POMELO_PASSION_IMAGE]
           : isPomelo
             ? [SOFT_DRIED_POMELO_IMAGE]
             : isSoursop
@@ -1436,7 +1485,7 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
                           : product.id === 'prod-oi-say-deo'
                             ? [SOFT_DRIED_PINK_GUAVA_IMAGE]
                             : product.id === 'prod-cam-say-deo'
-                              ? [SOFT_DRIED_ORANGE_IMAGE]
+                              ? SOFT_DRIED_ORANGE_GALLERY
                               : product.id === 'prod-du-du-say-deo'
                                 ? SOFT_DRIED_PAPAYA_GALLERY
                                 : isJackfruit
@@ -1673,9 +1722,16 @@ export function getLocalizedProduct(product: Product, lang: Language): Product {
         !isLegacyWhiteGuavaImg &&
         product.imageUrl !== 'botanical:default'),
   );
+  const isLegacySoftDriedOrangeGallery =
+    product.id === 'prod-cam-say-deo' &&
+    Boolean(
+      product.galleryImages?.length === 1 &&
+        product.galleryImages[0] === SOFT_DRIED_ORANGE_IMAGE,
+    );
   const hasCustomGallery = Boolean(
     product.galleryImages &&
       product.galleryImages.length > 0 &&
+      !isLegacySoftDriedOrangeGallery &&
       !isLegacyPineappleGallery &&
       !isLegacyMangoGallery &&
       !isLegacyUnsweetenedMangoGallery &&

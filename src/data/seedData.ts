@@ -303,6 +303,55 @@ export const SEED_PRODUCTS: Product[] = [
     updatedAt: '2026-12-16T05:10:00.000Z',
   },
   {
+    id: 'prod-vo-buoi-chanh-day',
+    slug: 'soft-dried-pomelo-peel-with-passion-fruit',
+    name: 'Vỏ bưởi sấy dẻo vị chanh dây',
+    nameEn: 'SOFT DRIED POMELO PEEL WITH PASSION FRUIT',
+    fruitCategory: 'Vỏ bưởi',
+    flavor: 'Ít đường',
+    shortDescription:
+      'Sự kết hợp độc đáo giữa vỏ bưởi giàu chất xơ, tinh dầu thanh mát và vị chua thơm nhiệt đới của nước ép chanh dây tự nhiên.',
+    shortDescriptionEn:
+      'A refreshing fusion of fiber-rich, aromatic pomelo peel infused with tangy natural passion fruit juice and gentle low-sugar chewiness.',
+    fullDescription:
+      'Vỏ bưởi sấy dẻo vị chanh dây Lê Trung Thiên là sự hòa quyện tinh tế giữa lớp vỏ bưởi tươi tuyển chọn tại Việt Nam giàu pectin, chất xơ và flavonoid (naringin) với hương thơm nồng nàn, vị chua thanh quyến rũ của nước ép chanh dây chín. Ứng dụng công nghệ sấy tiên tiến phát triển từ dự án nghiên cứu hợp tác tài trợ bởi VLIR-UOS (Bỉ), sản phẩm giữ trọn độ dẻo mềm dễ ăn, vị chua ngọt hài hòa cùng hàm lượng tinh dầu và vitamin tự nhiên vượt trội.',
+    fullDescriptionEn:
+      'Le Trung Thien Soft Dried Pomelo Peel with Passion Fruit blends carefully selected Vietnamese pomelo peel—naturally rich in pectin, dietary fiber, and naringin flavonoids—with the vibrant, tangy aroma of real passion fruit juice. Crafted using advanced drying technology developed from a collaborative research project funded by VLIR-UOS (Belgium), each piece delivers a tender chewy texture, balanced sweet-tart flavor, and refreshing essential oils.',
+    ingredients:
+      'Vỏ bưởi (87,7%), nước ép chanh dây, đường (bao gồm đường trắng và dextrose monohydrate), chất điều chỉnh độ acid (citric acid – INS 330), chất chống oxy hóa (sodium metabisulfite – INS 223).',
+    ingredientsEn:
+      'Pomelo peel (87.7%), passion fruit juice, sugar (including white sugar and dextrose monohydrate), acidity regulator (citric acid – INS 330), and antioxidant (sodium metabisulfite – INS 223).',
+    highlights: [
+      'Kết hợp vỏ bưởi tươi (87,7%) và nước ép chanh dây tự nhiên — thơm thanh, chua ngọt dịu nhẹ',
+      'Giàu chất xơ thực phẩm, pectin và polyphenol (naringin) hỗ trợ tiêu hóa và tim mạch',
+      'Bổ sung vitamin và hương vị nhiệt đới tươi mát từ chanh dây, giúp tăng đề kháng',
+      'Hỗ trợ đóng gói bán lẻ OEM/ODM (túi zip, túi giấy kraft) hoặc thùng sỉ 12 kg xuất khẩu',
+    ],
+    highlightsEn: [
+      'Crafted from 87.7% pomelo peel infused with real passion fruit juice for a bright sweet-tart flavor',
+      'Rich in dietary fiber, pectin, and polyphenols (naringin) to support digestion and heart health',
+      'Enhanced with natural passion fruit vitamins and tropical citrus aroma to support immunity',
+      'Available in retail OEM/ODM zipper or kraft bags and 12 kg export bulk cartons',
+    ],
+    packagingSpecs:
+      'Túi zip, túi giấy kraft, hũ/hộp OEM/ODM · Thùng sỉ 12 kg (4 kg × 3 túi PE)',
+    packagingSpecsEn:
+      'Retail packaging: Zipper bags, kraft paper bags, jars/boxes (OEM/ODM) · Bulk packing: Carton 12 kg (4 kg × 3 PE bags)',
+    storageInfo:
+      '18 tháng khi bảo quản ở 16–25 °C; 12 tháng khi bảo quản ở 25–30 °C. Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.',
+    storageInfoEn:
+      '18 months when stored at 16–25 °C; 12 months when stored at 25–30 °C. Store in a cool, dry place and avoid direct sunlight.',
+    origin: 'Việt Nam',
+    originEn: 'Vietnam',
+    priceVnd: null,
+    priceUnit: 'Túi 250g',
+    priceUnitEn: '250g pouch',
+    imageUrl: '/assets/aistudio/image_53d4aaa1.png',
+    galleryImages: ['/assets/aistudio/image_53d4aaa1.png'],
+    isFeatured: true,
+    updatedAt: '2026-12-23T20:10:00.000Z',
+  },
+  {
     id: 'prod-mang-cau',
     slug: 'mang-cau-xiem-say-deo',
     name: 'Mãng cầu xiêm sấy dẻo',
@@ -421,9 +470,12 @@ export const SEED_PRODUCTS: Product[] = [
     priceVnd: 145000,
     priceUnit: 'Túi 250g',
     imageUrl: '/src/assets/images/orange_bowl_clean_1797303604660.jpg',
-    galleryImages: ['/src/assets/images/orange_bowl_clean_1797303604660.jpg'],
+    galleryImages: [
+      '/src/assets/images/orange_bowl_clean_1797303604660.jpg',
+      '/assets/aistudio/image_78897620.png',
+    ],
     isFeatured: true,
-    updatedAt: '2026-12-14T19:00:00.000Z',
+    updatedAt: '2026-12-23T19:56:00.000Z',
   },
   {
     id: 'prod-du-du-say-deo',

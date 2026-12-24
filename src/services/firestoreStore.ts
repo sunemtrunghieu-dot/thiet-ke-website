@@ -1300,6 +1300,69 @@ export async function ensureInitialFirestoreSeed(
           });
           hasWrites = true;
         }
+        const orangeSlicesSeed = SEED_PRODUCTS_BY_ID['prod-cam-say-deo'];
+        const orangeSlicesAlreadyDeleted =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_deleted_prod_cam_say_deo') === '1';
+        const orangeSlicesAlreadySeeded =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_seeded_orange_slices_v1') === '1';
+        if (
+          orangeSlicesSeed &&
+          !existingProductIds.has(orangeSlicesSeed.id) &&
+          !orangeSlicesAlreadyDeleted &&
+          !orangeSlicesAlreadySeeded
+        ) {
+          const {
+            priceVnd: osPrice,
+            updatedAt: _osUpdated,
+            ...osPublicFields
+          } = orangeSlicesSeed;
+          batch.set(doc(db, 'products', orangeSlicesSeed.id), {
+            ...osPublicFields,
+            updatedAt: serverTimestamp(),
+          });
+          batch.set(doc(db, 'product_prices', orangeSlicesSeed.id), {
+            productId: orangeSlicesSeed.id,
+            priceVnd: osPrice ?? null,
+            priceUnit: orangeSlicesSeed.priceUnit,
+            updatedBy: 'Hệ thống',
+            updatedAt: serverTimestamp(),
+          });
+          hasWrites = true;
+        }
+        const pomeloPassionSeed = SEED_PRODUCTS_BY_ID['prod-vo-buoi-chanh-day'];
+        const pomeloPassionAlreadyDeleted =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_deleted_prod_vo_buoi_chanh_day') ===
+            '1';
+        const pomeloPassionAlreadySeeded =
+          typeof window !== 'undefined' &&
+          window.localStorage.getItem('ltt_seeded_pomelo_passion_v1') === '1';
+        if (
+          pomeloPassionSeed &&
+          !existingProductIds.has(pomeloPassionSeed.id) &&
+          !pomeloPassionAlreadyDeleted &&
+          !pomeloPassionAlreadySeeded
+        ) {
+          const {
+            priceVnd: ppPrice,
+            updatedAt: _ppUpdated,
+            ...ppPublicFields
+          } = pomeloPassionSeed;
+          batch.set(doc(db, 'products', pomeloPassionSeed.id), {
+            ...ppPublicFields,
+            updatedAt: serverTimestamp(),
+          });
+          batch.set(doc(db, 'product_prices', pomeloPassionSeed.id), {
+            productId: pomeloPassionSeed.id,
+            priceVnd: ppPrice ?? null,
+            priceUnit: pomeloPassionSeed.priceUnit,
+            updatedBy: 'Hệ thống',
+            updatedAt: serverTimestamp(),
+          });
+          hasWrites = true;
+        }
       }
 
       if (newsSnap && newsSnap.empty) {
@@ -1373,6 +1436,8 @@ export async function ensureInitialFirestoreSeed(
           window.localStorage.setItem('ltt_seeded_papaya_bar_v1', '1');
           window.localStorage.setItem('ltt_seeded_jackfruit_bar_v1', '1');
           window.localStorage.setItem('ltt_seeded_pineapple_bar_v1', '1');
+          window.localStorage.setItem('ltt_seeded_orange_slices_v1', '1');
+          window.localStorage.setItem('ltt_seeded_pomelo_passion_v1', '1');
         }
       }
     } catch (error) {
@@ -1869,6 +1934,29 @@ export function subscribePublicProducts(
         !items.some((p) => p.id === pineappleBarSeed.id)
       ) {
         items.push({...pineappleBarSeed, priceVnd: null});
+      }
+      const orangeSlicesSeed = SEED_PRODUCTS_BY_ID['prod-cam-say-deo'];
+      const orangeSlicesDeleted =
+        typeof window !== 'undefined' &&
+        window.localStorage.getItem('ltt_deleted_prod_cam_say_deo') === '1';
+      if (
+        orangeSlicesSeed &&
+        !orangeSlicesDeleted &&
+        !items.some((p) => p.id === orangeSlicesSeed.id)
+      ) {
+        items.push({...orangeSlicesSeed, priceVnd: null});
+      }
+      const pomeloPassionSeed = SEED_PRODUCTS_BY_ID['prod-vo-buoi-chanh-day'];
+      const pomeloPassionDeleted =
+        typeof window !== 'undefined' &&
+        window.localStorage.getItem('ltt_deleted_prod_vo_buoi_chanh_day') ===
+          '1';
+      if (
+        pomeloPassionSeed &&
+        !pomeloPassionDeleted &&
+        !items.some((p) => p.id === pomeloPassionSeed.id)
+      ) {
+        items.push({...pomeloPassionSeed, priceVnd: null});
       }
       onData(items, false);
     },
@@ -2796,6 +2884,15 @@ export async function deleteProductAndPrice(
   }
   if (typeof window !== 'undefined' && productId === 'prod-xoai-cat-socola') {
     window.localStorage.setItem('ltt_deleted_prod_xoai_cat_socola', '1');
+  }
+  if (typeof window !== 'undefined' && productId === 'prod-cam-say-deo') {
+    window.localStorage.setItem('ltt_deleted_prod_cam_say_deo', '1');
+  }
+  if (
+    typeof window !== 'undefined' &&
+    productId === 'prod-vo-buoi-chanh-day'
+  ) {
+    window.localStorage.setItem('ltt_deleted_prod_vo_buoi_chanh_day', '1');
   }
   if (typeof window !== 'undefined' && productId === 'prod-cam-socola') {
     window.localStorage.setItem('ltt_deleted_prod_cam_socola', '1');

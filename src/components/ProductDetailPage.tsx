@@ -221,6 +221,19 @@ const CHOCO_CUT_MANGO_GALLERY_META = [
   },
 ];
 
+const SOFT_DRIED_ORANGE_GALLERY_META = [
+  {
+    src: '/src/assets/images/orange_bowl_clean_1797303604660.jpg',
+    enAlt: 'Soft dried Navel orange slices served in a wooden bowl',
+    viAlt: 'Cam sấy dẻo (dạng lát) Navel trưng bày trong tô gỗ',
+  },
+  {
+    src: '/assets/aistudio/image_78897620.png',
+    enAlt: 'Bulk vacuum-sealed PE bag of soft dried orange slices for wholesale packing',
+    viAlt: 'Túi PE đóng gói hàng xá (bulk) cam sấy dẻo dạng lát cho phân phối sỉ',
+  },
+];
+
 const CHOCO_ORANGE_GALLERY_META = [
   {
     src: '/assets/aistudio/image_a54cacb0.png',
@@ -354,6 +367,136 @@ const PINEAPPLE_BAR_GALLERY_META = [
     viAlt: 'Thanh dứa sấy dẻo (Pineapple Bar) bày trong khay gỗ',
   },
 ];
+
+const POMELO_PASSION_GALLERY_META = [
+  {
+    src: '/assets/aistudio/image_53d4aaa1.png',
+    enAlt: 'Soft dried pomelo peel infused with passion fruit juice served in a wooden bowl',
+    viAlt: 'Vỏ bưởi sấy dẻo vị chanh dây trưng bày trong tô gỗ',
+  },
+];
+
+function SoftDriedPomeloPassionFullContent({lang}: {lang: 'en' | 'vi'}) {
+  if (lang === 'vi') {
+    return (
+      <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+        <section className="space-y-5">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            2. Lợi ích nổi bật của vỏ bưởi &amp; chanh dây
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Sự kết hợp giữa vỏ bưởi giàu chất xơ, tinh dầu tự nhiên và nước ép chanh dây chín tạo nên món ăn vặt nhiệt đới thơm ngon, cân bằng giữa sức khỏe và hương vị:
+          </p>
+          <div className="space-y-5 pl-0 sm:pl-6">
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Hỗ trợ tiêu hóa &amp; kiểm soát cân nặng
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Vỏ bưởi giàu chất xơ thực phẩm và pectin tự nhiên giúp cải thiện nhu động ruột, tạo cảm giác no lâu và hỗ trợ giảm hấp thu cholesterol xấu (LDL).
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Giàu polyphenol &amp; chất chống oxy hóa
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Hợp chất flavonoid đặc trưng trong vỏ bưởi (như naringin) góp phần trung hòa gốc tự do, bảo vệ tế bào, hỗ trợ tim mạch và kháng khuẩn tự nhiên.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1A261B] mb-1">
+                Tăng cường đề kháng &amp; hương thơm sảng khoái
+              </h3>
+              <p className="text-base text-[#465548] leading-relaxed">
+                Nước ép chanh dây bổ sung vitamin tự nhiên và vị chua thanh quyến rũ, hòa quyện cùng tinh dầu bưởi mang lại cảm giác the mát, dễ chịu nơi cổ họng.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+            3. Quy cách đóng gói &amp; hợp tác OEM/ODM
+          </h2>
+          <p className="text-base text-[#465548] leading-relaxed">
+            Lê Trung Thiên cung cấp linh hoạt các lựa chọn đóng gói phù hợp phân phối bán lẻ và xuất khẩu:
+          </p>
+          <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói bán lẻ:</strong> Túi zipper, túi giấy kraft, hũ/hộp tùy chỉnh theo thương hiệu riêng (OEM/ODM).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Đóng gói hàng xá (Bulk):</strong> Thùng carton 12 kg (4 kg &times; 3 túi PE).
+            </li>
+            <li>
+              <strong className="text-[#1A261B]">Hỗ trợ nhãn phụ đa ngôn ngữ:</strong> EN/FR/JP/KR/AR/ES... cùng chứng nhận BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, SMETA.
+            </li>
+          </ul>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-12 pt-10 border-t border-[#EAEDE4] space-y-10 max-w-4xl">
+      <section className="space-y-5">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          2. Key Benefits of Pomelo Peel &amp; Passion Fruit
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Pairing nutrient-dense pomelo peel with vibrant passion fruit juice delivers a refreshing tropical snack balanced in both flavor and wellness value:
+        </p>
+        <div className="space-y-5 pl-0 sm:pl-6">
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Digestive Health &amp; Weight Management
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Pomelo peel is naturally rich in dietary fiber and pectin, helping support healthy digestion, promote satiety, and assist in managing LDL cholesterol levels.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Rich in Polyphenols &amp; Natural Antioxidants
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Beneficial citrus polyphenols such as naringin help neutralize free radicals, protect cells from oxidative stress, and support cardiovascular wellness.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1A261B] mb-1">
+              Immune Support &amp; Refreshing Citrus Aroma
+            </h3>
+            <p className="text-base text-[#465548] leading-relaxed">
+              Passion fruit juice contributes natural vitamins and tangy tropical depth alongside invigorating pomelo essential oils for a clean, uplifting finish.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-bold text-[#1A261B]">
+          3. Packaging Options &amp; OEM/ODM Readiness
+        </h2>
+        <p className="text-base text-[#465548] leading-relaxed">
+          Le Trung Thien offers flexible packing formats tailored for retail shelves and international bulk distribution:
+        </p>
+        <ul className="space-y-2.5 text-base text-[#465548] leading-relaxed list-disc pl-5">
+          <li>
+            <strong className="text-[#1A261B]">Retail packaging:</strong> Zipper bags, kraft paper bags, or jars/boxes customized for private label (OEM/ODM).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Bulk export packing:</strong> 12 kg cartons (4 kg &times; 3 PE bags).
+          </li>
+          <li>
+            <strong className="text-[#1A261B]">Multilingual labeling support:</strong> EN/FR/JP/KR/AR/ES... backed by BRCGS, IFS, ISO 22000, HACCP, HALAL, KOSHER, FDA, and SMETA certifications.
+          </li>
+        </ul>
+      </section>
+    </div>
+  );
+}
 
 function PineappleBarFullContent({lang}: {lang: 'en' | 'vi'}) {
   if (lang === 'vi') {
@@ -6955,6 +7098,8 @@ export function ProductDetailPage({
     product.id === 'prod-du-du-say-deo' && !hasCustomContent;
   const isSoftDriedJackfruit =
     product.id === 'prod-mit-say-deo' && !hasCustomContent;
+  const isSoftDriedPomeloPassion =
+    product.id === 'prod-vo-buoi-chanh-day' && !hasCustomContent;
   const isSoftDriedPomelo =
     product.id === 'prod-vo-buoi' && !hasCustomContent;
   const isSoftDriedMix =
@@ -7008,6 +7153,8 @@ export function ProductDetailPage({
     ...CHOCO_BANANA_GALLERY_META,
     ...CHOCO_MANGO_GALLERY_META,
     ...CHOCO_CUT_MANGO_GALLERY_META,
+    ...POMELO_PASSION_GALLERY_META,
+    ...SOFT_DRIED_ORANGE_GALLERY_META,
     ...CHOCO_ORANGE_GALLERY_META,
     ...CHOCO_CUT_ORANGE_GALLERY_META,
     ...CHOCO_PINEAPPLE_GALLERY_META,
@@ -7785,6 +7932,28 @@ export function ProductDetailPage({
                           Từng lát mít vàng óng dẻo thơm hoàn hảo mang trọn hương vị nhiệt đới đích thực, gia tăng giá trị cho danh mục sản phẩm.
                         </li>
                       </ul>
+                    </>
+                  )}
+                </div>
+              ) : isSoftDriedPomeloPassion ? (
+                <div className="mt-4 space-y-3 text-base text-[#465548] leading-relaxed">
+                  {lang === 'en' ? (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        Zesty Pomelo Peel Meets Tangy Passion Fruit
+                      </p>
+                      <p>
+                        Crafted from Vietnamese pomelo peel (87.7%) infused with real passion fruit juice using advanced drying technology developed from a VLIR-UOS (Belgium) funded research collaboration, delivering a tender chewy bite rich in dietary fiber, pectin, naringin polyphenols, and bright tropical citrus aroma.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-semibold italic text-[#315C32]">
+                        Vỏ bưởi the mát hòa quyện chanh dây chua thanh
+                      </p>
+                      <p>
+                        Chế biến từ 87,7% vỏ bưởi Việt Nam tuyển chọn kết hợp nước ép chanh dây tự nhiên bằng công nghệ sấy phát triển từ dự án nghiên cứu hợp tác VLIR-UOS (Bỉ), mang lại độ dẻo mềm dễ ăn, giàu chất xơ, pectin, polyphenol naringin và hương thơm nhiệt đới sảng khoái.
+                      </p>
                     </>
                   )}
                 </div>
@@ -8954,6 +9123,59 @@ export function ProductDetailPage({
                   )}
                 </ul>
               </div>
+            ) : isSoftDriedPomeloPassion ? (
+              <div className="border-y border-[#EAEDE4] py-5 space-y-3">
+                <h2 className="font-display text-xl font-bold text-[#1A261B]">
+                  {lang === 'en' ? '1. Product Information' : '1. Thông tin sản phẩm'}
+                </h2>
+                <ul className="space-y-2 text-sm text-[#4B5B4D] leading-relaxed list-disc pl-5">
+                  {lang === 'en' ? (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Product name:</strong>{' '}
+                        SOFT DRIED POMELO PEEL WITH PASSION FRUIT
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Ingredients:</strong>{' '}
+                        Pomelo peel (87.7%), passion fruit juice, sugar (including white sugar and dextrose monohydrate), acidity regulator (citric acid &ndash; INS 330), and antioxidant (sodium metabisulfite &ndash; INS 223).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Shelf Life:</strong>{' '}
+                        18 months when stored at 16–25 &deg;C; 12 months when stored at 25–30 &deg;C.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Storage Conditions:</strong>{' '}
+                        Store in a cool, dry place and avoid direct sunlight.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Origin:</strong> Vietnam
+                      </li>
+                    </>
+                  ) : (
+                    <>
+                      <li>
+                        <strong className="text-[#1A261B]">Tên sản phẩm:</strong>{' '}
+                        VỎ BƯỞI SẤY DẺO VỊ CHANH DÂY
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Thành phần:</strong>{' '}
+                        Vỏ bưởi (87,7%), nước ép chanh dây, đường (bao gồm đường trắng và dextrose monohydrate), chất điều chỉnh độ acid (citric acid &ndash; INS 330), chất chống oxy hóa (sodium metabisulfite &ndash; INS 223).
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Hạn sử dụng:</strong>{' '}
+                        18 tháng khi bảo quản ở 16–25 &deg;C; 12 tháng khi bảo quản ở 25–30 &deg;C.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Điều kiện bảo quản:</strong>{' '}
+                        Bảo quản nơi khô ráo, thoáng mát và tránh ánh nắng trực tiếp.
+                      </li>
+                      <li>
+                        <strong className="text-[#1A261B]">Xuất xứ:</strong> Việt Nam
+                      </li>
+                    </>
+                  )}
+                </ul>
+              </div>
             ) : isSoftDriedPomelo ? (
               <div className="border-y border-[#EAEDE4] py-5 space-y-3">
                 <h2 className="font-display text-xl font-bold text-[#1A261B]">
@@ -9381,6 +9603,9 @@ export function ProductDetailPage({
         {isPineappleBar && <PineappleBarFullContent lang={lang} />}
         {isSoftDriedPineapple && <SoftDriedPineappleFullContent lang={lang} />}
         {isSoftDriedPassion && <SoftDriedPassionFruitFullContent lang={lang} />}
+        {isSoftDriedPomeloPassion && (
+          <SoftDriedPomeloPassionFullContent lang={lang} />
+        )}
         {isSoftDriedPomelo && <SoftDriedPomeloPeelFullContent lang={lang} />}
         {isSoftDriedSoursop && <SoftDriedSoursopFullContent lang={lang} />}
         {isSoftDriedRedDragon && <SoftDriedRedDragonFullContent lang={lang} />}

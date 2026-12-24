@@ -149,8 +149,15 @@ export function classifyProductLine(product: Product): ProductLineId {
     product.flavor === 'Ít đường' ||
     haystack.includes('it duong') ||
     haystack.includes('it-duong') ||
+    product.id === 'prod-cam-say-deo' ||
+    product.id === 'prod-vo-buoi-chanh-day' ||
     product.id === 'prod-mang-cau' ||
     product.id === 'prod-mix-nhiet-doi' ||
+    haystack.includes('cam say deo') ||
+    haystack.includes('soft dried orange') ||
+    haystack.includes('orange slices') ||
+    haystack.includes('vo buoi') ||
+    haystack.includes('pomelo peel') ||
     haystack.includes('mang cau') ||
     haystack.includes('soursop') ||
     haystack.includes('trai cay say deo tong hop') ||
