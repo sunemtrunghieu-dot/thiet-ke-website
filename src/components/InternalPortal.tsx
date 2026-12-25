@@ -18,6 +18,7 @@ import {useEffect, useMemo, useState} from 'react';
 import {DEFAULT_SITE_CONTENT} from '../data/seedData';
 import {useLanguage} from '../i18n';
 import {
+  changeServerAdminPassword,
   fetchServerAuthStatus,
   loginWithServerCredentials,
   setupInitialServerAdmin,
@@ -239,6 +240,14 @@ export function InternalPortal({
   const [companyForm, setCompanyForm] = useState<CompanyInfo>(company);
   const [companySavedMsg, setCompanySavedMsg] = useState('');
 
+  // Server Admin Password Reset / Sync (Settings tab)
+  const [syncAdminUsername, setSyncAdminUsername] = useState('admin');
+  const [syncAdminPassword, setSyncAdminPassword] = useState('');
+  const [syncAdminPasswordConfirm, setSyncAdminPasswordConfirm] = useState('');
+  const [syncingAdminPassword, setSyncingAdminPassword] = useState(false);
+  const [syncAdminPasswordMsg, setSyncAdminPasswordMsg] = useState('');
+  const [syncAdminPasswordErr, setSyncAdminPasswordErr] = useState('');
+
   // Add Account Modal State
   const [addAccountModalOpen, setAddAccountModalOpen] = useState(false);
   const [addAccountMethod, setAddAccountMethod] = useState<'gmail' | 'password'>(
@@ -378,11 +387,16 @@ export function InternalPortal({
   }, [company]);
 
   useEffect(() => {
-    if (currentUser) return;
+    if (currentUser && currentUser.role !== 'admin') return;
     let cancelled = false;
     fetchServerAuthStatus()
       .then((status) => {
-        if (!cancelled) setServerAuthStatus(status);
+        if (!cancelled) {
+          setServerAuthStatus(status);
+          if (status.adminUsernameHint) {
+            setSyncAdminUsername(status.adminUsernameHint);
+          }
+        }
       })
       .catch(() => {});
     return () => {
@@ -559,15 +573,76 @@ export function InternalPortal({
     }
   };
 
+  const handleSyncAdminPasswordSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSyncAdminPasswordMsg('');
+    setSyncAdminPasswordErr('');
+    if (syncAdminPassword.length < 6) {
+      setSyncAdminPasswordErr('Mật khẩu mới phải có ít nhất 6 ký tự.');
+      return;
+    }
+    if (syncAdminPassword !== syncAdminPasswordConfirm) {
+      setSyncAdminPasswordErr('Mật khẩu xác nhận không khớp.');
+      return;
+    }
+    setSyncingAdminPassword(true);
+    try {
+      const fbToken = auth.currentUser
+        ? await auth.currentUser.getIdToken()
+        : null;
+      const result = await changeServerAdminPassword(
+        {
+          username: syncAdminUsername.trim() || 'admin',
+          newPassword: syncAdminPassword,
+        },
+        fbToken,
+      );
+      setSyncAdminPassword('');
+      setSyncAdminPasswordConfirm('');
+      setSyncAdminPasswordMsg(result.message);
+    } catch (err) {
+      setSyncAdminPasswordErr(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Không thể cập nhật mật khẩu quản trị.',
+      );
+    } finally {
+      setSyncingAdminPassword(false);
+    }
+  };
+
   const handleGoogleSignIn = async () => {
     setAuthError('');
     setSigningIn(true);
     try {
       await signInWithPopup(auth, googleProvider);
-    } catch {
-      setAuthError(
-        'Đăng nhập Google bị hủy hoặc bị trình duyệt chặn cửa sổ bật lên. Vui lòng thử lại.',
-      );
+    } catch (err) {
+      const code = extractAuthErrorCode(err);
+      if (code === 'auth/popup-closed-by-user') {
+        setAuthError(
+          lang === 'en'
+            ? 'Google sign-in window was closed before completing login.'
+            : 'Cửa sổ đăng nhập Google đã bị đóng trước khi hoàn tất.',
+        );
+      } else if (code === 'auth/popup-blocked') {
+        setAuthError(
+          lang === 'en'
+            ? 'Your browser blocked the Google sign-in popup. Please allow popups for this site and try again.'
+            : 'Trình duyệt đã chặn cửa sổ bật lên (popup) đăng nhập Google. Vui lòng cho phép popup cho trang này và thử lại.',
+        );
+      } else if (code === 'auth/unauthorized-domain') {
+        setAuthError(
+          lang === 'en'
+            ? 'This domain is not yet added to Authorized Domains in Firebase Authentication.'
+            : 'Tên miền hiện tại chưa được thêm vào mục Authorized domains trong Firebase Authentication.',
+        );
+      } else {
+        setAuthError(
+          lang === 'en'
+            ? 'Google sign-in was cancelled or blocked by the browser. Please try again.'
+            : 'Đăng nhập Google bị hủy hoặc bị trình duyệt chặn cửa sổ bật lên. Vui lòng thử lại.',
+        );
+      }
     } finally {
       setSigningIn(false);
     }
@@ -1087,8 +1162,8 @@ export function InternalPortal({
                     {serverAuthStatus?.hasEnvOverride && (
                       <p className="text-[11px] text-[#5E6E60] text-center">
                         {lang === 'en'
-                          ? 'Tip: Use username "admin" with your server ADMIN_PASSCODE.'
-                          : 'Gợi ý: Có thể đăng nhập bằng tài khoản "admin" và mã ADMIN_PASSCODE đã cấu hình.'}
+                          ? `Tip: Use username "${serverAuthStatus.adminUsernameHint || 'admin'}" with your server ADMIN_PASSCODE.`
+                          : `Gợi ý: Có thể đăng nhập bằng tài khoản "${serverAuthStatus.adminUsernameHint || 'admin'}" và mã ADMIN_PASSCODE đã cấu hình.`}
                       </p>
                     )}
                   </form>
@@ -1583,6 +1658,126 @@ export function InternalPortal({
                 Lưu thông tin công ty
               </button>
             </form>
+
+            {/* Server Admin Password Reset / Sync */}
+            <div className="bg-white border border-[#E5E8E0] rounded-xl p-6 max-w-2xl space-y-4">
+              <div className="flex items-start gap-3">
+                <div className="w-9 h-9 rounded-lg bg-[#F2F7EA] border border-[#CFE0B8] flex items-center justify-center shrink-0">
+                  <Lock className="w-4 h-4 text-[#315C32]" aria-hidden="true" />
+                </div>
+                <div>
+                  <h3 className="font-display text-lg font-bold text-[#1A261B]">
+                    Đặt lại / Đồng bộ mật khẩu quản trị nội bộ
+                  </h3>
+                  <p className="text-xs text-[#556457] mt-1 leading-relaxed">
+                    Cơ chế xác thực luôn chạy phía máy chủ (không lưu mật khẩu cứng ở trình duyệt).
+                  </p>
+                </div>
+              </div>
+
+              {serverAuthStatus?.hasEnvOverride ? (
+                <div className="p-4 rounded-lg bg-[#F4F8EE] border border-[#CFE0B8] space-y-2 text-xs text-[#2B3B2D] leading-relaxed">
+                  <p className="font-semibold text-[#315C32]">
+                    Đang sử dụng mật khẩu từ biến môi trường máy chủ (ADMIN_PASSCODE)
+                  </p>
+                  <p>
+                    Tài khoản đăng nhập: <strong>{serverAuthStatus.adminUsernameHint || 'admin'}</strong> (cũng chấp nhận <strong>admin</strong> hoặc <strong>quantri</strong>).
+                  </p>
+                  <p>
+                    Để đổi hoặc đồng bộ mật khẩu trên Production: vào{' '}
+                    <strong>Vercel → Settings → Environment Variables → Production</strong>, cập nhật{' '}
+                    <strong>ADMIN_PASSCODE</strong> (và đảm bảo <strong>SESSION_SECRET</strong> đã được đặt), sau đó redeploy.
+                  </p>
+                </div>
+              ) : (
+                <form
+                  onSubmit={handleSyncAdminPasswordSubmit}
+                  className="space-y-3.5"
+                >
+                  {syncAdminPasswordMsg && (
+                    <div className="p-3 text-xs font-medium text-[#315C32] bg-[#F2F7EA] border border-[#CFE0B8] rounded-lg">
+                      {syncAdminPasswordMsg}
+                    </div>
+                  )}
+                  {syncAdminPasswordErr && (
+                    <div className="p-3 text-xs font-medium text-[#991B1B] bg-[#FEF2F2] border border-[#FECACA] rounded-lg">
+                      {syncAdminPasswordErr}
+                    </div>
+                  )}
+                  <div>
+                    <label
+                      htmlFor="sync-admin-username"
+                      className="block text-xs font-semibold text-[#334134] mb-1"
+                    >
+                      Tên đăng nhập quản trị
+                    </label>
+                    <input
+                      id="sync-admin-username"
+                      type="text"
+                      required
+                      value={syncAdminUsername}
+                      onChange={(e) => setSyncAdminUsername(e.target.value)}
+                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
+                    />
+                  </div>
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    <div>
+                      <label
+                        htmlFor="sync-admin-password"
+                        className="block text-xs font-semibold text-[#334134] mb-1"
+                      >
+                        Mật khẩu mới (tối thiểu 6 ký tự)
+                      </label>
+                      <input
+                        id="sync-admin-password"
+                        type="password"
+                        required
+                        minLength={6}
+                        autoComplete="new-password"
+                        value={syncAdminPassword}
+                        onChange={(e) => setSyncAdminPassword(e.target.value)}
+                        placeholder="••••••••"
+                        className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="sync-admin-password-confirm"
+                        className="block text-xs font-semibold text-[#334134] mb-1"
+                      >
+                        Nhập lại mật khẩu mới
+                      </label>
+                      <input
+                        id="sync-admin-password-confirm"
+                        type="password"
+                        required
+                        minLength={6}
+                        autoComplete="new-password"
+                        value={syncAdminPasswordConfirm}
+                        onChange={(e) =>
+                          setSyncAdminPasswordConfirm(e.target.value)
+                        }
+                        placeholder="••••••••"
+                        className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
+                      />
+                    </div>
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={syncingAdminPassword}
+                    className="px-4 py-2 text-sm font-semibold text-white bg-[#315C32] hover:bg-[#254726] disabled:opacity-60 rounded-lg cursor-pointer"
+                  >
+                    {syncingAdminPassword
+                      ? 'Đang cập nhật...'
+                      : 'Cập nhật mật khẩu quản trị'}
+                  </button>
+                  <p className="text-[11px] text-[#5E6E60] leading-relaxed">
+                    Lưu ý: Trên Vercel (serverless không ghi tệp cục bộ), hãy đặt biến môi trường{' '}
+                    <strong>ADMIN_PASSCODE</strong> và <strong>SESSION_SECRET</strong> tại Production rồi redeploy.
+                  </p>
+                </form>
+              )}
+            </div>
           </div>
         )}
 

@@ -24,15 +24,20 @@ import {
   storeUploadedImage,
 } from './server/mediaStore.ts';
 import {
+  changeAdminPassword,
+  getAuthStatusPayload,
+  getBearerUserFromHeaders,
+  loginWithCredentials,
+  setupInitialAdmin,
+} from './server/authCore.ts';
+import {
   hashPassword,
   isValidRole,
   readStore,
   sanitizeImageUrl,
   type ServerUser,
-  timingSafeStringMatch,
   toPublicUser,
   updateStore,
-  verifyPassword,
 } from './server/store.ts';
 import type {
   CompanyInfo,
@@ -52,82 +57,12 @@ import type {
 dotenv.config();
 
 const PORT = 3000;
-const SESSION_SECRET =
-  process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
-const TOKEN_TTL_MS = 1000 * 60 * 60 * 12; // 12 hours
-
-interface TokenPayload {
-  sub: string;
-  username: string;
-  displayName: string;
-  role: 'admin' | 'staff';
-  exp: number;
-}
-
 interface AuthedRequest extends Request {
   authUser?: ServerUser;
 }
 
-function signToken(user: ServerUser): string {
-  const payload: TokenPayload = {
-    sub: user.id,
-    username: user.username,
-    displayName: user.displayName,
-    role: user.role,
-    exp: Date.now() + TOKEN_TTL_MS,
-  };
-  const encoded = Buffer.from(JSON.stringify(payload), 'utf-8').toString(
-    'base64url',
-  );
-  const sig = crypto
-    .createHmac('sha256', SESSION_SECRET)
-    .update(encoded)
-    .digest('base64url');
-  return `${encoded}.${sig}`;
-}
-
-function verifyToken(token: string): TokenPayload | null {
-  const parts = token.split('.');
-  if (parts.length !== 2) return null;
-  const [encoded, sig] = parts;
-  if (!encoded || !sig) return null;
-  const expectedSig = crypto
-    .createHmac('sha256', SESSION_SECRET)
-    .update(encoded)
-    .digest('base64url');
-  const sigBuf = Buffer.from(sig);
-  const expBuf = Buffer.from(expectedSig);
-  if (sigBuf.length !== expBuf.length) return null;
-  if (!crypto.timingSafeEqual(sigBuf, expBuf)) return null;
-  try {
-    const parsed = JSON.parse(
-      Buffer.from(encoded, 'base64url').toString('utf-8'),
-    ) as TokenPayload;
-    if (!parsed || typeof parsed.exp !== 'number' || parsed.exp < Date.now()) {
-      return null;
-    }
-    if (!isValidRole(parsed.role) || !parsed.sub || !parsed.username) {
-      return null;
-    }
-    return parsed;
-  } catch {
-    return null;
-  }
-}
-
 function getBearerUser(req: Request): ServerUser | null {
-  const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
-  const token = authHeader.slice(7).trim();
-  const payload = verifyToken(token);
-  if (!payload) return null;
-  return {
-    id: payload.sub,
-    username: payload.username,
-    displayName: payload.displayName,
-    role: payload.role,
-    createdAt: '',
-  };
+  return getBearerUserFromHeaders(req.headers);
 }
 
 function requireAuth(req: AuthedRequest, res: Response, next: NextFunction) {
@@ -339,111 +274,38 @@ async function startServer() {
 
   // Auth Status
   app.get('/api/auth/status', (req, res) => {
-    const store = readStore();
-    const envPasscode = (process.env.ADMIN_PASSCODE || '').trim();
-    const hasEnvOverride = envPasscode.length > 0;
-    const hasAdmin = store.users.some((u) => u.role === 'admin');
-    const needsInitialSetup = !hasEnvOverride && !hasAdmin;
-    const user = getBearerUser(req);
-    res.json({
-      needsInitialSetup,
-      hasEnvOverride,
-      authenticated: Boolean(user),
-      user,
-    });
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    res.json(getAuthStatusPayload(req.headers));
   });
 
   // One-time Initial Admin Bootstrap (locks once an admin exists or ADMIN_PASSCODE is set)
   app.post('/api/auth/setup-admin', async (req, res) => {
-    const envPasscode = (process.env.ADMIN_PASSCODE || '').trim();
-    if (envPasscode.length > 0) {
-      res.status(403).json({
-        error: 'Hệ thống đang sử dụng mật khẩu quản trị từ biến môi trường.',
-      });
-      return;
-    }
-
-    const username = safeStr(req.body?.username, 50).toLowerCase();
-    const displayName = safeStr(req.body?.displayName, 80) || 'Quản trị viên';
-    const password = typeof req.body?.password === 'string' ? req.body.password : '';
-
-    if (!/^[a-z0-9._-]{3,40}$/.test(username)) {
-      res.status(400).json({
-        error:
-          'Tên đăng nhập từ 3–40 ký tự, chỉ gồm chữ thường, số, dấu chấm, gạch dưới hoặc gạch ngang.',
-      });
-      return;
-    }
-    if (password.length < 6 || password.length > 128) {
-      res.status(400).json({error: 'Mật khẩu phải có từ 6 đến 128 ký tự.'});
-      return;
-    }
-
-    const created = await updateStore((draft) => {
-      if (draft.users.some((u) => u.role === 'admin')) {
-        return null;
-      }
-      const newAdmin = {
-        id: `usr-${crypto.randomUUID()}`,
-        username,
-        displayName,
-        role: 'admin' as const,
-        passwordHash: hashPassword(password),
-        createdAt: new Date().toISOString(),
-      };
-      draft.users.push(newAdmin);
-      return toPublicUser(newAdmin);
-    });
-
-    if (!created) {
-      res.status(409).json({
-        error: 'Tài khoản quản trị viên ban đầu đã được thiết lập trước đó.',
-      });
-      return;
-    }
-
-    const token = signToken(created);
-    res.status(201).json({token, user: created});
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    const result = await setupInitialAdmin(req.body);
+    res.status(result.status).json(result.body);
   });
 
   // Login
   app.post('/api/auth/login', (req, res) => {
-    const username = safeStr(req.body?.username, 60).toLowerCase();
-    const password = typeof req.body?.password === 'string' ? req.body.password : '';
-    if (!username || !password) {
-      res.status(400).json({error: 'Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.'});
-      return;
-    }
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    const fwd = req.headers['x-forwarded-for'];
+    const clientIp =
+      typeof fwd === 'string' && fwd.trim()
+        ? fwd.split(',')[0].trim()
+        : req.socket?.remoteAddress || 'unknown';
+    const result = loginWithCredentials(req.body, clientIp);
+    res.status(result.status).json(result.body);
+  });
 
-    const store = readStore();
-    const envPasscode = (process.env.ADMIN_PASSCODE || '').trim();
-
-    if (
-      envPasscode.length > 0 &&
-      (username === 'admin' || username === 'quantri') &&
-      timingSafeStringMatch(password, envPasscode)
-    ) {
-      const envAdmin: ServerUser = {
-        id: 'usr-env-admin',
-        username,
-        displayName: 'Quản trị viên hệ thống',
-        role: 'admin',
-        createdAt: new Date().toISOString(),
-      };
-      const token = signToken(envAdmin);
-      res.json({token, user: envAdmin});
-      return;
-    }
-
-    const matched = store.users.find((u) => u.username === username);
-    if (!matched || !verifyPassword(password, matched.passwordHash)) {
-      res.status(401).json({error: 'Tên đăng nhập hoặc mật khẩu không chính xác.'});
-      return;
-    }
-
-    const pubUser = toPublicUser(matched);
-    const token = signToken(pubUser);
-    res.json({token, user: pubUser});
+  // Authenticated Admin Password Reset / Sync (server token or verified Firebase admin token)
+  app.post('/api/auth/change-password', async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    const result = await changeAdminPassword(req.body, req.headers);
+    res.status(result.status).json(result.body);
   });
 
   // Admin Only: List / Create / Delete staff & admin accounts

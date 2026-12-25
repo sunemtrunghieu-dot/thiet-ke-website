@@ -3,6 +3,8 @@ import type {PublicUser} from '../types';
 export interface ServerAuthStatus {
   needsInitialSetup: boolean;
   hasEnvOverride: boolean;
+  sessionSecretConfigured?: boolean;
+  adminUsernameHint?: string;
   authenticated: boolean;
   user: {
     id: string;
@@ -76,6 +78,8 @@ export async function fetchServerAuthStatus(): Promise<ServerAuthStatus> {
     return {
       needsInitialSetup: false,
       hasEnvOverride: false,
+      sessionSecretConfigured: false,
+      adminUsernameHint: 'admin',
       authenticated: false,
       user: null,
     };
@@ -123,3 +127,38 @@ export async function setupInitialServerAdmin(input: {
   setAdminSessionToken(json.token);
   return serverUserToPublicUser(json.user);
 }
+
+export async function changeServerAdminPassword(
+  input: {
+    username?: string;
+    newPassword: string;
+  },
+  fallbackFirebaseToken?: string | null,
+): Promise<{ok: boolean; message: string}> {
+  const bearer = sessionToken || fallbackFirebaseToken || '';
+  if (!bearer) {
+    throw new Error('Vui lòng đăng nhập Quản trị viên để đổi mật khẩu.');
+  }
+
+  const resp = await fetch('/api/auth/change-password', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${bearer}`,
+    },
+    body: JSON.stringify(input),
+  });
+  const json = (await resp.json().catch(() => ({}))) as {
+    ok?: boolean;
+    message?: string;
+    error?: string;
+  };
+  if (!resp.ok) {
+    throw new Error(json.error || 'Không thể cập nhật mật khẩu quản trị.');
+  }
+  return {
+    ok: true,
+    message: json.message || 'Đã cập nhật mật khẩu quản trị.',
+  };
+}
+
