@@ -318,7 +318,7 @@ export function ProductAdminManager({
     setSuccessMsg('');
     const nextVisible = p.isVisible === false;
     try {
-      await saveProductWithPrice(
+      const res = await saveProductWithPrice(
         {
           slug: p.slug,
           name: p.name,
@@ -352,6 +352,14 @@ export function ProductAdminManager({
         p.id,
         currentUser.displayName || currentUser.email,
       );
+      if (!res.savedToCloud && !res.savedToServer) {
+        setError(
+          lang === 'en'
+            ? 'Could not update visibility on Firebase Cloud or the server. Please sign in with an authorized Google/Gmail admin account.'
+            : 'Chưa cập nhật được trạng thái hiển thị lên Firebase Cloud hoặc máy chủ. Vui lòng đăng nhập bằng Google/Gmail Quản trị viên.',
+        );
+        return;
+      }
       setSuccessMsg(
         nextVisible
           ? lang === 'en'
@@ -426,6 +434,14 @@ export function ProductAdminManager({
         editingId,
         currentUser.displayName || currentUser.email,
       );
+      if (!res.savedToCloud && !res.savedToServer) {
+        setError(
+          lang === 'en'
+            ? 'Could not persist this product to Firebase Cloud or the server. Please sign in with an authorized Google/Gmail admin account and try again.'
+            : 'Chưa lưu được sản phẩm lên Firebase Cloud hoặc máy chủ website. Vui lòng đăng nhập bằng tài khoản Google/Gmail Quản trị viên rồi nhấn lưu lại (sản phẩm sẽ chưa xuất hiện trên web chính nếu chỉ đăng nhập mật khẩu trên Vercel).',
+        );
+        return;
+      }
       setModalOpen(false);
       setSuccessMsg(
         res.savedToCloud
@@ -434,7 +450,7 @@ export function ProductAdminManager({
             : 'Đã lưu sản phẩm và cập nhật ngay lên website chính & Firebase Cloud.'
           : lang === 'en'
             ? 'Product saved directly to the website server and updated live on the main site.'
-            : 'Đã lưu trực tiếp sản phẩm lên máy chủ website và cập nhật ngay trên trang chủ (không mất dữ liệu).',
+            : 'Đã lưu trực tiếp sản phẩm lên máy chủ website và cập nhật ngay trên trang chủ.',
       );
     } catch (err) {
       setError(

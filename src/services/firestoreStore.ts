@@ -2794,9 +2794,8 @@ export async function saveProductWithPrice(
     updatedAt: new Date().toISOString(),
   };
 
-  const savedToServer = await persistProductOverride(overrideProduct);
-
   if (!auth.currentUser) {
+    const savedToServer = await persistProductOverride(overrideProduct);
     return {savedToCloud: false, savedToServer};
   }
 
@@ -2829,15 +2828,20 @@ export async function saveProductWithPrice(
     updatedAt: serverTimestamp(),
   };
 
-  try {
+  const legacyPublicDoc: Record<string, unknown> = {...publicDoc};
+  delete legacyPublicDoc.sku;
+  delete legacyPublicDoc.stockQuantity;
+  delete legacyPublicDoc.isVisible;
+
+  const commitProductBatch = async (docPayload: Record<string, unknown>) => {
     const batch = writeBatch(db);
     if (editingId) {
       const existingProdSnap = await getDoc(doc(db, 'products', id));
       if (existingProdSnap.exists()) {
-        const {id: _keepId, ...updateFields} = publicDoc;
+        const {id: _keepId, ...updateFields} = docPayload;
         batch.update(doc(db, 'products', id), updateFields);
       } else {
-        batch.set(doc(db, 'products', id), publicDoc);
+        batch.set(doc(db, 'products', id), docPayload);
       }
       const priceSnap = await getDoc(doc(db, 'product_prices', id));
       if (priceSnap.exists()) {
@@ -2851,14 +2855,35 @@ export async function saveProductWithPrice(
         batch.set(doc(db, 'product_prices', id), priceDoc);
       }
     } else {
-      batch.set(doc(db, 'products', id), publicDoc);
+      batch.set(doc(db, 'products', id), docPayload);
       batch.set(doc(db, 'product_prices', id), priceDoc);
     }
     await batch.commit();
+  };
+
+  try {
+    await commitProductBatch(publicDoc);
+    const savedToServer = await persistProductOverride(overrideProduct);
     return {savedToCloud: true, savedToServer};
   } catch (error) {
     if (isPermissionDeniedError(error)) {
-      return {savedToCloud: false, savedToServer};
+      // Live Firestore rules may not yet include sku / stockQuantity / isVisible.
+      // Retry with the core fields so the product still saves and shows live on the website.
+      try {
+        await commitProductBatch(legacyPublicDoc);
+        const savedToServer = await persistProductOverride(overrideProduct);
+        return {savedToCloud: true, savedToServer};
+      } catch (retryError) {
+        if (isPermissionDeniedError(retryError)) {
+          const savedToServer = await persistProductOverride(overrideProduct);
+          return {savedToCloud: false, savedToServer};
+        }
+        handleFirestoreError(
+          retryError,
+          editingId ? OperationType.UPDATE : OperationType.CREATE,
+          `products/${id}`,
+        );
+      }
     }
     handleFirestoreError(
       error,

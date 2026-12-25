@@ -187,7 +187,8 @@ service cloud.firestore {
           'ingredients', 'ingredientsEn', 'highlights', 'highlightsEn',
           'packagingSpecs', 'packagingSpecsEn', 'storageInfo', 'storageInfoEn',
           'origin', 'originEn', 'priceUnit', 'priceUnitEn',
-          'imageUrl', 'galleryImages', 'isFeatured', 'updatedAt'
+          'imageUrl', 'galleryImages', 'sku', 'stockQuantity', 'isVisible',
+          'isFeatured', 'updatedAt'
         ])
         && isValidId(data.id)
         && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 180
@@ -220,6 +221,9 @@ service cloud.firestore {
           data.galleryImages is list && data.galleryImages.size() <= 6
           && (data.galleryImages.size() == 0 || (data.galleryImages[0] is string && data.galleryImages[0].size() <= 200000))
         ))
+        && (!('sku' in data) || (data.sku is string && data.sku.size() <= 60))
+        && (!('stockQuantity' in data) || data.stockQuantity == null || (data.stockQuantity is number && data.stockQuantity >= 0 && data.stockQuantity <= 10000000))
+        && (!('isVisible' in data) || data.isVisible is bool)
         && data.isFeatured is bool
         && data.updatedAt is timestamp;
     }
@@ -502,7 +506,8 @@ service cloud.firestore {
           'ingredients', 'ingredientsEn', 'highlights', 'highlightsEn',
           'packagingSpecs', 'packagingSpecsEn', 'storageInfo', 'storageInfoEn',
           'origin', 'originEn', 'priceUnit', 'priceUnitEn',
-          'imageUrl', 'galleryImages', 'isFeatured', 'updatedAt'
+          'imageUrl', 'galleryImages', 'sku', 'stockQuantity', 'isVisible',
+          'isFeatured', 'updatedAt'
         ]);
       allow delete: if hasModuleAccess('products') && isValidId(productId);
     }

@@ -177,6 +177,16 @@
         "galleryImages": {
           "type": "array"
         },
+        "sku": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "stockQuantity": {
+          "type": "number"
+        },
+        "isVisible": {
+          "type": "boolean"
+        },
         "isFeatured": {
           "type": "boolean"
         },
