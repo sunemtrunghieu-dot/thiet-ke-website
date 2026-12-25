@@ -471,6 +471,14 @@ export function ProductAdminManager({
     try {
       const res = await deleteProductAndPrice(id);
       setConfirmDeleteId(null);
+      if (!res.savedToCloud && !res.savedToServer) {
+        setError(
+          lang === 'en'
+            ? 'Could not delete this product on Firebase Cloud or the server. Please sign in with an authorized Google/Gmail admin account.'
+            : 'Chưa xóa được sản phẩm trên Firebase Cloud hoặc máy chủ. Vui lòng đăng nhập bằng Google/Gmail Quản trị viên rồi thử lại.',
+        );
+        return;
+      }
       setSuccessMsg(
         res.savedToCloud
           ? lang === 'en'
@@ -895,7 +903,7 @@ export function ProductAdminManager({
                           </span>
                           <input
                             type="file"
-                            accept="image/png,image/jpeg,image/webp"
+                            accept="image/png,image/jpeg,image/jpg,image/webp,.jpg,.jpeg,.png,.webp"
                             onChange={handleImageFile}
                             className="sr-only"
                           />
@@ -943,7 +951,7 @@ export function ProductAdminManager({
                         </span>
                         <input
                           type="file"
-                          accept="image/png,image/jpeg,image/webp"
+                          accept="image/png,image/jpeg,image/jpg,image/webp,.jpg,.jpeg,.png,.webp"
                           onChange={handleAddGalleryFile}
                           className="sr-only"
                         />

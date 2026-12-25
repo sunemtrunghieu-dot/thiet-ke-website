@@ -2863,7 +2863,7 @@ export async function saveProductWithPrice(
 
   try {
     await commitProductBatch(publicDoc);
-    const savedToServer = await persistProductOverride(overrideProduct);
+    const savedToServer = await persistProductOverride(overrideProduct, true);
     return {savedToCloud: true, savedToServer};
   } catch (error) {
     if (isPermissionDeniedError(error)) {
@@ -2871,11 +2871,11 @@ export async function saveProductWithPrice(
       // Retry with the core fields so the product still saves and shows live on the website.
       try {
         await commitProductBatch(legacyPublicDoc);
-        const savedToServer = await persistProductOverride(overrideProduct);
+        const savedToServer = await persistProductOverride(overrideProduct, true);
         return {savedToCloud: true, savedToServer};
       } catch (retryError) {
         if (isPermissionDeniedError(retryError)) {
-          const savedToServer = await persistProductOverride(overrideProduct);
+          const savedToServer = await persistProductOverride(overrideProduct, false);
           return {savedToCloud: false, savedToServer};
         }
         handleFirestoreError(
@@ -3019,8 +3019,8 @@ export async function deleteProductAndPrice(
   if (typeof window !== 'undefined' && productId === 'prod-pineapple-bar') {
     window.localStorage.setItem('ltt_deleted_prod_pineapple_bar', '1');
   }
-  const savedToServer = await deleteProductOverride(productId);
   if (!auth.currentUser) {
+    const savedToServer = await deleteProductOverride(productId, false);
     return {savedToCloud: false, savedToServer};
   }
   try {
@@ -3028,9 +3028,11 @@ export async function deleteProductAndPrice(
     batch.delete(doc(db, 'products', productId));
     batch.delete(doc(db, 'product_prices', productId));
     await batch.commit();
+    const savedToServer = await deleteProductOverride(productId, true);
     return {savedToCloud: true, savedToServer};
   } catch (error) {
     if (isPermissionDeniedError(error)) {
+      const savedToServer = await deleteProductOverride(productId, false);
       return {savedToCloud: false, savedToServer};
     }
     handleFirestoreError(
@@ -3483,12 +3485,13 @@ export async function saveSiteContent(
     updatedBy: actorName.trim().slice(0, 100) || 'Admin',
   };
 
-  const savedToServer = await persistSiteContentOverride({
+  const overridePayload = {
     ...baseFields,
     updatedAt: new Date().toISOString(),
-  });
+  };
 
   if (!auth.currentUser) {
+    const savedToServer = await persistSiteContentOverride(overridePayload, false);
     return {savedToCloud: false, savedToServer};
   }
 
@@ -3499,9 +3502,11 @@ export async function saveSiteContent(
 
   try {
     await setDoc(doc(db, 'site_content', 'main'), payload);
+    const savedToServer = await persistSiteContentOverride(overridePayload, true);
     return {savedToCloud: true, savedToServer};
   } catch (error) {
     if (isPermissionDeniedError(error)) {
+      const savedToServer = await persistSiteContentOverride(overridePayload, false);
       return {savedToCloud: false, savedToServer};
     }
     handleFirestoreError(error, OperationType.WRITE, 'site_content/main');

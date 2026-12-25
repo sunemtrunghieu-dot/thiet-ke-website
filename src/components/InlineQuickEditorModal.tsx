@@ -286,10 +286,17 @@ export function InlineQuickEditorModal({
         );
       }
 
+      if (!result.savedToCloud && !result.savedToServer) {
+        setError(
+          'Chưa lưu được thay đổi lên Firebase Cloud hoặc máy chủ website. Vui lòng đăng nhập bằng Google/Gmail Quản trị viên rồi nhấn lưu lại.',
+        );
+        return;
+      }
+
       onSavedNotice(
         result.savedToCloud
           ? 'Đã lưu & cập nhật đồng bộ ngay lên website và Firebase Cloud.'
-          : 'Đã lưu trực tiếp vào hệ thống website và hiển thị ngay (không bị mất dữ liệu).',
+          : 'Đã lưu trực tiếp vào hệ thống website và hiển thị ngay.',
       );
       onClose();
     } catch (err) {

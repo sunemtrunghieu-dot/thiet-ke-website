@@ -149,8 +149,8 @@ export async function uploadImageFile(
     throw new Error('Vui lòng đăng nhập Quản trị viên để tải ảnh lên.');
   }
 
-  // Attempt server upload first when file fits within the 4 MB serverless limit
-  if (file.size <= 4 * 1024 * 1024) {
+  // Attempt server upload first when file stays safely under Vercel's 4.5 MB base64 JSON limit
+  if (file.size <= Math.floor(2.8 * 1024 * 1024)) {
     try {
       const dataUrl = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
@@ -284,6 +284,7 @@ export async function undoSiteContentPublish(): Promise<{
 
 export async function persistSiteContentOverride(
   content: SiteContent,
+  confirmLocalCache = false,
 ): Promise<boolean> {
   const stamped: SiteContent = {
     ...content,
@@ -296,9 +297,12 @@ export async function persistSiteContentOverride(
     updatedAt: stamped.updatedAt || new Date().toISOString(),
   };
 
+  if (confirmLocalCache) {
+    writeLocalCmsOverrides(nextLocal);
+  }
+
   const token = await getAuthBearerToken();
   if (!token) {
-    writeLocalCmsOverrides(nextLocal);
     return false;
   }
   try {
@@ -320,9 +324,8 @@ export async function persistSiteContentOverride(
       return true;
     }
   } catch {
-    // Keep UI synced with attempted edit only if needed
+    // Do not write phantom unsaved edits into memoryOverrides
   }
-  writeLocalCmsOverrides(nextLocal);
   return false;
 }
 
@@ -370,7 +373,10 @@ export async function persistNewsOverrides(
   return false;
 }
 
-export async function persistProductOverride(product: Product): Promise<boolean> {
+export async function persistProductOverride(
+  product: Product,
+  confirmLocalCache = false,
+): Promise<boolean> {
   const cleanProduct: Product = {
     ...product,
     priceVnd: null,
@@ -388,7 +394,9 @@ export async function persistProductOverride(product: Product): Promise<boolean>
     ),
     updatedAt: cleanProduct.updatedAt,
   };
-  writeLocalCmsOverrides(nextLocal);
+  if (confirmLocalCache) {
+    writeLocalCmsOverrides(nextLocal);
+  }
 
   const token = await getAuthBearerToken();
   if (!token) return false;
@@ -404,25 +412,35 @@ export async function persistProductOverride(product: Product): Promise<boolean>
         body: JSON.stringify(cleanProduct),
       },
     );
-    return resp.ok;
+    if (resp.ok) {
+      writeLocalCmsOverrides(nextLocal);
+      return true;
+    }
+    return false;
   } catch {
     return false;
   }
 }
 
-export async function deleteProductOverride(productId: string): Promise<boolean> {
+export async function deleteProductOverride(
+  productId: string,
+  confirmLocalCache = false,
+): Promise<boolean> {
   const current = readLocalCmsOverrides();
   const nextProducts = {...current.products};
   delete nextProducts[productId];
   const nextDeleted = current.deletedProductIds.includes(productId)
     ? current.deletedProductIds
     : [...current.deletedProductIds, productId];
-  writeLocalCmsOverrides({
+  const nextLocal: CmsOverridesState = {
     ...current,
     products: nextProducts,
     deletedProductIds: nextDeleted,
     updatedAt: new Date().toISOString(),
-  });
+  };
+  if (confirmLocalCache) {
+    writeLocalCmsOverrides(nextLocal);
+  }
 
   const token = await getAuthBearerToken();
   if (!token) return false;
@@ -436,7 +454,11 @@ export async function deleteProductOverride(productId: string): Promise<boolean>
         },
       },
     );
-    return resp.ok;
+    if (resp.ok) {
+      writeLocalCmsOverrides(nextLocal);
+      return true;
+    }
+    return false;
   } catch {
     return false;
   }

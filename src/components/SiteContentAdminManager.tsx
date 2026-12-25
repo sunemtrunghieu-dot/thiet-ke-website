@@ -370,6 +370,12 @@ export function SiteContentAdminManager({
         form,
         currentUser.displayName || currentUser.email,
       );
+      if (!res.savedToCloud && !res.savedToServer) {
+        setError(
+          'Chưa xuất bản được nội dung lên Firebase Cloud hoặc máy chủ website. Vui lòng đăng nhập bằng Google/Gmail Quản trị viên rồi thử lại.',
+        );
+        return;
+      }
       setHasDraft(false);
       const draftState = await fetchSiteContentDraft();
       if (draftState) {
@@ -591,7 +597,7 @@ export function SiteContentAdminManager({
                 <span>Tải ảnh banner mới (JPG / PNG / WEBP)</span>
                 <input
                   type="file"
-                  accept="image/png,image/jpeg,image/webp"
+                  accept="image/png,image/jpeg,image/jpg,image/webp,.jpg,.jpeg,.png,.webp"
                   onChange={handleHeroFile}
                   className="sr-only"
                 />
@@ -978,7 +984,7 @@ export function SiteContentAdminManager({
                     <span>Tải ảnh mới</span>
                     <input
                       type="file"
-                      accept="image/png,image/jpeg,image/webp"
+                      accept="image/png,image/jpeg,image/jpg,image/webp,.jpg,.jpeg,.png,.webp"
                       onChange={(e) => handleFactoryFile(idx, e)}
                       className="sr-only"
                     />
