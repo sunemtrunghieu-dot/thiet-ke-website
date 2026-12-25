@@ -196,11 +196,15 @@ export function ProductAdminManager({
     setModalOpen(true);
   };
 
+  const isSupportedImageFile = (file: File) =>
+    ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'].includes(file.type) ||
+    (!file.type && /\.(jpe?g|png|webp)$/i.test(file.name || ''));
+
   const handleImageFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    if (!isSupportedImageFile(file)) {
       setError(
         lang === 'en'
           ? 'Only JPG, PNG, or WebP images are supported.'
@@ -209,7 +213,11 @@ export function ProductAdminManager({
       return;
     }
     try {
-      const uploaded = await uploadImageFile(file, form.sku || form.name || 'product');
+      const uploaded = await uploadImageFile(
+        file,
+        form.sku || form.name || 'product',
+        180_000,
+      );
       setForm((prev) => ({...prev, imageUrl: uploaded.url}));
       setError('');
     } catch (err) {
@@ -237,7 +245,7 @@ export function ProductAdminManager({
       );
       return;
     }
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    if (!isSupportedImageFile(file)) {
       setError(
         lang === 'en'
           ? 'Only JPG, PNG, or WebP images are supported.'
@@ -249,6 +257,7 @@ export function ProductAdminManager({
       const uploaded = await uploadImageFile(
         file,
         `${form.sku || form.name || 'product'}-gallery`,
+        100_000,
       );
       setForm((prev) => ({
         ...prev,

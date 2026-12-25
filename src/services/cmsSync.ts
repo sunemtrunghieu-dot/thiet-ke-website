@@ -1,3 +1,4 @@
+import {compressImageFileToDataUrl} from '../data/seedData';
 import {auth} from '../firebase';
 import type {NewsArticle, Product, SiteContent} from '../types';
 import {getAdminSessionToken} from './adminSession';
@@ -128,51 +129,82 @@ export async function fetchCmsIntegrationStatus(): Promise<CmsIntegrationStatus 
 export async function uploadImageFile(
   file: File,
   preferredName?: string,
-): Promise<{url: string; storage: 'supabase' | 'server-disk'}> {
-  const allowedTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
-  if (!allowedTypes.has(file.type)) {
+  maxInlineBytes = 150_000,
+): Promise<{url: string; storage: 'supabase' | 'server-disk' | 'inline'}> {
+  const allowedTypes = new Set([
+    'image/jpeg',
+    'image/jpg',
+    'image/png',
+    'image/webp',
+  ]);
+  const hasAllowedExt = /\.(jpe?g|png|webp)$/i.test(file.name || '');
+  if (!allowedTypes.has(file.type) && !(!file.type && hasAllowedExt)) {
     throw new Error('Chỉ hỗ trợ ảnh JPG, PNG hoặc WEBP.');
   }
-  if (file.size > 4 * 1024 * 1024) {
-    throw new Error('Dung lượng ảnh tối đa là 4 MB.');
+  if (file.size > 12 * 1024 * 1024) {
+    throw new Error('Dung lượng ảnh tối đa là 12 MB.');
   }
   const token = await getAuthBearerToken();
   if (!token) {
     throw new Error('Vui lòng đăng nhập Quản trị viên để tải ảnh lên.');
   }
-  const dataUrl = await new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        resolve(reader.result);
-      } else {
-        reject(new Error('Không thể đọc tệp ảnh.'));
-      }
-    };
-    reader.onerror = () => reject(new Error('Không thể đọc tệp ảnh.'));
-    reader.readAsDataURL(file);
-  });
 
-  const resp = await fetch('/api/uploads/image', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({
-      dataUrl,
-      filename: preferredName || file.name,
-    }),
-  });
-  const json = (await resp.json().catch(() => ({}))) as {
-    url?: string;
-    storage?: 'supabase' | 'server-disk';
-    error?: string;
-  };
-  if (!resp.ok || !json.url) {
-    throw new Error(json.error || 'Không thể tải ảnh lên máy chủ.');
+  // Attempt server upload first when file fits within the 4 MB serverless limit
+  if (file.size <= 4 * 1024 * 1024) {
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result === 'string') {
+            resolve(reader.result);
+          } else {
+            reject(new Error('Không thể đọc tệp ảnh.'));
+          }
+        };
+        reader.onerror = () => reject(new Error('Không thể đọc tệp ảnh.'));
+        reader.readAsDataURL(file);
+      });
+
+      const resp = await fetch('/api/uploads/image', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          dataUrl,
+          filename: preferredName || file.name,
+        }),
+      });
+      const json = (await resp.json().catch(() => ({}))) as {
+        url?: string;
+        storage?: 'supabase' | 'server-disk';
+        code?: string;
+        error?: string;
+      };
+      if (resp.ok && json.url) {
+        return {url: json.url, storage: json.storage || 'server-disk'};
+      }
+      // Do not silently swallow real auth or validation errors
+      if (resp.status === 400 || resp.status === 401 || resp.status === 403) {
+        throw new Error(json.error || 'Không thể tải ảnh lên máy chủ.');
+      }
+    } catch (err) {
+      // Rethrow explicit auth/validation errors so user sees why
+      if (
+        err instanceof Error &&
+        /(đăng nhập|quyền|chỉ hỗ trợ|không hợp lệ|tệp ảnh trống|tối đa)/i.test(
+          err.message,
+        )
+      ) {
+        throw err;
+      }
+    }
   }
-  return {url: json.url, storage: json.storage || 'server-disk'};
+
+  // Graceful fallback (e.g., Vercel serverless without Supabase Storage configured)
+  const compressed = await compressImageFileToDataUrl(file, maxInlineBytes);
+  return {url: compressed, storage: 'inline'};
 }
 
 export async function fetchSiteContentDraft(): Promise<CmsDraftState | null> {

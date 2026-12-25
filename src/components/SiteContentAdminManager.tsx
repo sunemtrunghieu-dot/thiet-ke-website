@@ -155,11 +155,11 @@ export function SiteContentAdminManager({
     e.target.value = '';
     if (!file) return;
     try {
-      const uploaded = await uploadImageFile(file, 'hero-banner');
+      const uploaded = await uploadImageFile(file, 'hero-banner', 160_000);
       setForm((prev) => ({...prev, heroImageUrl: uploaded.url}));
       setError('');
       setSavedMsg(
-        `Đã tải ảnh banner lên (${uploaded.storage === 'supabase' ? 'Supabase Storage' : 'lưu trữ máy chủ'}). Nhấn Lưu nháp hoặc Xuất bản để áp dụng.`,
+        `Đã thêm ảnh banner (${uploaded.storage === 'supabase' ? 'Supabase Storage' : uploaded.storage === 'inline' ? 'đã tối ưu lưu trực tiếp' : 'lưu trữ máy chủ'}). Nhấn Lưu nháp hoặc Xuất bản để áp dụng.`,
       );
     } catch (err) {
       setError(
@@ -178,7 +178,11 @@ export function SiteContentAdminManager({
     e.target.value = '';
     if (!file) return;
     try {
-      const uploaded = await uploadImageFile(file, `factory-${idx + 1}`);
+      const uploaded = await uploadImageFile(
+        file,
+        `factory-${idx + 1}`,
+        95_000,
+      );
       setForm((prev) => ({
         ...prev,
         factoryPhotos: prev.factoryPhotos.map((item, i) =>
@@ -186,7 +190,9 @@ export function SiteContentAdminManager({
         ),
       }));
       setError('');
-      setSavedMsg('Đã tải ảnh nhà máy lên máy chủ. Nhấn Lưu nháp hoặc Xuất bản để lưu lại.');
+      setSavedMsg(
+        `Đã thêm ảnh nhà máy (${uploaded.storage === 'supabase' ? 'Supabase Storage' : uploaded.storage === 'inline' ? 'đã tối ưu lưu trực tiếp' : 'lưu trữ máy chủ'}). Nhấn Lưu nháp hoặc Xuất bản để lưu lại.`,
+      );
     } catch (err) {
       setError(
         err instanceof Error && err.message
