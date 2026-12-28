@@ -49,18 +49,7 @@ export function serverUserToPublicUser(
     email: u.username.includes('@') ? u.username : `${u.username}@letrungthien.com`,
     displayName: u.displayName || u.username,
     role: u.role,
-    allowedTabs:
-      u.role === 'admin'
-        ? [
-            'products',
-            'news',
-            'suppliers',
-            'procurement',
-            'costing',
-            'sales',
-            'inquiries',
-          ]
-        : ['products', 'news', 'inquiries'],
+    allowedTabs: ['products', 'news', 'inquiries'],
     createdAt: u.createdAt || new Date().toISOString(),
   };
 }

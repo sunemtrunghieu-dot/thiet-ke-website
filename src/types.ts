@@ -82,42 +82,6 @@ export interface NewsArticle {
   updatedAt?: string;
 }
 
-export type SupplierType =
-  | 'Nhà vườn'
-  | 'Hợp tác xã'
-  | 'Thương lái'
-  | 'Trang trại VietGAP';
-
-export type SupplierFruitType =
-  | 'Xoài'
-  | 'Thanh long'
-  | 'Mít'
-  | 'Thơm (Dứa)'
-  | 'Bưởi'
-  | 'Mãng cầu'
-  | 'Chanh dây'
-  | 'Khác';
-
-export interface Supplier {
-  id: string;
-  supplierName: string;
-  supplierType: SupplierType;
-  contactName: string;
-  phone: string;
-  address: string;
-  province: string;
-  growingRegion: string;
-  fruitType: SupplierFruitType;
-  supplyVolume: string;
-  expectedPriceVnd: number;
-  harvestSeason: string;
-  qualityGrade: string;
-  imageUrl: string;
-  notes: string;
-  createdBy: string;
-  updatedAt: string;
-}
-
 export type InquiryType =
   | 'Báo giá sỉ / Đại lý'
   | 'Tư vấn sản phẩm'
@@ -192,14 +156,7 @@ export interface SiteContent {
 
 export type UserRole = 'admin' | 'staff';
 
-export type PortalModule =
-  | 'products'
-  | 'news'
-  | 'suppliers'
-  | 'procurement'
-  | 'costing'
-  | 'sales'
-  | 'inquiries';
+export type PortalModule = 'products' | 'news' | 'inquiries';
 
 export interface PublicUser {
   uid: string;
@@ -225,92 +182,6 @@ export interface PrimaryAdminConfig {
   displayName: string;
   revokeOriginalBootstrap: boolean;
   updatedBy: string;
-  updatedAt: string;
-}
-
-export interface CostAdditiveItem {
-  id: string;
-  name: string;
-  costPerKgOutputVnd: number;
-}
-
-export interface CostExtraItem {
-  id: string;
-  name: string;
-  costPerUnitVnd: number;
-}
-
-export interface ProductCostSheet {
-  id: string;
-  title: string;
-  linkedProductId: string | null;
-  unitLabel: string;
-  packageWeightGrams: number;
-  freshFruitName: string;
-  freshFruitPricePerKg: number;
-  conversionRateKg: number;
-  additives: CostAdditiveItem[];
-  packagingCostPerUnitVnd: number;
-  laborCostPerKgOutputVnd: number;
-  energyAndOverheadPerKgOutputVnd: number;
-  otherCosts: CostExtraItem[];
-  taxVatPercent: number;
-  taxCorporatePercent: number;
-  taxOtherPercent: number;
-  targetMarginPercent: number;
-  manualSellingPriceVnd: number | null;
-  notes: string;
-  updatedBy: string;
-  createdByUid?: string;
-  updatedAt: string;
-}
-
-export type SalesQuoteStatus = 'Nháp' | 'Đã gửi khách' | 'Chốt đơn' | 'Hủy';
-
-export interface SalesQuoteItem {
-  costSheetId: string;
-  productTitle: string;
-  unitLabel: string;
-  quantity: number;
-  costPerUnitVnd: number;
-  breakevenPriceVnd: number;
-  quotedPriceVnd: number;
-  netProfitPerUnitVnd: number;
-  netMarginPercent: number;
-}
-
-export interface SalesQuote {
-  id: string;
-  quoteCode: string;
-  customerName: string;
-  customerPhone: string;
-  customerEmail: string;
-  status: SalesQuoteStatus;
-  items: SalesQuoteItem[];
-  totalRevenueVnd: number;
-  totalCostVnd: number;
-  totalNetProfitVnd: number;
-  overallMarginPercent: number;
-  notes: string;
-  createdBy: string;
-  createdByUid?: string;
-  updatedAt: string;
-}
-
-export type ProcurementStatus = 'Đang thu mua' | 'Theo mùa' | 'Tạm ngưng';
-
-export interface ProcurementFruit {
-  id: string;
-  fruitGroup: string;
-  varietyName: string;
-  purchasePriceVnd: number;
-  unit: string;
-  qualityGrade: string;
-  region: string;
-  status: ProcurementStatus;
-  notes: string;
-  updatedBy: string;
-  createdByUid?: string;
   updatedAt: string;
 }
 

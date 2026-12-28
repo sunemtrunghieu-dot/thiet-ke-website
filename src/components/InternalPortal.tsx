@@ -51,8 +51,6 @@ import {
   subscribeAuthorizedUsers,
   subscribeInquiries,
   subscribePrimaryAdminConfig,
-  subscribeProcurementFruits,
-  subscribeSuppliers,
   updateAuthorizedEmailPermissions,
   updateAuthorizedUserPermissions,
   updateInquiryStatus,
@@ -66,30 +64,20 @@ import type {
   NewsArticle,
   PortalModule,
   PrimaryAdminConfig,
-  ProcurementFruit,
   Product,
   PublicUser,
   SiteContent,
-  Supplier,
   UserRole,
 } from '../types';
-import {CostCalculatorManager} from './CostCalculatorManager';
 import {FirestoreRulesModal} from './FirestoreRulesModal';
 import {NewsAdminManager} from './NewsAdminManager';
-import {ProcurementManager} from './ProcurementManager';
 import {ProductAdminManager} from './ProductAdminManager';
-import {SalesQuoteManager} from './SalesQuoteManager';
 import {SiteContentAdminManager} from './SiteContentAdminManager';
-import {SupplierManager} from './SupplierManager';
 
 type AdminPortalTab =
   | 'products'
   | 'news'
   | 'siteContent'
-  | 'suppliers'
-  | 'procurement'
-  | 'costing'
-  | 'sales'
   | 'inquiries'
   | 'accounts'
   | 'settings';
@@ -127,26 +115,6 @@ const PORTAL_MODULE_OPTIONS: Array<{
     id: 'news',
     label: 'Quản lý Tin tức & Sự kiện',
     shortLabel: 'Tin tức',
-  },
-  {
-    id: 'suppliers',
-    label: 'Nguồn cung ứng trái cây tươi',
-    shortLabel: 'Nguồn cung ứng',
-  },
-  {
-    id: 'procurement',
-    label: 'Thu mua trái cây & Giá thu mua',
-    shortLabel: 'Thu mua',
-  },
-  {
-    id: 'costing',
-    label: 'Tính giá thành & Định giá',
-    shortLabel: 'Tính giá thành',
-  },
-  {
-    id: 'sales',
-    label: 'Sales (Báo giá & Lợi nhuận)',
-    shortLabel: 'Sales',
   },
   {
     id: 'inquiries',
@@ -215,12 +183,6 @@ export function InternalPortal({
   // Protected Workspace Data (Live Firestore Subscriptions)
   const [newsArticles, setNewsArticles] = useState<NewsArticle[]>([]);
   const [newsRulesPending, setNewsRulesPending] = useState(false);
-  const [suppliers, setSuppliers] = useState<Supplier[]>([]);
-  const [suppliersLoading, setSuppliersLoading] = useState(true);
-  const [procurementFruits, setProcurementFruits] = useState<
-    ProcurementFruit[]
-  >([]);
-  const [procurementLoading, setProcurementLoading] = useState(true);
   const [inquiries, setInquiries] = useState<ContactInquiry[]>([]);
   const [users, setUsers] = useState<PublicUser[]>([]);
   const [emailUsers, setEmailUsers] = useState<AuthorizedEmailEntry[]>([]);
@@ -312,10 +274,6 @@ export function InternalPortal({
 
   const canProducts = userCanAccessModule(currentUser, 'products');
   const canNews = userCanAccessModule(currentUser, 'news');
-  const canSuppliers = userCanAccessModule(currentUser, 'suppliers');
-  const canProcurement = userCanAccessModule(currentUser, 'procurement');
-  const canCosting = userCanAccessModule(currentUser, 'costing');
-  const canSales = userCanAccessModule(currentUser, 'sales');
   const canInquiries = userCanAccessModule(currentUser, 'inquiries');
 
   const openAddAccountModal = (
@@ -351,10 +309,6 @@ export function InternalPortal({
     const isAllowed =
       (activeTab === 'products' && canProducts) ||
       (activeTab === 'news' && canNews) ||
-      (activeTab === 'suppliers' && canSuppliers) ||
-      (activeTab === 'procurement' && canProcurement) ||
-      (activeTab === 'costing' && canCosting) ||
-      (activeTab === 'sales' && canSales) ||
       (activeTab === 'inquiries' && canInquiries) ||
       ((activeTab === 'siteContent' ||
         activeTab === 'accounts' ||
@@ -363,22 +317,14 @@ export function InternalPortal({
     if (!isAllowed) {
       if (canProducts) setActiveTab('products');
       else if (canNews) setActiveTab('news');
-      else if (canSuppliers) setActiveTab('suppliers');
-      else if (canProcurement) setActiveTab('procurement');
-      else if (canCosting) setActiveTab('costing');
-      else if (canSales) setActiveTab('sales');
       else if (canInquiries) setActiveTab('inquiries');
       else if (currentUser.role === 'admin') setActiveTab('accounts');
     }
   }, [
     activeTab,
-    canCosting,
     canInquiries,
     canNews,
-    canProcurement,
     canProducts,
-    canSales,
-    canSuppliers,
     currentUser,
   ]);
 
@@ -408,10 +354,6 @@ export function InternalPortal({
     if (!currentUser || !auth.currentUser) {
       setNewsArticles([]);
       setNewsRulesPending(false);
-      setSuppliers([]);
-      setSuppliersLoading(false);
-      setProcurementFruits([]);
-      setProcurementLoading(false);
       setInquiries([]);
       setUsers([]);
       setEmailUsers([]);
@@ -428,30 +370,6 @@ export function InternalPortal({
     } else {
       setNewsArticles([]);
       setNewsRulesPending(false);
-    }
-
-    let unsubSuppliers = () => {};
-    if (canSuppliers || canCosting) {
-      setSuppliersLoading(true);
-      unsubSuppliers = subscribeSuppliers((list) => {
-        setSuppliers(list);
-        setSuppliersLoading(false);
-      });
-    } else {
-      setSuppliers([]);
-      setSuppliersLoading(false);
-    }
-
-    let unsubProcurement = () => {};
-    if (canProcurement || canCosting) {
-      setProcurementLoading(true);
-      unsubProcurement = subscribeProcurementFruits((list) => {
-        setProcurementFruits(list);
-        setProcurementLoading(false);
-      });
-    } else {
-      setProcurementFruits([]);
-      setProcurementLoading(false);
     }
 
     let unsubInquiries = () => {};
@@ -480,19 +398,14 @@ export function InternalPortal({
 
     return () => {
       unsubNews();
-      unsubSuppliers();
-      unsubProcurement();
       unsubInquiries();
       unsubUsers();
       unsubEmails();
       unsubPrimaryAdmin();
     };
   }, [
-    canCosting,
     canInquiries,
     canNews,
-    canProcurement,
-    canSuppliers,
     currentUser,
   ]);
 
@@ -668,7 +581,7 @@ export function InternalPortal({
     const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedUser);
     if (!isShortUsername && !isEmail) {
       setUserErr(
-        'Tên đăng nhập từ 3–40 ký tự viết liền không dấu (vd: quanly, thumua1) hoặc địa chỉ email hợp lệ.',
+        'Tên đăng nhập từ 3–40 ký tự viết liền không dấu (vd: quanly, tintuc1) hoặc địa chỉ email hợp lệ.',
       );
       return;
     }
@@ -1226,64 +1139,6 @@ export function InternalPortal({
                 {lang === 'en' ? 'Visual Editor' : 'Visual Editor Trang chủ'}
               </button>
             )}
-            {canSuppliers && (
-              <button
-                type="button"
-                onClick={() => setActiveTab('suppliers')}
-                className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  activeTab === 'suppliers'
-                    ? 'bg-[#315C32] text-white'
-                    : 'bg-[#F4F6F0] text-[#415042] hover:bg-[#E7EFE0]'
-                }`}
-              >
-                {lang === 'en'
-                  ? 'Fresh Fruit Suppliers'
-                  : 'Nguồn cung ứng trái cây tươi'}
-              </button>
-            )}
-            {canProcurement && (
-              <button
-                type="button"
-                onClick={() => setActiveTab('procurement')}
-                className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  activeTab === 'procurement'
-                    ? 'bg-[#315C32] text-white'
-                    : 'bg-[#F4F6F0] text-[#415042] hover:bg-[#E7EFE0]'
-                }`}
-              >
-                {lang === 'en'
-                  ? `Procurement (${procurementFruits.length})`
-                  : `Thu mua (${procurementFruits.length})`}
-              </button>
-            )}
-            {canCosting && (
-              <button
-                type="button"
-                onClick={() => setActiveTab('costing')}
-                className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  activeTab === 'costing'
-                    ? 'bg-[#315C32] text-white'
-                    : 'bg-[#F4F6F0] text-[#415042] hover:bg-[#E7EFE0]'
-                }`}
-              >
-                {lang === 'en'
-                  ? 'Costing & Pricing'
-                  : 'Tính giá thành & Định giá'}
-              </button>
-            )}
-            {canSales && (
-              <button
-                type="button"
-                onClick={() => setActiveTab('sales')}
-                className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  activeTab === 'sales'
-                    ? 'bg-[#315C32] text-white'
-                    : 'bg-[#F4F6F0] text-[#415042] hover:bg-[#E7EFE0]'
-                }`}
-              >
-                Sales
-              </button>
-            )}
             {canInquiries && (
               <button
                 type="button"
@@ -1418,40 +1273,6 @@ export function InternalPortal({
             siteContent={siteContent || DEFAULT_SITE_CONTENT}
             currentUser={currentUser}
             onOpenRulesModal={() => setRulesModalOpen(true)}
-          />
-        )}
-
-        {activeTab === 'suppliers' && canSuppliers && (
-          <SupplierManager
-            suppliers={suppliers}
-            loading={suppliersLoading}
-            currentUser={currentUser}
-          />
-        )}
-
-        {activeTab === 'procurement' && canProcurement && (
-          <ProcurementManager
-            items={procurementFruits}
-            loading={procurementLoading}
-            currentUser={currentUser}
-          />
-        )}
-
-        {activeTab === 'costing' && canCosting && (
-          <CostCalculatorManager
-            currentUser={currentUser}
-            products={products}
-            suppliers={suppliers}
-            procurementFruits={procurementFruits}
-          />
-        )}
-
-        {activeTab === 'sales' && canSales && (
-          <SalesQuoteManager
-            currentUser={currentUser}
-            company={company}
-            canAccessCosting={canCosting}
-            onJumpToCosting={() => setActiveTab('costing')}
           />
         )}
 
@@ -2507,9 +2328,9 @@ export function InternalPortal({
                   {inviteRole === 'admin' ? (
                     <div className="p-3.5 rounded-xl bg-[#F2F7EA] border border-[#CFE0B8] text-xs text-[#254726] leading-relaxed">
                       <strong>Quản trị viên (Toàn quyền):</strong> Có quyền làm tất cả mọi
-                      thứ trên hệ thống — quản lý sản phẩm, giá bán nội bộ, nhà cung cấp, thu
-                      mua, tính giá thành, sales, yêu cầu báo giá, thông tin công ty và thêm /
-                      chỉnh sửa / xóa tài khoản khác.
+                      thứ trên hệ thống — quản lý sản phẩm, giá bán nội bộ, tin tức,
+                      yêu cầu báo giá, thông tin công ty và thêm / chỉnh sửa / xóa
+                      tài khoản khác.
                     </div>
                   ) : (
                     <div className="p-3.5 rounded-xl bg-[#FAFBF7] border border-[#E6EAE0] space-y-2.5">

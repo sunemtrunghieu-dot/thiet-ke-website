@@ -399,8 +399,7 @@ export default function App() {
     if (
       !currentUser ||
       !auth.currentUser ||
-      (!userCanAccessModule(currentUser, 'products') &&
-        !userCanAccessModule(currentUser, 'costing'))
+      !userCanAccessModule(currentUser, 'products')
     ) {
       setInternalPriceMap({});
       return;

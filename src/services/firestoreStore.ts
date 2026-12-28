@@ -24,12 +24,9 @@ import {
 import {
   DEFAULT_COMPANY,
   DEFAULT_SITE_CONTENT,
-  SEED_COST_SHEETS,
   SEED_NEWS_ARTICLES,
-  SEED_PROCUREMENT_FRUITS,
   SEED_PRODUCTS,
   SEED_PRODUCTS_BY_ID,
-  SEED_SUPPLIERS,
 } from '../data/seedData';
 import {
   auth,
@@ -61,18 +58,11 @@ import type {
   NewsCategoryId,
   PortalModule,
   PrimaryAdminConfig,
-  ProcurementFruit,
-  ProcurementStatus,
   Product,
-  ProductCostSheet,
   ProductLineId,
   PublicUser,
-  SalesQuote,
-  SalesQuoteItem,
-  SalesQuoteStatus,
   SiteContent,
   SiteFactoryPhoto,
-  Supplier,
   UserRole,
 } from '../types';
 
@@ -103,10 +93,6 @@ const ALLOWED_PRODUCT_LINE_IDS = new Set<ProductLineId>([
 export const ALL_PORTAL_MODULES: PortalModule[] = [
   'products',
   'news',
-  'suppliers',
-  'procurement',
-  'costing',
-  'sales',
   'inquiries',
 ];
 
@@ -123,7 +109,7 @@ export function normalizeAllowedTabs(
   const filtered = raw.filter((item): item is PortalModule =>
     ALL_PORTAL_MODULES.includes(item as PortalModule),
   );
-  return filtered.length > 0 ? Array.from(new Set(filtered)) : ['suppliers'];
+  return filtered.length > 0 ? Array.from(new Set(filtered)) : ['products'];
 }
 
 export function userCanAccessModule(
@@ -387,20 +373,10 @@ export async function ensureInitialFirestoreSeed(
 
   seedPromise = (async () => {
     try {
-      const [
-        companySnap,
-        productsSnap,
-        newsSnap,
-        suppliersSnap,
-        costSnap,
-        procurementSnap,
-      ] = await Promise.all([
+      const [companySnap, productsSnap, newsSnap] = await Promise.all([
         getDoc(doc(db, 'company', 'main')),
         getDocs(collection(db, 'products')),
         getDocs(query(collection(db, 'news'), limit(1))).catch(() => null),
-        getDocs(collection(db, 'suppliers')),
-        getDocs(collection(db, 'cost_sheets')),
-        getDocs(collection(db, 'procurement_fruits')),
       ]);
 
       const batch = writeBatch(db);
@@ -1440,42 +1416,6 @@ export async function ensureInitialFirestoreSeed(
         hasWrites = true;
       }
 
-      if (suppliersSnap.empty) {
-        for (const s of SEED_SUPPLIERS) {
-          const {updatedAt: _u, ...rest} = s;
-          batch.set(doc(db, 'suppliers', s.id), {
-            ...rest,
-            createdByUid: user.uid,
-            updatedAt: serverTimestamp(),
-          });
-        }
-        hasWrites = true;
-      }
-
-      if (costSnap.empty) {
-        for (const cs of SEED_COST_SHEETS) {
-          const {updatedAt: _u, ...rest} = cs;
-          batch.set(doc(db, 'cost_sheets', cs.id), {
-            ...rest,
-            createdByUid: user.uid,
-            updatedAt: serverTimestamp(),
-          });
-        }
-        hasWrites = true;
-      }
-
-      if (procurementSnap.empty) {
-        for (const pf of SEED_PROCUREMENT_FRUITS) {
-          const {updatedAt: _u, ...rest} = pf;
-          batch.set(doc(db, 'procurement_fruits', pf.id), {
-            ...rest,
-            createdByUid: user.uid,
-            updatedAt: serverTimestamp(),
-          });
-        }
-        hasWrites = true;
-      }
-
       if (hasWrites) {
         await batch.commit();
         if (typeof window !== 'undefined') {
@@ -2346,204 +2286,6 @@ export function subscribeInternalProductPrices(
   );
 }
 
-export function subscribeSuppliers(
-  onData: (suppliers: Supplier[]) => void,
-): () => void {
-  const path = 'suppliers';
-  return onSnapshot(
-    collection(db, 'suppliers'),
-    (snap) => {
-      const list: Supplier[] = snap.docs
-        .map((d) => {
-          const raw = d.data();
-          return {
-            id: String(raw.id || d.id),
-            supplierName: String(raw.supplierName || ''),
-            supplierType: raw.supplierType || 'Nhà vườn',
-            contactName: String(raw.contactName || ''),
-            phone: String(raw.phone || ''),
-            address: String(raw.address || ''),
-            province: String(raw.province || ''),
-            growingRegion: String(raw.growingRegion || ''),
-            fruitType: raw.fruitType || 'Khác',
-            supplyVolume: String(raw.supplyVolume || ''),
-            expectedPriceVnd: Number(raw.expectedPriceVnd || 0),
-            harvestSeason: String(raw.harvestSeason || ''),
-            qualityGrade: String(raw.qualityGrade || ''),
-            imageUrl: sanitizeCleanImageUrl(
-              String(raw.imageUrl || 'botanical:default'),
-            ),
-            notes: String(raw.notes || ''),
-            createdBy: String(raw.createdBy || ''),
-            updatedAt: toIsoString(raw.updatedAt),
-          };
-        })
-        .sort(
-          (a, b) =>
-            new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
-        );
-      onData(list);
-    },
-    (error) => {
-      handleFirestoreError(error, OperationType.LIST, path);
-    },
-  );
-}
-
-export function subscribeCostSheets(
-  onData: (sheets: ProductCostSheet[]) => void,
-): () => void {
-  const path = 'cost_sheets';
-  return onSnapshot(
-    collection(db, 'cost_sheets'),
-    (snap) => {
-      const list: ProductCostSheet[] = snap.docs
-        .map((d) => {
-          const raw = d.data();
-          return {
-            id: String(raw.id || d.id),
-            title: String(raw.title || ''),
-            linkedProductId:
-              typeof raw.linkedProductId === 'string' && raw.linkedProductId
-                ? raw.linkedProductId
-                : null,
-            unitLabel: String(raw.unitLabel || 'Túi 250g'),
-            packageWeightGrams: Number(raw.packageWeightGrams || 250),
-            freshFruitName: String(raw.freshFruitName || ''),
-            freshFruitPricePerKg: Number(raw.freshFruitPricePerKg || 0),
-            conversionRateKg: Number(raw.conversionRateKg || 1),
-            additives: Array.isArray(raw.additives) ? raw.additives : [],
-            packagingCostPerUnitVnd: Number(raw.packagingCostPerUnitVnd || 0),
-            laborCostPerKgOutputVnd: Number(raw.laborCostPerKgOutputVnd || 0),
-            energyAndOverheadPerKgOutputVnd: Number(
-              raw.energyAndOverheadPerKgOutputVnd || 0,
-            ),
-            otherCosts: Array.isArray(raw.otherCosts) ? raw.otherCosts : [],
-            taxVatPercent: Number(raw.taxVatPercent || 0),
-            taxCorporatePercent: Number(raw.taxCorporatePercent || 0),
-            taxOtherPercent: Number(raw.taxOtherPercent || 0),
-            targetMarginPercent: Number(raw.targetMarginPercent || 20),
-            manualSellingPriceVnd:
-              typeof raw.manualSellingPriceVnd === 'number'
-                ? raw.manualSellingPriceVnd
-                : null,
-            notes: String(raw.notes || ''),
-            updatedBy: String(raw.updatedBy || ''),
-            createdByUid:
-              typeof raw.createdByUid === 'string'
-                ? raw.createdByUid
-                : undefined,
-            updatedAt: toIsoString(raw.updatedAt),
-          };
-        })
-        .sort(
-          (a, b) =>
-            new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
-        );
-      onData(list);
-    },
-    (error) => {
-      handleFirestoreError(error, OperationType.LIST, path);
-    },
-  );
-}
-
-export function subscribeSalesQuotes(
-  onData: (quotes: SalesQuote[]) => void,
-): () => void {
-  const path = 'sales_quotes';
-  return onSnapshot(
-    collection(db, 'sales_quotes'),
-    (snap) => {
-      const list: SalesQuote[] = snap.docs
-        .map((d) => {
-          const raw = d.data();
-          const itemsRaw = Array.isArray(raw.items) ? raw.items : [];
-          const items: SalesQuoteItem[] = itemsRaw.map((item) => ({
-            costSheetId: String(item.costSheetId || ''),
-            productTitle: String(item.productTitle || ''),
-            unitLabel: String(item.unitLabel || ''),
-            quantity: Number(item.quantity || 1),
-            costPerUnitVnd: Number(item.costPerUnitVnd || 0),
-            breakevenPriceVnd: Number(item.breakevenPriceVnd || 0),
-            quotedPriceVnd: Number(item.quotedPriceVnd || 0),
-            netProfitPerUnitVnd: Number(item.netProfitPerUnitVnd || 0),
-            netMarginPercent: Number(item.netMarginPercent || 0),
-          }));
-          return {
-            id: String(raw.id || d.id),
-            quoteCode: String(raw.quoteCode || ''),
-            customerName: String(raw.customerName || ''),
-            customerPhone: String(raw.customerPhone || ''),
-            customerEmail: String(raw.customerEmail || ''),
-            status: (raw.status as SalesQuoteStatus) || 'Nháp',
-            items,
-            totalRevenueVnd: Number(raw.totalRevenueVnd || 0),
-            totalCostVnd: Number(raw.totalCostVnd || 0),
-            totalNetProfitVnd: Number(raw.totalNetProfitVnd || 0),
-            overallMarginPercent: Number(raw.overallMarginPercent || 0),
-            notes: String(raw.notes || ''),
-            createdBy: String(raw.createdBy || ''),
-            createdByUid:
-              typeof raw.createdByUid === 'string'
-                ? raw.createdByUid
-                : undefined,
-            updatedAt: toIsoString(raw.updatedAt),
-          };
-        })
-        .sort(
-          (a, b) =>
-            new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
-        );
-      onData(list);
-    },
-    (error) => {
-      handleFirestoreError(error, OperationType.LIST, path);
-    },
-  );
-}
-
-export function subscribeProcurementFruits(
-  onData: (items: ProcurementFruit[]) => void,
-): () => void {
-  const path = 'procurement_fruits';
-  return onSnapshot(
-    collection(db, 'procurement_fruits'),
-    (snap) => {
-      const list: ProcurementFruit[] = snap.docs
-        .map((d) => {
-          const raw = d.data();
-          return {
-            id: String(raw.id || d.id),
-            fruitGroup: String(raw.fruitGroup || 'Khác'),
-            varietyName: String(raw.varietyName || ''),
-            purchasePriceVnd: Number(raw.purchasePriceVnd || 0),
-            unit: String(raw.unit || 'kg'),
-            qualityGrade: String(raw.qualityGrade || ''),
-            region: String(raw.region || ''),
-            status: (raw.status as ProcurementStatus) || 'Đang thu mua',
-            notes: String(raw.notes || ''),
-            updatedBy: String(raw.updatedBy || ''),
-            createdByUid:
-              typeof raw.createdByUid === 'string'
-                ? raw.createdByUid
-                : undefined,
-            updatedAt: toIsoString(raw.updatedAt),
-          };
-        })
-        .sort((a, b) => {
-          const groupCmp = a.fruitGroup.localeCompare(b.fruitGroup, 'vi');
-          if (groupCmp !== 0) return groupCmp;
-          return a.varietyName.localeCompare(b.varietyName, 'vi');
-        });
-      onData(list);
-    },
-    (error) => {
-      handleFirestoreError(error, OperationType.LIST, path);
-    },
-  );
-}
-
 export function subscribeInquiries(
   onData: (inquiries: ContactInquiry[]) => void,
 ): () => void {
@@ -3122,365 +2864,6 @@ export async function deleteProductAndPrice(
       error,
       OperationType.DELETE,
       `products/${productId}`,
-    );
-  }
-}
-
-export async function saveSupplier(
-  input: Omit<Supplier, 'id' | 'createdBy' | 'updatedAt'>,
-  editingId: string | null,
-  user: PublicUser,
-): Promise<void> {
-  const id = editingId || generateDocId('sup');
-  const path = `suppliers/${id}`;
-  const cleanFields = {
-    supplierName: input.supplierName.trim().slice(0, 160),
-    supplierType: input.supplierType,
-    contactName: input.contactName.trim().slice(0, 100),
-    phone: input.phone.trim().slice(0, 40),
-    address:
-      input.address.trim().slice(0, 240) || input.province.trim().slice(0, 80),
-    province: input.province.trim().slice(0, 80),
-    growingRegion:
-      input.growingRegion.trim().slice(0, 160) ||
-      input.province.trim().slice(0, 80),
-    fruitType: input.fruitType,
-    supplyVolume: input.supplyVolume.trim().slice(0, 100) || 'Thỏa thuận',
-    expectedPriceVnd: Math.max(
-      0,
-      Math.min(100_000_000, Number(input.expectedPriceVnd) || 0),
-    ),
-    harvestSeason: input.harvestSeason.trim().slice(0, 160) || 'Quanh năm',
-    qualityGrade:
-      input.qualityGrade.trim().slice(0, 240) ||
-      'Hàng tuyển loại 1, tươi sạch',
-    imageUrl: sanitizeImageForFirestore(input.imageUrl, 'botanical:default'),
-    notes: input.notes.trim().slice(0, 500),
-    updatedAt: serverTimestamp(),
-  };
-
-  try {
-    if (editingId) {
-      await updateDoc(doc(db, 'suppliers', id), cleanFields);
-    } else {
-      await setDoc(doc(db, 'suppliers', id), {
-        id,
-        ...cleanFields,
-        createdBy: user.displayName.slice(0, 100),
-        createdByUid: user.uid,
-      });
-    }
-  } catch (error) {
-    handleFirestoreError(
-      error,
-      editingId ? OperationType.UPDATE : OperationType.CREATE,
-      path,
-    );
-  }
-}
-
-export async function deleteSupplierById(id: string): Promise<void> {
-  try {
-    await deleteDoc(doc(db, 'suppliers', id));
-  } catch (error) {
-    handleFirestoreError(error, OperationType.DELETE, `suppliers/${id}`);
-  }
-}
-
-export async function saveCostSheet(
-  input: Omit<ProductCostSheet, 'id' | 'updatedBy' | 'updatedAt' | 'createdByUid'>,
-  editingId: string | null,
-  user: PublicUser,
-): Promise<ProductCostSheet> {
-  const id = editingId || generateDocId('cost');
-  const path = `cost_sheets/${id}`;
-  const cleanAdditives = input.additives
-    .slice(0, 30)
-    .filter((a) => a.name.trim() || a.costPerKgOutputVnd > 0)
-    .map((a, idx) => ({
-      id: a.id || `add-${idx + 1}`,
-      name: a.name.trim().slice(0, 120) || 'Phụ gia khác',
-      costPerKgOutputVnd: Math.max(
-        0,
-        Math.min(100_000_000, Number(a.costPerKgOutputVnd) || 0),
-      ),
-    }));
-  const cleanExtraCosts = input.otherCosts
-    .slice(0, 30)
-    .filter((o) => o.name.trim() || o.costPerUnitVnd > 0)
-    .map((o, idx) => ({
-      id: o.id || `ext-${idx + 1}`,
-      name: o.name.trim().slice(0, 120) || 'Chi phí khác',
-      costPerUnitVnd: Math.max(
-        0,
-        Math.min(100_000_000, Number(o.costPerUnitVnd) || 0),
-      ),
-    }));
-
-  const cleanFields = {
-    title: input.title.trim().slice(0, 180),
-    linkedProductId: input.linkedProductId ? input.linkedProductId : null,
-    unitLabel:
-      input.unitLabel.trim().slice(0, 80) ||
-      `Túi ${input.packageWeightGrams}g`,
-    packageWeightGrams: Math.max(
-      1,
-      Math.min(100_000, Number(input.packageWeightGrams) || 250),
-    ),
-    freshFruitName: input.freshFruitName.trim().slice(0, 140) || 'Trái cây tươi',
-    freshFruitPricePerKg: Math.max(
-      0,
-      Math.min(100_000_000, Number(input.freshFruitPricePerKg) || 0),
-    ),
-    conversionRateKg: Math.max(
-      0.1,
-      Math.min(100, Number(input.conversionRateKg) || 1),
-    ),
-    additives: cleanAdditives,
-    packagingCostPerUnitVnd: Math.max(
-      0,
-      Math.min(100_000_000, Number(input.packagingCostPerUnitVnd) || 0),
-    ),
-    laborCostPerKgOutputVnd: Math.max(
-      0,
-      Math.min(100_000_000, Number(input.laborCostPerKgOutputVnd) || 0),
-    ),
-    energyAndOverheadPerKgOutputVnd: Math.max(
-      0,
-      Math.min(100_000_000, Number(input.energyAndOverheadPerKgOutputVnd) || 0),
-    ),
-    otherCosts: cleanExtraCosts,
-    taxVatPercent: Math.max(0, Math.min(100, Number(input.taxVatPercent) || 0)),
-    taxCorporatePercent: Math.max(
-      0,
-      Math.min(99, Number(input.taxCorporatePercent) || 0),
-    ),
-    taxOtherPercent: Math.max(
-      0,
-      Math.min(99, Number(input.taxOtherPercent) || 0),
-    ),
-    targetMarginPercent: Math.max(
-      0,
-      Math.min(95, Number(input.targetMarginPercent) || 0),
-    ),
-    manualSellingPriceVnd:
-      input.manualSellingPriceVnd !== null &&
-      Number.isFinite(input.manualSellingPriceVnd)
-        ? Math.max(
-            0,
-            Math.min(1_000_000_000, Math.round(input.manualSellingPriceVnd)),
-          )
-        : null,
-    notes: input.notes.trim().slice(0, 800),
-    updatedBy: user.displayName.slice(0, 100),
-    updatedAt: serverTimestamp(),
-  };
-
-  try {
-    if (editingId) {
-      await updateDoc(doc(db, 'cost_sheets', id), cleanFields);
-    } else {
-      await setDoc(doc(db, 'cost_sheets', id), {
-        id,
-        ...cleanFields,
-        createdByUid: user.uid,
-      });
-    }
-    return {
-      id,
-      ...cleanFields,
-      createdByUid: user.uid,
-      updatedAt: new Date().toISOString(),
-    };
-  } catch (error) {
-    handleFirestoreError(
-      error,
-      editingId ? OperationType.UPDATE : OperationType.CREATE,
-      path,
-    );
-  }
-}
-
-export async function deleteCostSheetById(id: string): Promise<void> {
-  try {
-    await deleteDoc(doc(db, 'cost_sheets', id));
-  } catch (error) {
-    handleFirestoreError(error, OperationType.DELETE, `cost_sheets/${id}`);
-  }
-}
-
-export async function saveSalesQuote(
-  input: Omit<SalesQuote, 'id' | 'createdBy' | 'createdByUid' | 'updatedAt'>,
-  editingId: string | null,
-  user: PublicUser,
-): Promise<SalesQuote> {
-  const id = editingId || generateDocId('quote');
-  const path = `sales_quotes/${id}`;
-  const cleanItems = input.items.slice(0, 30).map((it) => ({
-    costSheetId: String(it.costSheetId || '').slice(0, 128),
-    productTitle: String(it.productTitle || '').trim().slice(0, 180),
-    unitLabel: String(it.unitLabel || '').trim().slice(0, 80),
-    quantity: Math.max(1, Math.min(1_000_000, Math.round(Number(it.quantity) || 1))),
-    costPerUnitVnd: Math.max(0, Math.round(Number(it.costPerUnitVnd) || 0)),
-    breakevenPriceVnd: Math.max(
-      0,
-      Math.round(Number(it.breakevenPriceVnd) || 0),
-    ),
-    quotedPriceVnd: Math.max(0, Math.round(Number(it.quotedPriceVnd) || 0)),
-    netProfitPerUnitVnd: Math.round(Number(it.netProfitPerUnitVnd) || 0),
-    netMarginPercent: Number(
-      Math.max(-1000, Math.min(100, Number(it.netMarginPercent) || 0)).toFixed(2),
-    ),
-  }));
-
-  const mutableFields = {
-    quoteCode:
-      input.quoteCode.trim().slice(0, 40) ||
-      `BG-${new Date().toISOString().slice(2, 10).replace(/-/g, '')}`,
-    customerName: input.customerName.trim().slice(0, 140),
-    customerPhone: input.customerPhone.trim().slice(0, 40),
-    customerEmail: input.customerEmail.trim().slice(0, 140),
-    status: input.status,
-    items: cleanItems,
-    totalRevenueVnd: Math.max(
-      0,
-      Math.min(100_000_000_000, Math.round(Number(input.totalRevenueVnd) || 0)),
-    ),
-    totalCostVnd: Math.max(
-      0,
-      Math.min(100_000_000_000, Math.round(Number(input.totalCostVnd) || 0)),
-    ),
-    totalNetProfitVnd: Math.max(
-      -100_000_000_000,
-      Math.min(
-        100_000_000_000,
-        Math.round(Number(input.totalNetProfitVnd) || 0),
-      ),
-    ),
-    overallMarginPercent: Number(
-      Math.max(
-        -1000,
-        Math.min(100, Number(input.overallMarginPercent) || 0),
-      ).toFixed(2),
-    ),
-    notes: input.notes.trim().slice(0, 1000),
-    updatedAt: serverTimestamp(),
-  };
-
-  try {
-    if (editingId) {
-      await updateDoc(doc(db, 'sales_quotes', id), mutableFields);
-    } else {
-      await setDoc(doc(db, 'sales_quotes', id), {
-        id,
-        ...mutableFields,
-        createdBy: user.displayName.slice(0, 100),
-        createdByUid: user.uid,
-      });
-    }
-    return {
-      id,
-      ...mutableFields,
-      createdBy: user.displayName.slice(0, 100),
-      createdByUid: user.uid,
-      updatedAt: new Date().toISOString(),
-    };
-  } catch (error) {
-    handleFirestoreError(
-      error,
-      editingId ? OperationType.UPDATE : OperationType.CREATE,
-      path,
-    );
-  }
-}
-
-export async function deleteSalesQuoteById(id: string): Promise<void> {
-  try {
-    await deleteDoc(doc(db, 'sales_quotes', id));
-  } catch (error) {
-    handleFirestoreError(error, OperationType.DELETE, `sales_quotes/${id}`);
-  }
-}
-
-export async function saveProcurementFruit(
-  input: Omit<ProcurementFruit, 'id' | 'updatedBy' | 'createdByUid' | 'updatedAt'>,
-  editingId: string | null,
-  user: PublicUser,
-): Promise<ProcurementFruit> {
-  const id = editingId || generateDocId('proc');
-  const path = `procurement_fruits/${id}`;
-  const mutableFields = {
-    fruitGroup: input.fruitGroup.trim().slice(0, 80) || 'Khác',
-    varietyName: input.varietyName.trim().slice(0, 140),
-    purchasePriceVnd: Math.max(
-      0,
-      Math.min(100_000_000, Math.round(Number(input.purchasePriceVnd) || 0)),
-    ),
-    unit: input.unit.trim().slice(0, 40) || 'kg',
-    qualityGrade: input.qualityGrade.trim().slice(0, 200),
-    region: input.region.trim().slice(0, 160),
-    status: input.status,
-    notes: input.notes.trim().slice(0, 600),
-    updatedBy: user.displayName.slice(0, 100),
-    updatedAt: serverTimestamp(),
-  };
-
-  try {
-    if (editingId) {
-      await updateDoc(doc(db, 'procurement_fruits', id), mutableFields);
-    } else {
-      await setDoc(doc(db, 'procurement_fruits', id), {
-        id,
-        ...mutableFields,
-        createdByUid: user.uid,
-      });
-    }
-    return {
-      id,
-      ...mutableFields,
-      createdByUid: user.uid,
-      updatedAt: new Date().toISOString(),
-    };
-  } catch (error) {
-    handleFirestoreError(
-      error,
-      editingId ? OperationType.UPDATE : OperationType.CREATE,
-      path,
-    );
-  }
-}
-
-export async function updateProcurementFruitPriceOnly(
-  id: string,
-  purchasePriceVnd: number,
-  user: PublicUser,
-): Promise<void> {
-  try {
-    await updateDoc(doc(db, 'procurement_fruits', id), {
-      purchasePriceVnd: Math.max(
-        0,
-        Math.min(100_000_000, Math.round(Number(purchasePriceVnd) || 0)),
-      ),
-      updatedBy: user.displayName.slice(0, 100),
-      updatedAt: serverTimestamp(),
-    });
-  } catch (error) {
-    handleFirestoreError(
-      error,
-      OperationType.UPDATE,
-      `procurement_fruits/${id}`,
-    );
-  }
-}
-
-export async function deleteProcurementFruitById(id: string): Promise<void> {
-  try {
-    await deleteDoc(doc(db, 'procurement_fruits', id));
-  } catch (error) {
-    handleFirestoreError(
-      error,
-      OperationType.DELETE,
-      `procurement_fruits/${id}`,
     );
   }
 }

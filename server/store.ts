@@ -5,8 +5,6 @@ import type {
   CompanyInfo,
   ContactInquiry,
   Product,
-  ProductCostSheet,
-  Supplier,
   UserRole,
 } from '../src/types.ts';
 
@@ -24,11 +22,9 @@ export interface StoredUser extends ServerUser {
 
 export interface StoreSchema {
   products: Product[];
-  suppliers: Supplier[];
   inquiries: ContactInquiry[];
   company: CompanyInfo;
   users: StoredUser[];
-  costSheets: ProductCostSheet[];
 }
 
 const DATA_DIR = path.resolve(process.cwd(), 'data');
@@ -895,142 +891,6 @@ const SEED_PRODUCTS: Product[] = [
   },
 ];
 
-const SEED_SUPPLIERS: Supplier[] = [
-  {
-    id: 'sup-01',
-    supplierName: 'Hợp tác xã Xoài Cát Chu Mỹ Xương',
-    supplierType: 'Hợp tác xã',
-    contactName: 'Ông Võ Thanh Tùng',
-    phone: '0918 452 310',
-    address: 'Ấp Mỹ Thạnh, Xã Mỹ Xương, Huyện Cao Lãnh',
-    province: 'Đồng Tháp',
-    growingRegion: 'Vùng chuyên canh xoài Cao Lãnh',
-    fruitType: 'Xoài',
-    supplyVolume: '3.5 tấn/ngày',
-    expectedPriceVnd: 24500,
-    harvestSeason: 'Tháng 2 – Tháng 5 & vụ nghịch Tháng 9 – Tháng 11',
-    qualityGrade: 'Loại 1 VietGAP · Độ Brix ≥ 15% · Trái 350–450g, da vàng đều',
-    imageUrl: '/src/assets/images/product_xoai_say_deo_1796193455999.jpg',
-    notes: 'Nguồn ổn định quanh năm, có xe tải lạnh giao hàng về xưởng.',
-    createdBy: 'Hệ thống',
-    updatedAt: '2026-11-22T08:30:00.000Z',
-  },
-  {
-    id: 'sup-02',
-    supplierName: 'Trang trại Thanh Long Sạch Hàm Thuận',
-    supplierType: 'Trang trại VietGAP',
-    contactName: 'Bà Nguyễn Thị Kim Ngân',
-    phone: '0907 623 891',
-    address: 'Thôn Lập Đức, Xã Tân Lập, Huyện Hàm Thuận Nam',
-    province: 'Bình Thuận',
-    growingRegion: 'Vùng thanh long Hàm Thuận Nam',
-    fruitType: 'Thanh long',
-    supplyVolume: '4.0 tấn/ngày',
-    expectedPriceVnd: 16500,
-    harvestSeason: 'Quanh năm (chính vụ Tháng 5 – Tháng 9, chong đèn Tháng 10 – Tháng 4)',
-    qualityGrade: 'Ruột đỏ H14 · Trái ≥ 400g · Không dư lượng thuốc BVTV',
-    imageUrl: '/src/assets/images/red_dragon_bowl_clean_1797576572164.jpg',
-    notes: 'Đã ký biên bản ghi nhớ thu mua định kỳ hàng tuần.',
-    createdBy: 'Hệ thống',
-    updatedAt: '2026-11-21T14:15:00.000Z',
-  },
-  {
-    id: 'sup-03',
-    supplierName: 'Vựa Mít Nghệ & Mít Thái Cai Lậy',
-    supplierType: 'Thương lái',
-    contactName: 'Anh Trần Quốc Bảo',
-    phone: '0939 114 782',
-    address: 'Quốc lộ 1A, Xã Nhị Quý, Thị xã Cai Lậy',
-    province: 'Tiền Giang',
-    growingRegion: 'Cai Lậy – Cái Bè',
-    fruitType: 'Mít',
-    supplyVolume: '2.2 tấn/ngày',
-    expectedPriceVnd: 21000,
-    harvestSeason: 'Quanh năm, sản lượng cao nhất Tháng 4 – Tháng 8',
-    qualityGrade: 'Mít nghệ & Mít Thái loại A · Múi dày vàng đậm, không xơ đen',
-    imageUrl: '/src/assets/images/product_mit_say_deo_1796193457306.jpg',
-    notes: 'Hỗ trợ phân loại tại vựa trước khi vận chuyển.',
-    createdBy: 'Hệ thống',
-    updatedAt: '2026-11-19T11:00:00.000Z',
-  },
-  {
-    id: 'sup-04',
-    supplierName: 'Nhà vườn Thơm Queen Cầu Đúc',
-    supplierType: 'Nhà vườn',
-    contactName: 'Chú Lê Văn Hai',
-    phone: '0983 209 554',
-    address: 'Xã Hỏa Tiến, TP. Vị Thanh',
-    province: 'Hậu Giang',
-    growingRegion: 'Vùng khóm Cầu Đúc Vị Thanh',
-    fruitType: 'Thơm (Dứa)',
-    supplyVolume: '1.8 tấn/ngày',
-    expectedPriceVnd: 12500,
-    harvestSeason: 'Tháng 3 – Tháng 7 & Tháng 11 – Tháng 1',
-    qualityGrade: 'Thơm Queen chín 70–80% · Ruột vàng giòn, ít xơ, ngọt đậm',
-    imageUrl: '/src/assets/images/pineapple_bowl_clean_1797320779513.jpg',
-    notes: 'Thích hợp cho dòng sản phẩm thơm sấy dẻo ít đường cao cấp.',
-    createdBy: 'Hệ thống',
-    updatedAt: '2026-12-15T08:20:00.000Z',
-  },
-  {
-    id: 'sup-05',
-    supplierName: 'HTX Bưởi Da Xanh Châu Thành',
-    supplierType: 'Hợp tác xã',
-    contactName: 'Cô Phạm Thị Thu Hà',
-    phone: '0913 778 245',
-    address: 'Ấp Phú Nhơn, Xã Phú Túc, Huyện Châu Thành',
-    province: 'Bến Tre',
-    growingRegion: 'Vùng bưởi ven sông Tiền',
-    fruitType: 'Bưởi',
-    supplyVolume: '25 tấn/tháng (vỏ bưởi tươi tuyển chọn)',
-    expectedPriceVnd: 14000,
-    harvestSeason: 'Quanh năm (rộ vụ Tháng 8 – Tháng 12)',
-    qualityGrade: 'Vỏ bưởi da xanh dày, nhiều tinh dầu, không dập nát hay nấm vỏ',
-    imageUrl: '/src/assets/images/pomelo_peel_bowl_clean_1797576568908.jpg',
-    notes: 'Cung cấp vỏ bưởi sạch đạt chuẩn sơ chế thực phẩm.',
-    createdBy: 'Hệ thống',
-    updatedAt: '2026-11-17T10:10:00.000Z',
-  },
-  {
-    id: 'sup-06',
-    supplierName: 'Nông trại Chanh Dây Cao Nguyên',
-    supplierType: 'Trang trại VietGAP',
-    contactName: 'Anh Ksor Minh Tuấn',
-    phone: '0974 512 639',
-    address: 'Xã Xuân Trường, TP. Đà Lạt',
-    province: 'Lâm Đồng',
-    growingRegion: 'Cao nguyên Cầu Đất – Đà Lạt',
-    fruitType: 'Chanh dây',
-    supplyVolume: '1.5 tấn/ngày',
-    expectedPriceVnd: 26000,
-    harvestSeason: 'Tháng 5 – Tháng 12',
-    qualityGrade: 'Chanh dây tím Đài Nông 1 · Vỏ căng bóng, hương thơm nồng',
-    imageUrl: '/src/assets/images/passion_fruit_bowl_clean_1797301847274.jpg',
-    notes: 'Đóng sọt nhựa thoáng khí, giao hàng trong ngày qua chành xe lạnh.',
-    createdBy: 'Hệ thống',
-    updatedAt: '2026-11-15T09:20:00.000Z',
-  },
-  {
-    id: 'sup-07',
-    supplierName: 'Nhà vườn Mãng Cầu Xiêm Tân Phú Đông',
-    supplierType: 'Nhà vườn',
-    contactName: 'Anh Huỳnh Ngọc Thiện',
-    phone: '0945 883 120',
-    address: 'Ấp Tân Bình, Xã Phú Thạnh, Huyện Tân Phú Đông',
-    province: 'Tiền Giang',
-    growingRegion: 'Cù lao Tân Phú Đông',
-    fruitType: 'Mãng cầu',
-    supplyVolume: '18 tấn/tháng',
-    expectedPriceVnd: 29500,
-    harvestSeason: 'Tháng 4 – Tháng 10',
-    qualityGrade: 'Mãng cầu xiêm gai thưa · Trọng lượng 1.2–2kg/trái, thịt trắng dày',
-    imageUrl: '/src/assets/images/soursop_bowl_clean_1797576570963.jpg',
-    notes: 'Vườn canh tác hữu cơ, ít sâu bệnh, tỷ lệ thu hồi thịt quả cao.',
-    createdBy: 'Hệ thống',
-    updatedAt: '2026-11-12T15:00:00.000Z',
-  },
-];
-
 const SEED_COMPANY: CompanyInfo = {
   companyName: 'CÔNG TY TNHH LÊ TRUNG THIÊN',
   slogan: 'Tinh hoa trái cây Việt – Giữ trọn vị ngon tự nhiên',
@@ -1042,37 +902,6 @@ const SEED_COMPANY: CompanyInfo = {
   businessHours: 'Thứ 2 – Thứ 7: 08:00 – 17:30',
 };
 
-const SEED_COST_SHEETS: ProductCostSheet[] = [
-  {
-    id: 'cost-xoai-250g',
-    title: 'Xoài sấy dẻo nguyên bản (Túi 250g)',
-    linkedProductId: 'prod-xoai-nguyen-ban',
-    unitLabel: 'Túi 250g',
-    packageWeightGrams: 250,
-    freshFruitName: 'Xoài cát tươi (Cao Lãnh)',
-    freshFruitPricePerKg: 24500,
-    conversionRateKg: 6.5,
-    additives: [
-      {id: 'add-duong', name: 'Đường mía tinh luyện', costPerKgOutputVnd: 12000},
-      {id: 'add-chanh', name: 'Acid citric giữ màu tự nhiên', costPerKgOutputVnd: 3500},
-    ],
-    packagingCostPerUnitVnd: 5500,
-    laborCostPerKgOutputVnd: 28000,
-    energyAndOverheadPerKgOutputVnd: 24000,
-    otherCosts: [
-      {id: 'ext-vanchuyen', name: 'Vận chuyển & hao hụt đóng gói', costPerUnitVnd: 2500},
-    ],
-    taxVatPercent: 8,
-    taxCorporatePercent: 20,
-    taxOtherPercent: 0,
-    targetMarginPercent: 22,
-    manualSellingPriceVnd: 135000,
-    notes: 'Bảng tính mẫu cho 1 túi thành phẩm 250g. Bạn có thể sửa trực tiếp mọi thông số hoặc tạo bảng tính mới.',
-    updatedBy: 'Hệ thống',
-    updatedAt: '2026-11-22T09:00:00.000Z',
-  },
-];
-
 let writeLock: Promise<void> = Promise.resolve();
 
 function ensureStoreFile(): StoreSchema {
@@ -1082,11 +911,9 @@ function ensureStoreFile(): StoreSchema {
   if (!fs.existsSync(DB_FILE)) {
     const initial: StoreSchema = {
       products: SEED_PRODUCTS,
-      suppliers: SEED_SUPPLIERS,
       inquiries: [],
       company: SEED_COMPANY,
       users: [],
-      costSheets: SEED_COST_SHEETS,
     };
     fs.writeFileSync(DB_FILE, JSON.stringify(initial, null, 2), 'utf-8');
     return initial;
@@ -1095,13 +922,9 @@ function ensureStoreFile(): StoreSchema {
   const parsed = JSON.parse(raw) as Partial<StoreSchema>;
   return {
     products: Array.isArray(parsed.products) ? parsed.products : SEED_PRODUCTS,
-    suppliers: Array.isArray(parsed.suppliers) ? parsed.suppliers : SEED_SUPPLIERS,
     inquiries: Array.isArray(parsed.inquiries) ? parsed.inquiries : [],
     company: parsed.company || SEED_COMPANY,
     users: Array.isArray(parsed.users) ? parsed.users : [],
-    costSheets: Array.isArray(parsed.costSheets)
-      ? parsed.costSheets
-      : SEED_COST_SHEETS,
   };
 }
 
