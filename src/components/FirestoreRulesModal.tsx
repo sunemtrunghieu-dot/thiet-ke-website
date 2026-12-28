@@ -23,7 +23,12 @@ interface FirestoreRulesModalProps {
   currentUser: PublicUser;
 }
 
-const FIREBASE_CONSOLE_RULES_URL = `https://console.firebase.google.com/project/${firebaseConfig.projectId}/firestore/databases/${firebaseConfig.firestoreDatabaseId}/rules`;
+const CONSOLE_DB_SEGMENT =
+  firebaseConfig.firestoreDatabaseId &&
+  firebaseConfig.firestoreDatabaseId !== '(default)'
+    ? firebaseConfig.firestoreDatabaseId
+    : '-default-';
+const FIREBASE_CONSOLE_RULES_URL = `https://console.firebase.google.com/project/${firebaseConfig.projectId}/firestore/databases/${CONSOLE_DB_SEGMENT}/rules`;
 
 export function FirestoreRulesModal({
   open,
