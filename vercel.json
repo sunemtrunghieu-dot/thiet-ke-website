@@ -14,7 +14,7 @@
     {"source": "/contact", "destination": "/contact/index.html"},
     {"source": "/admin", "destination": "/admin/index.html"},
     {
-      "source": "/((?!api/|assets/|uploads/|src/assets/|favicon\\.ico|robots\\.txt|sitemap\\.xml).*)",
+      "source": "/((?!api/|assets/|uploads/|src/assets/|favicon\\.ico|favicon-[0-9x]+\\.png|apple-touch-icon\\.png|site\\.webmanifest|og-chocolate-banana\\.jpg|google-preview-chocolate-banana\\.jpg|robots\\.txt|sitemap\\.xml).*)",
       "destination": "/index.html"
     }
   ],

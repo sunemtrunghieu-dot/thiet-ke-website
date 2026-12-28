@@ -102,17 +102,52 @@ function buildOrgSchema(cfg) {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     '@id': `${cfg.siteUrl}/#organization`,
-    name: cfg.brandNameVi,
-    alternateName: [cfg.brandNameEn, cfg.shortBrandVi],
-    url: cfg.siteUrl,
+    name: cfg.siteName || cfg.brandNameVi,
+    legalName: cfg.brandNameVi,
+    alternateName: [cfg.brandNameVi, cfg.brandNameEn, cfg.shortBrandVi],
+    url: `${cfg.siteUrl}/`,
     logo: {
       '@type': 'ImageObject',
-      url: cfg.defaultOgImage,
+      url: cfg.logoUrl || cfg.defaultOgImage,
+      width: 512,
+      height: 512,
     },
-    image: cfg.defaultOgImage,
+    image: {
+      '@type': 'ImageObject',
+      url: cfg.primaryPreviewImage || cfg.defaultOgImage,
+      width: 1200,
+      height: 900,
+    },
     slogan: 'Lưu Giữ Giá Trị Thiên Nhiên',
     description:
-      'Công ty TNHH Lê Trung Thiên chuyên sản xuất trái cây sấy dẻo tự nhiên, xoài sấy dẻo, trái cây sấy dẻo không đường và gia công trái cây sấy dẻo B2B tại Việt Nam.',
+      'Công ty TNHH Lê Trung Thiên (Le Trung Thien Ltd., Co.) là nhà sản xuất trái cây sấy dẻo, sấy dẻo không đường, chuối nhúng sô-cô-la và gia công OEM/ODM B2B đạt chứng chỉ BRC (BRCGS), IFS, ISO 22000, HACCP, FDA, Kosher và Halal tại Việt Nam.',
+    knowsAbout: [
+      'Trái cây sấy dẻo',
+      'Sấy dẻo không đường',
+      'Xoài sấy dẻo',
+      'Chuối sấy nhúng sô-cô-la',
+      'Gia công trái cây sấy dẻo B2B (OEM/ODM)',
+      'Soft-dried fruits Vietnam',
+      'No-sugar-added dried fruit',
+      'Chocolate-dipped dried fruits',
+      'BRCGS Food Safety',
+      'IFS Food',
+      'ISO 22000',
+      'HACCP',
+      'FDA',
+      'Kosher',
+      'Halal',
+    ],
+    hasCredential: [
+      {'@type': 'EducationalOccupationalCredential', name: 'BRCGS Global Standard for Food Safety (BRC Food)', credentialCategory: 'certification'},
+      {'@type': 'EducationalOccupationalCredential', name: 'IFS Food (International Featured Standards)', credentialCategory: 'certification'},
+      {'@type': 'EducationalOccupationalCredential', name: 'ISO 22000 Food Safety Management System', credentialCategory: 'certification'},
+      {'@type': 'EducationalOccupationalCredential', name: 'HACCP Food Safety System', credentialCategory: 'certification'},
+      {'@type': 'EducationalOccupationalCredential', name: 'U.S. FDA Food Facility Registration', credentialCategory: 'registration'},
+      {'@type': 'EducationalOccupationalCredential', name: 'Kosher Dietary Certification (cRc)', credentialCategory: 'certification'},
+      {'@type': 'EducationalOccupationalCredential', name: 'Halal Food Certification', credentialCategory: 'certification'},
+      {'@type': 'EducationalOccupationalCredential', name: 'GMP & SMETA Ethical Trade Compliance', credentialCategory: 'certification'},
+    ],
     telephone: cfg.telephone,
     email: cfg.email,
     address: {
@@ -199,18 +234,57 @@ function buildFallbackBody(cfg, route, products) {
       <a href="/about">Giới thiệu</a> ·
       <a href="/rd">Nghiên cứu (R&amp;D)</a> ·
       <a href="/products">Sản phẩm</a> ·
-      <a href="/partners">Đối tác</a> ·
+      <a href="/products/no-sugar">Sấy dẻo không đường</a> ·
+      <a href="/products/chocolate">Nhúng sô-cô-la</a> ·
+      <a href="/partners">Đối tác &amp; OEM</a> ·
       <a href="/contact">Liên hệ</a>
     </nav>
     <h1>${escapeHtml(route.headingVi)}</h1>
     <p>${escapeHtml(route.summaryVi)}</p>
     <p lang="en"><strong>${escapeHtml(route.headingEn)}:</strong> ${escapeHtml(route.summaryEn)}</p>
+    <section>
+      <h2>Chứng chỉ an toàn thực phẩm quốc tế / International Certifications</h2>
+      <p>BRC (BRCGS Food Safety), IFS Food, ISO 22000, HACCP, GMP, U.S. FDA Food Facility Registration, Kosher (cRc), Halal &amp; SMETA.</p>
+    </section>
     ${productLinks}
     <footer>
       <p><strong>${escapeHtml(cfg.brandNameVi)}</strong> (${escapeHtml(cfg.brandNameEn)})</p>
       <p>${escapeHtml(cfg.streetAddress)}, ${escapeHtml(cfg.addressLocality)}, Việt Nam · Điện thoại/Zalo: ${escapeHtml(cfg.telephoneDisplay)} · Email: ${escapeHtml(cfg.email)}</p>
     </footer>
   </main>`;
+}
+
+function buildFaqSchemaVi() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'Công ty TNHH Lê Trung Thiên có những chứng chỉ quốc tế nào?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Nhà máy sản xuất trái cây sấy dẻo Lê Trung Thiên đạt các chứng chỉ quốc tế gồm BRC (BRCGS), IFS Food, ISO 22000, HACCP, GMP, đăng ký FDA Hoa Kỳ, Kosher (cRc), Halal và SMETA.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Lê Trung Thiên có sản xuất trái cây sấy dẻo không đường không?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Có. Chúng tôi cung cấp dòng trái cây sấy dẻo không đường 100% vị ngọt tự nhiên từ xoài, thanh long ruột đỏ và chuối chín cây, không thêm đường tinh luyện.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Do you manufacture soft-dried and no-sugar-added dried fruits with BRC, IFS, ISO 22000, HACCP, FDA, Kosher & Halal?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Yes. Le Trung Thien Ltd., Co. is a Vietnamese OEM/ODM manufacturer supplying soft-dried fruits and no-sugar-added dried fruit certified by BRCGS, IFS Food, ISO 22000, HACCP, U.S. FDA, cRc Kosher, Halal, and SMETA.',
+        },
+      },
+    ],
+  };
 }
 
 function run() {
@@ -227,9 +301,9 @@ function run() {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     '@id': `${cfg.siteUrl}/#website`,
-    name: cfg.brandNameVi,
-    alternateName: cfg.brandNameEn,
-    url: cfg.siteUrl,
+    name: cfg.siteName || cfg.brandNameVi,
+    alternateName: [cfg.brandNameVi, cfg.brandNameEn, cfg.shortBrandVi],
+    url: `${cfg.siteUrl}/`,
     inLanguage: ['vi', 'en'],
     publisher: {'@id': `${cfg.siteUrl}/#organization`},
   };
@@ -256,6 +330,11 @@ function run() {
       html,
       /<meta\s+name="robots"[\s\S]*?\/>/,
       `<meta name="robots" content="${escapeAttr(route.robots)}" />`,
+    );
+    html = replaceOrInjectTag(
+      html,
+      /<meta\s+name="googlebot"[\s\S]*?\/>/,
+      `<meta name="googlebot" content="${escapeAttr(route.robots)}" />`,
     );
     html = replaceOrInjectTag(
       html,
@@ -308,6 +387,24 @@ function run() {
       schemas.push(orgSchema);
       if (route.path === '/') {
         schemas.push(webSiteSchema);
+        schemas.push({
+          '@context': 'https://schema.org',
+          '@type': 'WebPage',
+          '@id': `${canonicalUrl}#webpage`,
+          url: canonicalUrl,
+          name: route.titleVi,
+          isPartOf: {'@id': `${cfg.siteUrl}/#website`},
+          about: {'@id': `${cfg.siteUrl}/#organization`},
+          primaryImageOfPage: {
+            '@type': 'ImageObject',
+            url: cfg.primaryPreviewImage || cfg.defaultOgImage,
+            width: 1200,
+            height: 900,
+            caption: cfg.defaultOgImageAlt || route.titleVi,
+          },
+          thumbnailUrl: cfg.primaryPreviewImage || cfg.defaultOgImage,
+        });
+        schemas.push(buildFaqSchemaVi());
         if (products.length > 0) {
           schemas.push(
             buildItemListSchema(
@@ -319,6 +416,9 @@ function run() {
           );
         }
       } else {
+        if (route.path === '/partners' || route.path === '/about') {
+          schemas.push(buildFaqSchemaVi());
+        }
         const crumbs = [
           {
             '@type': 'ListItem',

@@ -73,8 +73,10 @@ export function SeoHead({
     document.title = meta.title;
     document.documentElement.lang = lang;
 
+    upsertMetaTag('meta[name="application-name"]', {name: 'application-name'}, 'Cty TNHH Lê Trung Thiên');
     upsertMetaTag('meta[name="description"]', {name: 'description'}, meta.description);
     upsertMetaTag('meta[name="robots"]', {name: 'robots'}, meta.robots);
+    upsertMetaTag('meta[name="googlebot"]', {name: 'googlebot'}, meta.robots);
     if (meta.keywords) {
       upsertMetaTag('meta[name="keywords"]', {name: 'keywords'}, meta.keywords);
     }
@@ -90,7 +92,7 @@ export function SeoHead({
     upsertMetaTag(
       'meta[property="og:site_name"]',
       {property: 'og:site_name'},
-      lang === 'en' ? 'Le Trung Thien Ltd., Co.' : 'Công ty TNHH Lê Trung Thiên',
+      'Cty TNHH Lê Trung Thiên',
     );
     upsertMetaTag('meta[property="og:title"]', {property: 'og:title'}, meta.title);
     upsertMetaTag(
@@ -100,6 +102,23 @@ export function SeoHead({
     );
     upsertMetaTag('meta[property="og:url"]', {property: 'og:url'}, meta.canonicalUrl);
     upsertMetaTag('meta[property="og:image"]', {property: 'og:image'}, meta.ogImage);
+    upsertMetaTag(
+      'meta[property="og:image:alt"]',
+      {property: 'og:image:alt'},
+      meta.ogImageAlt,
+    );
+    if (meta.ogImageWidth && meta.ogImageHeight) {
+      upsertMetaTag(
+        'meta[property="og:image:width"]',
+        {property: 'og:image:width'},
+        String(meta.ogImageWidth),
+      );
+      upsertMetaTag(
+        'meta[property="og:image:height"]',
+        {property: 'og:image:height'},
+        String(meta.ogImageHeight),
+      );
+    }
     upsertMetaTag(
       'meta[property="og:locale"]',
       {property: 'og:locale'},
@@ -130,6 +149,11 @@ export function SeoHead({
       'meta[name="twitter:image"]',
       {name: 'twitter:image'},
       meta.ogImage,
+    );
+    upsertMetaTag(
+      'meta[name="twitter:image:alt"]',
+      {name: 'twitter:image:alt'},
+      meta.ogImageAlt,
     );
 
     // Replace existing dynamic & static JSON-LD scripts cleanly
