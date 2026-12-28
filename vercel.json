@@ -1,7 +1,20 @@
 {
   "rewrites": [
+    {"source": "/about", "destination": "/about/index.html"},
+    {"source": "/rd", "destination": "/rd/index.html"},
+    {"source": "/products", "destination": "/products/index.html"},
+    {"source": "/products/low-sugar", "destination": "/products/low-sugar/index.html"},
+    {"source": "/products/no-sugar", "destination": "/products/no-sugar/index.html"},
+    {"source": "/products/chocolate", "destination": "/products/chocolate/index.html"},
+    {"source": "/products/chili-salt", "destination": "/products/chili-salt/index.html"},
+    {"source": "/products/crispy", "destination": "/products/crispy/index.html"},
+    {"source": "/products/fruit-bar", "destination": "/products/fruit-bar/index.html"},
+    {"source": "/products/other", "destination": "/products/other/index.html"},
+    {"source": "/partners", "destination": "/partners/index.html"},
+    {"source": "/contact", "destination": "/contact/index.html"},
+    {"source": "/admin", "destination": "/admin/index.html"},
     {
-      "source": "/((?!api/|assets/|uploads/|src/assets/|favicon\\.ico|robots\\.txt).*)",
+      "source": "/((?!api/|assets/|uploads/|src/assets/|favicon\\.ico|robots\\.txt|sitemap\\.xml).*)",
       "destination": "/index.html"
     }
   ],
@@ -18,6 +31,20 @@
       "headers": [
         {"key": "X-Robots-Tag", "value": "noindex, nofollow"},
         {"key": "Cache-Control", "value": "no-store"}
+      ]
+    },
+    {
+      "source": "/sitemap.xml",
+      "headers": [
+        {"key": "Content-Type", "value": "application/xml; charset=utf-8"},
+        {"key": "Cache-Control", "value": "public, max-age=3600"}
+      ]
+    },
+    {
+      "source": "/robots.txt",
+      "headers": [
+        {"key": "Content-Type", "value": "text/plain; charset=utf-8"},
+        {"key": "Cache-Control", "value": "public, max-age=3600"}
       ]
     }
   ]

@@ -212,6 +212,10 @@ export function InlineQuickEditorModal({
             name: prodName.trim() || prodNameEn.trim(),
             nameEn: prodNameEn.trim() || undefined,
             fruitCategory: prodCategory,
+            fruitCategories: prev?.fruitCategories
+              ? Array.from(new Set([prodCategory, ...prev.fruitCategories]))
+              : undefined,
+            productLines: prev?.productLines,
             flavor: prodFlavor,
             shortDescription: prodShortVi.trim(),
             shortDescriptionEn: prodShortEn.trim() || undefined,
@@ -240,6 +244,9 @@ export function InlineQuickEditorModal({
             priceUnitEn: prev?.priceUnitEn,
             imageUrl: prodImageUrl.trim() || prev?.imageUrl || 'botanical:default',
             galleryImages: prev?.galleryImages,
+            sku: prev?.sku,
+            stockQuantity: prev?.stockQuantity ?? null,
+            isVisible: prev?.isVisible !== false,
             isFeatured: prev?.isFeatured ?? false,
           },
           prev?.id || null,

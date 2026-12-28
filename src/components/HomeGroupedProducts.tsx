@@ -8,8 +8,9 @@ import {
 } from '../i18n';
 import type {Product} from '../types';
 import {
-  classifyProductLine,
+  getProductFruitCategories,
   getProductLineLabel,
+  getProductLines,
   groupProductsByLine,
   normalizeProductText,
   type ProductLineId,
@@ -145,7 +146,8 @@ export function HomeGroupedProducts({
         raw,
         display: getLocalizedProduct(raw, lang),
         en: getLocalizedProduct(raw, 'en'),
-        lineId: classifyProductLine(raw),
+        lineIds: getProductLines(raw),
+        fruitCats: getProductFruitCategories(raw),
       })),
     [products, lang],
   );
@@ -164,11 +166,18 @@ export function HomeGroupedProducts({
 
   const searchResults = useMemo(() => {
     if (!normQuery) return [];
-    return localizedProducts.filter(({raw, en, lineId}) => {
-      const lineVi = getProductLineLabel(lineId, 'vi');
-      const lineEn = getProductLineLabel(lineId, 'en');
+    return localizedProducts.filter(({raw, en, lineIds, fruitCats}) => {
+      const lineText = lineIds
+        .map(
+          (id) =>
+            `${getProductLineLabel(id, 'vi')} ${getProductLineLabel(id, 'en')}`,
+        )
+        .join(' ');
+      const fruitText = fruitCats
+        .map((cat) => `${cat} ${translateCategory(cat, 'en')}`)
+        .join(' ');
       const hay = normalizeProductText(
-        `${raw.name} ${raw.fruitCategory} ${raw.flavor} ${raw.shortDescription} ${raw.ingredients} ${en.name} ${en.shortDescription} ${translateCategory(raw.fruitCategory, 'en')} ${translateFlavor(raw.flavor, 'en')} ${lineVi} ${lineEn}`,
+        `${raw.name} ${fruitText} ${raw.flavor} ${raw.shortDescription} ${raw.ingredients} ${en.name} ${en.shortDescription} ${translateFlavor(raw.flavor, 'en')} ${lineText}`,
       );
       return hay.includes(normQuery);
     });
@@ -176,7 +185,9 @@ export function HomeGroupedProducts({
 
   const activeGroupItems = useMemo(() => {
     if (!activeGroupId) return [];
-    return localizedProducts.filter((item) => item.lineId === activeGroupId);
+    return localizedProducts.filter((item) =>
+      item.lineIds.includes(activeGroupId),
+    );
   }, [localizedProducts, activeGroupId]);
 
   const handleOpenGroup = (lineId: ProductLineId) => {
@@ -236,8 +247,8 @@ export function HomeGroupedProducts({
           </div>
           <p className="text-base text-[#526054] mb-7">
             {lang === 'en'
-              ? 'Products are grouped into focused lines — low sugar, no sugar added, chocolate-dipped, oil-free crispy baked, and fruit bars — for faster browsing.'
-              : 'Sản phẩm được gộp gọn theo từng dòng: ít đường, không đường, nhúng sô-cô-la, sấy giòn và thanh bar để bạn dễ chọn xem theo nhu cầu.'}
+              ? 'Products are grouped into focused lines — low sugar, no sugar added, chocolate-dipped, chili & salt, oil-free crispy baked, and fruit bars — for faster browsing.'
+              : 'Sản phẩm được gộp gọn theo từng dòng: ít đường, không đường, nhúng sô-cô-la, muối ớt, sấy giòn và thanh bar để bạn dễ chọn xem theo nhu cầu.'}
           </p>
 
           {/* Smart Search Input */}
@@ -303,7 +314,7 @@ export function HomeGroupedProducts({
                       lang === 'en' ? 'Product suggestions' : 'Gợi ý sản phẩm'
                     }
                   >
-                    {searchResults.slice(0, 6).map(({raw, display, lineId}) => (
+                    {searchResults.slice(0, 6).map(({raw, display, lineIds, fruitCats}) => (
                       <li
                         key={raw.id}
                         className="border-b border-[#F1F3ED] last:border-b-0"
@@ -328,9 +339,14 @@ export function HomeGroupedProducts({
                               <div className="text-sm font-semibold text-[#1A261B] truncate">
                                 {display.name}
                               </div>
-                              <div className="text-xs text-[#647366]">
-                                {getProductLineLabel(lineId, lang, true)} ·{' '}
-                                {translateCategory(display.fruitCategory, lang)}
+                              <div className="text-xs text-[#647366] truncate">
+                                {lineIds
+                                  .map((id) => getProductLineLabel(id, lang, true))
+                                  .join(' · ')}{' '}
+                                ·{' '}
+                                {fruitCats
+                                  .map((cat) => translateCategory(cat, lang))
+                                  .join(', ')}
                               </div>
                             </div>
                           </div>
@@ -397,8 +413,10 @@ export function HomeGroupedProducts({
                 }));
                 const previewCategories = Array.from(
                   new Set(
-                    localizedItems.map((p) =>
-                      translateCategory(p.fruitCategory, lang),
+                    group.items.flatMap((raw) =>
+                      getProductFruitCategories(raw).map((cat) =>
+                        translateCategory(cat, lang),
+                      ),
                     ),
                   ),
                 );
@@ -603,7 +621,7 @@ export function HomeGroupedProducts({
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-                {displayedItems.map(({raw, display, lineId}) => (
+                {displayedItems.map(({raw, display, lineIds, fruitCats}) => (
                   <article
                     key={raw.id}
                     className="group bg-white border border-[#E5E8E0] rounded-xl overflow-hidden flex flex-col transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-md"
@@ -621,13 +639,17 @@ export function HomeGroupedProducts({
                     </button>
 
                     <div className="p-5 flex-1 flex flex-col">
-                      <div className="flex items-center gap-2 text-xs text-[#5E6E60] mb-1.5">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#5E6E60] mb-1.5">
                         <span className="font-medium text-[#315C32]">
-                          {getProductLineLabel(lineId, lang, true)}
+                          {lineIds
+                            .map((id) => getProductLineLabel(id, lang, true))
+                            .join(' · ')}
                         </span>
                         <span aria-hidden="true">·</span>
                         <span>
-                          {translateCategory(display.fruitCategory, lang)}
+                          {fruitCats
+                            .map((cat) => translateCategory(cat, lang))
+                            .join(', ')}
                         </span>
                       </div>
 

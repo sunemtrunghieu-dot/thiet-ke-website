@@ -580,6 +580,12 @@ export function mergeProductsWithOverrides(
         galleryImages: p.galleryImages?.length
           ? p.galleryImages
           : ov.galleryImages,
+        fruitCategories: p.fruitCategories?.length
+          ? p.fruitCategories
+          : ov.fruitCategories,
+        productLines: p.productLines?.length
+          ? p.productLines
+          : ov.productLines,
       };
     });
 

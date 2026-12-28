@@ -9,8 +9,9 @@ import {
 } from '../i18n';
 import type {FlavorProfile, FruitCategory, Product} from '../types';
 import {
-  classifyProductLine,
+  getProductFruitCategories,
   getProductLineLabel,
+  getProductLines,
   normalizeProductText,
   PRODUCT_LINE_ORDER,
   type ProductLineId,
@@ -119,7 +120,8 @@ export function SmartProductSearch({
         raw,
         display: getLocalizedProduct(raw, lang),
         en: getLocalizedProduct(raw, 'en'),
-        lineId: classifyProductLine(raw),
+        lineIds: getProductLines(raw),
+        fruitCats: getProductFruitCategories(raw),
       })),
     [products, lang],
   );
@@ -127,7 +129,9 @@ export function SmartProductSearch({
   const visibleLines = useMemo(() => {
     const counts = new Map<ProductLineId, number>();
     for (const item of localizedProducts) {
-      counts.set(item.lineId, (counts.get(item.lineId) ?? 0) + 1);
+      for (const lineId of item.lineIds) {
+        counts.set(lineId, (counts.get(lineId) ?? 0) + 1);
+      }
     }
     const baseOrder: ProductLineId[] =
       productLineOrder && productLineOrder.length > 0
@@ -154,7 +158,9 @@ export function SmartProductSearch({
 
   const visibleCategories = useMemo(() => {
     if (loading || products.length === 0) return FRUIT_CATEGORIES;
-    const present = new Set(products.map((p) => p.fruitCategory));
+    const present = new Set<FruitCategory>(
+      products.flatMap((p) => getProductFruitCategories(p)),
+    );
     return FRUIT_CATEGORIES.filter(
       (cat) => cat === 'Tất cả' || present.has(cat),
     );
@@ -173,9 +179,18 @@ export function SmartProductSearch({
     if (!q) return [];
     const normQ = normalizeText(q);
     return localizedProducts
-      .filter(({raw, en, lineId}) => {
+      .filter(({raw, en, lineIds, fruitCats}) => {
+        const lineText = lineIds
+          .map(
+            (id) =>
+              `${getProductLineLabel(id, 'vi')} ${getProductLineLabel(id, 'en')}`,
+          )
+          .join(' ');
+        const fruitText = fruitCats
+          .map((cat) => `${cat} ${translateCategory(cat, 'en')}`)
+          .join(' ');
         const hay = normalizeText(
-          `${raw.name} ${raw.fruitCategory} ${raw.flavor} ${raw.ingredients} ${en.name} ${translateCategory(raw.fruitCategory, 'en')} ${translateFlavor(raw.flavor, 'en')} ${getProductLineLabel(lineId, 'vi')} ${getProductLineLabel(lineId, 'en')}`,
+          `${raw.name} ${fruitText} ${raw.flavor} ${raw.ingredients} ${en.name} ${translateFlavor(raw.flavor, 'en')} ${lineText}`,
         );
         return hay.includes(normQ);
       })
@@ -184,19 +199,28 @@ export function SmartProductSearch({
 
   const filteredProducts = useMemo(() => {
     const q = normalizeText(query.trim());
-    return localizedProducts.filter(({raw, en, lineId}) => {
-      if (selectedLine !== 'all' && lineId !== selectedLine) {
+    return localizedProducts.filter(({raw, en, lineIds, fruitCats}) => {
+      if (selectedLine !== 'all' && !lineIds.includes(selectedLine)) {
         return false;
       }
-      if (selectedCategory !== 'Tất cả' && raw.fruitCategory !== selectedCategory) {
+      if (selectedCategory !== 'Tất cả' && !fruitCats.includes(selectedCategory)) {
         return false;
       }
       if (selectedFlavor !== 'Tất cả vị' && raw.flavor !== selectedFlavor) {
         return false;
       }
       if (q) {
+        const lineText = lineIds
+          .map(
+            (id) =>
+              `${getProductLineLabel(id, 'vi')} ${getProductLineLabel(id, 'en')}`,
+          )
+          .join(' ');
+        const fruitText = fruitCats
+          .map((cat) => `${cat} ${translateCategory(cat, 'en')}`)
+          .join(' ');
         const hay = normalizeText(
-          `${raw.name} ${raw.fruitCategory} ${raw.flavor} ${raw.shortDescription} ${raw.ingredients} ${en.name} ${en.shortDescription} ${translateCategory(raw.fruitCategory, 'en')} ${translateFlavor(raw.flavor, 'en')} ${getProductLineLabel(lineId, 'vi')} ${getProductLineLabel(lineId, 'en')}`,
+          `${raw.name} ${fruitText} ${raw.flavor} ${raw.shortDescription} ${raw.ingredients} ${en.name} ${en.shortDescription} ${translateFlavor(raw.flavor, 'en')} ${lineText}`,
         );
         if (!hay.includes(q)) return false;
       }
@@ -340,7 +364,7 @@ export function SmartProductSearch({
                       lang === 'en' ? 'Product suggestions' : 'Gợi ý sản phẩm'
                     }
                   >
-                    {suggestions.map(({raw, display}) => (
+                    {suggestions.map(({raw, display, fruitCats}) => (
                       <li key={raw.id} className="border-b border-[#F1F3ED] last:border-b-0">
                         <button
                           type="button"
@@ -359,9 +383,11 @@ export function SmartProductSearch({
                               <div className="text-sm font-semibold text-[#1A261B] truncate">
                                 {display.name}
                               </div>
-                              <div className="text-xs text-[#647366]">
-                                {translateCategory(display.fruitCategory, lang)} ·{' '}
-                                {translateFlavor(display.flavor, lang)}
+                              <div className="text-xs text-[#647366] truncate">
+                                {fruitCats
+                                  .map((cat) => translateCategory(cat, lang))
+                                  .join(', ')}{' '}
+                                · {translateFlavor(display.flavor, lang)}
                               </div>
                             </div>
                           </div>
@@ -577,7 +603,7 @@ export function SmartProductSearch({
         ) : (
           /* Product Grid */
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-            {filteredProducts.map(({raw, display}) => (
+            {filteredProducts.map(({raw, display, fruitCats}) => (
               <article
                 key={raw.id}
                 className="group bg-white border border-[#E5E8E0] rounded-xl overflow-hidden flex flex-col transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-md"
@@ -596,9 +622,11 @@ export function SmartProductSearch({
 
                 <div className="p-5 flex-1 flex flex-col">
                   {/* Unboxed clean metadata (Zero-Pill Discipline) */}
-                  <div className="flex items-center gap-2 text-xs text-[#5E6E60] mb-1.5">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#5E6E60] mb-1.5">
                     <span className="font-medium text-[#315C32]">
-                      {translateCategory(display.fruitCategory, lang)}
+                      {fruitCats
+                        .map((cat) => translateCategory(cat, lang))
+                        .join(', ')}
                     </span>
                     <span aria-hidden="true">·</span>
                     <span>{translateFlavor(display.flavor, lang)}</span>

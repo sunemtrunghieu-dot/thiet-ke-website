@@ -1,13 +1,7 @@
 import type {Language} from '../i18n';
-import type {Product} from '../types';
+import type {FruitCategory, Product, ProductLineId} from '../types';
 
-export type ProductLineId =
-  | 'low-sugar'
-  | 'no-sugar'
-  | 'chocolate'
-  | 'crispy'
-  | 'fruit-bar'
-  | 'other';
+export type {ProductLineId};
 
 export interface ProductLineMeta {
   id: ProductLineId;
@@ -26,6 +20,7 @@ export const PRODUCT_LINE_ORDER: ProductLineId[] = [
   'chocolate',
   'crispy',
   'fruit-bar',
+  'chili-salt',
   'other',
 ];
 
@@ -90,9 +85,21 @@ export const PRODUCT_LINE_META: Record<ProductLineId, ProductLineMeta> = {
     descriptionEn:
       'Real tropical fruits blended and gently pressed into individually wrapped single-serve bars (15g/30g) for effortless on-the-go snacking.',
   },
+  'chili-salt': {
+    id: 'chili-salt',
+    order: 6,
+    titleVi: 'Trái cây sấy muối ớt',
+    titleEn: 'Chili & Salt Dried Fruits',
+    shortLabelVi: 'Muối ớt',
+    shortLabelEn: 'Chili & Salt',
+    descriptionVi:
+      'Hòa quyện vị chua ngọt tự nhiên của trái cây nhiệt đới cùng chút mặn cay kích thích vị giác từ muối ớt rang giã tay.',
+    descriptionEn:
+      'Tropical fruit sweetness elevated with a lively savory-spicy kick of toasted chili salt seasoning.',
+  },
   other: {
     id: 'other',
-    order: 6,
+    order: 7,
     titleVi: 'Dòng đặc biệt & hương vị khác',
     titleEn: 'Specialty & Other Lines',
     shortLabelVi: 'Dòng khác',
@@ -113,9 +120,11 @@ export function normalizeProductText(str: string): string {
     .toLowerCase();
 }
 
-export function classifyProductLine(product: Product): ProductLineId {
+const VALID_PRODUCT_LINES = new Set<string>(PRODUCT_LINE_ORDER);
+
+function detectProductLineAuto(product: Product): ProductLineId {
   const haystack = normalizeProductText(
-    `${product.id} ${product.slug} ${product.name}`,
+    `${product.id} ${product.slug} ${product.name} ${product.nameEn || ''}`,
   );
 
   if (
@@ -127,6 +136,14 @@ export function classifyProductLine(product: Product): ProductLineId {
   }
   if (/\bbar\b/.test(haystack)) {
     return 'fruit-bar';
+  }
+  if (
+    product.flavor === 'Muối ớt' ||
+    haystack.includes('muoi ot') ||
+    haystack.includes('muoi-ot') ||
+    haystack.includes('chili')
+  ) {
+    return 'chili-salt';
   }
   if (
     product.id === 'prod-thanh-long' ||
@@ -172,6 +189,36 @@ export function classifyProductLine(product: Product): ProductLineId {
   return 'other';
 }
 
+export function getProductLines(product: Product): ProductLineId[] {
+  if (Array.isArray(product.productLines) && product.productLines.length > 0) {
+    const valid = Array.from(
+      new Set(
+        product.productLines.filter((id): id is ProductLineId =>
+          VALID_PRODUCT_LINES.has(id),
+        ),
+      ),
+    );
+    if (valid.length > 0) return valid;
+  }
+  return [detectProductLineAuto(product)];
+}
+
+export function getProductFruitCategories(product: Product): FruitCategory[] {
+  const result: FruitCategory[] = [product.fruitCategory];
+  if (Array.isArray(product.fruitCategories)) {
+    for (const cat of product.fruitCategories) {
+      if (cat && !result.includes(cat)) {
+        result.push(cat);
+      }
+    }
+  }
+  return result;
+}
+
+export function classifyProductLine(product: Product): ProductLineId {
+  return getProductLines(product)[0];
+}
+
 export function getProductLineLabel(
   id: ProductLineId,
   lang: Language,
@@ -202,8 +249,10 @@ export function groupProductsByLine(
     map.set(id, []);
   }
   for (const product of products) {
-    const lineId = classifyProductLine(product);
-    map.get(lineId)?.push(product);
+    const lineIds = getProductLines(product);
+    for (const lineId of lineIds) {
+      map.get(lineId)?.push(product);
+    }
   }
   return order
     .map((id) => ({

@@ -182,7 +182,8 @@ service cloud.firestore {
           'imageUrl', 'isFeatured', 'updatedAt'
         ])
         && data.keys().hasOnly([
-          'id', 'slug', 'name', 'nameEn', 'fruitCategory', 'flavor',
+          'id', 'slug', 'name', 'nameEn', 'fruitCategory', 'fruitCategories',
+          'productLines', 'flavor',
           'shortDescription', 'shortDescriptionEn', 'fullDescription', 'fullDescriptionEn',
           'ingredients', 'ingredientsEn', 'highlights', 'highlightsEn',
           'packagingSpecs', 'packagingSpecsEn', 'storageInfo', 'storageInfoEn',
@@ -195,6 +196,14 @@ service cloud.firestore {
         && data.name is string && data.name.size() >= 1 && data.name.size() <= 140
         && (!('nameEn' in data) || (data.nameEn is string && data.nameEn.size() <= 140))
         && data.fruitCategory in ['Xoài', 'Thanh long', 'Mít', 'Chanh dây', 'Vỏ bưởi', 'Mãng cầu', 'Thơm (Dứa)', 'Ổi', 'Cam', 'Đu đủ', 'Khác']
+        && (!('fruitCategories' in data) || (
+          data.fruitCategories is list && data.fruitCategories.size() <= 11
+          && (data.fruitCategories.size() == 0 || data.fruitCategories[0] in ['Xoài', 'Thanh long', 'Mít', 'Chanh dây', 'Vỏ bưởi', 'Mãng cầu', 'Thơm (Dứa)', 'Ổi', 'Cam', 'Đu đủ', 'Khác'])
+        ))
+        && (!('productLines' in data) || (
+          data.productLines is list && data.productLines.size() <= 7
+          && (data.productLines.size() == 0 || data.productLines[0] in ['low-sugar', 'no-sugar', 'chocolate', 'crispy', 'fruit-bar', 'chili-salt', 'other'])
+        ))
         && data.flavor in ['Nguyên bản', 'Ít đường', 'Muối ớt', 'Mật ong & Thảo mộc']
         && data.shortDescription is string && data.shortDescription.size() <= 400
         && (!('shortDescriptionEn' in data) || (data.shortDescriptionEn is string && data.shortDescriptionEn.size() <= 400))
@@ -501,7 +510,8 @@ service cloud.firestore {
         && incoming().id == existing().id
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
-          'slug', 'name', 'nameEn', 'fruitCategory', 'flavor',
+          'slug', 'name', 'nameEn', 'fruitCategory', 'fruitCategories',
+          'productLines', 'flavor',
           'shortDescription', 'shortDescriptionEn', 'fullDescription', 'fullDescriptionEn',
           'ingredients', 'ingredientsEn', 'highlights', 'highlightsEn',
           'packagingSpecs', 'packagingSpecsEn', 'storageInfo', 'storageInfoEn',

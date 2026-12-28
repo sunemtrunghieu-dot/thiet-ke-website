@@ -54,6 +54,7 @@ import type {
   AuthorizedEmailEntry,
   CompanyInfo,
   ContactInquiry,
+  FruitCategory,
   InquiryStatus,
   InquiryType,
   NewsArticle,
@@ -64,6 +65,7 @@ import type {
   ProcurementStatus,
   Product,
   ProductCostSheet,
+  ProductLineId,
   PublicUser,
   SalesQuote,
   SalesQuoteItem,
@@ -73,6 +75,30 @@ import type {
   Supplier,
   UserRole,
 } from '../types';
+
+const ALLOWED_FRUIT_CATEGORIES = new Set<FruitCategory>([
+  'Xoài',
+  'Thanh long',
+  'Mít',
+  'Chanh dây',
+  'Vỏ bưởi',
+  'Mãng cầu',
+  'Thơm (Dứa)',
+  'Ổi',
+  'Cam',
+  'Đu đủ',
+  'Khác',
+]);
+
+const ALLOWED_PRODUCT_LINE_IDS = new Set<ProductLineId>([
+  'low-sugar',
+  'no-sugar',
+  'chocolate',
+  'crispy',
+  'fruit-bar',
+  'chili-salt',
+  'other',
+]);
 
 export const ALL_PORTAL_MODULES: PortalModule[] = [
   'products',
@@ -1677,6 +1703,24 @@ export function subscribePublicProducts(
                 ? raw.nameEn
                 : undefined,
             fruitCategory: raw.fruitCategory || 'Khác',
+            fruitCategories: Array.isArray(raw.fruitCategories)
+              ? Array.from(
+                  new Set(
+                    raw.fruitCategories.filter((c): c is FruitCategory =>
+                      typeof c === 'string' && ALLOWED_FRUIT_CATEGORIES.has(c as FruitCategory),
+                    ),
+                  ),
+                ).slice(0, 11)
+              : undefined,
+            productLines: Array.isArray(raw.productLines)
+              ? Array.from(
+                  new Set(
+                    raw.productLines.filter((l): l is ProductLineId =>
+                      typeof l === 'string' && ALLOWED_PRODUCT_LINE_IDS.has(l as ProductLineId),
+                    ),
+                  ),
+                ).slice(0, 7)
+              : undefined,
             flavor: raw.flavor || 'Nguyên bản',
             shortDescription: String(raw.shortDescription || ''),
             shortDescriptionEn:
@@ -2766,6 +2810,31 @@ export async function saveProductWithPrice(
     isFeatured: Boolean(input.isFeatured),
   };
 
+  const cleanFruitCategories = Array.isArray(input.fruitCategories)
+    ? Array.from(
+        new Set<FruitCategory>(
+          input.fruitCategories.filter((c): c is FruitCategory =>
+            ALLOWED_FRUIT_CATEGORIES.has(c),
+          ),
+        ),
+      ).slice(0, 11)
+    : [];
+  if (
+    cleanFruitCategories.length > 0 &&
+    !cleanFruitCategories.includes(input.fruitCategory)
+  ) {
+    cleanFruitCategories.unshift(input.fruitCategory);
+  }
+  const cleanProductLines = Array.isArray(input.productLines)
+    ? Array.from(
+        new Set<ProductLineId>(
+          input.productLines.filter((l): l is ProductLineId =>
+            ALLOWED_PRODUCT_LINE_IDS.has(l),
+          ),
+        ),
+      ).slice(0, 7)
+    : [];
+
   const cleanSku = (input.sku || '').trim().slice(0, 60);
   const cleanStock =
     input.stockQuantity !== undefined &&
@@ -2777,6 +2846,12 @@ export async function saveProductWithPrice(
 
   const overrideProduct: Product = {
     ...publicFieldsBase,
+    ...(cleanFruitCategories.length > 0
+      ? {fruitCategories: cleanFruitCategories.slice(0, 11)}
+      : {}),
+    ...(cleanProductLines.length > 0
+      ? {productLines: cleanProductLines}
+      : {}),
     ...(cleanNameEn ? {nameEn: cleanNameEn} : {}),
     ...(cleanShortEn ? {shortDescriptionEn: cleanShortEn} : {}),
     ...(cleanFullEn ? {fullDescriptionEn: cleanFullEn} : {}),
@@ -2801,6 +2876,12 @@ export async function saveProductWithPrice(
 
   const publicDoc: Record<string, unknown> = {
     ...publicFieldsBase,
+    ...(cleanFruitCategories.length > 0
+      ? {fruitCategories: cleanFruitCategories.slice(0, 11)}
+      : {}),
+    ...(cleanProductLines.length > 0
+      ? {productLines: cleanProductLines}
+      : {}),
     ...(cleanNameEn ? {nameEn: cleanNameEn} : {}),
     ...(cleanShortEn ? {shortDescriptionEn: cleanShortEn} : {}),
     ...(cleanFullEn ? {fullDescriptionEn: cleanFullEn} : {}),
@@ -2832,6 +2913,8 @@ export async function saveProductWithPrice(
   delete legacyPublicDoc.sku;
   delete legacyPublicDoc.stockQuantity;
   delete legacyPublicDoc.isVisible;
+  delete legacyPublicDoc.fruitCategories;
+  delete legacyPublicDoc.productLines;
 
   const commitProductBatch = async (docPayload: Record<string, unknown>) => {
     const batch = writeBatch(db);

@@ -17,12 +17,23 @@ export type FlavorProfile =
   | 'Muối ớt'
   | 'Mật ong & Thảo mộc';
 
+export type ProductLineId =
+  | 'low-sugar'
+  | 'no-sugar'
+  | 'chocolate'
+  | 'crispy'
+  | 'fruit-bar'
+  | 'chili-salt'
+  | 'other';
+
 export interface Product {
   id: string;
   slug: string;
   name: string;
   nameEn?: string;
   fruitCategory: FruitCategory;
+  fruitCategories?: FruitCategory[];
+  productLines?: ProductLineId[];
   flavor: FlavorProfile;
   shortDescription: string;
   shortDescriptionEn?: string;
@@ -155,13 +166,7 @@ export type HomeSectionId =
   | 'news'
   | 'b2b';
 
-export type SiteProductLineId =
-  | 'low-sugar'
-  | 'no-sugar'
-  | 'chocolate'
-  | 'crispy'
-  | 'fruit-bar'
-  | 'other';
+export type SiteProductLineId = ProductLineId;
 
 export interface SiteContent {
   heroImageUrl: string;

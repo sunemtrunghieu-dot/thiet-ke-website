@@ -1,5 +1,13 @@
 User-agent: *
 Allow: /
+Allow: /about
+Allow: /rd
+Allow: /products
+Allow: /products/
+Allow: /partners
+Allow: /contact
 Disallow: /admin
 Disallow: /admin/
 Disallow: /api/
+
+Sitemap: https://www.letrungthien.com/sitemap.xml

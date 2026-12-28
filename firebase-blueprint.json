@@ -177,6 +177,12 @@
         "galleryImages": {
           "type": "array"
         },
+        "fruitCategories": {
+          "type": "array"
+        },
+        "productLines": {
+          "type": "array"
+        },
         "sku": {
           "type": "string",
           "maxLength": 60

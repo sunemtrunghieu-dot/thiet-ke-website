@@ -53,10 +53,6 @@ export function LanguageProvider({children}: {children: ReactNode}) {
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title =
-      lang === 'en'
-        ? 'Le Trung Thien – Natural Soft-Dried Fruits of Vietnam'
-        : 'Lê Trung Thiên – Trái Cây Sấy Dẻo Tự Nhiên Việt Nam';
   }, [lang]);
 
   const value = useMemo(

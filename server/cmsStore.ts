@@ -81,6 +81,7 @@ const ALLOWED_PRODUCT_LINES: SiteProductLineId[] = [
   'chocolate',
   'crispy',
   'fruit-bar',
+  'chili-salt',
   'other',
 ];
 
@@ -446,6 +447,29 @@ export function sanitizeProductInput(raw: unknown): Product | null {
     ? catRaw
     : 'Khác';
 
+  const fruitCategories = Array.isArray(obj.fruitCategories)
+    ? Array.from(
+        new Set(
+          obj.fruitCategories
+            .map((c) => safeStr(c, 40) as FruitCategory)
+            .filter((c) => ALLOWED_CATEGORIES.has(c)),
+        ),
+      ).slice(0, 11)
+    : [];
+  if (fruitCategories.length > 0 && !fruitCategories.includes(fruitCategory)) {
+    fruitCategories.unshift(fruitCategory);
+  }
+
+  const productLines = Array.isArray(obj.productLines)
+    ? Array.from(
+        new Set(
+          obj.productLines
+            .map((l) => safeStr(l, 32) as SiteProductLineId)
+            .filter((l) => ALLOWED_PRODUCT_LINES.includes(l)),
+        ),
+      ).slice(0, 7)
+    : [];
+
   const flavorRaw = safeStr(obj.flavor, 40) as FlavorProfile;
   const flavor: FlavorProfile = ALLOWED_FLAVORS.has(flavorRaw)
     ? flavorRaw
@@ -480,6 +504,10 @@ export function sanitizeProductInput(raw: unknown): Product | null {
     name: name || nameEn,
     ...(nameEn ? {nameEn} : {}),
     fruitCategory,
+    ...(fruitCategories.length > 0
+      ? {fruitCategories: fruitCategories.slice(0, 11)}
+      : {}),
+    ...(productLines.length > 0 ? {productLines} : {}),
     flavor,
     shortDescription: safeStr(obj.shortDescription, 400),
     ...(safeStr(obj.shortDescriptionEn, 400)

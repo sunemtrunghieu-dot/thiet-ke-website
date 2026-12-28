@@ -26,6 +26,7 @@ import {NewsSection} from './components/NewsSection';
 import {PartnersPage} from './components/PartnersPage';
 import {ProductDetailPage} from './components/ProductDetailPage';
 import {ResearchPage} from './components/ResearchPage';
+import {SeoHead} from './components/SeoHead';
 import {SmartProductSearch} from './components/SmartProductSearch';
 import {WatermarkedImage} from './components/WatermarkedImage';
 import {
@@ -483,6 +484,14 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#1A261B]">
+      <SeoHead
+        activePage={activePage}
+        lang={lang}
+        selectedProductLine={selectedProductLine}
+        activeProduct={activeSelectedProduct}
+        publicProducts={effectivePublicProducts}
+        company={company}
+      />
       <Navbar activePage={activePage} onNavigate={navigate} />
 
       <main className="flex-1">

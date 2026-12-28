@@ -17,7 +17,19 @@ import {
   deleteProductAndPrice,
   saveProductWithPrice,
 } from '../services/firestoreStore';
-import type {FlavorProfile, FruitCategory, Product, PublicUser} from '../types';
+import type {
+  FlavorProfile,
+  FruitCategory,
+  Product,
+  ProductLineId,
+  PublicUser,
+} from '../types';
+import {
+  getProductFruitCategories,
+  getProductLineLabel,
+  getProductLines,
+  PRODUCT_LINE_ORDER,
+} from '../utils/productGroups';
 import {ProductVisual} from './ProductVisual';
 import {formatVnd} from './SmartProductSearch';
 
@@ -65,6 +77,8 @@ interface ProductFormState {
   name: string;
   nameEn: string;
   fruitCategory: FruitCategory;
+  fruitCategories: FruitCategory[];
+  productLines: ProductLineId[];
   flavor: FlavorProfile;
   shortDescription: string;
   shortDescriptionEn: string;
@@ -95,6 +109,8 @@ const EMPTY_PRODUCT: ProductFormState = {
   name: '',
   nameEn: '',
   fruitCategory: 'Xoài',
+  fruitCategories: ['Xoài'],
+  productLines: [],
   flavor: 'Nguyên bản',
   shortDescription: '',
   shortDescriptionEn: '',
@@ -162,6 +178,8 @@ export function ProductAdminManager({
       name: p.name,
       nameEn: p.nameEn || '',
       fruitCategory: p.fruitCategory,
+      fruitCategories: getProductFruitCategories(p),
+      productLines: getProductLines(p),
       flavor: p.flavor,
       shortDescription: p.shortDescription,
       shortDescriptionEn: p.shortDescriptionEn || '',
@@ -324,6 +342,8 @@ export function ProductAdminManager({
           name: p.name,
           nameEn: p.nameEn,
           fruitCategory: p.fruitCategory,
+          fruitCategories: p.fruitCategories,
+          productLines: p.productLines,
           flavor: p.flavor,
           shortDescription: p.shortDescription,
           shortDescriptionEn: p.shortDescriptionEn,
@@ -393,10 +413,23 @@ export function ProductAdminManager({
     setSaving(true);
     try {
       const viName = form.name.trim() || form.nameEn.trim();
+      const normalizedFruitCategories = Array.from(
+        new Set<FruitCategory>([
+          form.fruitCategory,
+          ...form.fruitCategories,
+        ]),
+      ).slice(0, 11);
+      const normalizedProductLines = Array.from(
+        new Set<ProductLineId>(form.productLines),
+      ).slice(0, 7);
       const payload = {
         name: viName,
         nameEn: form.nameEn.trim(),
         fruitCategory: form.fruitCategory,
+        fruitCategories: normalizedFruitCategories,
+        ...(normalizedProductLines.length > 0
+          ? {productLines: normalizedProductLines}
+          : {}),
         flavor: form.flavor,
         shortDescription: form.shortDescription,
         shortDescriptionEn: form.shortDescriptionEn.trim(),
@@ -566,7 +599,7 @@ export function ProductAdminManager({
                   {lang === 'en' ? 'Product' : 'Sản phẩm'}
                 </th>
                 <th className="py-3 px-3">
-                  {lang === 'en' ? 'Fruit Group' : 'Nhóm trái cây'}
+                  {lang === 'en' ? 'Groups / Fruits' : 'Nhóm & trái cây'}
                 </th>
                 <th className="py-3 px-3">
                   {lang === 'en' ? 'Flavor' : 'Hương vị'}
@@ -612,8 +645,15 @@ export function ProductAdminManager({
                       </div>
                     </div>
                   </td>
-                  <td className="py-3 px-3 whitespace-nowrap text-[#315C32] font-medium">
-                    {p.fruitCategory}
+                  <td className="py-3 px-3 text-xs max-w-[220px]">
+                    <div className="font-semibold text-[#315C32] leading-snug">
+                      {getProductLines(p)
+                        .map((id) => getProductLineLabel(id, lang, true))
+                        .join(', ')}
+                    </div>
+                    <div className="text-[#5E6E60] mt-0.5 leading-snug">
+                      {getProductFruitCategories(p).join(', ')}
+                    </div>
                   </td>
                   <td className="py-3 px-3 whitespace-nowrap text-[#415042]">
                     {p.flavor}
@@ -742,105 +782,191 @@ export function ProductAdminManager({
               )}
 
               {/* Shared Settings */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                <div>
-                  <label className="block text-xs font-semibold text-[#334134] mb-1">
-                    {lang === 'en' ? 'Fruit Group' : 'Nhóm trái cây'}
-                  </label>
-                  <select
-                    value={form.fruitCategory}
-                    onChange={(e) => {
-                      const nextCat = e.target.value as FruitCategory;
-                      setForm((prev) => {
-                        const prevDefault =
-                          CATEGORY_IMAGE_DEFAULTS[prev.fruitCategory];
-                        const shouldAutoSwap =
-                          !editingId &&
-                          (!prev.imageUrl || prev.imageUrl === prevDefault);
-                        return {
-                          ...prev,
-                          fruitCategory: nextCat,
-                          imageUrl: shouldAutoSwap
-                            ? CATEGORY_IMAGE_DEFAULTS[nextCat] || prev.imageUrl
-                            : prev.imageUrl,
-                        };
-                      });
-                    }}
-                    className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg bg-white"
-                  >
-                    {FRUIT_CATEGORIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-[#334134] mb-1">
-                    {lang === 'en' ? 'Flavor Profile' : 'Hương vị'}
-                  </label>
-                  <select
-                    value={form.flavor}
-                    onChange={(e) =>
-                      setForm({...form, flavor: e.target.value as FlavorProfile})
-                    }
-                    className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg bg-white"
-                  >
-                    {FLAVORS.map((f) => (
-                      <option key={f} value={f}>
-                        {f}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-[#334134] mb-1">
-                    {lang === 'en'
-                      ? 'Internal Price (VND)'
-                      : 'Giá nội bộ (VNĐ)'}
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    step={1000}
-                    value={form.priceVnd}
-                    onChange={(e) => setForm({...form, priceVnd: e.target.value})}
-                    placeholder="135000"
-                    className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg tabular-nums"
-                  />
-                </div>
-
-                <div className="flex flex-col gap-2 justify-end pb-1">
-                  <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#334134] cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={form.isVisible}
-                      onChange={(e) =>
-                        setForm({...form, isVisible: e.target.checked})
-                      }
-                      className="rounded border-[#CFE0B8] text-[#315C32]"
-                    />
-                    <span>
+              <div className="space-y-4">
+                <div className="p-3.5 rounded-xl bg-[#F7F9F3] border border-[#DDE5D2] space-y-2.5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <label className="text-xs font-semibold text-[#1A261B]">
                       {lang === 'en'
-                        ? 'Visible on storefront'
-                        : 'Hiển thị trên website'}
+                        ? 'Product Line Groups (select one or more)'
+                        : 'Nhóm dòng sản phẩm (có thể chọn nhiều nhóm)'}
+                    </label>
+                    <span className="text-[11px] text-[#5E6E60]">
+                      {form.productLines.length > 0
+                        ? lang === 'en'
+                          ? `${form.productLines.length} selected`
+                          : `Đã chọn ${form.productLines.length} nhóm`
+                        : lang === 'en'
+                          ? 'Auto-assigned from name/flavor if empty'
+                          : 'Tự xếp theo tên/hương vị nếu để trống'}
                     </span>
-                  </label>
-                  <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#334134] cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={form.isFeatured}
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+                    {PRODUCT_LINE_ORDER.map((lineId) => {
+                      const checked = form.productLines.includes(lineId);
+                      return (
+                        <label
+                          key={lineId}
+                          className={`inline-flex items-center gap-2 px-2.5 py-2 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
+                            checked
+                              ? 'bg-[#E9F2DA] border-[#7FB23B] text-[#1F3F20] font-semibold'
+                              : 'bg-white border-[#D8DFCE] text-[#415042] hover:border-[#A8BC90]'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => {
+                              setForm((prev) => {
+                                const exists = prev.productLines.includes(lineId);
+                                const nextLines = exists
+                                  ? prev.productLines.filter((id) => id !== lineId)
+                                  : [...prev.productLines, lineId];
+                                return {...prev, productLines: nextLines};
+                              });
+                            }}
+                            className="rounded border-[#CFE0B8] text-[#315C32]"
+                          />
+                          <span className="truncate">
+                            {getProductLineLabel(lineId, lang, true)}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-[#F7F9F3] border border-[#DDE5D2] space-y-2.5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <label className="text-xs font-semibold text-[#1A261B]">
+                      {lang === 'en'
+                        ? 'Fruit Categories (select one or more)'
+                        : 'Các loại trái cây áp dụng (có thể chọn nhiều loại)'}
+                    </label>
+                    <span className="text-[11px] text-[#5E6E60]">
+                      {lang === 'en' ? 'Primary: ' : 'Chính: '}
+                      <strong className="text-[#315C32]">
+                        {form.fruitCategory}
+                      </strong>
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+                    {FRUIT_CATEGORIES.map((cat) => {
+                      const checked = form.fruitCategories.includes(cat);
+                      return (
+                        <label
+                          key={cat}
+                          className={`inline-flex items-center gap-2 px-2.5 py-2 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
+                            checked
+                              ? 'bg-[#E9F2DA] border-[#7FB23B] text-[#1F3F20] font-semibold'
+                              : 'bg-white border-[#D8DFCE] text-[#415042] hover:border-[#A8BC90]'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => {
+                              setForm((prev) => {
+                                const exists = prev.fruitCategories.includes(cat);
+                                if (exists && prev.fruitCategories.length === 1) {
+                                  return prev;
+                                }
+                                const nextCats = exists
+                                  ? prev.fruitCategories.filter((c) => c !== cat)
+                                  : [...prev.fruitCategories, cat];
+                                const nextPrimary = nextCats[0] || cat;
+                                const prevDefault =
+                                  CATEGORY_IMAGE_DEFAULTS[prev.fruitCategory];
+                                const shouldAutoSwap =
+                                  !editingId &&
+                                  nextPrimary !== prev.fruitCategory &&
+                                  (!prev.imageUrl || prev.imageUrl === prevDefault);
+                                return {
+                                  ...prev,
+                                  fruitCategory: nextPrimary,
+                                  fruitCategories: nextCats,
+                                  imageUrl: shouldAutoSwap
+                                    ? CATEGORY_IMAGE_DEFAULTS[nextPrimary] ||
+                                      prev.imageUrl
+                                    : prev.imageUrl,
+                                };
+                              });
+                            }}
+                            className="rounded border-[#CFE0B8] text-[#315C32]"
+                          />
+                          <span className="truncate">{cat}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#334134] mb-1">
+                      {lang === 'en' ? 'Flavor Profile' : 'Hương vị'}
+                    </label>
+                    <select
+                      value={form.flavor}
                       onChange={(e) =>
-                        setForm({...form, isFeatured: e.target.checked})
+                        setForm({...form, flavor: e.target.value as FlavorProfile})
                       }
-                      className="rounded border-[#CFE0B8] text-[#315C32]"
+                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg bg-white"
+                    >
+                      {FLAVORS.map((f) => (
+                        <option key={f} value={f}>
+                          {f}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-[#334134] mb-1">
+                      {lang === 'en'
+                        ? 'Internal Price (VND)'
+                        : 'Giá nội bộ (VNĐ)'}
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      step={1000}
+                      value={form.priceVnd}
+                      onChange={(e) => setForm({...form, priceVnd: e.target.value})}
+                      placeholder="135000"
+                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg tabular-nums"
                     />
-                    <span>
-                      {lang === 'en' ? 'Featured item' : 'Sản phẩm nổi bật'}
-                    </span>
-                  </label>
+                  </div>
+
+                  <div className="flex flex-col gap-2 justify-end pb-1">
+                    <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#334134] cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={form.isVisible}
+                        onChange={(e) =>
+                          setForm({...form, isVisible: e.target.checked})
+                        }
+                        className="rounded border-[#CFE0B8] text-[#315C32]"
+                      />
+                      <span>
+                        {lang === 'en'
+                          ? 'Visible on storefront'
+                          : 'Hiển thị trên website'}
+                      </span>
+                    </label>
+                    <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#334134] cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={form.isFeatured}
+                        onChange={(e) =>
+                          setForm({...form, isFeatured: e.target.checked})
+                        }
+                        className="rounded border-[#CFE0B8] text-[#315C32]"
+                      />
+                      <span>
+                        {lang === 'en' ? 'Featured item' : 'Sản phẩm nổi bật'}
+                      </span>
+                    </label>
+                  </div>
                 </div>
               </div>
 
