@@ -51,7 +51,7 @@ export function Navbar({activePage, onNavigate}: NavbarProps) {
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-[#E5E8E0]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 lg:gap-6">
         {/* Zone 1: Company image logo */}
         <a
           href={getRoutePath('home')}
@@ -61,23 +61,23 @@ export function Navbar({activePage, onNavigate}: NavbarProps) {
               ? 'Le Trung Thien Ltd., Co. Home'
               : 'Trang chủ Công ty TNHH Lê Trung Thiên'
           }
-          className="flex items-center shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8DBF45]"
+          className="flex items-center h-full shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8DBF45]"
         >
           <img
-            src="/assets/aistudio/logo_cty_639473c7.jpg"
+            src="/assets/aistudio/logo_letrungthien_header.png"
             alt={
               lang === 'en'
-                ? 'Le Trung Thien Ltd., Co. Logo'
-                : 'Logo Công ty TNHH Lê Trung Thiên'
+                ? 'Le Trung Thien Ltd., Co. – Preserving the value of nature'
+                : 'Logo Công ty TNHH Lê Trung Thiên – Lưu giữ giá trị thiên nhiên'
             }
-            className="h-12 w-auto object-contain"
+            className="h-9 sm:h-11 lg:h-12 xl:h-[56px] w-auto max-w-[170px] sm:max-w-none object-contain object-left"
           />
         </a>
 
         {/* Zone 2: Clean single-line text navigation links */}
         <nav
           aria-label={lang === 'en' ? 'Main navigation' : 'Điều hướng chính'}
-          className="hidden lg:flex items-center gap-7 text-sm font-medium text-[#475548]"
+          className="hidden lg:flex items-center gap-5 xl:gap-7 text-sm font-medium text-[#475548]"
         >
           {NAV_ITEMS.map((item) => {
             const active =
