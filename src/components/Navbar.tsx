@@ -20,11 +20,11 @@ interface NavbarProps {
 
 const NAV_ITEMS: Array<{id: PageRoute; vi: string; en: string}> = [
   {id: 'home', vi: 'Trang chủ', en: 'Home'},
-  {id: 'about', vi: 'Giới thiệu', en: 'About'},
+  {id: 'about', vi: 'About Us', en: 'About Us'},
   {id: 'rd', vi: 'Nghiên cứu (R&D)', en: 'R&D'},
   {id: 'products', vi: 'Sản phẩm', en: 'Products'},
   {id: 'partners', vi: 'Đối tác', en: 'Partners'},
-  {id: 'contact', vi: 'Liên hệ', en: 'Contact'},
+  {id: 'contact', vi: 'Contact Us', en: 'Contact Us'},
 ];
 
 export function Navbar({activePage, onNavigate}: NavbarProps) {
