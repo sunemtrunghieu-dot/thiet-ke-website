@@ -2,7 +2,9 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
+  Languages,
   Link2,
+  Loader2,
   Pencil,
   Plus,
   Star,
@@ -12,29 +14,39 @@ import {
 } from 'lucide-react';
 import {useEffect, useState} from 'react';
 import {useLanguage} from '../i18n';
-import {uploadImageFile} from '../services/cmsSync';
+import {
+  translateProductFieldsViToEn,
+  uploadImageFile,
+  type ProductTranslationFields,
+} from '../services/cmsSync';
 import {
   deleteProductAndPrice,
   saveProductWithPrice,
+  saveSiteContent,
 } from '../services/firestoreStore';
 import type {
+  CustomProductLine,
   FlavorProfile,
   FruitCategory,
   Product,
   ProductLineId,
   PublicUser,
+  SiteContent,
 } from '../types';
 import {
+  getAllProductLineOrder,
   getProductFruitCategories,
   getProductLineLabel,
   getProductLines,
-  PRODUCT_LINE_ORDER,
+  isBuiltinProductLineId,
+  slugifyProductLineId,
 } from '../utils/productGroups';
 import {ProductVisual} from './ProductVisual';
 import {formatVnd} from './SmartProductSearch';
 
 interface ProductAdminManagerProps {
   products: Product[];
+  siteContent?: SiteContent;
   currentUser: PublicUser;
 }
 
@@ -139,6 +151,7 @@ const EMPTY_PRODUCT: ProductFormState = {
 
 export function ProductAdminManager({
   products,
+  siteContent,
   currentUser,
 }: ProductAdminManagerProps) {
   const {lang} = useLanguage();
@@ -146,11 +159,177 @@ export function ProductAdminManager({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formLangTab, setFormLangTab] = useState<'vi' | 'en'>('vi');
   const [form, setForm] = useState<ProductFormState>(EMPTY_PRODUCT);
+  const [initialForm, setInitialForm] = useState<ProductFormState>(EMPTY_PRODUCT);
   const [galleryUrlInput, setGalleryUrlInput] = useState('');
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [saving, setSaving] = useState(false);
+  const [translating, setTranslating] = useState(false);
+  const [translateNotice, setTranslateNotice] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [showNewGroupForm, setShowNewGroupForm] = useState(false);
+  const [newGroupVi, setNewGroupVi] = useState('');
+  const [newGroupShortVi, setNewGroupShortVi] = useState('');
+  const [newGroupEn, setNewGroupEn] = useState('');
+  const [newGroupDescVi, setNewGroupDescVi] = useState('');
+  const [groupSaving, setGroupSaving] = useState(false);
+  const [groupMsg, setGroupMsg] = useState('');
+  const [groupError, setGroupError] = useState('');
+  const [confirmDeleteGroupId, setConfirmDeleteGroupId] = useState<string | null>(
+    null,
+  );
+  const [localCustomLines, setLocalCustomLines] = useState<CustomProductLine[]>(
+    siteContent?.customProductLines || [],
+  );
+  const [localLineOrder, setLocalLineOrder] = useState<ProductLineId[]>(
+    siteContent?.productLineOrder || [],
+  );
+
+  useEffect(() => {
+    setLocalCustomLines(siteContent?.customProductLines || []);
+    setLocalLineOrder(siteContent?.productLineOrder || []);
+  }, [siteContent?.customProductLines, siteContent?.productLineOrder]);
+
+  const allProductLineIds = getAllProductLineOrder(
+    localLineOrder,
+    localCustomLines,
+  );
+
+  const handleCreateCustomGroup = async () => {
+    const titleVi = newGroupVi.trim();
+    if (!titleVi) {
+      setGroupError(
+        lang === 'en'
+          ? 'Please enter a group name.'
+          : 'Vui lòng nhập tên nhóm sản phẩm.',
+      );
+      return;
+    }
+    if (!siteContent) {
+      setGroupError(
+        lang === 'en'
+          ? 'Site configuration is still loading.'
+          : 'Cấu hình trang chưa sẵn sàng, vui lòng thử lại.',
+      );
+      return;
+    }
+    setGroupError('');
+    setGroupMsg('');
+    const baseSlug = slugifyProductLineId(titleVi);
+    const existingIds = new Set(allProductLineIds);
+    let slug = baseSlug;
+    let suffix = 2;
+    while (existingIds.has(slug)) {
+      slug = `${baseSlug.slice(0, 44)}-${suffix}`;
+      suffix += 1;
+    }
+    const shortLabelVi = newGroupShortVi.trim() || titleVi;
+    const titleEn = newGroupEn.trim() || titleVi;
+    const newGroup: CustomProductLine = {
+      id: slug,
+      titleVi: titleVi.slice(0, 100),
+      titleEn: titleEn.slice(0, 100),
+      shortLabelVi: shortLabelVi.slice(0, 48),
+      shortLabelEn: (newGroupEn.trim() || shortLabelVi).slice(0, 48),
+      descriptionVi: newGroupDescVi.trim().slice(0, 300),
+      descriptionEn: '',
+    };
+    const nextCustomLines = [...localCustomLines, newGroup].slice(0, 30);
+    const nextLineOrder = Array.from(
+      new Set([...getAllProductLineOrder(localLineOrder, localCustomLines), slug]),
+    );
+    setGroupSaving(true);
+    try {
+      const res = await saveSiteContent(
+        {
+          ...siteContent,
+          customProductLines: nextCustomLines,
+          productLineOrder: nextLineOrder,
+        },
+        currentUser.displayName || currentUser.email,
+      );
+      if (!res.savedToCloud && !res.savedToServer) {
+        setGroupError(
+          lang === 'en'
+            ? 'Could not save the new group. Please check your admin sign-in.'
+            : 'Chưa lưu được nhóm mới. Vui lòng kiểm tra quyền đăng nhập quản trị.',
+        );
+        return;
+      }
+      setLocalCustomLines(nextCustomLines);
+      setLocalLineOrder(nextLineOrder);
+      setForm((prev) => ({
+        ...prev,
+        productLines: Array.from(new Set([...prev.productLines, slug])).slice(0, 20),
+      }));
+      setNewGroupVi('');
+      setNewGroupShortVi('');
+      setNewGroupEn('');
+      setNewGroupDescVi('');
+      setShowNewGroupForm(false);
+      setGroupMsg(
+        lang === 'en'
+          ? `Created group "${newGroup.shortLabelEn}" and selected it.`
+          : `Đã tạo nhóm "${newGroup.shortLabelVi}" và tự động chọn cho sản phẩm này.`,
+      );
+    } catch (err) {
+      setGroupError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Không thể tạo nhóm sản phẩm mới.',
+      );
+    } finally {
+      setGroupSaving(false);
+    }
+  };
+
+  const handleDeleteCustomGroup = async (groupId: string) => {
+    if (!siteContent || isBuiltinProductLineId(groupId)) return;
+    setGroupError('');
+    setGroupMsg('');
+    const nextCustomLines = localCustomLines.filter((c) => c.id !== groupId);
+    const nextLineOrder = localLineOrder.filter((id) => id !== groupId);
+    setGroupSaving(true);
+    try {
+      const res = await saveSiteContent(
+        {
+          ...siteContent,
+          customProductLines: nextCustomLines,
+          productLineOrder: nextLineOrder,
+        },
+        currentUser.displayName || currentUser.email,
+      );
+      if (!res.savedToCloud && !res.savedToServer) {
+        setGroupError(
+          lang === 'en'
+            ? 'Could not delete the group.'
+            : 'Chưa xóa được nhóm sản phẩm.',
+        );
+        return;
+      }
+      setLocalCustomLines(nextCustomLines);
+      setLocalLineOrder(nextLineOrder);
+      setForm((prev) => ({
+        ...prev,
+        productLines: prev.productLines.filter((id) => id !== groupId),
+      }));
+      setConfirmDeleteGroupId(null);
+      setGroupMsg(
+        lang === 'en' ? 'Custom group removed.' : 'Đã xóa nhóm sản phẩm tùy chỉnh.',
+      );
+    } catch (err) {
+      setGroupError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Không thể xóa nhóm sản phẩm.',
+      );
+    } finally {
+      setGroupSaving(false);
+    }
+  };
 
   useEffect(() => {
     if (!modalOpen) return;
@@ -166,15 +345,16 @@ export function ProductAdminManager({
   const openCreate = () => {
     setEditingId(null);
     setForm(EMPTY_PRODUCT);
+    setInitialForm(EMPTY_PRODUCT);
     setFormLangTab('vi');
     setGalleryUrlInput('');
     setError('');
+    setTranslateNotice(null);
     setModalOpen(true);
   };
 
   const openEdit = (p: Product) => {
-    setEditingId(p.id);
-    setForm({
+    const nextForm: ProductFormState = {
       name: p.name,
       nameEn: p.nameEn || '',
       fruitCategory: p.fruitCategory,
@@ -207,11 +387,84 @@ export function ProductAdminManager({
           : '',
       isVisible: p.isVisible !== false,
       isFeatured: p.isFeatured,
-    });
+    };
+    setEditingId(p.id);
+    setForm(nextForm);
+    setInitialForm(nextForm);
     setFormLangTab('vi');
     setGalleryUrlInput('');
     setError('');
+    setTranslateNotice(null);
     setModalOpen(true);
+  };
+
+  const handleTranslateToEnglish = async () => {
+    const fields: ProductTranslationFields = {};
+    if (form.name.trim()) fields.name = form.name.trim();
+    if (form.shortDescription.trim()) {
+      fields.shortDescription = form.shortDescription.trim();
+    }
+    if (form.fullDescription.trim()) {
+      fields.fullDescription = form.fullDescription.trim();
+    }
+    if (form.ingredients.trim()) fields.ingredients = form.ingredients.trim();
+    const highlights = form.highlightsText
+      .split('\n')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (highlights.length > 0) fields.highlights = highlights;
+    if (form.packagingSpecs.trim()) {
+      fields.packagingSpecs = form.packagingSpecs.trim();
+    }
+    if (form.storageInfo.trim()) fields.storageInfo = form.storageInfo.trim();
+    if (form.origin.trim()) fields.origin = form.origin.trim();
+    if (form.priceUnit.trim()) fields.priceUnit = form.priceUnit.trim();
+
+    if (Object.keys(fields).length === 0) {
+      setTranslateNotice({
+        type: 'error',
+        text:
+          lang === 'en'
+            ? 'Please enter Vietnamese content first before translating.'
+            : 'Vui lòng nhập nội dung ở tab Tiếng Việt trước khi dịch.',
+      });
+      return;
+    }
+
+    setTranslating(true);
+    setTranslateNotice(null);
+    try {
+      const result = await translateProductFieldsViToEn(fields);
+      if (!result.ok) {
+        setTranslateNotice({type: 'error', text: result.error});
+        return;
+      }
+      const tr = result.translations;
+      setForm((prev) => ({
+        ...prev,
+        ...(tr.name ? {nameEn: tr.name} : {}),
+        ...(tr.shortDescription ? {shortDescriptionEn: tr.shortDescription} : {}),
+        ...(tr.fullDescription ? {fullDescriptionEn: tr.fullDescription} : {}),
+        ...(tr.ingredients ? {ingredientsEn: tr.ingredients} : {}),
+        ...(tr.highlights?.length
+          ? {highlightsEnText: tr.highlights.join('\n')}
+          : {}),
+        ...(tr.packagingSpecs ? {packagingSpecsEn: tr.packagingSpecs} : {}),
+        ...(tr.storageInfo ? {storageInfoEn: tr.storageInfo} : {}),
+        ...(tr.origin ? {originEn: tr.origin} : {}),
+        ...(tr.priceUnit ? {priceUnitEn: tr.priceUnit} : {}),
+      }));
+      setFormLangTab('en');
+      setTranslateNotice({
+        type: 'success',
+        text:
+          lang === 'en'
+            ? 'Translated Vietnamese fields into English. Review or adjust before saving.'
+            : 'Đã tự động dịch nội dung sang Tiếng Anh. Bạn có thể xem lại hoặc chỉnh sửa trước khi lưu.',
+      });
+    } finally {
+      setTranslating(false);
+    }
   };
 
   const isSupportedImageFile = (file: File) =>
@@ -411,6 +664,7 @@ export function ProductAdminManager({
       return;
     }
     setSaving(true);
+    setTranslateNotice(null);
     try {
       const viName = form.name.trim() || form.nameEn.trim();
       const normalizedFruitCategories = Array.from(
@@ -421,10 +675,172 @@ export function ProductAdminManager({
       ).slice(0, 11);
       const normalizedProductLines = Array.from(
         new Set<ProductLineId>(form.productLines),
-      ).slice(0, 7);
+      ).slice(0, 20);
+
+      const viHighlights = form.highlightsText
+        .split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const enHighlightsCurrent = form.highlightsEnText
+        .split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const initViHighlights = initialForm.highlightsText
+        .split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const initEnHighlights = initialForm.highlightsEnText
+        .split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      // Build list of fields that need automatic Vietnamese -> English translation:
+      // - empty English field when Vietnamese has content, OR
+      // - Vietnamese field changed during this edit while English was not manually edited
+      const fieldsToTranslate: ProductTranslationFields = {};
+      const shouldTranslateString = (
+        viRaw: string,
+        enRaw: string,
+        initViRaw: string,
+        initEnRaw: string,
+      ) => {
+        const viVal = viRaw.trim();
+        const enVal = enRaw.trim();
+        if (!viVal) return false;
+        if (!enVal) return true;
+        return viVal !== initViRaw.trim() && enVal === initEnRaw.trim();
+      };
+
+      if (
+        shouldTranslateString(
+          form.name,
+          form.nameEn,
+          initialForm.name,
+          initialForm.nameEn,
+        )
+      ) {
+        fieldsToTranslate.name = form.name.trim();
+      }
+      if (
+        shouldTranslateString(
+          form.shortDescription,
+          form.shortDescriptionEn,
+          initialForm.shortDescription,
+          initialForm.shortDescriptionEn,
+        )
+      ) {
+        fieldsToTranslate.shortDescription = form.shortDescription.trim();
+      }
+      if (
+        shouldTranslateString(
+          form.fullDescription,
+          form.fullDescriptionEn,
+          initialForm.fullDescription,
+          initialForm.fullDescriptionEn,
+        )
+      ) {
+        fieldsToTranslate.fullDescription = form.fullDescription.trim();
+      }
+      if (
+        shouldTranslateString(
+          form.ingredients,
+          form.ingredientsEn,
+          initialForm.ingredients,
+          initialForm.ingredientsEn,
+        )
+      ) {
+        fieldsToTranslate.ingredients = form.ingredients.trim();
+      }
+      if (
+        viHighlights.length > 0 &&
+        (enHighlightsCurrent.length === 0 ||
+          (JSON.stringify(viHighlights) !== JSON.stringify(initViHighlights) &&
+            JSON.stringify(enHighlightsCurrent) ===
+              JSON.stringify(initEnHighlights)))
+      ) {
+        fieldsToTranslate.highlights = viHighlights;
+      }
+      if (
+        shouldTranslateString(
+          form.packagingSpecs,
+          form.packagingSpecsEn,
+          initialForm.packagingSpecs,
+          initialForm.packagingSpecsEn,
+        )
+      ) {
+        fieldsToTranslate.packagingSpecs = form.packagingSpecs.trim();
+      }
+      if (
+        shouldTranslateString(
+          form.storageInfo,
+          form.storageInfoEn,
+          initialForm.storageInfo,
+          initialForm.storageInfoEn,
+        )
+      ) {
+        fieldsToTranslate.storageInfo = form.storageInfo.trim();
+      }
+      if (
+        shouldTranslateString(
+          form.origin,
+          form.originEn,
+          initialForm.origin,
+          initialForm.originEn,
+        )
+      ) {
+        fieldsToTranslate.origin = form.origin.trim();
+      }
+      if (
+        shouldTranslateString(
+          form.priceUnit,
+          form.priceUnitEn,
+          initialForm.priceUnit,
+          initialForm.priceUnitEn,
+        )
+      ) {
+        fieldsToTranslate.priceUnit = form.priceUnit.trim();
+      }
+
+      let nameEn = form.nameEn.trim();
+      let shortDescriptionEn = form.shortDescriptionEn.trim();
+      let fullDescriptionEn = form.fullDescriptionEn.trim();
+      let ingredientsEn = form.ingredientsEn.trim();
+      let highlightsEn = enHighlightsCurrent;
+      let packagingSpecsEn = form.packagingSpecsEn.trim();
+      let storageInfoEn = form.storageInfoEn.trim();
+      let originEn = form.originEn.trim();
+      let priceUnitEn = form.priceUnitEn.trim();
+
+      let autoTranslated = false;
+      let translationWarning = '';
+
+      if (Object.keys(fieldsToTranslate).length > 0) {
+        setTranslating(true);
+        const trRes = await translateProductFieldsViToEn(fieldsToTranslate);
+        setTranslating(false);
+        if (trRes.ok) {
+          const tr = trRes.translations;
+          if (tr.name) nameEn = tr.name;
+          if (tr.shortDescription) shortDescriptionEn = tr.shortDescription;
+          if (tr.fullDescription) fullDescriptionEn = tr.fullDescription;
+          if (tr.ingredients) ingredientsEn = tr.ingredients;
+          if (tr.highlights?.length) highlightsEn = tr.highlights;
+          if (tr.packagingSpecs) packagingSpecsEn = tr.packagingSpecs;
+          if (tr.storageInfo) storageInfoEn = tr.storageInfo;
+          if (tr.origin) originEn = tr.origin;
+          if (tr.priceUnit) priceUnitEn = tr.priceUnit;
+          autoTranslated = Object.keys(tr).length > 0;
+        } else {
+          translationWarning =
+            lang === 'en'
+              ? `Product saved, but automatic English translation failed: ${trRes.error}`
+              : `Đã lưu sản phẩm, nhưng chưa tự dịch sang tiếng Anh được: ${trRes.error}`;
+        }
+      }
+
       const payload = {
         name: viName,
-        nameEn: form.nameEn.trim(),
+        nameEn,
         fruitCategory: form.fruitCategory,
         fruitCategories: normalizedFruitCategories,
         ...(normalizedProductLines.length > 0
@@ -432,28 +848,22 @@ export function ProductAdminManager({
           : {}),
         flavor: form.flavor,
         shortDescription: form.shortDescription,
-        shortDescriptionEn: form.shortDescriptionEn.trim(),
+        shortDescriptionEn,
         fullDescription: form.fullDescription,
-        fullDescriptionEn: form.fullDescriptionEn.trim(),
+        fullDescriptionEn,
         ingredients: form.ingredients,
-        ingredientsEn: form.ingredientsEn.trim(),
-        highlights: form.highlightsText
-          .split('\n')
-          .map((s) => s.trim())
-          .filter(Boolean),
-        highlightsEn: form.highlightsEnText
-          .split('\n')
-          .map((s) => s.trim())
-          .filter(Boolean),
+        ingredientsEn,
+        highlights: viHighlights,
+        highlightsEn,
         packagingSpecs: form.packagingSpecs,
-        packagingSpecsEn: form.packagingSpecsEn.trim(),
+        packagingSpecsEn,
         storageInfo: form.storageInfo,
-        storageInfoEn: form.storageInfoEn.trim(),
+        storageInfoEn,
         origin: form.origin,
-        originEn: form.originEn.trim(),
+        originEn,
         priceVnd: form.priceVnd.trim() === '' ? null : Number(form.priceVnd),
         priceUnit: form.priceUnit,
-        priceUnitEn: form.priceUnitEn.trim(),
+        priceUnitEn,
         imageUrl: form.imageUrl.trim() || CATEGORY_IMAGE_DEFAULTS[form.fruitCategory],
         galleryImages: form.galleryImages,
         sku: form.sku.trim(),
@@ -476,14 +886,25 @@ export function ProductAdminManager({
         return;
       }
       setModalOpen(false);
+      if (translationWarning) {
+        setError(translationWarning);
+      }
       setSuccessMsg(
-        res.savedToCloud
-          ? lang === 'en'
-            ? 'Product saved and updated live on the main website & Firebase Cloud.'
-            : 'Đã lưu sản phẩm và cập nhật ngay lên website chính & Firebase Cloud.'
-          : lang === 'en'
-            ? 'Product saved directly to the website server and updated live on the main site.'
-            : 'Đã lưu trực tiếp sản phẩm lên máy chủ website và cập nhật ngay trên trang chủ.',
+        autoTranslated
+          ? res.savedToCloud
+            ? lang === 'en'
+              ? 'Product saved and auto-translated to English live on the main website & Firebase Cloud.'
+              : 'Đã lưu sản phẩm, tự động dịch sang tiếng Anh và cập nhật ngay lên website chính & Firebase Cloud.'
+            : lang === 'en'
+              ? 'Product saved, auto-translated to English, and updated live on the main site.'
+              : 'Đã lưu sản phẩm, tự động dịch sang tiếng Anh và cập nhật ngay trên trang chủ.'
+          : res.savedToCloud
+            ? lang === 'en'
+              ? 'Product saved and updated live on the main website & Firebase Cloud.'
+              : 'Đã lưu sản phẩm và cập nhật ngay lên website chính & Firebase Cloud.'
+            : lang === 'en'
+              ? 'Product saved directly to the website server and updated live on the main site.'
+              : 'Đã lưu trực tiếp sản phẩm lên máy chủ website và cập nhật ngay trên trang chủ.',
       );
     } catch (err) {
       setError(
@@ -783,53 +1204,232 @@ export function ProductAdminManager({
 
               {/* Shared Settings */}
               <div className="space-y-4">
-                <div className="p-3.5 rounded-xl bg-[#F7F9F3] border border-[#DDE5D2] space-y-2.5">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <label className="text-xs font-semibold text-[#1A261B]">
-                      {lang === 'en'
-                        ? 'Product Line Groups (select one or more)'
-                        : 'Nhóm dòng sản phẩm (có thể chọn nhiều nhóm)'}
-                    </label>
-                    <span className="text-[11px] text-[#5E6E60]">
-                      {form.productLines.length > 0
-                        ? lang === 'en'
-                          ? `${form.productLines.length} selected`
-                          : `Đã chọn ${form.productLines.length} nhóm`
-                        : lang === 'en'
-                          ? 'Auto-assigned from name/flavor if empty'
-                          : 'Tự xếp theo tên/hương vị nếu để trống'}
-                    </span>
+                <div className="p-3.5 rounded-xl bg-[#F7F9F3] border border-[#DDE5D2] space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-baseline gap-2">
+                      <label className="text-xs font-semibold text-[#1A261B]">
+                        {lang === 'en'
+                          ? 'Product Line Groups (select one or more)'
+                          : 'Nhóm dòng sản phẩm (có thể chọn nhiều nhóm)'}
+                      </label>
+                      <span className="text-[11px] text-[#5E6E60]">
+                        {form.productLines.length > 0
+                          ? lang === 'en'
+                            ? `${form.productLines.length} selected`
+                            : `Đã chọn ${form.productLines.length} nhóm`
+                          : lang === 'en'
+                            ? 'Auto-assigned if empty'
+                            : 'Tự xếp theo tên/hương vị nếu để trống'}
+                      </span>
+                    </div>
+                    {siteContent && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowNewGroupForm((v) => !v);
+                          setGroupError('');
+                          setGroupMsg('');
+                        }}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-[#315C32] bg-white hover:bg-[#E9F2DA] border border-[#BFD2A5] rounded-lg cursor-pointer"
+                      >
+                        {showNewGroupForm ? (
+                          <>
+                            <X className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>{lang === 'en' ? 'Close' : 'Đóng'}</span>
+                          </>
+                        ) : (
+                          <>
+                            <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>
+                              {lang === 'en' ? 'Add Group' : 'Tạo nhóm mới'}
+                            </span>
+                          </>
+                        )}
+                      </button>
+                    )}
                   </div>
+
+                  {groupError && (
+                    <div className="px-3 py-2 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-xs text-[#991B1B]">
+                      {groupError}
+                    </div>
+                  )}
+                  {groupMsg && (
+                    <div className="px-3 py-2 rounded-lg bg-[#F2F7EA] border border-[#CFE0B8] text-xs font-medium text-[#315C32]">
+                      {groupMsg}
+                    </div>
+                  )}
+
+                  {showNewGroupForm && (
+                    <div className="p-3 rounded-lg bg-white border border-[#CFE0B8] space-y-2.5">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                          <label className="block text-[11px] font-semibold text-[#334134] mb-1">
+                            {lang === 'en'
+                              ? 'Group Name (VI) *'
+                              : 'Tên nhóm (Tiếng Việt) *'}
+                          </label>
+                          <input
+                            type="text"
+                            value={newGroupVi}
+                            onChange={(e) => setNewGroupVi(e.target.value)}
+                            placeholder="VD: Trái cây sấy thăng hoa"
+                            className="w-full px-2.5 py-1.5 text-xs border border-[#D8DFCE] rounded-lg"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-semibold text-[#334134] mb-1">
+                            {lang === 'en'
+                              ? 'Short Label (optional)'
+                              : 'Nhãn ngắn hiển thị (tùy chọn)'}
+                          </label>
+                          <input
+                            type="text"
+                            value={newGroupShortVi}
+                            onChange={(e) => setNewGroupShortVi(e.target.value)}
+                            placeholder="VD: Sấy thăng hoa"
+                            className="w-full px-2.5 py-1.5 text-xs border border-[#D8DFCE] rounded-lg"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-semibold text-[#334134] mb-1">
+                            Group Name (English, optional)
+                          </label>
+                          <input
+                            type="text"
+                            value={newGroupEn}
+                            onChange={(e) => setNewGroupEn(e.target.value)}
+                            placeholder="VD: Freeze-Dried Fruits"
+                            className="w-full px-2.5 py-1.5 text-xs border border-[#D8DFCE] rounded-lg"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-semibold text-[#334134] mb-1">
+                            {lang === 'en'
+                              ? 'Short Description (optional)'
+                              : 'Mô tả ngắn (tùy chọn)'}
+                          </label>
+                          <input
+                            type="text"
+                            value={newGroupDescVi}
+                            onChange={(e) => setNewGroupDescVi(e.target.value)}
+                            placeholder="Mô tả ngắn gọn về nhóm sản phẩm..."
+                            className="w-full px-2.5 py-1.5 text-xs border border-[#D8DFCE] rounded-lg"
+                          />
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <span className="text-[11px] text-[#647366]">
+                          Slug:{' '}
+                          <code className="font-mono text-[#315C32]">
+                            {newGroupVi.trim()
+                              ? slugifyProductLineId(newGroupVi)
+                              : '...'}
+                          </code>
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowNewGroupForm(false);
+                              setGroupError('');
+                            }}
+                            className="px-3 py-1.5 text-xs font-medium text-[#475548] bg-[#F3F5EE] hover:bg-[#E7EBE0] rounded-lg cursor-pointer"
+                          >
+                            {lang === 'en' ? 'Cancel' : 'Hủy'}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={groupSaving}
+                            onClick={handleCreateCustomGroup}
+                            className="px-3 py-1.5 text-xs font-semibold text-white bg-[#315C32] hover:bg-[#254726] disabled:opacity-50 rounded-lg cursor-pointer"
+                          >
+                            {groupSaving
+                              ? lang === 'en'
+                                ? 'Saving...'
+                                : 'Đang lưu...'
+                              : lang === 'en'
+                                ? 'Save New Group'
+                                : 'Lưu nhóm mới'}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
-                    {PRODUCT_LINE_ORDER.map((lineId) => {
+                    {allProductLineIds.map((lineId) => {
                       const checked = form.productLines.includes(lineId);
+                      const isCustom = !isBuiltinProductLineId(lineId);
+                      const isConfirming = confirmDeleteGroupId === lineId;
                       return (
-                        <label
+                        <div
                           key={lineId}
-                          className={`inline-flex items-center gap-2 px-2.5 py-2 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
+                          className={`flex items-center justify-between gap-1 px-2.5 py-2 rounded-lg border text-xs font-medium transition-colors ${
                             checked
                               ? 'bg-[#E9F2DA] border-[#7FB23B] text-[#1F3F20] font-semibold'
                               : 'bg-white border-[#D8DFCE] text-[#415042] hover:border-[#A8BC90]'
                           }`}
                         >
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            onChange={() => {
-                              setForm((prev) => {
-                                const exists = prev.productLines.includes(lineId);
-                                const nextLines = exists
-                                  ? prev.productLines.filter((id) => id !== lineId)
-                                  : [...prev.productLines, lineId];
-                                return {...prev, productLines: nextLines};
-                              });
-                            }}
-                            className="rounded border-[#CFE0B8] text-[#315C32]"
-                          />
-                          <span className="truncate">
-                            {getProductLineLabel(lineId, lang, true)}
-                          </span>
-                        </label>
+                          <label className="inline-flex items-center gap-2 min-w-0 flex-1 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => {
+                                setForm((prev) => {
+                                  const exists = prev.productLines.includes(lineId);
+                                  const nextLines = exists
+                                    ? prev.productLines.filter((id) => id !== lineId)
+                                    : [...prev.productLines, lineId];
+                                  return {...prev, productLines: nextLines};
+                                });
+                              }}
+                              className="rounded border-[#CFE0B8] text-[#315C32] shrink-0"
+                            />
+                            <span className="truncate">
+                              {getProductLineLabel(
+                                lineId,
+                                lang,
+                                true,
+                                localCustomLines,
+                              )}
+                            </span>
+                          </label>
+                          {isCustom && siteContent && (
+                            isConfirming ? (
+                              <div className="flex items-center gap-1 shrink-0">
+                                <button
+                                  type="button"
+                                  disabled={groupSaving}
+                                  onClick={() => handleDeleteCustomGroup(lineId)}
+                                  className="px-1.5 py-0.5 text-[10px] font-semibold text-white bg-[#DC2626] rounded cursor-pointer"
+                                >
+                                  {lang === 'en' ? 'Yes' : 'Xóa'}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteGroupId(null)}
+                                  className="px-1 py-0.5 text-[10px] text-[#475548] bg-[#EEF0EA] rounded cursor-pointer"
+                                >
+                                  ×
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteGroupId(lineId)}
+                                aria-label={
+                                  lang === 'en'
+                                    ? 'Delete custom group'
+                                    : 'Xóa nhóm tùy chỉnh'
+                                }
+                                className="p-0.5 text-[#9CA3AF] hover:text-[#DC2626] shrink-0 cursor-pointer"
+                              >
+                                <Trash2 className="w-3 h-3" aria-hidden="true" />
+                              </button>
+                            )
+                          )}
+                        </div>
                       );
                     })}
                   </div>
@@ -1154,36 +1754,75 @@ export function ProductAdminManager({
               </div>
 
               {/* Language Tabs: Vietnamese / English */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E8E0] pb-3">
-                <div className="inline-flex p-1 rounded-lg bg-[#F4F6F0] border border-[#E2E6DC]">
-                  <button
-                    type="button"
-                    onClick={() => setFormLangTab('vi')}
-                    className={`px-3.5 py-1.5 text-xs font-semibold rounded-md cursor-pointer transition-colors ${
-                      formLangTab === 'vi'
-                        ? 'bg-white text-[#315C32] shadow-xs'
-                        : 'text-[#556457] hover:text-[#1A261B]'
-                    }`}
-                  >
-                    Thông tin Tiếng Việt
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setFormLangTab('en')}
-                    className={`px-3.5 py-1.5 text-xs font-semibold rounded-md cursor-pointer transition-colors ${
-                      formLangTab === 'en'
-                        ? 'bg-white text-[#315C32] shadow-xs'
-                        : 'text-[#556457] hover:text-[#1A261B]'
-                    }`}
-                  >
-                    English Version
-                  </button>
+              <div className="space-y-2.5 border-b border-[#E5E8E0] pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="inline-flex p-1 rounded-lg bg-[#F4F6F0] border border-[#E2E6DC]">
+                    <button
+                      type="button"
+                      onClick={() => setFormLangTab('vi')}
+                      className={`px-3.5 py-1.5 text-xs font-semibold rounded-md cursor-pointer transition-colors ${
+                        formLangTab === 'vi'
+                          ? 'bg-white text-[#315C32] shadow-xs'
+                          : 'text-[#556457] hover:text-[#1A261B]'
+                      }`}
+                    >
+                      Thông tin Tiếng Việt
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setFormLangTab('en')}
+                      className={`px-3.5 py-1.5 text-xs font-semibold rounded-md cursor-pointer transition-colors ${
+                        formLangTab === 'en'
+                          ? 'bg-white text-[#315C32] shadow-xs'
+                          : 'text-[#556457] hover:text-[#1A261B]'
+                      }`}
+                    >
+                      English Version
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <button
+                      type="button"
+                      disabled={translating || saving}
+                      onClick={handleTranslateToEnglish}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#315C32] bg-[#F2F7EA] hover:bg-[#E7F0D9] disabled:opacity-50 border border-[#CFE0B8] rounded-lg cursor-pointer"
+                    >
+                      {translating ? (
+                        <Loader2
+                          className="w-3.5 h-3.5 animate-spin"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <Languages className="w-3.5 h-3.5" aria-hidden="true" />
+                      )}
+                      <span>
+                        {translating
+                          ? lang === 'en'
+                            ? 'Translating...'
+                            : 'Đang dịch...'
+                          : lang === 'en'
+                            ? 'Translate from VI'
+                            : 'Tự dịch từ Tiếng Việt'}
+                      </span>
+                    </button>
+                  </div>
                 </div>
-                <span className="text-[11px] text-[#647366]">
+                <p className="text-[11px] text-[#647366]">
                   {lang === 'en'
-                    ? 'Fill both tabs for full bilingual website sync'
-                    : 'Nhập đủ cả 2 tab để tự động đồng bộ song ngữ Việt – Anh'}
-                </span>
+                    ? 'Saving automatically translates new or edited Vietnamese fields to English (manual English edits are preserved).'
+                    : 'Khi bấm Lưu, các mục tiếng Việt mới thêm hoặc vừa sửa sẽ tự động dịch sang tiếng Anh để hiển thị trên website (không ghi đè phần tiếng Anh bạn tự chỉnh sửa).'}
+                </p>
+                {translateNotice && (
+                  <div
+                    className={`px-3 py-2 rounded-lg text-xs border ${
+                      translateNotice.type === 'success'
+                        ? 'bg-[#F2F7EA] border-[#CFE0B8] text-[#315C32]'
+                        : 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]'
+                    }`}
+                  >
+                    {translateNotice.text}
+                  </div>
+                )}
               </div>
 
               {formLangTab === 'vi' ? (
@@ -1468,13 +2107,17 @@ export function ProductAdminManager({
                 </button>
                 <button
                   type="submit"
-                  disabled={saving}
-                  className="px-5 py-2 text-sm font-semibold text-white bg-[#315C32] hover:bg-[#254726] rounded-lg cursor-pointer"
+                  disabled={saving || translating}
+                  className="px-5 py-2 text-sm font-semibold text-white bg-[#315C32] hover:bg-[#254726] disabled:opacity-60 rounded-lg cursor-pointer"
                 >
                   {saving
-                    ? lang === 'en'
-                      ? 'Saving...'
-                      : 'Đang lưu...'
+                    ? translating
+                      ? lang === 'en'
+                        ? 'Translating & saving...'
+                        : 'Đang dịch & lưu...'
+                      : lang === 'en'
+                        ? 'Saving...'
+                        : 'Đang lưu...'
                     : lang === 'en'
                       ? 'Save & Sync Live'
                       : 'Lưu sản phẩm'}

@@ -485,6 +485,68 @@ export async function fetchFirestoreRulesText(): Promise<string> {
   return json.rules;
 }
 
+export interface ProductTranslationFields {
+  name?: string;
+  shortDescription?: string;
+  fullDescription?: string;
+  ingredients?: string;
+  highlights?: string[];
+  packagingSpecs?: string;
+  storageInfo?: string;
+  origin?: string;
+  priceUnit?: string;
+}
+
+export type TranslateProductResponse =
+  | {ok: true; translations: ProductTranslationFields}
+  | {ok: false; code?: string; error: string};
+
+export async function translateProductFieldsViToEn(
+  fields: ProductTranslationFields,
+): Promise<TranslateProductResponse> {
+  const token = await getAuthBearerToken();
+  if (!token) {
+    return {
+      ok: false,
+      code: 'UNAUTHENTICATED',
+      error: 'Vui lòng đăng nhập Quản trị viên để tự động dịch sang tiếng Anh.',
+    };
+  }
+  try {
+    const resp = await fetch('/api/cms/translate-product', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({fields}),
+      signal: AbortSignal.timeout(25_000),
+    });
+    const json = (await resp.json().catch(() => ({}))) as {
+      ok?: boolean;
+      translations?: ProductTranslationFields;
+      code?: string;
+      error?: string;
+    };
+    if (resp.ok && json.ok && json.translations) {
+      return {ok: true, translations: json.translations};
+    }
+    return {
+      ok: false,
+      code: json.code,
+      error:
+        json.error ||
+        'Không thể tự động dịch sản phẩm sang tiếng Anh lúc này.',
+    };
+  } catch {
+    return {
+      ok: false,
+      code: 'NETWORK_ERROR',
+      error: 'Kết nối dịch tự động bị gián đoạn. Vui lòng thử lại sau.',
+    };
+  }
+}
+
 function parseTs(ts?: string): number {
   if (!ts) return 0;
   const ms = Date.parse(ts);

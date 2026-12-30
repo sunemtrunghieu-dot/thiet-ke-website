@@ -1251,6 +1251,7 @@ export function InternalPortal({
         {activeTab === 'products' && canProducts && (
           <ProductAdminManager
             products={products}
+            siteContent={siteContent || DEFAULT_SITE_CONTENT}
             currentUser={currentUser}
           />
         )}
@@ -1271,6 +1272,8 @@ export function InternalPortal({
         {activeTab === 'siteContent' && currentUser.role === 'admin' && (
           <SiteContentAdminManager
             siteContent={siteContent || DEFAULT_SITE_CONTENT}
+            products={products}
+            newsArticles={effectiveNewsArticles}
             currentUser={currentUser}
             onOpenRulesModal={() => setRulesModalOpen(true)}
           />

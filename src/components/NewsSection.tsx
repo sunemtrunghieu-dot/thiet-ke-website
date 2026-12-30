@@ -46,6 +46,7 @@ export const NEWS_CATEGORY_LABELS: Record<
 
 interface NewsSectionProps {
   articles?: NewsArticle[];
+  featuredArticleIds?: string[];
   editMode?: boolean;
   onEditArticle?: (article: NewsArticle) => void;
   onCreateArticle?: () => void;
@@ -53,6 +54,7 @@ interface NewsSectionProps {
 
 export function NewsSection({
   articles,
+  featuredArticleIds,
   editMode = false,
   onEditArticle,
   onCreateArticle,
@@ -65,8 +67,18 @@ export function NewsSection({
 
   const sourceArticles = useMemo(() => {
     const base = articles && articles.length > 0 ? articles : SEED_NEWS_ARTICLES;
-    return base.filter((item) => item.isPublished !== false);
-  }, [articles]);
+    const published = base.filter((item) => item.isPublished !== false);
+    if (featuredArticleIds && featuredArticleIds.length > 0) {
+      const byId = new Map(published.map((item) => [item.id, item]));
+      const selected: NewsArticle[] = [];
+      for (const id of featuredArticleIds) {
+        const match = byId.get(id);
+        if (match) selected.push(match);
+      }
+      if (selected.length > 0) return selected;
+    }
+    return published;
+  }, [articles, featuredArticleIds]);
 
   useEffect(() => {
     if (!selectedArticle) return;

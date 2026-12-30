@@ -51,6 +51,7 @@ import type {
   AuthorizedEmailEntry,
   CompanyInfo,
   ContactInquiry,
+  CustomProductLine,
   FruitCategory,
   InquiryStatus,
   InquiryType,
@@ -80,7 +81,8 @@ const ALLOWED_FRUIT_CATEGORIES = new Set<FruitCategory>([
   'Khác',
 ]);
 
-const ALLOWED_PRODUCT_LINE_IDS = new Set<ProductLineId>([
+const PRODUCT_LINE_SLUG_RE = /^[a-z0-9][a-z0-9-]{0,47}$/;
+const BUILTIN_PRODUCT_LINE_IDS = new Set<string>([
   'low-sugar',
   'no-sugar',
   'chocolate',
@@ -89,6 +91,50 @@ const ALLOWED_PRODUCT_LINE_IDS = new Set<ProductLineId>([
   'chili-salt',
   'other',
 ]);
+
+function isValidProductLineId(id: unknown): id is ProductLineId {
+  return (
+    typeof id === 'string' && PRODUCT_LINE_SLUG_RE.test(id.trim().toLowerCase())
+  );
+}
+
+function sanitizeCustomProductLines(raw: unknown): CustomProductLine[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const out: CustomProductLine[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const rec = item as Record<string, unknown>;
+    const id = String(rec.id || '').trim().toLowerCase();
+    const titleVi = String(rec.titleVi || '').trim().slice(0, 100);
+    if (
+      !id ||
+      !PRODUCT_LINE_SLUG_RE.test(id) ||
+      BUILTIN_PRODUCT_LINE_IDS.has(id) ||
+      seen.has(id) ||
+      !titleVi
+    ) {
+      continue;
+    }
+    seen.add(id);
+    const titleEn = String(rec.titleEn || '').trim().slice(0, 100) || titleVi;
+    const shortLabelVi =
+      String(rec.shortLabelVi || '').trim().slice(0, 48) || titleVi;
+    const shortLabelEn =
+      String(rec.shortLabelEn || '').trim().slice(0, 48) || shortLabelVi;
+    out.push({
+      id,
+      titleVi,
+      titleEn,
+      shortLabelVi,
+      shortLabelEn,
+      descriptionVi: String(rec.descriptionVi || '').trim().slice(0, 300),
+      descriptionEn: String(rec.descriptionEn || '').trim().slice(0, 300),
+    });
+    if (out.length >= 30) break;
+  }
+  return out;
+}
 
 export const ALL_PORTAL_MODULES: PortalModule[] = [
   'products',
@@ -1569,6 +1615,25 @@ export function subscribePublicSiteContent(
           ...(Array.isArray(d.productLineOrder)
             ? {productLineOrder: d.productLineOrder}
             : {}),
+          ...(Array.isArray(d.customProductLines)
+            ? {customProductLines: sanitizeCustomProductLines(d.customProductLines)}
+            : {}),
+          ...(Array.isArray(d.featuredProductIds)
+            ? {
+                featuredProductIds: d.featuredProductIds
+                  .map((v) => String(v).trim())
+                  .filter(Boolean)
+                  .slice(0, 60),
+              }
+            : {}),
+          ...(Array.isArray(d.featuredNewsIds)
+            ? {
+                featuredNewsIds: d.featuredNewsIds
+                  .map((v) => String(v).trim())
+                  .filter(Boolean)
+                  .slice(0, 20),
+              }
+            : {}),
           storyTitleVi:
             typeof d.storyTitleVi === 'string'
               ? d.storyTitleVi
@@ -1655,11 +1720,11 @@ export function subscribePublicProducts(
             productLines: Array.isArray(raw.productLines)
               ? Array.from(
                   new Set(
-                    raw.productLines.filter((l): l is ProductLineId =>
-                      typeof l === 'string' && ALLOWED_PRODUCT_LINE_IDS.has(l as ProductLineId),
-                    ),
+                    raw.productLines
+                      .filter(isValidProductLineId)
+                      .map((l) => l.trim().toLowerCase() as ProductLineId),
                   ),
-                ).slice(0, 7)
+                ).slice(0, 20)
               : undefined,
             flavor: raw.flavor || 'Nguyên bản',
             shortDescription: String(raw.shortDescription || ''),
@@ -2570,11 +2635,11 @@ export async function saveProductWithPrice(
   const cleanProductLines = Array.isArray(input.productLines)
     ? Array.from(
         new Set<ProductLineId>(
-          input.productLines.filter((l): l is ProductLineId =>
-            ALLOWED_PRODUCT_LINE_IDS.has(l),
-          ),
+          input.productLines
+            .filter(isValidProductLineId)
+            .map((l) => l.trim().toLowerCase() as ProductLineId),
         ),
-      ).slice(0, 7)
+      ).slice(0, 20)
     : [];
 
   const cleanSku = (input.sku || '').trim().slice(0, 60);
@@ -2943,6 +3008,31 @@ export async function saveSiteContent(
       ? {homeSectionVisibility: input.homeSectionVisibility}
       : {}),
     ...(input.productLineOrder ? {productLineOrder: input.productLineOrder} : {}),
+    ...(Array.isArray(input.customProductLines)
+      ? {customProductLines: sanitizeCustomProductLines(input.customProductLines)}
+      : {}),
+    ...(Array.isArray(input.featuredProductIds)
+      ? {
+          featuredProductIds: Array.from(
+            new Set(
+              input.featuredProductIds
+                .map((id) => String(id).trim())
+                .filter((id) => /^[a-zA-Z0-9_-]{1,128}$/.test(id)),
+            ),
+          ).slice(0, 60),
+        }
+      : {}),
+    ...(Array.isArray(input.featuredNewsIds)
+      ? {
+          featuredNewsIds: Array.from(
+            new Set(
+              input.featuredNewsIds
+                .map((id) => String(id).trim())
+                .filter((id) => /^[a-zA-Z0-9_-]{1,128}$/.test(id)),
+            ),
+          ).slice(0, 20),
+        }
+      : {}),
     storyTitleVi: input.storyTitleVi.trim().slice(0, 300),
     storyTitleEn: input.storyTitleEn.trim().slice(0, 300),
     storyBodyVi: input.storyBodyVi.trim().slice(0, 4000),

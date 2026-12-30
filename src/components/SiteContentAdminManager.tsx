@@ -1,21 +1,26 @@
 import {
   ArrowDown,
   ArrowUp,
+  Check,
   Eye,
   EyeOff,
   FileEdit,
   Image as ImageIcon,
   LayoutList,
+  Newspaper,
+  Package,
   Plus,
   RotateCcw,
   Save,
+  Search,
   Send,
   Trash2,
   Undo2,
   Upload,
+  X,
 } from 'lucide-react';
-import {useEffect, useState} from 'react';
-import {DEFAULT_SITE_CONTENT} from '../data/seedData';
+import {useEffect, useMemo, useState} from 'react';
+import {DEFAULT_SITE_CONTENT, SEED_NEWS_ARTICLES} from '../data/seedData';
 import {
   fetchCmsIntegrationStatus,
   fetchSiteContentDraft,
@@ -26,17 +31,33 @@ import {
 } from '../services/cmsSync';
 import {saveSiteContent} from '../services/firestoreStore';
 import type {
+  CustomProductLine,
   HomeSectionId,
+  NewsArticle,
+  Product,
   PublicUser,
   SiteContent,
   SiteFactoryPhoto,
   SiteProductLineId,
 } from '../types';
-import {PRODUCT_LINE_META, PRODUCT_LINE_ORDER} from '../utils/productGroups';
+import {
+  getAllProductLineOrder,
+  getProductLineLabel,
+  getProductLineMeta,
+  getProductLines,
+  isBuiltinProductLineId,
+  normalizeProductText,
+  PRODUCT_LINE_ORDER,
+  slugifyProductLineId,
+} from '../utils/productGroups';
+import {NEWS_CATEGORY_LABELS} from './NewsSection';
+import {ProductVisual} from './ProductVisual';
 import {WatermarkedImage} from './WatermarkedImage';
 
 interface SiteContentAdminManagerProps {
   siteContent: SiteContent;
+  products?: Product[];
+  newsArticles?: NewsArticle[];
   currentUser: PublicUser;
   onOpenRulesModal?: () => void;
 }
@@ -64,20 +85,44 @@ function normalizeSectionOrder(order?: HomeSectionId[]): HomeSectionId[] {
   return Array.from(new Set([...order, ...DEFAULT_HOME_SECTION_ORDER]));
 }
 
-function normalizeLineOrder(order?: SiteProductLineId[]): SiteProductLineId[] {
-  if (!order || order.length === 0) return PRODUCT_LINE_ORDER;
-  return Array.from(new Set([...order, ...PRODUCT_LINE_ORDER]));
+function normalizeLineOrder(
+  order?: SiteProductLineId[],
+  customLines?: CustomProductLine[],
+): SiteProductLineId[] {
+  return getAllProductLineOrder(order, customLines);
+}
+
+function normalizeIdList(ids?: string[]): string[] {
+  if (!Array.isArray(ids) || ids.length === 0) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of ids) {
+    const id = String(raw || '').trim();
+    if (id && !seen.has(id)) {
+      seen.add(id);
+      out.push(id);
+    }
+  }
+  return out;
 }
 
 export function SiteContentAdminManager({
   siteContent,
+  products = [],
+  newsArticles = [],
   currentUser,
   onOpenRulesModal,
 }: SiteContentAdminManagerProps) {
   const [form, setForm] = useState<SiteContent>({
     ...siteContent,
+    customProductLines: siteContent.customProductLines || [],
     homeSectionOrder: normalizeSectionOrder(siteContent.homeSectionOrder),
-    productLineOrder: normalizeLineOrder(siteContent.productLineOrder),
+    productLineOrder: normalizeLineOrder(
+      siteContent.productLineOrder,
+      siteContent.customProductLines,
+    ),
+    featuredProductIds: normalizeIdList(siteContent.featuredProductIds),
+    featuredNewsIds: normalizeIdList(siteContent.featuredNewsIds),
     homeSectionVisibility: {
       hero: true,
       story: true,
@@ -88,6 +133,13 @@ export function SiteContentAdminManager({
       ...(siteContent.homeSectionVisibility || {}),
     },
   });
+  const [productQuery, setProductQuery] = useState('');
+  const [showAddGroup, setShowAddGroup] = useState(false);
+  const [newGroupVi, setNewGroupVi] = useState('');
+  const [newGroupEn, setNewGroupEn] = useState('');
+  const [newGroupShortVi, setNewGroupShortVi] = useState('');
+  const [newGroupDescVi, setNewGroupDescVi] = useState('');
+  const [newGroupError, setNewGroupError] = useState('');
   const [saving, setSaving] = useState(false);
   const [savingDraft, setSavingDraft] = useState(false);
   const [undoing, setUndoing] = useState(false);
@@ -104,8 +156,14 @@ export function SiteContentAdminManager({
   useEffect(() => {
     setForm({
       ...siteContent,
+      customProductLines: siteContent.customProductLines || [],
       homeSectionOrder: normalizeSectionOrder(siteContent.homeSectionOrder),
-      productLineOrder: normalizeLineOrder(siteContent.productLineOrder),
+      productLineOrder: normalizeLineOrder(
+        siteContent.productLineOrder,
+        siteContent.customProductLines,
+      ),
+      featuredProductIds: normalizeIdList(siteContent.featuredProductIds),
+      featuredNewsIds: normalizeIdList(siteContent.featuredNewsIds),
       homeSectionVisibility: {
         hero: true,
         story: true,
@@ -128,8 +186,14 @@ export function SiteContentAdminManager({
         setHasDraft(true);
         setForm({
           ...res.draft,
+          customProductLines: res.draft.customProductLines || [],
           homeSectionOrder: normalizeSectionOrder(res.draft.homeSectionOrder),
-          productLineOrder: normalizeLineOrder(res.draft.productLineOrder),
+          productLineOrder: normalizeLineOrder(
+            res.draft.productLineOrder,
+            res.draft.customProductLines,
+          ),
+          featuredProductIds: normalizeIdList(res.draft.featuredProductIds),
+          featuredNewsIds: normalizeIdList(res.draft.featuredNewsIds),
           homeSectionVisibility: {
             hero: true,
             story: true,
@@ -269,11 +333,126 @@ export function SiteContentAdminManager({
 
   const moveProductLine = (idx: number, dir: -1 | 1) => {
     setForm((prev) => {
-      const order = [...normalizeLineOrder(prev.productLineOrder)];
+      const order = [
+        ...normalizeLineOrder(prev.productLineOrder, prev.customProductLines),
+      ];
       const nextIdx = idx + dir;
       if (nextIdx < 0 || nextIdx >= order.length) return prev;
       [order[idx], order[nextIdx]] = [order[nextIdx], order[idx]];
       return {...prev, productLineOrder: order};
+    });
+    setSavedMsg('');
+  };
+
+  const handleAddCustomLine = () => {
+    const titleVi = newGroupVi.trim();
+    if (!titleVi) {
+      setNewGroupError('Vui lòng nhập tên nhóm sản phẩm.');
+      return;
+    }
+    setNewGroupError('');
+    setForm((prev) => {
+      const existingCustom = prev.customProductLines || [];
+      const existingIds = new Set(
+        normalizeLineOrder(prev.productLineOrder, existingCustom),
+      );
+      const baseSlug = slugifyProductLineId(titleVi);
+      let slug = baseSlug;
+      let suffix = 2;
+      while (existingIds.has(slug)) {
+        slug = `${baseSlug.slice(0, 44)}-${suffix}`;
+        suffix += 1;
+      }
+      const shortLabelVi = newGroupShortVi.trim() || titleVi;
+      const titleEn = newGroupEn.trim() || titleVi;
+      const created: CustomProductLine = {
+        id: slug,
+        titleVi: titleVi.slice(0, 100),
+        titleEn: titleEn.slice(0, 100),
+        shortLabelVi: shortLabelVi.slice(0, 48),
+        shortLabelEn: (newGroupEn.trim() || shortLabelVi).slice(0, 48),
+        descriptionVi: newGroupDescVi.trim().slice(0, 300),
+        descriptionEn: '',
+      };
+      const nextCustom = [...existingCustom, created].slice(0, 30);
+      const nextOrder = [
+        ...normalizeLineOrder(prev.productLineOrder, existingCustom),
+        slug,
+      ];
+      return {
+        ...prev,
+        customProductLines: nextCustom,
+        productLineOrder: nextOrder,
+      };
+    });
+    setNewGroupVi('');
+    setNewGroupEn('');
+    setNewGroupShortVi('');
+    setNewGroupDescVi('');
+    setShowAddGroup(false);
+    setSavedMsg(
+      'Đã thêm nhóm sản phẩm mới vào danh sách. Nhấn "Xuất bản" (hoặc "Lưu nháp") để áp dụng toàn website.',
+    );
+  };
+
+  const handleRemoveCustomLine = (id: string) => {
+    if (isBuiltinProductLineId(id)) return;
+    setForm((prev) => ({
+      ...prev,
+      customProductLines: (prev.customProductLines || []).filter(
+        (c) => c.id !== id,
+      ),
+      productLineOrder: (prev.productLineOrder || []).filter(
+        (item) => item !== id,
+      ),
+    }));
+    setSavedMsg(
+      'Đã gỡ nhóm tùy chỉnh khỏi biểu mẫu. Nhấn "Xuất bản" để áp dụng.',
+    );
+  };
+
+  const toggleFeaturedProduct = (id: string) => {
+    setForm((prev) => {
+      const current = normalizeIdList(prev.featuredProductIds);
+      const next = current.includes(id)
+        ? current.filter((item) => item !== id)
+        : [...current, id].slice(0, 60);
+      return {...prev, featuredProductIds: next};
+    });
+    setSavedMsg('');
+  };
+
+  const moveFeaturedProduct = (id: string, dir: -1 | 1) => {
+    setForm((prev) => {
+      const current = [...normalizeIdList(prev.featuredProductIds)];
+      const idx = current.indexOf(id);
+      const nextIdx = idx + dir;
+      if (idx === -1 || nextIdx < 0 || nextIdx >= current.length) return prev;
+      [current[idx], current[nextIdx]] = [current[nextIdx], current[idx]];
+      return {...prev, featuredProductIds: current};
+    });
+    setSavedMsg('');
+  };
+
+  const toggleFeaturedNews = (id: string) => {
+    setForm((prev) => {
+      const current = normalizeIdList(prev.featuredNewsIds);
+      const next = current.includes(id)
+        ? current.filter((item) => item !== id)
+        : [...current, id].slice(0, 20);
+      return {...prev, featuredNewsIds: next};
+    });
+    setSavedMsg('');
+  };
+
+  const moveFeaturedNews = (id: string, dir: -1 | 1) => {
+    setForm((prev) => {
+      const current = [...normalizeIdList(prev.featuredNewsIds)];
+      const idx = current.indexOf(id);
+      const nextIdx = idx + dir;
+      if (idx === -1 || nextIdx < 0 || nextIdx >= current.length) return prev;
+      [current[idx], current[nextIdx]] = [current[nextIdx], current[idx]];
+      return {...prev, featuredNewsIds: current};
     });
     setSavedMsg('');
   };
@@ -307,8 +486,14 @@ export function SiteContentAdminManager({
       const res = await undoSiteContentPublish();
       setForm({
         ...res.siteContent,
+        customProductLines: res.siteContent.customProductLines || [],
         homeSectionOrder: normalizeSectionOrder(res.siteContent.homeSectionOrder),
-        productLineOrder: normalizeLineOrder(res.siteContent.productLineOrder),
+        productLineOrder: normalizeLineOrder(
+          res.siteContent.productLineOrder,
+          res.siteContent.customProductLines,
+        ),
+        featuredProductIds: normalizeIdList(res.siteContent.featuredProductIds),
+        featuredNewsIds: normalizeIdList(res.siteContent.featuredNewsIds),
         homeSectionVisibility: {
           hero: true,
           story: true,
@@ -337,14 +522,20 @@ export function SiteContentAdminManager({
   };
 
   const handleResetDefault = () => {
-    setForm({
+    setForm((prev) => ({
       ...DEFAULT_SITE_CONTENT,
       heroPrimaryCtaVi: 'Khám phá sản phẩm',
       heroPrimaryCtaEn: 'Explore Products',
       heroSecondaryCtaVi: 'Liên hệ hợp tác',
       heroSecondaryCtaEn: 'Partner With Us',
+      customProductLines: prev.customProductLines || [],
       homeSectionOrder: DEFAULT_HOME_SECTION_ORDER,
-      productLineOrder: PRODUCT_LINE_ORDER,
+      productLineOrder: normalizeLineOrder(
+        PRODUCT_LINE_ORDER,
+        prev.customProductLines,
+      ),
+      featuredProductIds: [],
+      featuredNewsIds: [],
       homeSectionVisibility: {
         hero: true,
         story: true,
@@ -353,10 +544,10 @@ export function SiteContentAdminManager({
         news: true,
         b2b: true,
       },
-    });
+    }));
     setError('');
     setSavedMsg(
-      'Đã khôi phục bố cục mặc định vào biểu mẫu. Nhấn "Xuất bản" để áp dụng lên website.',
+      'Đã khôi phục bố cục mặc định vào biểu mẫu (vẫn giữ nguyên các nhóm tùy chỉnh đã tạo). Nhấn "Xuất bản" để áp dụng lên website.',
     );
   };
 
@@ -399,7 +590,10 @@ export function SiteContentAdminManager({
   };
 
   const sectionOrder = normalizeSectionOrder(form.homeSectionOrder);
-  const lineOrder = normalizeLineOrder(form.productLineOrder);
+  const customLines = form.customProductLines || [];
+  const lineOrder = normalizeLineOrder(form.productLineOrder, customLines);
+  const selectedProductIds = normalizeIdList(form.featuredProductIds);
+  const selectedNewsIds = normalizeIdList(form.featuredNewsIds);
   const sectionVisibility = {
     hero: true,
     story: true,
@@ -409,6 +603,71 @@ export function SiteContentAdminManager({
     b2b: true,
     ...(form.homeSectionVisibility || {}),
   };
+
+  const visibleCatalogProducts = useMemo(
+    () => products.filter((p) => p.isVisible !== false),
+    [products],
+  );
+  const hiddenSelectedProductCount = useMemo(() => {
+    const visibleSet = new Set(visibleCatalogProducts.map((p) => p.id));
+    return selectedProductIds.filter((id) => !visibleSet.has(id)).length;
+  }, [selectedProductIds, visibleCatalogProducts]);
+
+  const orderedSelectableProducts = useMemo(() => {
+    const q = normalizeProductText(productQuery.trim());
+    const selectedRank = new Map(selectedProductIds.map((id, i) => [id, i]));
+    const visibleSet = new Set(visibleCatalogProducts.map((p) => p.id));
+    const pool = products.filter(
+      (p) => visibleSet.has(p.id) || selectedRank.has(p.id),
+    );
+    const filtered = q
+      ? pool.filter((p) => {
+          const lineText = getProductLines(p, customLines)
+            .map(
+              (l) =>
+                `${getProductLineLabel(l, 'vi', false, customLines)} ${getProductLineLabel(l, 'en', false, customLines)}`,
+            )
+            .join(' ');
+          const haystack = normalizeProductText(
+            `${p.name} ${p.nameEn || ''} ${p.fruitCategory} ${p.sku || ''} ${lineText}`,
+          );
+          return haystack.includes(q);
+        })
+      : pool;
+    return [...filtered].sort((a, b) => {
+      const ra = selectedRank.has(a.id) ? selectedRank.get(a.id)! : Number.MAX_SAFE_INTEGER;
+      const rb = selectedRank.has(b.id) ? selectedRank.get(b.id)! : Number.MAX_SAFE_INTEGER;
+      if (ra !== rb) return ra - rb;
+      return a.name.localeCompare(b.name, 'vi');
+    });
+  }, [products, visibleCatalogProducts, selectedProductIds, productQuery, customLines]);
+
+  const availableNewsSource = useMemo(
+    () => (newsArticles.length > 0 ? newsArticles : SEED_NEWS_ARTICLES),
+    [newsArticles],
+  );
+  const publishedNewsArticles = useMemo(
+    () => availableNewsSource.filter((a) => a.isPublished !== false),
+    [availableNewsSource],
+  );
+  const hiddenSelectedNewsCount = useMemo(() => {
+    const pubSet = new Set(publishedNewsArticles.map((a) => a.id));
+    return selectedNewsIds.filter((id) => !pubSet.has(id)).length;
+  }, [selectedNewsIds, publishedNewsArticles]);
+
+  const orderedSelectableNews = useMemo(() => {
+    const selectedRank = new Map(selectedNewsIds.map((id, i) => [id, i]));
+    const pubSet = new Set(publishedNewsArticles.map((a) => a.id));
+    const pool = availableNewsSource.filter(
+      (a) => pubSet.has(a.id) || selectedRank.has(a.id),
+    );
+    return [...pool].sort((a, b) => {
+      const ra = selectedRank.has(a.id) ? selectedRank.get(a.id)! : Number.MAX_SAFE_INTEGER;
+      const rb = selectedRank.has(b.id) ? selectedRank.get(b.id)! : Number.MAX_SAFE_INTEGER;
+      if (ra !== rb) return ra - rb;
+      return 0;
+    });
+  }, [availableNewsSource, publishedNewsArticles, selectedNewsIds]);
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
@@ -810,30 +1069,117 @@ export function SiteContentAdminManager({
         </div>
 
         <div className="bg-white border border-[#E5E8E0] rounded-xl p-6 space-y-4">
-          <div className="flex items-center gap-2 border-b border-[#EEF0EA] pb-3">
-            <LayoutList className="w-5 h-5 text-[#315C32]" aria-hidden="true" />
-            <div>
-              <h3 className="font-display text-lg font-bold text-[#1A261B]">
-                3. Thứ tự hiển thị dòng sản phẩm
-              </h3>
-              <p className="text-xs text-[#647366]">
-                Áp dụng cho cả trang chủ và bộ lọc danh mục sản phẩm.
-              </p>
+          <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#EEF0EA] pb-3">
+            <div className="flex items-center gap-2">
+              <LayoutList className="w-5 h-5 text-[#315C32] shrink-0" aria-hidden="true" />
+              <div>
+                <h3 className="font-display text-lg font-bold text-[#1A261B]">
+                  3. Thứ tự &amp; Nhóm dòng sản phẩm
+                </h3>
+                <p className="text-xs text-[#647366]">
+                  Tự thêm nhóm mới, sắp xếp thứ tự cho cả trang chủ và danh mục sản phẩm.
+                </p>
+              </div>
             </div>
+            <button
+              type="button"
+              onClick={() => {
+                setShowAddGroup((v) => !v);
+                setNewGroupError('');
+              }}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-[#315C32] bg-[#F2F7EA] hover:bg-[#E7F0D9] rounded-lg cursor-pointer shrink-0"
+            >
+              {showAddGroup ? (
+                <>
+                  <X className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Đóng</span>
+                </>
+              ) : (
+                <>
+                  <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Thêm nhóm</span>
+                </>
+              )}
+            </button>
           </div>
+
+          {showAddGroup && (
+            <div className="p-3 rounded-lg bg-[#F7F9F3] border border-[#CFE0B8] space-y-2.5">
+              {newGroupError && (
+                <div className="px-2.5 py-1.5 rounded bg-[#FEF2F2] border border-[#FECACA] text-xs text-[#991B1B]">
+                  {newGroupError}
+                </div>
+              )}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  value={newGroupVi}
+                  onChange={(e) => setNewGroupVi(e.target.value)}
+                  placeholder="Tên nhóm tiếng Việt *"
+                  className="w-full px-2.5 py-1.5 text-xs bg-white border border-[#D8DFCE] rounded-lg"
+                />
+                <input
+                  type="text"
+                  value={newGroupShortVi}
+                  onChange={(e) => setNewGroupShortVi(e.target.value)}
+                  placeholder="Nhãn ngắn (tùy chọn)"
+                  className="w-full px-2.5 py-1.5 text-xs bg-white border border-[#D8DFCE] rounded-lg"
+                />
+                <input
+                  type="text"
+                  value={newGroupEn}
+                  onChange={(e) => setNewGroupEn(e.target.value)}
+                  placeholder="English name (tùy chọn)"
+                  className="w-full px-2.5 py-1.5 text-xs bg-white border border-[#D8DFCE] rounded-lg"
+                />
+                <input
+                  type="text"
+                  value={newGroupDescVi}
+                  onChange={(e) => setNewGroupDescVi(e.target.value)}
+                  placeholder="Mô tả ngắn (tùy chọn)"
+                  className="w-full px-2.5 py-1.5 text-xs bg-white border border-[#D8DFCE] rounded-lg"
+                />
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] text-[#647366]">
+                  Slug:{' '}
+                  <code className="font-mono text-[#315C32]">
+                    {newGroupVi.trim()
+                      ? slugifyProductLineId(newGroupVi)
+                      : '...'}
+                  </code>
+                </span>
+                <button
+                  type="button"
+                  onClick={handleAddCustomLine}
+                  className="px-3 py-1.5 text-xs font-semibold text-white bg-[#315C32] hover:bg-[#254726] rounded-lg cursor-pointer"
+                >
+                  Thêm vào danh sách
+                </button>
+              </div>
+            </div>
+          )}
+
           <ul className="space-y-2">
             {lineOrder.map((lineId, idx) => {
-              const meta = PRODUCT_LINE_META[lineId];
+              const meta = getProductLineMeta(lineId, customLines);
+              const isCustom = !isBuiltinProductLineId(lineId);
+              if (!meta) return null;
               return (
                 <li
                   key={lineId}
-                  className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg border bg-[#FAFBF7] border-[#E2E8DA]"
+                  className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg border ${
+                    isCustom
+                      ? 'bg-[#F2F7EA] border-[#CFE0B8]'
+                      : 'bg-[#FAFBF7] border-[#E2E8DA]'
+                  }`}
                 >
                   <div className="min-w-0">
                     <div className="text-sm font-semibold text-[#1A261B] truncate">
                       {idx + 1}. {meta.titleVi}
+                      {isCustom ? ' · Tùy chỉnh' : ''}
                     </div>
-                    <div className="text-[11px] text-[#647366]">
+                    <div className="text-[11px] text-[#647366] truncate">
                       {meta.titleEn}
                     </div>
                   </div>
@@ -856,6 +1202,16 @@ export function SiteContentAdminManager({
                     >
                       <ArrowDown className="w-3.5 h-3.5" />
                     </button>
+                    {isCustom && (
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveCustomLine(lineId)}
+                        aria-label="Xóa nhóm tùy chỉnh"
+                        className="p-1.5 rounded-md border border-[#FECACA] bg-white text-[#DC2626] hover:bg-[#FEF2F2] cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
                 </li>
               );
@@ -864,11 +1220,297 @@ export function SiteContentAdminManager({
         </div>
       </div>
 
-      {/* 4. Story Section */}
+      {/* 4. Featured Products on Homepage */}
+      <div className="bg-white border border-[#E5E8E0] rounded-xl p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-[#EEF0EA] pb-3">
+          <div className="flex items-start gap-2">
+            <Package className="w-5 h-5 text-[#315C32] mt-0.5 shrink-0" aria-hidden="true" />
+            <div>
+              <h3 className="font-display text-lg font-bold text-[#1A261B]">
+                4. Chọn sản phẩm hiển thị ở trang chủ
+              </h3>
+              <p className="text-xs text-[#647366] mt-0.5">
+                {selectedProductIds.length === 0
+                  ? `Đang ở chế độ mặc định: hiển thị tất cả ${visibleCatalogProducts.length} sản phẩm đang bật trên trang chủ.`
+                  : `Đang chọn ${selectedProductIds.length} / ${visibleCatalogProducts.length} sản phẩm để hiển thị trên trang chủ. Trang Danh mục sản phẩm (/products) vẫn hiển thị đầy đủ tất cả.`}
+              </p>
+              {hiddenSelectedProductCount > 0 && (
+                <p className="text-xs text-[#92400E] mt-1">
+                  Có {hiddenSelectedProductCount} sản phẩm đã chọn hiện đang bị ẩn hoặc đã xóa — sẽ tự động bỏ qua trên trang chủ.
+                </p>
+              )}
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setForm((prev) => ({
+                  ...prev,
+                  featuredProductIds: visibleCatalogProducts
+                    .map((p) => p.id)
+                    .slice(0, 60),
+                }));
+                setSavedMsg('');
+              }}
+              className="px-3 py-1.5 text-xs font-semibold text-[#315C32] bg-[#F2F7EA] hover:bg-[#E7F0D9] rounded-lg cursor-pointer"
+            >
+              Chọn tất cả
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setForm((prev) => ({...prev, featuredProductIds: []}));
+                setSavedMsg('');
+              }}
+              disabled={selectedProductIds.length === 0}
+              className="px-3 py-1.5 text-xs font-semibold text-[#475548] bg-[#F3F5EE] hover:bg-[#E7EBE0] disabled:opacity-45 rounded-lg cursor-pointer disabled:cursor-not-allowed"
+            >
+              Mặc định (hiện tất cả)
+            </button>
+          </div>
+        </div>
+
+        <div className="relative">
+          <Search className="w-4 h-4 text-[#647366] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+          <input
+            type="text"
+            value={productQuery}
+            onChange={(e) => setProductQuery(e.target.value)}
+            placeholder="Tìm sản phẩm theo tên, dòng sản phẩm, loại trái cây..."
+            className="w-full pl-9 pr-9 py-2 text-sm border border-[#D8DFCE] rounded-lg bg-[#FAFBF7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#315C32]/25"
+          />
+          {productQuery && (
+            <button
+              type="button"
+              onClick={() => setProductQuery('')}
+              aria-label="Xóa tìm kiếm"
+              className="p-1 text-[#647366] hover:text-[#1A261B] absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+
+        {orderedSelectableProducts.length === 0 ? (
+          <div className="py-8 text-center text-sm text-[#647366] bg-[#FAFBF7] rounded-lg border border-dashed border-[#D8DFCE]">
+            {products.length === 0
+              ? 'Chưa có danh sách sản phẩm để lựa chọn.'
+              : 'Không tìm thấy sản phẩm phù hợp với từ khóa.'}
+          </div>
+        ) : (
+          <ul className="max-h-96 overflow-y-auto pr-1 grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            {orderedSelectableProducts.map((product) => {
+              const selIdx = selectedProductIds.indexOf(product.id);
+              const isSelected = selIdx !== -1;
+              const isHidden = product.isVisible === false;
+              const linesLabel = getProductLines(product, customLines)
+                .map((l) => getProductLineLabel(l, 'vi', false, customLines))
+                .join(', ');
+              return (
+                <li
+                  key={product.id}
+                  className={`flex items-center gap-3 p-2.5 rounded-lg border transition-colors ${
+                    isSelected
+                      ? 'bg-[#F2F7EA] border-[#9EC374]'
+                      : 'bg-[#FAFBF7] border-[#E2E8DA] hover:border-[#C5D5B0]'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => toggleFeaturedProduct(product.id)}
+                    aria-pressed={isSelected}
+                    className={`w-5 h-5 rounded flex items-center justify-center shrink-0 border cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#315C32] border-[#315C32] text-white'
+                        : 'bg-white border-[#B9C5AC]'
+                    }`}
+                  >
+                    {isSelected && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
+                  </button>
+                  <div className="w-12 h-12 rounded-md overflow-hidden border border-[#E2E8DA] bg-white shrink-0">
+                    <ProductVisual
+                      imageUrl={product.imageUrl}
+                      alt={product.name}
+                    />
+                  </div>
+                  <div
+                    className="flex-1 min-w-0 cursor-pointer"
+                    onClick={() => toggleFeaturedProduct(product.id)}
+                  >
+                    <div className="text-sm font-semibold text-[#1A261B] truncate">
+                      {isSelected ? `${selIdx + 1}. ` : ''}
+                      {product.name}
+                    </div>
+                    <div className="text-[11px] text-[#5E6E60] truncate">
+                      {product.fruitCategory}
+                      {linesLabel ? ` · ${linesLabel}` : ''}
+                      {isHidden ? ' · Đang ẩn' : ''}
+                    </div>
+                  </div>
+                  {isSelected && (
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        disabled={selIdx === 0}
+                        onClick={() => moveFeaturedProduct(product.id, -1)}
+                        aria-label="Đưa sản phẩm lên"
+                        className="p-1 rounded border border-[#CFE0B8] bg-white hover:bg-[#E8F1DA] disabled:opacity-35 cursor-pointer"
+                      >
+                        <ArrowUp className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={selIdx === selectedProductIds.length - 1}
+                        onClick={() => moveFeaturedProduct(product.id, 1)}
+                        aria-label="Đưa sản phẩm xuống"
+                        className="p-1 rounded border border-[#CFE0B8] bg-white hover:bg-[#E8F1DA] disabled:opacity-35 cursor-pointer"
+                      >
+                        <ArrowDown className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+
+      {/* 5. Featured News on Homepage */}
+      <div className="bg-white border border-[#E5E8E0] rounded-xl p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-[#EEF0EA] pb-3">
+          <div className="flex items-start gap-2">
+            <Newspaper className="w-5 h-5 text-[#315C32] mt-0.5 shrink-0" aria-hidden="true" />
+            <div>
+              <h3 className="font-display text-lg font-bold text-[#1A261B]">
+                5. Chọn tin tức hiển thị ở trang chủ
+              </h3>
+              <p className="text-xs text-[#647366] mt-0.5">
+                {selectedNewsIds.length === 0
+                  ? `Đang ở chế độ mặc định: hiển thị tất cả ${publishedNewsArticles.length} bài viết đã xuất bản.`
+                  : `Đang chọn ${selectedNewsIds.length} / ${publishedNewsArticles.length} bài viết. Bài vị trí #1 sẽ hiển thị làm tin nổi bật lớn nhất.`}
+              </p>
+              {hiddenSelectedNewsCount > 0 && (
+                <p className="text-xs text-[#92400E] mt-1">
+                  Có {hiddenSelectedNewsCount} bài viết đã chọn hiện đang ở chế độ nháp/ẩn — sẽ tự động bỏ qua trên trang chủ.
+                </p>
+              )}
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setForm((prev) => ({
+                  ...prev,
+                  featuredNewsIds: publishedNewsArticles
+                    .map((a) => a.id)
+                    .slice(0, 20),
+                }));
+                setSavedMsg('');
+              }}
+              className="px-3 py-1.5 text-xs font-semibold text-[#315C32] bg-[#F2F7EA] hover:bg-[#E7F0D9] rounded-lg cursor-pointer"
+            >
+              Chọn tất cả
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setForm((prev) => ({...prev, featuredNewsIds: []}));
+                setSavedMsg('');
+              }}
+              disabled={selectedNewsIds.length === 0}
+              className="px-3 py-1.5 text-xs font-semibold text-[#475548] bg-[#F3F5EE] hover:bg-[#E7EBE0] disabled:opacity-45 rounded-lg cursor-pointer disabled:cursor-not-allowed"
+            >
+              Mặc định (hiện tất cả)
+            </button>
+          </div>
+        </div>
+
+        <ul className="max-h-96 overflow-y-auto pr-1 space-y-2.5">
+          {orderedSelectableNews.map((article) => {
+            const selIdx = selectedNewsIds.indexOf(article.id);
+            const isSelected = selIdx !== -1;
+            const isUnpublished = article.isPublished === false;
+            const catLabel =
+              NEWS_CATEGORY_LABELS[article.category]?.vi || 'Tin tức';
+            return (
+              <li
+                key={article.id}
+                className={`flex items-center gap-3 p-2.5 rounded-lg border transition-colors ${
+                  isSelected
+                    ? 'bg-[#F2F7EA] border-[#9EC374]'
+                    : 'bg-[#FAFBF7] border-[#E2E8DA] hover:border-[#C5D5B0]'
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => toggleFeaturedNews(article.id)}
+                  aria-pressed={isSelected}
+                  className={`w-5 h-5 rounded flex items-center justify-center shrink-0 border cursor-pointer ${
+                    isSelected
+                      ? 'bg-[#315C32] border-[#315C32] text-white'
+                      : 'bg-white border-[#B9C5AC]'
+                  }`}
+                >
+                  {isSelected && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
+                </button>
+                <div className="w-16 h-11 rounded-md overflow-hidden border border-[#E2E8DA] bg-white shrink-0">
+                  <WatermarkedImage
+                    src={article.imageUrl}
+                    alt={article.viAlt || article.viTitle}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div
+                  className="flex-1 min-w-0 cursor-pointer"
+                  onClick={() => toggleFeaturedNews(article.id)}
+                >
+                  <div className="text-sm font-semibold text-[#1A261B] line-clamp-1">
+                    {isSelected ? `#${selIdx + 1} · ` : ''}
+                    {article.viTitle}
+                  </div>
+                  <div className="text-[11px] text-[#5E6E60] truncate">
+                    {article.date} · {catLabel}
+                    {isSelected && selIdx === 0 ? ' · Tin nổi bật chính' : ''}
+                    {isUnpublished ? ' · Đang ẩn/nháp' : ''}
+                  </div>
+                </div>
+                {isSelected && (
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      disabled={selIdx === 0}
+                      onClick={() => moveFeaturedNews(article.id, -1)}
+                      aria-label="Đưa tin tức lên"
+                      className="p-1 rounded border border-[#CFE0B8] bg-white hover:bg-[#E8F1DA] disabled:opacity-35 cursor-pointer"
+                    >
+                      <ArrowUp className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={selIdx === selectedNewsIds.length - 1}
+                      onClick={() => moveFeaturedNews(article.id, 1)}
+                      aria-label="Đưa tin tức xuống"
+                      className="p-1 rounded border border-[#CFE0B8] bg-white hover:bg-[#E8F1DA] disabled:opacity-35 cursor-pointer"
+                    >
+                      <ArrowDown className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      {/* 6. Story Section */}
       <div className="bg-white border border-[#E5E8E0] rounded-xl p-6 space-y-4">
         <div className="border-b border-[#EEF0EA] pb-3">
           <h3 className="font-display text-lg font-bold text-[#1A261B]">
-            4. Nội dung giới thiệu nhà sản xuất
+            6. Nội dung giới thiệu nhà sản xuất
           </h3>
           <p className="text-xs text-[#647366] mt-0.5">
             Ngắt đoạn bằng 1 dòng trống (Enter 2 lần) để chia đoạn hiển thị đẹp
@@ -924,12 +1566,12 @@ export function SiteContentAdminManager({
         </div>
       </div>
 
-      {/* 5. Factory Photos Section */}
+      {/* 7. Factory Photos Section */}
       <div className="bg-white border border-[#E5E8E0] rounded-xl p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EEF0EA] pb-3">
           <div>
             <h3 className="font-display text-lg font-bold text-[#1A261B]">
-              5. Bộ ảnh nhà máy &amp; quy trình sản xuất (tối đa 6 ảnh)
+              7. Bộ ảnh nhà máy &amp; quy trình sản xuất (tối đa 6 ảnh)
             </h3>
             <p className="text-xs text-[#647366] mt-0.5">
               Hiển thị bên cạnh phần giới thiệu nhà sản xuất trên trang chủ.

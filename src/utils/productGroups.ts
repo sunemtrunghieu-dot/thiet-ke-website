@@ -1,7 +1,13 @@
 import type {Language} from '../i18n';
-import type {FruitCategory, Product, ProductLineId} from '../types';
+import type {
+  BuiltinProductLineId,
+  CustomProductLine,
+  FruitCategory,
+  Product,
+  ProductLineId,
+} from '../types';
 
-export type {ProductLineId};
+export type {BuiltinProductLineId, CustomProductLine, ProductLineId};
 
 export interface ProductLineMeta {
   id: ProductLineId;
@@ -14,7 +20,7 @@ export interface ProductLineMeta {
   descriptionEn: string;
 }
 
-export const PRODUCT_LINE_ORDER: ProductLineId[] = [
+export const PRODUCT_LINE_ORDER: BuiltinProductLineId[] = [
   'low-sugar',
   'no-sugar',
   'chocolate',
@@ -24,7 +30,7 @@ export const PRODUCT_LINE_ORDER: ProductLineId[] = [
   'other',
 ];
 
-export const PRODUCT_LINE_META: Record<ProductLineId, ProductLineMeta> = {
+export const PRODUCT_LINE_META: Record<BuiltinProductLineId, ProductLineMeta> = {
   'low-sugar': {
     id: 'low-sugar',
     order: 1,
@@ -120,7 +126,93 @@ export function normalizeProductText(str: string): string {
     .toLowerCase();
 }
 
-const VALID_PRODUCT_LINES = new Set<string>(PRODUCT_LINE_ORDER);
+const VALID_BUILTIN_PRODUCT_LINES = new Set<string>(PRODUCT_LINE_ORDER);
+const CUSTOM_PRODUCT_LINE_ID_RE = /^[a-z0-9][a-z0-9-]{0,47}$/;
+
+let activeCustomProductLines: CustomProductLine[] = [];
+
+export function isValidProductLineIdFormat(id: string): boolean {
+  return CUSTOM_PRODUCT_LINE_ID_RE.test(id);
+}
+
+export function isBuiltinProductLineId(id: string): id is BuiltinProductLineId {
+  return VALID_BUILTIN_PRODUCT_LINES.has(id);
+}
+
+export function slugifyProductLineId(name: string): string {
+  const slug = normalizeProductText(name)
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48)
+    .replace(/-+$/g, '');
+  return slug || 'nhom-san-pham';
+}
+
+export function setActiveCustomProductLines(lines?: CustomProductLine[]): void {
+  activeCustomProductLines = Array.isArray(lines) ? lines : [];
+}
+
+export function getCustomProductLines(
+  override?: CustomProductLine[],
+): CustomProductLine[] {
+  return Array.isArray(override) ? override : activeCustomProductLines;
+}
+
+export function getAllProductLineOrder(
+  customOrder?: ProductLineId[],
+  customLinesOverride?: CustomProductLine[],
+): ProductLineId[] {
+  const customLines = getCustomProductLines(customLinesOverride);
+  const customIds = customLines.map((c) => c.id);
+  const validSet = new Set<string>([...PRODUCT_LINE_ORDER, ...customIds]);
+  const base: ProductLineId[] = [];
+  const seen = new Set<string>();
+
+  const pushUnique = (id: string) => {
+    if (validSet.has(id) && !seen.has(id)) {
+      seen.add(id);
+      base.push(id);
+    }
+  };
+
+  if (Array.isArray(customOrder)) {
+    for (const id of customOrder) pushUnique(id);
+  }
+  for (const id of PRODUCT_LINE_ORDER) pushUnique(id);
+  for (const id of customIds) pushUnique(id);
+  return base;
+}
+
+export function getProductLineMeta(
+  id: ProductLineId,
+  customLinesOverride?: CustomProductLine[],
+): ProductLineMeta | null {
+  if (isBuiltinProductLineId(id)) {
+    return PRODUCT_LINE_META[id];
+  }
+  const customLines = getCustomProductLines(customLinesOverride);
+  const idx = customLines.findIndex((c) => c.id === id);
+  if (idx === -1) return null;
+  const c = customLines[idx];
+  return {
+    id: c.id,
+    order: PRODUCT_LINE_ORDER.length + idx + 1,
+    titleVi: c.titleVi,
+    titleEn: c.titleEn || c.titleVi,
+    shortLabelVi: c.shortLabelVi || c.titleVi,
+    shortLabelEn: c.shortLabelEn || c.shortLabelVi || c.titleEn || c.titleVi,
+    descriptionVi: c.descriptionVi || '',
+    descriptionEn: c.descriptionEn || c.descriptionVi || '',
+  };
+}
+
+function formatFallbackLineLabel(id: string): string {
+  return id
+    .split('-')
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ');
+}
 
 function detectProductLineAuto(product: Product): ProductLineId {
   const haystack = normalizeProductText(
@@ -189,12 +281,23 @@ function detectProductLineAuto(product: Product): ProductLineId {
   return 'other';
 }
 
-export function getProductLines(product: Product): ProductLineId[] {
+export function getProductLines(
+  product: Product,
+  customLinesOverride?: CustomProductLine[],
+): ProductLineId[] {
   if (Array.isArray(product.productLines) && product.productLines.length > 0) {
+    const customIds = new Set(
+      getCustomProductLines(customLinesOverride).map((c) => c.id),
+    );
     const valid = Array.from(
       new Set(
-        product.productLines.filter((id): id is ProductLineId =>
-          VALID_PRODUCT_LINES.has(id),
+        product.productLines.filter(
+          (id): id is ProductLineId =>
+            typeof id === 'string' &&
+            (isBuiltinProductLineId(id) ||
+              customIds.has(id) ||
+              (customLinesOverride === undefined &&
+                isValidProductLineIdFormat(id))),
         ),
       ),
     );
@@ -223,8 +326,10 @@ export function getProductLineLabel(
   id: ProductLineId,
   lang: Language,
   short = false,
+  customLinesOverride?: CustomProductLine[],
 ): string {
-  const meta = PRODUCT_LINE_META[id];
+  const meta = getProductLineMeta(id, customLinesOverride);
+  if (!meta) return formatFallbackLineLabel(id);
   if (short) {
     return lang === 'en' ? meta.shortLabelEn : meta.shortLabelVi;
   }
@@ -239,25 +344,33 @@ export interface ProductGroupBucket {
 export function groupProductsByLine(
   products: Product[],
   customOrder?: ProductLineId[],
+  customLinesOverride?: CustomProductLine[],
 ): ProductGroupBucket[] {
-  const order: ProductLineId[] =
-    customOrder && customOrder.length > 0
-      ? Array.from(new Set([...customOrder, ...PRODUCT_LINE_ORDER]))
-      : PRODUCT_LINE_ORDER;
+  const order = getAllProductLineOrder(customOrder, customLinesOverride);
   const map = new Map<ProductLineId, Product[]>();
   for (const id of order) {
     map.set(id, []);
   }
   for (const product of products) {
-    const lineIds = getProductLines(product);
+    const lineIds = getProductLines(product, customLinesOverride);
     for (const lineId of lineIds) {
+      if (!map.has(lineId)) {
+        // Skip unknown orphaned custom IDs gracefully
+        continue;
+      }
       map.get(lineId)?.push(product);
     }
   }
   return order
-    .map((id) => ({
-      meta: PRODUCT_LINE_META[id],
-      items: map.get(id) ?? [],
-    }))
-    .filter((bucket) => bucket.items.length > 0);
+    .map((id) => {
+      const meta = getProductLineMeta(id, customLinesOverride);
+      if (!meta) return null;
+      return {
+        meta,
+        items: map.get(id) ?? [],
+      };
+    })
+    .filter((bucket): bucket is ProductGroupBucket =>
+      Boolean(bucket && bucket.items.length > 0),
+    );
 }

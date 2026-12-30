@@ -17,7 +17,7 @@ export type FlavorProfile =
   | 'Muối ớt'
   | 'Mật ong & Thảo mộc';
 
-export type ProductLineId =
+export type BuiltinProductLineId =
   | 'low-sugar'
   | 'no-sugar'
   | 'chocolate'
@@ -25,6 +25,18 @@ export type ProductLineId =
   | 'fruit-bar'
   | 'chili-salt'
   | 'other';
+
+export type ProductLineId = BuiltinProductLineId | (string & {});
+
+export interface CustomProductLine {
+  id: string;
+  titleVi: string;
+  titleEn: string;
+  shortLabelVi: string;
+  shortLabelEn: string;
+  descriptionVi: string;
+  descriptionEn: string;
+}
 
 export interface Product {
   id: string;
@@ -145,6 +157,9 @@ export interface SiteContent {
   homeSectionOrder?: HomeSectionId[];
   homeSectionVisibility?: Partial<Record<HomeSectionId, boolean>>;
   productLineOrder?: SiteProductLineId[];
+  customProductLines?: CustomProductLine[];
+  featuredProductIds?: string[];
+  featuredNewsIds?: string[];
   storyTitleVi: string;
   storyTitleEn: string;
   storyBodyVi: string;

@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import type {
+  CustomProductLine,
   FlavorProfile,
   FruitCategory,
   HomeSectionId,
@@ -315,15 +316,55 @@ export function sanitizeSiteContentInput(
     new Set([...rawOrder, ...ALLOWED_HOME_SECTIONS]),
   );
 
+  const rawCustomLines = Array.isArray(obj.customProductLines)
+    ? obj.customProductLines
+    : [];
+  const customProductLines: CustomProductLine[] = [];
+  const seenCustomIds = new Set<string>();
+  const builtInSet = new Set<string>(ALLOWED_PRODUCT_LINES);
+  for (const item of rawCustomLines) {
+    if (!item || typeof item !== 'object') continue;
+    const rec = item as Record<string, unknown>;
+    const id = safeStr(rec.id, 48).toLowerCase();
+    const titleVi = safeStr(rec.titleVi, 100);
+    if (
+      !id ||
+      !/^[a-z0-9][a-z0-9-]{0,47}$/.test(id) ||
+      builtInSet.has(id) ||
+      seenCustomIds.has(id) ||
+      !titleVi
+    ) {
+      continue;
+    }
+    seenCustomIds.add(id);
+    const titleEn = safeStr(rec.titleEn, 100) || titleVi;
+    const shortLabelVi = safeStr(rec.shortLabelVi, 48) || titleVi;
+    const shortLabelEn = safeStr(rec.shortLabelEn, 48) || shortLabelVi;
+    customProductLines.push({
+      id,
+      titleVi,
+      titleEn,
+      shortLabelVi,
+      shortLabelEn,
+      descriptionVi: safeStr(rec.descriptionVi, 300),
+      descriptionEn: safeStr(rec.descriptionEn, 300),
+    });
+    if (customProductLines.length >= 30) break;
+  }
+
+  const allAllowedLineIds = [
+    ...ALLOWED_PRODUCT_LINES,
+    ...customProductLines.map((c) => c.id),
+  ];
+  const allAllowedLineSet = new Set<string>(allAllowedLineIds);
+
   const rawLineOrder = Array.isArray(obj.productLineOrder)
     ? obj.productLineOrder
-        .map((s) => String(s))
-        .filter((s): s is SiteProductLineId =>
-          ALLOWED_PRODUCT_LINES.includes(s as SiteProductLineId),
-        )
+        .map((s) => String(s).trim().toLowerCase())
+        .filter((s): s is SiteProductLineId => allAllowedLineSet.has(s))
     : [];
   const productLineOrder: SiteProductLineId[] = Array.from(
-    new Set([...rawLineOrder, ...ALLOWED_PRODUCT_LINES]),
+    new Set([...rawLineOrder, ...allAllowedLineIds]),
   );
 
   const rawVis =
@@ -336,6 +377,24 @@ export function sanitizeSiteContentInput(
   for (const sec of ALLOWED_HOME_SECTIONS) {
     homeSectionVisibility[sec] = rawVis[sec] !== false;
   }
+
+  const sanitizeIdList = (input: unknown, maxLen: number): string[] => {
+    if (!Array.isArray(input)) return [];
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const item of input) {
+      const id = safeStr(item, 128);
+      if (id && /^[a-zA-Z0-9_-]{1,128}$/.test(id) && !seen.has(id)) {
+        seen.add(id);
+        out.push(id);
+        if (out.length >= maxLen) break;
+      }
+    }
+    return out;
+  };
+
+  const featuredProductIds = sanitizeIdList(obj.featuredProductIds, 60);
+  const featuredNewsIds = sanitizeIdList(obj.featuredNewsIds, 20);
 
   return {
     heroImageUrl: sanitizeCmsImageUrl(
@@ -362,6 +421,9 @@ export function sanitizeSiteContentInput(
     homeSectionOrder,
     homeSectionVisibility,
     productLineOrder,
+    customProductLines,
+    featuredProductIds,
+    featuredNewsIds,
     storyTitleVi: safeStr(obj.storyTitleVi, 300),
     storyTitleEn: safeStr(obj.storyTitleEn, 300),
     storyBodyVi: safeStr(obj.storyBodyVi, 4000),
@@ -464,10 +526,10 @@ export function sanitizeProductInput(raw: unknown): Product | null {
     ? Array.from(
         new Set(
           obj.productLines
-            .map((l) => safeStr(l, 32) as SiteProductLineId)
-            .filter((l) => ALLOWED_PRODUCT_LINES.includes(l)),
+            .map((l) => safeStr(l, 48).toLowerCase() as SiteProductLineId)
+            .filter((l) => /^[a-z0-9][a-z0-9-]{0,47}$/.test(l)),
         ),
-      ).slice(0, 7)
+      ).slice(0, 20)
     : [];
 
   const flavorRaw = safeStr(obj.flavor, 40) as FlavorProfile;

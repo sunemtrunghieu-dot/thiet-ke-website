@@ -17,6 +17,7 @@ import {
   type VerifiedFirebasePortalUser,
 } from './server/cmsStore.ts';
 import {sendInquiryNotificationEmail} from './server/inquiryMailer.ts';
+import {translateProductViToEn} from './server/translateProduct.ts';
 import {
   getSafeUploadFilePath,
   isSupabaseStorageConfigured,
@@ -147,7 +148,8 @@ async function startServer() {
       p.startsWith('/api/uploads') ||
       p.startsWith('/api/cms/draft') ||
       p.startsWith('/api/cms/site-content') ||
-      p.startsWith('/api/cms/firestore-rules')
+      p.startsWith('/api/cms/firestore-rules') ||
+      p.startsWith('/api/cms/translate-product')
     ) {
       res.setHeader('X-Robots-Tag', 'noindex, nofollow');
       res.setHeader('Cache-Control', 'no-store');
@@ -855,6 +857,17 @@ async function startServer() {
       draft.updatedBy = user.displayName || user.email;
     });
     res.json({ok: true});
+  });
+
+  app.post('/api/cms/translate-product', async (req, res) => {
+    const user = await requireFirebasePortalModule(req, res, 'products');
+    if (!user) return;
+    const fields =
+      req.body && typeof req.body === 'object' && 'fields' in req.body
+        ? (req.body as {fields?: unknown}).fields
+        : req.body;
+    const result = await translateProductViToEn(fields);
+    res.status(result.status).json(result.body);
   });
 
   app.get('/api/cms/firestore-rules', async (req, res) => {

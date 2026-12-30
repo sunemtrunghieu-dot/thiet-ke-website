@@ -70,6 +70,7 @@ import type {
 } from './types';
 import {
   getProductLineLabel,
+  setActiveCustomProductLines,
   type ProductLineId,
 } from './utils/productGroups';
 import {
@@ -77,6 +78,7 @@ import {
   getProductDetailPath,
   getProductLinePath,
   getRoutePath,
+  isProductLineSlug,
   parseAppLocation,
   type ParsedRoute,
 } from './utils/routes';
@@ -177,6 +179,33 @@ export default function App() {
     [siteContent, siteContentIsLive, cmsOverrides],
   );
 
+  setActiveCustomProductLines(effectiveSiteContent.customProductLines);
+
+  useEffect(() => {
+    if (
+      activePage === 'product-detail' &&
+      routeProductSlug &&
+      !selectedProduct &&
+      isProductLineSlug(routeProductSlug, effectiveSiteContent.customProductLines)
+    ) {
+      const hasProductMatch = effectivePublicProducts.some(
+        (p) =>
+          p.slug?.trim().toLowerCase() === routeProductSlug.toLowerCase() ||
+          p.id.trim().toLowerCase() === routeProductSlug.toLowerCase(),
+      );
+      if (!hasProductMatch) {
+        setActivePage('products');
+        setSelectedProductLine(routeProductSlug.toLowerCase());
+        setRouteProductSlug(null);
+      }
+    }
+  }, [
+    activePage,
+    routeProductSlug,
+    selectedProduct,
+    effectiveSiteContent.customProductLines,
+  ]);
+
   const effectivePublicNews = useMemo(
     () => mergeNewsWithOverrides(publicNews, newsIsLive, cmsOverrides),
     [publicNews, newsIsLive, cmsOverrides],
@@ -255,6 +284,20 @@ export default function App() {
 
   const homeSectionVisibility =
     effectiveSiteContent.homeSectionVisibility || {};
+
+  const homeDisplayedProducts = useMemo(() => {
+    const ids = effectiveSiteContent.featuredProductIds;
+    if (!Array.isArray(ids) || ids.length === 0) {
+      return effectivePublicProducts;
+    }
+    const byId = new Map(effectivePublicProducts.map((p) => [p.id, p]));
+    const picked: Product[] = [];
+    for (const id of ids) {
+      const match = byId.get(id);
+      if (match) picked.push(match);
+    }
+    return picked.length > 0 ? picked : effectivePublicProducts;
+  }, [effectivePublicProducts, effectiveSiteContent.featuredProductIds]);
 
   const [quoteSubject, setQuoteSubject] = useState<
     {type: 'general'} | {type: 'partner'; viTitle: string; enTitle: string}
@@ -684,7 +727,8 @@ export default function App() {
                 return (
                   <HomeGroupedProducts
                     key="products"
-                    products={effectivePublicProducts}
+                    products={homeDisplayedProducts}
+                    totalCatalogCount={effectivePublicProducts.length}
                     loading={productsLoading}
                     onSelectProduct={handleSelectProduct}
                     onOpenGroup={handleSelectProductLine}
@@ -707,6 +751,7 @@ export default function App() {
                   <NewsSection
                     key="news"
                     articles={effectivePublicNews}
+                    featuredArticleIds={effectiveSiteContent.featuredNewsIds}
                     editMode={isAdminUser && editMode}
                     onEditArticle={(article) =>
                       setInlineEditTarget({type: 'news', article})

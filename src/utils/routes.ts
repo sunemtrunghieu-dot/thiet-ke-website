@@ -2,7 +2,9 @@ import type {PageRoute} from '../components/Navbar';
 import type {Product} from '../types';
 import {
   classifyProductLine,
+  getCustomProductLines,
   PRODUCT_LINE_ORDER,
+  type CustomProductLine,
   type ProductLineId,
 } from './productGroups';
 
@@ -14,8 +16,13 @@ export interface ParsedRoute {
 
 const PRODUCT_LINE_SET = new Set<string>(PRODUCT_LINE_ORDER);
 
-export function isProductLineSlug(value: string): value is ProductLineId {
-  return PRODUCT_LINE_SET.has(value.toLowerCase());
+export function isProductLineSlug(
+  value: string,
+  customLinesOverride?: CustomProductLine[],
+): value is ProductLineId {
+  const lower = value.toLowerCase();
+  if (PRODUCT_LINE_SET.has(lower)) return true;
+  return getCustomProductLines(customLinesOverride).some((c) => c.id === lower);
 }
 
 export function getRoutePath(page: PageRoute): string {

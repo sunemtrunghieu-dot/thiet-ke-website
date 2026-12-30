@@ -28,6 +28,7 @@ interface HomeGroupedProductsProps {
   onEditProduct?: (product: Product) => void;
   onCreateProduct?: () => void;
   productLineOrder?: ProductLineId[];
+  totalCatalogCount?: number;
 }
 
 function GroupCollage({
@@ -133,6 +134,7 @@ export function HomeGroupedProducts({
   onEditProduct,
   onCreateProduct,
   productLineOrder,
+  totalCatalogCount,
 }: HomeGroupedProductsProps) {
   const {lang} = useLanguage();
   const [activeGroupId, setActiveGroupId] = useState<ProductLineId | null>(null);
@@ -518,8 +520,8 @@ export function HomeGroupedProducts({
               >
                 <span>
                   {lang === 'en'
-                    ? `View Full Catalog (${products.length} products)`
-                    : `Xem toàn bộ danh mục (${products.length} sản phẩm)`}
+                    ? `View Full Catalog (${totalCatalogCount ?? products.length} products)`
+                    : `Xem toàn bộ danh mục (${totalCatalogCount ?? products.length} sản phẩm)`}
                 </span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>

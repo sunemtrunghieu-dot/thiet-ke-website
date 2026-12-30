@@ -9,11 +9,11 @@ import {
 } from '../i18n';
 import type {FlavorProfile, FruitCategory, Product} from '../types';
 import {
+  getAllProductLineOrder,
   getProductFruitCategories,
   getProductLineLabel,
   getProductLines,
   normalizeProductText,
-  PRODUCT_LINE_ORDER,
   type ProductLineId,
 } from '../utils/productGroups';
 import {ProductVisual} from './ProductVisual';
@@ -133,21 +133,7 @@ export function SmartProductSearch({
         counts.set(lineId, (counts.get(lineId) ?? 0) + 1);
       }
     }
-    const baseOrder: ProductLineId[] =
-      productLineOrder && productLineOrder.length > 0
-        ? [
-            ...productLineOrder.filter((id) => PRODUCT_LINE_ORDER.includes(id)),
-            ...PRODUCT_LINE_ORDER.filter((id) => !productLineOrder.includes(id)),
-          ]
-        : PRODUCT_LINE_ORDER;
-    const seen = new Set<ProductLineId>();
-    const ordered: ProductLineId[] = [];
-    for (const id of baseOrder) {
-      if (!seen.has(id)) {
-        seen.add(id);
-        ordered.push(id);
-      }
-    }
+    const ordered = getAllProductLineOrder(productLineOrder);
     return ordered
       .filter((id) => (counts.get(id) ?? 0) > 0)
       .map((id) => ({
