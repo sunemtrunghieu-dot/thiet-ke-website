@@ -545,7 +545,7 @@ export default function App() {
                       <div className="max-w-2xl space-y-5">
                         <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#C7E09E]">
                           <Leaf className="w-4 h-4 text-[#A7D65E]" aria-hidden="true" />
-                          <span>{displayCompany.companyName}</span>
+                          <span className="text-sm sm:text-base">{displayCompany.companyName}</span>
                         </div>
 
                         <h1 className="font-display text-3xl sm:text-5xl lg:text-[56px] font-bold text-white leading-[1.12] tracking-tight">
