@@ -39,7 +39,7 @@ export interface ResolvedSeoMeta {
   keywords?: string;
   robots: string;
   canonicalUrl: string;
-  ogType: 'website' | 'product';
+  ogType: 'website';
   ogImage: string;
   ogImageAlt: string;
   ogImageWidth?: number;
@@ -291,38 +291,7 @@ export function buildWebPageJsonLd(
   };
 }
 
-function buildProductSchemaItem(
-  product: Product,
-  lang: Language,
-): Record<string, unknown> {
-  const localized = getLocalizedProduct(product, lang);
-  const url = `${SITE_URL}${getProductDetailPath(product)}`;
-  const imageUrl = toAbsoluteSeoUrl(product.imageUrl);
-  const item: Record<string, unknown> = {
-    '@type': 'Product',
-    name: localized.name || product.name,
-    description:
-      localized.shortDescription ||
-      localized.fullDescription ||
-      `${localized.name} – ${staticRoutesData.brandNameVi}`,
-    image: imageUrl,
-    url,
-    category: translateCategory(product.fruitCategory, lang),
-    brand: {
-      '@type': 'Brand',
-      name: staticRoutesData.shortBrandVi,
-    },
-    manufacturer: {
-      '@id': `${SITE_URL}/#organization`,
-    },
-  };
-  if (product.sku && product.sku.trim()) {
-    item.sku = product.sku.trim();
-  }
-  return item;
-}
-
-export function buildProductItemListJsonLd(
+export function buildCatalogCollectionJsonLd(
   products: Product[],
   lang: Language,
   listName: string,
@@ -330,16 +299,28 @@ export function buildProductItemListJsonLd(
 ): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
-    '@type': 'ItemList',
+    '@type': 'CollectionPage',
+    '@id': `${pageUrl}#collection`,
     name: listName,
     url: pageUrl,
-    numberOfItems: products.length,
-    itemListElement: products.slice(0, 36).map((p, idx) => ({
-      '@type': 'ListItem',
-      position: idx + 1,
-      url: `${SITE_URL}${getProductDetailPath(p)}`,
-      item: buildProductSchemaItem(p, lang),
-    })),
+    isPartOf: {'@id': `${SITE_URL}/#website`},
+    about: {'@id': `${SITE_URL}/#organization`},
+    mainEntity: {
+      '@type': 'ItemList',
+      name: listName,
+      url: pageUrl,
+      numberOfItems: products.length,
+      itemListElement: products.slice(0, 36).map((p, idx) => {
+        const localized = getLocalizedProduct(p, lang);
+        const url = `${SITE_URL}${getProductDetailPath(p)}`;
+        return {
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: localized.name || p.name,
+          url,
+        };
+      }),
+    },
   };
 }
 
@@ -413,9 +394,30 @@ export function resolvePageSeoMeta(params: {
       ? `${localized.name} | Le Trung Thien`
       : `${localized.name} | Lê Trung Thiên`;
 
-    const productSchema: Record<string, unknown> = {
+    const imageUrl = toAbsoluteSeoUrl(activeProduct.imageUrl);
+    // B2B/OEM catalog items do not publish retail prices (offers), reviews, or aggregateRating.
+    // Emit WebPage + BreadcrumbList instead of Product to avoid Search Console Product snippet errors.
+    const detailPageSchema: Record<string, unknown> = {
       '@context': 'https://schema.org',
-      ...buildProductSchemaItem(activeProduct, lang),
+      '@type': 'WebPage',
+      '@id': `${canonicalUrl}#webpage`,
+      url: canonicalUrl,
+      name: title,
+      description: cleanDesc,
+      isPartOf: {'@id': `${SITE_URL}/#website`},
+      about: {
+        '@type': 'Thing',
+        name: localized.name || activeProduct.name,
+        description: cleanDesc,
+        image: imageUrl,
+        additionalType: translateCategory(activeProduct.fruitCategory, lang),
+      },
+      primaryImageOfPage: {
+        '@type': 'ImageObject',
+        url: imageUrl,
+        caption: localized.name || activeProduct.name,
+      },
+      thumbnailUrl: imageUrl,
     };
 
     const breadcrumb = buildBreadcrumbJsonLd([
@@ -432,12 +434,12 @@ export function resolvePageSeoMeta(params: {
         : `${localized.name}, trái cây sấy dẻo, Lê Trung Thiên`,
       robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
       canonicalUrl,
-      ogType: 'product',
-      ogImage: toAbsoluteSeoUrl(activeProduct.imageUrl),
+      ogType: 'website',
+      ogImage: imageUrl,
       ogImageAlt: localized.name || activeProduct.name,
       ogLocale: isEn ? 'en_US' : 'vi_VN',
       ogLocaleAlternate: isEn ? 'vi_VN' : 'en_US',
-      jsonLd: [orgSchema, productSchema, breadcrumb],
+      jsonLd: [orgSchema, detailPageSchema, breadcrumb],
     };
   }
 
@@ -463,7 +465,7 @@ export function resolvePageSeoMeta(params: {
     jsonLd.push(buildFaqJsonLd(lang));
     if (publicProducts.length > 0) {
       jsonLd.push(
-        buildProductItemListJsonLd(
+        buildCatalogCollectionJsonLd(
           publicProducts,
           lang,
           isEn
@@ -494,7 +496,7 @@ export function resolvePageSeoMeta(params: {
     }
     if (page === 'products' && publicProducts.length > 0) {
       jsonLd.push(
-        buildProductItemListJsonLd(
+        buildCatalogCollectionJsonLd(
           publicProducts,
           lang,
           label,

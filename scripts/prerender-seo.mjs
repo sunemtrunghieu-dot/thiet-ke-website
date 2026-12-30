@@ -172,37 +172,31 @@ function buildOrgSchema(cfg) {
   };
 }
 
-function buildItemListSchema(cfg, products, listName, pageUrl) {
+function buildCatalogCollectionSchema(cfg, products, listName, pageUrl) {
   return {
     '@context': 'https://schema.org',
-    '@type': 'ItemList',
+    '@type': 'CollectionPage',
+    '@id': `${pageUrl}#collection`,
     name: listName,
     url: pageUrl,
-    numberOfItems: products.length,
-    itemListElement: products.slice(0, 36).map((p, idx) => {
-      const line = inferLineForSeed(p);
-      const url = `${cfg.siteUrl}/products/${line}/${encodeURIComponent(p.slug)}`;
-      return {
-        '@type': 'ListItem',
-        position: idx + 1,
-        url,
-        item: {
-          '@type': 'Product',
+    isPartOf: {'@id': `${cfg.siteUrl}/#website`},
+    about: {'@id': `${cfg.siteUrl}/#organization`},
+    mainEntity: {
+      '@type': 'ItemList',
+      name: listName,
+      url: pageUrl,
+      numberOfItems: products.length,
+      itemListElement: products.slice(0, 36).map((p, idx) => {
+        const line = inferLineForSeed(p);
+        const url = `${cfg.siteUrl}/products/${line}/${encodeURIComponent(p.slug)}`;
+        return {
+          '@type': 'ListItem',
+          position: idx + 1,
           name: p.name,
-          description: p.description,
-          image: p.imageUrl,
           url,
-          category: p.category,
-          brand: {
-            '@type': 'Brand',
-            name: cfg.shortBrandVi,
-          },
-          manufacturer: {
-            '@id': `${cfg.siteUrl}/#organization`,
-          },
-        },
-      };
-    }),
+        };
+      }),
+    },
   };
 }
 
@@ -407,7 +401,7 @@ function run() {
         schemas.push(buildFaqSchemaVi());
         if (products.length > 0) {
           schemas.push(
-            buildItemListSchema(
+            buildCatalogCollectionSchema(
               cfg,
               products,
               'Danh mục trái cây sấy dẻo Lê Trung Thiên',
@@ -456,14 +450,14 @@ function run() {
 
         if (route.path === '/products' && products.length > 0) {
           schemas.push(
-            buildItemListSchema(cfg, products, route.headingVi, canonicalUrl),
+            buildCatalogCollectionSchema(cfg, products, route.headingVi, canonicalUrl),
           );
         } else if (route.path.startsWith('/products/') && products.length > 0) {
           const lineSlug = route.path.slice('/products/'.length);
           const lineItems = products.filter((p) => inferLineForSeed(p) === lineSlug);
           if (lineItems.length > 0) {
             schemas.push(
-              buildItemListSchema(cfg, lineItems, route.headingVi, canonicalUrl),
+              buildCatalogCollectionSchema(cfg, lineItems, route.headingVi, canonicalUrl),
             );
           }
         }
@@ -493,7 +487,7 @@ function run() {
   }
 
   console.log(
-    `[prerender-seo] Generated ${cfg.routes.length} route HTML pages (${products.length} catalog products in JSON-LD, zero internal prices exposed).`,
+    `[prerender-seo] Generated ${cfg.routes.length} route HTML pages (${products.length} catalog items in CollectionPage/ItemList JSON-LD, zero Product snippets without offers, zero internal prices exposed).`,
   );
 }
 
