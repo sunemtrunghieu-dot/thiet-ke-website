@@ -862,6 +862,46 @@
           "type": "string",
           "maxLength": 400
         },
+        "heroPrimaryCtaVi": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "heroPrimaryCtaEn": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "heroSecondaryCtaVi": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "heroSecondaryCtaEn": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "homeSectionOrder": {
+          "type": "array"
+        },
+        "homeSectionVisibility": {
+          "type": "object"
+        },
+        "productLineOrder": {
+          "type": "array"
+        },
+        "customProductLines": {
+          "type": "array"
+        },
+        "featuredProductIds": {
+          "type": "array"
+        },
+        "featuredNewsIds": {
+          "type": "array"
+        },
+        "textOverrides": {
+          "type": "object"
+        },
+        "textOverrideLabels": {
+          "type": "object"
+        },
         "storyTitleVi": {
           "type": "string",
           "maxLength": 300

@@ -1,6 +1,7 @@
 import {Languages, Pencil, RotateCcw, Save, Trash2, X} from 'lucide-react';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {useLanguage, type Language} from '../i18n';
+import type {SaveSyncResult} from '../services/cmsSync';
 import {saveSiteContent} from '../services/firestoreStore';
 import type {PublicUser, SiteContent} from '../types';
 
@@ -196,6 +197,95 @@ function describeKeyScope(key: string): {lang: 'VI' | 'EN'; scope: string} {
   return {lang: langLabel, scope: 'Khác'};
 }
 
+function buildSaveErrorInfo(
+  result: SaveSyncResult,
+  lang: Language,
+): {message: string; details: string[]} {
+  const fsCode = result.firestoreErrorCode || '';
+  const srvStatus = result.serverStatus;
+  const srvCode = result.serverErrorCode || '';
+
+  let message =
+    lang === 'en'
+      ? 'Could not save text edits to Firestore or the server API.'
+      : 'Chưa lưu được thay đổi lên Firestore hoặc máy chủ website.';
+
+  if (
+    fsCode === 'permission-denied' ||
+    fsCode.endsWith('/permission-denied') ||
+    srvStatus === 403
+  ) {
+    message =
+      lang === 'en'
+        ? 'Permission denied while saving text edits. Firestore rules may need updating for textOverrides or this account lacks admin write permission.'
+        : 'Bị từ chối quyền ghi khi lưu chữ (permission-denied). Quy tắc Firestore có thể chưa cho phép trường textOverrides hoặc tài khoản chưa có quyền Admin.';
+  } else if (
+    fsCode === 'unavailable' ||
+    fsCode.endsWith('/unavailable') ||
+    srvCode === 'NETWORK_ERROR' ||
+    srvCode === 'AUTH_VERIFY_UNAVAILABLE'
+  ) {
+    message =
+      lang === 'en'
+        ? 'Network or service error while saving text edits. Please check your connection and try again.'
+        : 'Lỗi kết nối mạng hoặc dịch vụ máy chủ tạm thời gián đoạn. Vui lòng thử lại sau.';
+  } else if (
+    fsCode === 'invalid-argument' ||
+    fsCode.endsWith('/invalid-argument') ||
+    fsCode === 'resource-exhausted' ||
+    fsCode.endsWith('/resource-exhausted') ||
+    srvStatus === 400 ||
+    srvStatus === 413
+  ) {
+    message =
+      lang === 'en'
+        ? 'Text edit payload was rejected due to size, validation, or quota limits.'
+        : 'Dữ liệu lưu bị từ chối do vượt giới hạn dung lượng, định dạng không hợp lệ hoặc chạm hạn mức Firestore.';
+  } else if (srvStatus === 404 && (!fsCode || fsCode === 'auth/no-firebase-user')) {
+    message =
+      lang === 'en'
+        ? 'Server save route returned HTTP 404 and no active Firebase Auth session was found in this browser.'
+        : 'API lưu nội dung trả về HTTP 404 và trình duyệt chưa có phiên Google/Firebase Auth.';
+  } else if (
+    fsCode === 'unauthenticated' ||
+    fsCode.endsWith('/unauthenticated') ||
+    fsCode === 'auth/no-firebase-user' ||
+    srvStatus === 401
+  ) {
+    message =
+      lang === 'en'
+        ? 'Your admin sign-in session could not be verified or has expired. Please sign in again via /admin.'
+        : 'Phiên đăng nhập quản trị chưa được xác thực hoặc đã hết hạn. Vui lòng đăng nhập lại tại /admin.';
+  }
+
+  const details: string[] = [];
+  if (fsCode) {
+    details.push(
+      `Firestore: ${fsCode}${
+        result.firestoreErrorMessage ? ` (${result.firestoreErrorMessage.slice(0, 140)})` : ''
+      }`,
+    );
+  }
+  if (srvStatus !== undefined || srvCode) {
+    const label = srvStatus !== undefined ? `HTTP ${srvStatus}` : 'API';
+    const extra = [srvCode, result.serverError].filter(Boolean).join(' — ');
+    details.push(
+      `API /api/cms/site-content: ${label}${extra ? ` (${extra.slice(0, 140)})` : ''}`,
+    );
+  }
+  if (result.authMode) {
+    const emailPart = result.authEmail
+      ? ` (${result.authEmail}${
+          result.authEmailVerified !== undefined
+            ? `, verified=${result.authEmailVerified}`
+            : ''
+        })`
+      : '';
+    details.push(`Auth: ${result.authMode}${emailPart}`);
+  }
+  return {message, details};
+}
+
 export function UniversalDirectEditor({
   siteContent,
   activePage,
@@ -218,6 +308,7 @@ export function UniversalDirectEditor({
   const [draftValue, setDraftValue] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [errorDetails, setErrorDetails] = useState<string[]>([]);
   const [manageQuery, setManageQuery] = useState('');
 
   const overrides = useMemo(
@@ -445,6 +536,7 @@ export function UniversalDirectEditor({
         : normOrig;
 
       setError('');
+      setErrorDetails([]);
       setHoverRect(null);
       setDraftValue(displayedText);
       setEditing({
@@ -480,6 +572,7 @@ export function UniversalDirectEditor({
     if (!currentUser) return false;
     setSaving(true);
     setError('');
+    setErrorDetails([]);
     try {
       const result = await saveSiteContent(
         {
@@ -490,11 +583,9 @@ export function UniversalDirectEditor({
         currentUser.displayName || currentUser.email,
       );
       if (!result.savedToCloud && !result.savedToServer) {
-        setError(
-          lang === 'en'
-            ? 'Could not save text edits. Please verify your admin sign-in.'
-            : 'Chưa lưu được thay đổi lên máy chủ. Vui lòng kiểm tra quyền đăng nhập quản trị.',
-        );
+        const info = buildSaveErrorInfo(result, lang);
+        setError(info.message);
+        setErrorDetails(info.details);
         return false;
       }
       onSavedNotice(
@@ -504,11 +595,18 @@ export function UniversalDirectEditor({
       );
       return true;
     } catch (err) {
+      const code =
+        err && typeof err === 'object' && 'code' in err
+          ? String((err as {code?: unknown}).code || '')
+          : '';
       setError(
         err instanceof Error && err.message
           ? err.message
           : 'Không thể lưu nội dung đã chỉnh sửa.',
       );
+      if (code) {
+        setErrorDetails([`Error code: ${code}`]);
+      }
       return false;
     } finally {
       setSaving(false);
@@ -687,8 +785,15 @@ export function UniversalDirectEditor({
 
             <form onSubmit={handleSaveText} className="p-5 space-y-4">
               {error && (
-                <div className="p-3 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-xs text-[#991B1B]">
-                  {error}
+                <div className="p-3 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-xs text-[#991B1B] space-y-1.5">
+                  <div className="font-semibold leading-snug">{error}</div>
+                  {errorDetails.length > 0 && (
+                    <div className="pt-1.5 border-t border-[#FECACA]/80 font-mono text-[11px] leading-relaxed text-[#7F1D1D] break-words space-y-0.5">
+                      {errorDetails.map((line, i) => (
+                        <div key={i}>{line}</div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -848,8 +953,15 @@ export function UniversalDirectEditor({
             </div>
 
             {error && (
-              <div className="mx-4 mt-3 p-3 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-xs text-[#991B1B]">
-                {error}
+              <div className="mx-4 mt-3 p-3 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-xs text-[#991B1B] space-y-1.5">
+                <div className="font-semibold leading-snug">{error}</div>
+                {errorDetails.length > 0 && (
+                  <div className="pt-1.5 border-t border-[#FECACA]/80 font-mono text-[11px] leading-relaxed text-[#7F1D1D] break-words space-y-0.5">
+                    {errorDetails.map((line, i) => (
+                      <div key={i}>{line}</div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 

@@ -61,6 +61,7 @@ export async function fetchServerAuthStatus(): Promise<ServerAuthStatus> {
   }
   const resp = await fetch('/api/auth/status', {
     headers,
+    credentials: 'same-origin',
     cache: 'no-store',
   });
   if (!resp.ok) {

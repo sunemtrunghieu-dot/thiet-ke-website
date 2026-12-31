@@ -140,7 +140,14 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'heroImageUrl', 'heroTitleVi', 'heroTitleEn',
-          'heroSubtitleVi', 'heroSubtitleEn', 'storyTitleVi', 'storyTitleEn',
+          'heroSubtitleVi', 'heroSubtitleEn',
+          'heroPrimaryCtaVi', 'heroPrimaryCtaEn',
+          'heroSecondaryCtaVi', 'heroSecondaryCtaEn',
+          'homeSectionOrder', 'homeSectionVisibility',
+          'productLineOrder', 'customProductLines',
+          'featuredProductIds', 'featuredNewsIds',
+          'textOverrides', 'textOverrideLabels',
+          'storyTitleVi', 'storyTitleEn',
           'storyBodyVi', 'storyBodyEn', 'factoryPhotos', 'updatedBy', 'updatedAt'
         ])
         && data.heroImageUrl is string && data.heroImageUrl.size() <= 220000
@@ -148,6 +155,33 @@ service cloud.firestore {
         && data.heroTitleEn is string && data.heroTitleEn.size() <= 220
         && data.heroSubtitleVi is string && data.heroSubtitleVi.size() <= 400
         && data.heroSubtitleEn is string && data.heroSubtitleEn.size() <= 400
+        && (!('heroPrimaryCtaVi' in data) || (data.heroPrimaryCtaVi is string && data.heroPrimaryCtaVi.size() <= 80))
+        && (!('heroPrimaryCtaEn' in data) || (data.heroPrimaryCtaEn is string && data.heroPrimaryCtaEn.size() <= 80))
+        && (!('heroSecondaryCtaVi' in data) || (data.heroSecondaryCtaVi is string && data.heroSecondaryCtaVi.size() <= 80))
+        && (!('heroSecondaryCtaEn' in data) || (data.heroSecondaryCtaEn is string && data.heroSecondaryCtaEn.size() <= 80))
+        && (!('homeSectionOrder' in data) || (
+          data.homeSectionOrder is list && data.homeSectionOrder.size() <= 10
+          && (data.homeSectionOrder.size() == 0 || data.homeSectionOrder[0] in ['hero', 'story', 'certifications', 'global-presence', 'products', 'news', 'b2b'])
+        ))
+        && (!('homeSectionVisibility' in data) || (data.homeSectionVisibility is map && data.homeSectionVisibility.size() <= 10))
+        && (!('productLineOrder' in data) || (
+          data.productLineOrder is list && data.productLineOrder.size() <= 40
+          && (data.productLineOrder.size() == 0 || (data.productLineOrder[0] is string && data.productLineOrder[0].size() <= 48))
+        ))
+        && (!('customProductLines' in data) || (
+          data.customProductLines is list && data.customProductLines.size() <= 30
+          && (data.customProductLines.size() == 0 || data.customProductLines[0] is map)
+        ))
+        && (!('featuredProductIds' in data) || (
+          data.featuredProductIds is list && data.featuredProductIds.size() <= 60
+          && (data.featuredProductIds.size() == 0 || (data.featuredProductIds[0] is string && data.featuredProductIds[0].size() <= 128))
+        ))
+        && (!('featuredNewsIds' in data) || (
+          data.featuredNewsIds is list && data.featuredNewsIds.size() <= 20
+          && (data.featuredNewsIds.size() == 0 || (data.featuredNewsIds[0] is string && data.featuredNewsIds[0].size() <= 128))
+        ))
+        && (!('textOverrides' in data) || (data.textOverrides is map && data.textOverrides.size() <= 250))
+        && (!('textOverrideLabels' in data) || (data.textOverrideLabels is map && data.textOverrideLabels.size() <= 250))
         && data.storyTitleVi is string && data.storyTitleVi.size() <= 300
         && data.storyTitleEn is string && data.storyTitleEn.size() <= 300
         && data.storyBodyVi is string && data.storyBodyVi.size() <= 4000

@@ -682,12 +682,23 @@ export interface VerifiedFirebasePortalUser {
   allowedTabs: string[];
 }
 
-export async function verifyFirebasePortalToken(
+export type VerifyFirebaseTokenResult =
+  | {ok: true; user: VerifiedFirebasePortalUser}
+  | {ok: false; reason: 'invalid' | 'unavailable'; detail?: string};
+
+export async function verifyFirebasePortalTokenDetailed(
   idToken: string,
-): Promise<VerifiedFirebasePortalUser | null> {
+): Promise<VerifyFirebaseTokenResult> {
   const cfg = readFirebaseConfig();
-  if (!cfg.apiKey || !cfg.projectId || !idToken) {
-    return null;
+  if (!cfg.apiKey || !cfg.projectId) {
+    return {
+      ok: false,
+      reason: 'unavailable',
+      detail: 'Missing Firebase server configuration (apiKey/projectId).',
+    };
+  }
+  if (!idToken) {
+    return {ok: false, reason: 'invalid', detail: 'Empty ID token.'};
   }
 
   try {
@@ -700,7 +711,20 @@ export async function verifyFirebasePortalToken(
         signal: AbortSignal.timeout(8000),
       },
     );
-    if (!resp.ok) return null;
+    if (!resp.ok) {
+      if (resp.status >= 500 || resp.status === 429) {
+        return {
+          ok: false,
+          reason: 'unavailable',
+          detail: `Firebase Auth lookup HTTP ${resp.status}`,
+        };
+      }
+      return {
+        ok: false,
+        reason: 'invalid',
+        detail: `Firebase Auth lookup HTTP ${resp.status}`,
+      };
+    }
     const data = (await resp.json()) as {
       users?: Array<{
         localId?: string;
@@ -710,7 +734,9 @@ export async function verifyFirebasePortalToken(
       }>;
     };
     const fbUser = data.users?.[0];
-    if (!fbUser || !fbUser.localId) return null;
+    if (!fbUser || !fbUser.localId) {
+      return {ok: false, reason: 'invalid', detail: 'No Firebase user found for token.'};
+    }
 
     const uid = fbUser.localId;
     const email = (fbUser.email || '').trim().toLowerCase();
@@ -719,19 +745,22 @@ export async function verifyFirebasePortalToken(
 
     if (emailVerified && BOOTSTRAPPED_ADMIN_EMAILS.has(email)) {
       return {
-        uid,
-        email,
-        displayName,
-        role: 'admin',
-        allowedTabs: [
-          'products',
-          'news',
-          'suppliers',
-          'procurement',
-          'costing',
-          'sales',
-          'inquiries',
-        ],
+        ok: true,
+        user: {
+          uid,
+          email,
+          displayName,
+          role: 'admin',
+          allowedTabs: [
+            'products',
+            'news',
+            'suppliers',
+            'procurement',
+            'costing',
+            'sales',
+            'inquiries',
+          ],
+        },
       };
     }
 
@@ -765,11 +794,14 @@ export async function verifyFirebasePortalToken(
           ?.map((v) => v.stringValue || '')
           .filter(Boolean) || [];
       return {
-        uid,
-        email,
-        displayName: userDoc.fields.displayName?.stringValue || displayName,
-        role,
-        allowedTabs: tabs,
+        ok: true,
+        user: {
+          uid,
+          email,
+          displayName: userDoc.fields.displayName?.stringValue || displayName,
+          role,
+          allowedTabs: tabs,
+        },
       };
     }
 
@@ -786,17 +818,35 @@ export async function verifyFirebasePortalToken(
             ?.map((v) => v.stringValue || '')
             .filter(Boolean) || [];
         return {
-          uid,
-          email,
-          displayName: emailDoc.fields.displayName?.stringValue || displayName,
-          role,
-          allowedTabs: tabs,
+          ok: true,
+          user: {
+            uid,
+            email,
+            displayName: emailDoc.fields.displayName?.stringValue || displayName,
+            role,
+            allowedTabs: tabs,
+          },
         };
       }
     }
 
-    return null;
-  } catch {
-    return null;
+    return {
+      ok: false,
+      reason: 'invalid',
+      detail: `Email ${email || uid} is not authorized (emailVerified=${emailVerified}).`,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      reason: 'unavailable',
+      detail: err instanceof Error ? err.message : 'Firebase verification request failed.',
+    };
   }
+}
+
+export async function verifyFirebasePortalToken(
+  idToken: string,
+): Promise<VerifiedFirebasePortalUser | null> {
+  const result = await verifyFirebasePortalTokenDetailed(idToken);
+  return result.ok ? result.user : null;
 }

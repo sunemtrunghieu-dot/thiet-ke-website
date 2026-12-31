@@ -16,6 +16,21 @@ export interface CmsOverridesState {
 export interface SaveSyncResult {
   savedToCloud: boolean;
   savedToServer: boolean;
+  firestoreErrorCode?: string;
+  firestoreErrorMessage?: string;
+  serverStatus?: number;
+  serverErrorCode?: string;
+  serverError?: string;
+  authMode?: 'firebase' | 'server-session' | 'both' | 'none';
+  authEmail?: string;
+  authEmailVerified?: boolean;
+}
+
+export interface ServerPersistResult {
+  ok: boolean;
+  status?: number;
+  errorCode?: string;
+  error?: string;
 }
 
 export interface CmsDraftState {
@@ -58,16 +73,64 @@ function writeLocalCmsOverrides(next: CmsOverridesState): void {
   }
 }
 
-async function getAuthBearerToken(): Promise<string | null> {
-  const serverToken = getAdminSessionToken();
-  if (serverToken) return serverToken;
-  const user = auth.currentUser;
-  if (!user) return null;
-  try {
-    return await user.getIdToken();
-  } catch {
-    return null;
+async function waitForFirebaseAuthReady(timeoutMs = 1500) {
+  if (auth.currentUser) return auth.currentUser;
+  if (typeof auth.authStateReady === 'function') {
+    try {
+      await Promise.race([
+        auth.authStateReady(),
+        new Promise<void>((resolve) => setTimeout(resolve, timeoutMs)),
+      ]);
+    } catch {
+      // Ignore authStateReady errors and fall back to currentUser
+    }
   }
+  return auth.currentUser;
+}
+
+async function getAuthBearerToken(forceRefresh = false): Promise<string | null> {
+  const fbUser = await waitForFirebaseAuthReady();
+  const serverToken = getAdminSessionToken();
+  if (fbUser) {
+    try {
+      return await fbUser.getIdToken(forceRefresh);
+    } catch {
+      // Fall through to server session token if Firebase token lookup fails
+    }
+  }
+  if (serverToken) return serverToken;
+  return null;
+}
+
+interface AuthTokenCandidate {
+  source: 'firebase' | 'server-session' | 'cookie';
+  token: string | null;
+}
+
+async function getAuthCandidates(
+  forceRefreshFirebase = false,
+): Promise<AuthTokenCandidate[]> {
+  const candidates: AuthTokenCandidate[] = [];
+  const fbUser = await waitForFirebaseAuthReady();
+  if (fbUser) {
+    try {
+      const fbToken = await fbUser.getIdToken(forceRefreshFirebase);
+      if (fbToken) {
+        candidates.push({source: 'firebase', token: fbToken});
+      }
+    } catch {
+      // Continue to server session / cookie candidates
+    }
+  }
+  const serverToken = getAdminSessionToken();
+  if (serverToken) {
+    candidates.push({source: 'server-session', token: serverToken});
+  }
+  if (candidates.length === 0) {
+    // Still attempt once with same-origin cookies in case /api/auth/session cookie is active
+    candidates.push({source: 'cookie', token: null});
+  }
+  return candidates;
 }
 
 export async function fetchServerCmsOverrides(): Promise<CmsOverridesState> {
@@ -282,10 +345,10 @@ export async function undoSiteContentPublish(): Promise<{
   };
 }
 
-export async function persistSiteContentOverride(
+export async function persistSiteContentOverrideDetailed(
   content: SiteContent,
   confirmLocalCache = false,
-): Promise<boolean> {
+): Promise<ServerPersistResult> {
   const stamped: SiteContent = {
     ...content,
     updatedAt: content.updatedAt || new Date().toISOString(),
@@ -301,32 +364,112 @@ export async function persistSiteContentOverride(
     writeLocalCmsOverrides(nextLocal);
   }
 
-  const token = await getAuthBearerToken();
-  if (!token) {
-    return false;
-  }
-  try {
-    const resp = await fetch('/api/cms/site-content', {
-      method: 'PUT',
-      headers: {
+  const candidates = await getAuthCandidates(false);
+  let lastResult: ServerPersistResult = {
+    ok: false,
+    errorCode: 'UNAUTHENTICATED',
+    error: 'Chưa tìm thấy phiên xác thực hợp lệ.',
+  };
+  let refreshedFirebaseTried = false;
+
+  const sendPut = async (token: string | null): Promise<ServerPersistResult> => {
+    try {
+      const headers: Record<string, string> = {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(stamped),
-    });
-    if (resp.ok) {
-      const json = (await resp.json()) as {siteContent?: SiteContent};
-      writeLocalCmsOverrides({
-        ...nextLocal,
-        siteContent: json.siteContent || stamped,
-        updatedAt: json.siteContent?.updatedAt || nextLocal.updatedAt,
+        'X-Requested-With': 'fetch',
+      };
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+      const resp = await fetch('/api/cms/site-content', {
+        method: 'PUT',
+        headers,
+        credentials: 'same-origin',
+        body: JSON.stringify(stamped),
       });
-      return true;
+      if (resp.ok) {
+        const json = (await resp.json().catch(() => ({}))) as {
+          siteContent?: SiteContent;
+        };
+        writeLocalCmsOverrides({
+          ...nextLocal,
+          siteContent: json.siteContent || stamped,
+          updatedAt: json.siteContent?.updatedAt || nextLocal.updatedAt,
+        });
+        return {ok: true, status: resp.status};
+      }
+      const json = (await resp.json().catch(() => ({}))) as {
+        code?: string;
+        error?: string;
+      };
+      return {
+        ok: false,
+        status: resp.status,
+        errorCode: json.code || `HTTP_${resp.status}`,
+        error: json.error || `HTTP ${resp.status} ${resp.statusText || ''}`.trim(),
+      };
+    } catch (err) {
+      return {
+        ok: false,
+        errorCode: 'NETWORK_ERROR',
+        error:
+          err instanceof Error && err.message
+            ? err.message
+            : 'Không thể kết nối máy chủ API.',
+      };
     }
-  } catch {
-    // Do not write phantom unsaved edits into memoryOverrides
+  };
+
+  for (const cand of candidates) {
+    const attempt = await sendPut(cand.token);
+    if (attempt.ok) return attempt;
+    lastResult = attempt;
+
+    // On 401 from a Firebase ID token, force-refresh once and retry
+    if (
+      attempt.status === 401 &&
+      cand.source === 'firebase' &&
+      auth.currentUser &&
+      !refreshedFirebaseTried
+    ) {
+      refreshedFirebaseTried = true;
+      try {
+        const freshToken = await auth.currentUser.getIdToken(true);
+        if (freshToken && freshToken !== cand.token) {
+          const retry = await sendPut(freshToken);
+          if (retry.ok) return retry;
+          lastResult = retry;
+        }
+      } catch {
+        // Keep previous diagnostic result
+      }
+    }
+
+    // Stop retrying alternate auth headers if the endpoint itself is missing or payload invalid
+    if (
+      attempt.status === 400 ||
+      attempt.status === 404 ||
+      attempt.status === 405 ||
+      attempt.status === 413 ||
+      attempt.status === 500 ||
+      attempt.errorCode === 'NETWORK_ERROR'
+    ) {
+      break;
+    }
   }
-  return false;
+
+  return lastResult;
+}
+
+export async function persistSiteContentOverride(
+  content: SiteContent,
+  confirmLocalCache = false,
+): Promise<boolean> {
+  const result = await persistSiteContentOverrideDetailed(
+    content,
+    confirmLocalCache,
+  );
+  return result.ok;
 }
 
 export async function persistNewsOverrides(

@@ -13,7 +13,7 @@ import {
   sanitizeProductInput,
   sanitizeSiteContentInput,
   updateCmsOverrides,
-  verifyFirebasePortalToken,
+  verifyFirebasePortalTokenDetailed,
   type VerifiedFirebasePortalUser,
 } from './server/cmsStore.ts';
 import {sendInquiryNotificationEmail} from './server/inquiryMailer.ts';
@@ -30,6 +30,7 @@ import {
   getBearerUserFromHeaders,
   loginWithCredentials,
   setupInitialAdmin,
+  verifyToken,
 } from './server/authCore.ts';
 import {
   hashPassword,
@@ -571,6 +572,41 @@ async function startServer() {
     res.json(updated);
   });
 
+  function readSessionCookieToken(req: Request): string | null {
+    const cookieHeader = req.headers.cookie;
+    if (!cookieHeader) return null;
+    const pairs = cookieHeader.split(';');
+    for (const part of pairs) {
+      const eq = part.indexOf('=');
+      if (eq === -1) continue;
+      const key = part.slice(0, eq).trim();
+      if (key === 'ltt_session' || key === 'session') {
+        const val = decodeURIComponent(part.slice(eq + 1).trim());
+        if (val) return val;
+      }
+    }
+    return null;
+  }
+
+  function hasValidSameOriginCsrfGuard(req: Request): boolean {
+    if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') {
+      return true;
+    }
+    if (req.headers['x-requested-with']) return true;
+    const origin = req.headers.origin;
+    const host = (req.headers['x-forwarded-host'] || req.headers.host || '')
+      .toString()
+      .split(',')[0]
+      .trim()
+      .toLowerCase();
+    if (!origin || !host) return false;
+    try {
+      return new URL(origin).host.toLowerCase() === host;
+    } catch {
+      return false;
+    }
+  }
+
   // --- Public & Authenticated CMS Override Routes (zero-loss live persistence) ---
   async function requireFirebasePortalModule(
     req: Request,
@@ -578,26 +614,44 @@ async function startServer() {
     requiredModule: 'admin' | 'news' | 'products',
   ): Promise<VerifiedFirebasePortalUser | null> {
     const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      res.status(401).json({error: 'Vui lòng đăng nhập tài khoản Quản trị viên.'});
+    const bearerToken =
+      authHeader && authHeader.startsWith('Bearer ')
+        ? authHeader.slice(7).trim()
+        : '';
+    const cookieToken = !bearerToken ? readSessionCookieToken(req) : null;
+
+    if (cookieToken && !hasValidSameOriginCsrfGuard(req)) {
+      res.status(403).json({
+        code: 'CSRF_ORIGIN_MISMATCH',
+        error: 'Yêu cầu cookie không hợp lệ (Origin/Header không khớp).',
+      });
       return null;
     }
-    const token = authHeader.slice(7).trim();
 
-    // 1. Accept server-issued HMAC SESSION_SECRET token
-    const sessionUser = getBearerUser(req);
-    if (sessionUser) {
-      if (requiredModule === 'admin' && sessionUser.role !== 'admin') {
+    const token = bearerToken || cookieToken || '';
+    if (!token) {
+      res.status(401).json({
+        code: 'UNAUTHENTICATED',
+        error: 'Vui lòng đăng nhập tài khoản Quản trị viên.',
+      });
+      return null;
+    }
+
+    // 1. Accept server-issued HMAC SESSION_SECRET token (Bearer or session cookie)
+    const hmacPayload = verifyToken(token);
+    if (hmacPayload) {
+      if (requiredModule === 'admin' && hmacPayload.role !== 'admin') {
         res.status(403).json({
+          code: 'FORBIDDEN',
           error: 'Chỉ Quản trị viên mới có quyền thực hiện thao tác này.',
         });
         return null;
       }
       return {
-        uid: sessionUser.id,
-        email: sessionUser.username,
-        displayName: sessionUser.displayName,
-        role: sessionUser.role,
+        uid: hmacPayload.sub,
+        email: hmacPayload.username,
+        displayName: hmacPayload.displayName,
+        role: hmacPayload.role,
         allowedTabs: [
           'products',
           'news',
@@ -611,13 +665,31 @@ async function startServer() {
     }
 
     // 2. Accept verified Firebase ID token
-    const user = await verifyFirebasePortalToken(token);
-    if (!user) {
-      res.status(401).json({error: 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn.'});
+    const verification = await verifyFirebasePortalTokenDetailed(token);
+    if (!verification.ok) {
+      if (verification.reason === 'unavailable') {
+        res.status(503).json({
+          code: 'AUTH_VERIFY_UNAVAILABLE',
+          error:
+            verification.detail ||
+            'Máy chủ tạm thời không kết nối được dịch vụ xác thực Firebase.',
+        });
+        return null;
+      }
+      res.status(401).json({
+        code: 'TOKEN_INVALID_OR_EXPIRED',
+        error:
+          verification.detail ||
+          'Phiên đăng nhập không hợp lệ hoặc đã hết hạn.',
+      });
       return null;
     }
+    const user = verification.user;
     if (requiredModule === 'admin' && user.role !== 'admin') {
-      res.status(403).json({error: 'Chỉ Quản trị viên mới có quyền thực hiện thao tác này.'});
+      res.status(403).json({
+        code: 'FORBIDDEN',
+        error: 'Chỉ Quản trị viên mới có quyền thực hiện thao tác này.',
+      });
       return null;
     }
     if (
@@ -626,7 +698,10 @@ async function startServer() {
       user.allowedTabs.length > 0 &&
       !user.allowedTabs.includes(requiredModule)
     ) {
-      res.status(403).json({error: 'Tài khoản của bạn chưa được cấp quyền cho mục này.'});
+      res.status(403).json({
+        code: 'FORBIDDEN',
+        error: 'Tài khoản của bạn chưa được cấp quyền cho mục này.',
+      });
       return null;
     }
     return user;

@@ -39,11 +39,13 @@ import {
   secondaryAuth,
   toAccountAuthEmail,
 } from '../firebase';
+import {getAdminSessionToken} from './adminSession';
 import {
   deleteProductOverride,
   persistNewsOverrides,
   persistProductOverride,
   persistSiteContentOverride,
+  persistSiteContentOverrideDetailed,
   readLocalCmsOverrides,
   type SaveSyncResult,
 } from './cmsSync';
@@ -258,6 +260,37 @@ function generateDocId(prefix: string): string {
       ? crypto.randomUUID().replace(/-/g, '').slice(0, 10)
       : Math.random().toString(36).slice(2, 12);
   return `${prefix}-${rand}`;
+}
+
+export function extractFirestoreErrorInfo(error: unknown): {
+  code: string;
+  message: string;
+} {
+  if (!error || typeof error !== 'object') {
+    return {code: 'unknown', message: String(error || 'Unknown error')};
+  }
+  const code =
+    'code' in error && (error as {code?: unknown}).code
+      ? String((error as {code?: unknown}).code)
+      : '';
+  const message =
+    'message' in error && (error as {message?: unknown}).message
+      ? String((error as {message?: unknown}).message)
+      : String(error);
+  if (code) {
+    return {code, message};
+  }
+  const lower = message.toLowerCase();
+  if (lower.includes('missing or insufficient permissions') || lower.includes('permission-denied')) {
+    return {code: 'permission-denied', message};
+  }
+  if (lower.includes('unauthenticated')) {
+    return {code: 'unauthenticated', message};
+  }
+  if (lower.includes('offline') || lower.includes('unavailable')) {
+    return {code: 'unavailable', message};
+  }
+  return {code: 'unknown', message};
 }
 
 export function isPermissionDeniedError(error: unknown): boolean {
@@ -3095,9 +3128,56 @@ export async function saveSiteContent(
     updatedAt: new Date().toISOString(),
   };
 
-  if (!auth.currentUser) {
-    const savedToServer = await persistSiteContentOverride(overridePayload, false);
-    return {savedToCloud: false, savedToServer};
+  // Wait briefly for Firebase Auth restoration so returning Google sessions are ready
+  if (!auth.currentUser && typeof auth.authStateReady === 'function') {
+    try {
+      await Promise.race([
+        auth.authStateReady(),
+        new Promise<void>((resolve) => setTimeout(resolve, 1500)),
+      ]);
+    } catch {
+      // Ignore authStateReady failures and inspect currentUser below
+    }
+  }
+
+  const fbUser = auth.currentUser;
+  const hasServerToken = Boolean(getAdminSessionToken());
+  const authMode: SaveSyncResult['authMode'] =
+    fbUser && hasServerToken
+      ? 'both'
+      : fbUser
+        ? 'firebase'
+        : hasServerToken
+          ? 'server-session'
+          : 'none';
+  const authMeta = {
+    authMode,
+    ...(fbUser?.email ? {authEmail: fbUser.email} : {}),
+    ...(fbUser ? {authEmailVerified: Boolean(fbUser.emailVerified)} : {}),
+  };
+
+  if (!fbUser) {
+    const serverRes = await persistSiteContentOverrideDetailed(
+      overridePayload,
+      false,
+    );
+    return {
+      savedToCloud: false,
+      savedToServer: serverRes.ok,
+      firestoreErrorCode: 'auth/no-firebase-user',
+      firestoreErrorMessage: 'Không tìm thấy phiên Google/Firebase Auth trong trình duyệt.',
+      ...(serverRes.status !== undefined ? {serverStatus: serverRes.status} : {}),
+      ...(serverRes.errorCode ? {serverErrorCode: serverRes.errorCode} : {}),
+      ...(serverRes.error ? {serverError: serverRes.error} : {}),
+      ...authMeta,
+    };
+  }
+
+  // Ensure token is fresh before writing to Firestore
+  try {
+    await fbUser.getIdToken(false);
+  } catch {
+    // Let setDoc / retry handle token refresh errors cleanly
   }
 
   const payload = {
@@ -3107,14 +3187,80 @@ export async function saveSiteContent(
 
   try {
     await setDoc(doc(db, 'site_content', 'main'), payload);
-    const savedToServer = await persistSiteContentOverride(overridePayload, true);
-    return {savedToCloud: true, savedToServer};
+    const serverRes = await persistSiteContentOverrideDetailed(
+      overridePayload,
+      true,
+    );
+    return {
+      savedToCloud: true,
+      savedToServer: serverRes.ok,
+      ...(serverRes.status !== undefined ? {serverStatus: serverRes.status} : {}),
+      ...(serverRes.errorCode ? {serverErrorCode: serverRes.errorCode} : {}),
+      ...(serverRes.error ? {serverError: serverRes.error} : {}),
+      ...authMeta,
+    };
   } catch (error) {
-    if (isPermissionDeniedError(error)) {
-      const savedToServer = await persistSiteContentOverride(overridePayload, false);
-      return {savedToCloud: false, savedToServer};
+    const firstInfo = extractFirestoreErrorInfo(error);
+    // Retry once after force-refreshing ID token on stale auth / permission failures
+    if (
+      firstInfo.code === 'permission-denied' ||
+      firstInfo.code.endsWith('/permission-denied') ||
+      firstInfo.code === 'unauthenticated' ||
+      firstInfo.code.endsWith('/unauthenticated')
+    ) {
+      try {
+        await fbUser.getIdToken(true);
+        await setDoc(doc(db, 'site_content', 'main'), payload);
+        const serverRes = await persistSiteContentOverrideDetailed(
+          overridePayload,
+          true,
+        );
+        return {
+          savedToCloud: true,
+          savedToServer: serverRes.ok,
+          ...(serverRes.status !== undefined
+            ? {serverStatus: serverRes.status}
+            : {}),
+          ...(serverRes.errorCode ? {serverErrorCode: serverRes.errorCode} : {}),
+          ...(serverRes.error ? {serverError: serverRes.error} : {}),
+          ...authMeta,
+        };
+      } catch (retryError) {
+        const retryInfo = extractFirestoreErrorInfo(retryError);
+        const serverRes = await persistSiteContentOverrideDetailed(
+          overridePayload,
+          false,
+        );
+        return {
+          savedToCloud: false,
+          savedToServer: serverRes.ok,
+          firestoreErrorCode: retryInfo.code,
+          firestoreErrorMessage: retryInfo.message,
+          ...(serverRes.status !== undefined
+            ? {serverStatus: serverRes.status}
+            : {}),
+          ...(serverRes.errorCode ? {serverErrorCode: serverRes.errorCode} : {}),
+          ...(serverRes.error ? {serverError: serverRes.error} : {}),
+          ...authMeta,
+        };
+      }
     }
-    handleFirestoreError(error, OperationType.WRITE, 'site_content/main');
+
+    // Non-permission Firestore errors (e.g. unavailable, invalid-argument, resource-exhausted)
+    const serverRes = await persistSiteContentOverrideDetailed(
+      overridePayload,
+      false,
+    );
+    return {
+      savedToCloud: false,
+      savedToServer: serverRes.ok,
+      firestoreErrorCode: firstInfo.code,
+      firestoreErrorMessage: firstInfo.message,
+      ...(serverRes.status !== undefined ? {serverStatus: serverRes.status} : {}),
+      ...(serverRes.errorCode ? {serverErrorCode: serverRes.errorCode} : {}),
+      ...(serverRes.error ? {serverError: serverRes.error} : {}),
+      ...authMeta,
+    };
   }
 }
 
