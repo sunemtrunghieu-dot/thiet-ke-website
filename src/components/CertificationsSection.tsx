@@ -205,7 +205,7 @@ function CertificateSeal({cert}: {cert: CertificationItem}) {
         fill={cert.accentColor}
         fontSize={cert.code.length > 5 ? '17' : cert.code.length > 3 ? '20' : '24'}
         fontWeight="700"
-        fontFamily="Plus Jakarta Sans, sans-serif"
+        fontFamily="Arial, Helvetica, sans-serif"
         letterSpacing="0.04em"
       >
         {cert.code}
@@ -217,7 +217,7 @@ function CertificateSeal({cert}: {cert: CertificationItem}) {
         fill="#516053"
         fontSize="8.5"
         fontWeight="600"
-        fontFamily="Plus Jakarta Sans, sans-serif"
+        fontFamily="Arial, Helvetica, sans-serif"
         letterSpacing="0.08em"
       >
         {cert.subCode}

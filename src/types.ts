@@ -138,6 +138,7 @@ export type HomeSectionId =
   | 'hero'
   | 'story'
   | 'certifications'
+  | 'global-presence'
   | 'products'
   | 'news'
   | 'b2b';

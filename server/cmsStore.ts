@@ -71,6 +71,7 @@ const ALLOWED_HOME_SECTIONS: HomeSectionId[] = [
   'hero',
   'story',
   'certifications',
+  'global-presence',
   'products',
   'news',
   'b2b',

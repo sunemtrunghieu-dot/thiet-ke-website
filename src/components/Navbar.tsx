@@ -64,7 +64,7 @@ export function Navbar({activePage, onNavigate}: NavbarProps) {
           className="flex items-center h-full shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8DBF45]"
         >
           <img
-            src="/assets/aistudio/logo_letrungthien_header.png"
+            src="/assets/aistudio/logo_ltt_header.png"
             alt={
               lang === 'en'
                 ? 'Le Trung Thien Ltd., Co. – Preserving the value of nature'

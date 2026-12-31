@@ -66,6 +66,7 @@ const DEFAULT_HOME_SECTION_ORDER: HomeSectionId[] = [
   'hero',
   'story',
   'certifications',
+  'global-presence',
   'products',
   'news',
   'b2b',
@@ -75,14 +76,28 @@ const HOME_SECTION_LABELS: Record<HomeSectionId, {vi: string; en: string}> = {
   hero: {vi: '1. Banner mở đầu (Hero)', en: '1. Hero Banner'},
   story: {vi: '2. Câu chuyện & ảnh nhà máy', en: '2. Brand Story & Factory Photos'},
   certifications: {vi: '3. Chứng nhận quốc tế', en: '3. Certifications'},
-  products: {vi: '4. Danh mục dòng sản phẩm', en: '4. Grouped Product Lines'},
-  news: {vi: '5. Tin tức & sự kiện', en: '5. News & Events'},
-  b2b: {vi: '6. Dải kêu gọi hợp tác B2B', en: '6. B2B Partnership Strip'},
+  'global-presence': {vi: '4. Hiện diện toàn cầu', en: '4. Global Presence'},
+  products: {vi: '5. Danh mục dòng sản phẩm', en: '5. Grouped Product Lines'},
+  news: {vi: '6. Tin tức & sự kiện', en: '6. News & Events'},
+  b2b: {vi: '7. Dải kêu gọi hợp tác B2B', en: '7. B2B Partnership Strip'},
 };
 
 function normalizeSectionOrder(order?: HomeSectionId[]): HomeSectionId[] {
   if (!order || order.length === 0) return DEFAULT_HOME_SECTION_ORDER;
-  return Array.from(new Set([...order, ...DEFAULT_HOME_SECTION_ORDER]));
+  const result = Array.from(new Set(order));
+  for (const id of DEFAULT_HOME_SECTION_ORDER) {
+    if (!result.includes(id)) {
+      if (id === 'global-presence') {
+        const certIdx = result.indexOf('certifications');
+        if (certIdx !== -1) {
+          result.splice(certIdx + 1, 0, id);
+          continue;
+        }
+      }
+      result.push(id);
+    }
+  }
+  return result;
 }
 
 function normalizeLineOrder(
@@ -127,6 +142,7 @@ export function SiteContentAdminManager({
       hero: true,
       story: true,
       certifications: true,
+      'global-presence': true,
       products: true,
       news: true,
       b2b: true,
@@ -168,6 +184,7 @@ export function SiteContentAdminManager({
         hero: true,
         story: true,
         certifications: true,
+        'global-presence': true,
         products: true,
         news: true,
         b2b: true,
@@ -198,6 +215,7 @@ export function SiteContentAdminManager({
             hero: true,
             story: true,
             certifications: true,
+            'global-presence': true,
             products: true,
             news: true,
             b2b: true,
@@ -320,6 +338,7 @@ export function SiteContentAdminManager({
         hero: true,
         story: true,
         certifications: true,
+        'global-presence': true,
         products: true,
         news: true,
         b2b: true,
@@ -498,6 +517,7 @@ export function SiteContentAdminManager({
           hero: true,
           story: true,
           certifications: true,
+          'global-presence': true,
           products: true,
           news: true,
           b2b: true,
@@ -540,6 +560,7 @@ export function SiteContentAdminManager({
         hero: true,
         story: true,
         certifications: true,
+        'global-presence': true,
         products: true,
         news: true,
         b2b: true,
@@ -598,6 +619,7 @@ export function SiteContentAdminManager({
     hero: true,
     story: true,
     certifications: true,
+    'global-presence': true,
     products: true,
     news: true,
     b2b: true,

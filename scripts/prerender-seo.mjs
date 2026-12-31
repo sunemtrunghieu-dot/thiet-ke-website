@@ -209,7 +209,7 @@ function replaceOrInjectTag(html, regex, replacement) {
 
 function buildFallbackBody(cfg, route, products) {
   if (!route.robots.startsWith('index')) {
-    return `<main style="padding:2rem;font-family:system-ui,sans-serif"><h1>${escapeHtml(route.headingVi)}</h1><p>${escapeHtml(route.summaryVi)}</p></main>`;
+    return `<main style="padding:2rem;font-family:Arial,Helvetica,sans-serif"><h1>${escapeHtml(route.headingVi)}</h1><p>${escapeHtml(route.summaryVi)}</p></main>`;
   }
   const productLinks =
     (route.path === '/products' || route.path === '/') && products.length > 0
@@ -222,7 +222,7 @@ function buildFallbackBody(cfg, route, products) {
           .join('')}</ul>`
       : '';
 
-  return `<main style="max-width:960px;margin:0 auto;padding:2rem 1rem;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#1A261B">
+  return `<main style="max-width:960px;margin:0 auto;padding:2rem 1rem;font-family:Arial,Helvetica,sans-serif;color:#1A261B">
     <nav aria-label="Điều hướng chính">
       <a href="/">Trang chủ</a> ·
       <a href="/about">Giới thiệu</a> ·

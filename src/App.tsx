@@ -11,6 +11,7 @@ import {
 import {useEffect, useMemo, useState} from 'react';
 import {AboutPage} from './components/AboutPage';
 import {CertificationsSection} from './components/CertificationsSection';
+import {GlobalPresenceSection} from './components/GlobalPresenceSection';
 import {ContactPage} from './components/ContactPage';
 import {FirestoreRulesModal} from './components/FirestoreRulesModal';
 import {Footer} from './components/Footer';
@@ -87,6 +88,7 @@ const DEFAULT_HOME_SECTION_ORDER: HomeSectionId[] = [
   'hero',
   'story',
   'certifications',
+  'global-presence',
   'products',
   'news',
   'b2b',
@@ -277,7 +279,17 @@ export default function App() {
       }
     }
     for (const id of DEFAULT_HOME_SECTION_ORDER) {
-      if (!seen.has(id)) result.push(id);
+      if (!seen.has(id)) {
+        if (id === 'global-presence') {
+          const certIdx = result.indexOf('certifications');
+          if (certIdx !== -1) {
+            result.splice(certIdx + 1, 0, id);
+            seen.add(id);
+            continue;
+          }
+        }
+        result.push(id);
+      }
     }
     return result;
   }, [effectiveSiteContent.homeSectionOrder]);
@@ -721,6 +733,10 @@ export default function App() {
 
               if (sectionId === 'certifications') {
                 return <CertificationsSection key="certifications" />;
+              }
+
+              if (sectionId === 'global-presence') {
+                return <GlobalPresenceSection key="global-presence" />;
               }
 
               if (sectionId === 'products') {
