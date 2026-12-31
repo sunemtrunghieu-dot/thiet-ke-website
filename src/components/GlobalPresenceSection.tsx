@@ -57,10 +57,10 @@ export function GlobalPresenceSection() {
         <div className="rounded-2xl bg-[#F6FAF6] border border-[#DCE6DA] overflow-hidden">
           <div className="overflow-x-auto">
             <img
-              src="/assets/aistudio/Gemini_Generated_Image_e74cf788de474d81_4af6ebd9.png"
+              src="/assets/aistudio/map_ltt_7c6cf5e8.png"
               alt={
                 lang === 'en'
-                  ? 'Le Trung Thien global export map from Vietnam to North America, United States, Europe (EU), Middle East, South Korea, Thailand, Singapore, and Australia'
+                  ? 'Le Trung Thien global export map from Vietnam to North America, USA, Europe (EU), Middle East, South Korea, Thailand, Singapore, and Australia'
                   : 'Bản đồ hiện diện toàn cầu và các tuyến xuất khẩu từ Việt Nam sang Bắc Mỹ, Mỹ, Châu Âu (EU), Trung Đông, Hàn Quốc, Thái Lan, Singapore và Úc'
               }
               className="w-full min-w-[680px] h-auto block select-none"

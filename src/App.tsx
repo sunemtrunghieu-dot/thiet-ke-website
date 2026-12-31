@@ -6,6 +6,7 @@ import {
   Pencil,
   Settings,
   ShieldCheck,
+  Type,
   X,
 } from 'lucide-react';
 import {useEffect, useMemo, useState} from 'react';
@@ -29,6 +30,7 @@ import {ProductDetailPage} from './components/ProductDetailPage';
 import {ResearchPage} from './components/ResearchPage';
 import {SeoHead} from './components/SeoHead';
 import {SmartProductSearch} from './components/SmartProductSearch';
+import {UniversalDirectEditor} from './components/UniversalDirectEditor';
 import {WatermarkedImage} from './components/WatermarkedImage';
 import {
   DEFAULT_COMPANY,
@@ -139,6 +141,7 @@ export default function App() {
     useState<InlineEditTarget | null>(null);
   const [inlineSavedMsg, setInlineSavedMsg] = useState('');
   const [rulesModalOpen, setRulesModalOpen] = useState(false);
+  const [manageTextOpen, setManageTextOpen] = useState(false);
 
   const isAdminUser = currentUser?.role === 'admin';
 
@@ -147,6 +150,7 @@ export default function App() {
       setEditMode(false);
       setInlineEditTarget(null);
       setRulesModalOpen(false);
+      setManageTextOpen(false);
     }
   }, [isAdminUser]);
 
@@ -581,7 +585,10 @@ export default function App() {
 
                     <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28">
                       {isAdminUser && editMode && (
-                        <div className="flex justify-end mb-4 sm:mb-0 sm:absolute sm:top-5 sm:right-6 lg:right-8 z-10">
+                        <div
+                          data-direct-edit-ui="true"
+                          className="flex justify-end mb-4 sm:mb-0 sm:absolute sm:top-5 sm:right-6 lg:right-8 z-10"
+                        >
                           <button
                             type="button"
                             onClick={() => setInlineEditTarget({type: 'hero'})}
@@ -662,7 +669,10 @@ export default function App() {
                   >
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
                       {isAdminUser && editMode && (
-                        <div className="flex justify-end mb-5">
+                        <div
+                          data-direct-edit-ui="true"
+                          className="flex justify-end mb-5"
+                        >
                           <button
                             type="button"
                             onClick={() => setInlineEditTarget({type: 'story'})}
@@ -959,71 +969,129 @@ export default function App() {
 
       <Footer company={company} onNavigate={navigate} />
 
+      <UniversalDirectEditor
+        siteContent={effectiveSiteContent}
+        activePage={activePage}
+        editMode={isAdminUser && editMode}
+        isAdmin={isAdminUser}
+        currentUser={currentUser}
+        manageOpen={manageTextOpen}
+        onCloseManage={() => setManageTextOpen(false)}
+        onSavedNotice={(msg) => setInlineSavedMsg(msg)}
+      />
+
       {/* Admin Direct-Edit Floating Toolbar & Modals (visible only to authenticated Admin) */}
-      {isAdminUser && activePage !== 'admin' && currentUser && (
-        <div className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2 max-w-[calc(100vw-2rem)]">
-          {inlineSavedMsg && (
-            <div className="bg-[#1A261B] text-white text-xs px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 border border-[#315C32]">
-              <CheckCircle2
-                className="w-4 h-4 text-[#A7D65E] shrink-0"
-                aria-hidden="true"
-              />
-              <span>{inlineSavedMsg}</span>
+      {isAdminUser && activePage !== 'admin' && currentUser && (() => {
+        const editedTextCount = Object.keys(
+          effectiveSiteContent.textOverrides || {},
+        ).length;
+        return (
+          <div
+            data-direct-edit-ui="true"
+            className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2 max-w-[calc(100vw-2rem)]"
+          >
+            {inlineSavedMsg && (
+              <div className="bg-[#1A261B] text-white text-xs px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 border border-[#315C32]">
+                <CheckCircle2
+                  className="w-4 h-4 text-[#A7D65E] shrink-0"
+                  aria-hidden="true"
+                />
+                <span>{inlineSavedMsg}</span>
+                <button
+                  type="button"
+                  onClick={() => setInlineSavedMsg('')}
+                  aria-label={lang === 'en' ? 'Dismiss' : 'Đóng thông báo'}
+                  className="p-0.5 text-white/75 hover:text-white cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
+
+            {editMode && (
+              <div className="bg-[#1A261B]/95 text-[#EAF3DD] text-[11px] font-medium px-3 py-1.5 rounded-lg shadow-lg border border-[#315C32]">
+                {lang === 'en'
+                  ? 'Direct Edit ON — click any text on the page to edit'
+                  : 'Đang bật sửa trực tiếp — nhấn vào bất kỳ chữ nào trên trang để sửa'}
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-end gap-1.5 p-1.5 bg-white/95 backdrop-blur border border-[#CFE0B8] rounded-2xl shadow-xl">
               <button
                 type="button"
-                onClick={() => setInlineSavedMsg('')}
-                aria-label={lang === 'en' ? 'Dismiss' : 'Đóng thông báo'}
-                className="p-0.5 text-white/75 hover:text-white cursor-pointer"
+                onClick={() => setEditMode((v) => !v)}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl transition-colors cursor-pointer whitespace-nowrap ${
+                  editMode
+                    ? 'bg-[#315C32] text-white'
+                    : 'bg-[#A7D65E] hover:bg-[#95C849] text-[#1A261B]'
+                }`}
               >
-                <X className="w-3.5 h-3.5" />
+                <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>
+                  {editMode
+                    ? lang === 'en'
+                      ? 'Direct Edit: ON'
+                      : 'Sửa trực tiếp: ĐANG BẬT'
+                    : lang === 'en'
+                      ? 'Direct Edit Mode'
+                      : 'Chỉnh sửa trực tiếp'}
+                </span>
+              </button>
+
+              {activePage === 'product-detail' && activeSelectedProduct && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setInlineEditTarget({
+                      type: 'product',
+                      product: activeSelectedProduct,
+                    })
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#1A261B] bg-[#E8F3D4] hover:bg-[#DCEBBE] border border-[#CFE0B8] rounded-xl cursor-pointer whitespace-nowrap"
+                >
+                  <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{lang === 'en' ? 'Edit Product' : 'Sửa sản phẩm'}</span>
+                </button>
+              )}
+
+              {(editMode || editedTextCount > 0) && (
+                <button
+                  type="button"
+                  onClick={() => setManageTextOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#315C32] bg-[#F2F7EA] hover:bg-[#E7F0D9] rounded-xl cursor-pointer whitespace-nowrap"
+                >
+                  <Type className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>
+                    {lang === 'en'
+                      ? `Edited text (${editedTextCount})`
+                      : `Chữ đã sửa (${editedTextCount})`}
+                  </span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => navigate('admin')}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#315C32] bg-[#F2F7EA] hover:bg-[#E7F0D9] rounded-xl cursor-pointer whitespace-nowrap"
+              >
+                <Settings className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{lang === 'en' ? 'Admin (/admin)' : 'Quản trị (/admin)'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setRulesModalOpen(true)}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#92400E] bg-[#FFFBEB] hover:bg-[#FEF3C7] border border-[#FDE68A] rounded-xl cursor-pointer whitespace-nowrap"
+              >
+                <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>
+                  {lang === 'en' ? 'Firestore Rules' : 'Quy tắc Firestore'}
+                </span>
               </button>
             </div>
-          )}
-
-          <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-white/95 backdrop-blur border border-[#CFE0B8] rounded-2xl shadow-xl">
-            <button
-              type="button"
-              onClick={() => setEditMode((v) => !v)}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl transition-colors cursor-pointer whitespace-nowrap ${
-                editMode
-                  ? 'bg-[#315C32] text-white'
-                  : 'bg-[#A7D65E] hover:bg-[#95C849] text-[#1A261B]'
-              }`}
-            >
-              <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>
-                {editMode
-                  ? lang === 'en'
-                    ? 'Direct Edit: ON'
-                    : 'Sửa trực tiếp: ĐANG BẬT'
-                  : lang === 'en'
-                    ? 'Direct Edit Mode'
-                    : 'Chỉnh sửa trực tiếp'}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigate('admin')}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#315C32] bg-[#F2F7EA] hover:bg-[#E7F0D9] rounded-xl cursor-pointer whitespace-nowrap"
-            >
-              <Settings className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{lang === 'en' ? 'Admin (/admin)' : 'Quản trị (/admin)'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setRulesModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#92400E] bg-[#FFFBEB] hover:bg-[#FEF3C7] border border-[#FDE68A] rounded-xl cursor-pointer whitespace-nowrap"
-            >
-              <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>
-                {lang === 'en' ? 'Firestore Rules' : 'Quy tắc Firestore'}
-              </span>
-            </button>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {isAdminUser && currentUser && (
         <>

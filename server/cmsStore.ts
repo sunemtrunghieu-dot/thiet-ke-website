@@ -397,6 +397,33 @@ export function sanitizeSiteContentInput(
   const featuredProductIds = sanitizeIdList(obj.featuredProductIds, 60);
   const featuredNewsIds = sanitizeIdList(obj.featuredNewsIds, 20);
 
+  const sanitizeTextMap = (
+    input: unknown,
+    maxEntries: number,
+    maxValueLen: number,
+  ): Record<string, string> => {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) return {};
+    const out: Record<string, string> = {};
+    let count = 0;
+    for (const [k, v] of Object.entries(input as Record<string, unknown>)) {
+      if (count >= maxEntries) break;
+      if (typeof v !== 'string') continue;
+      const key = k.trim().slice(0, 180);
+      if (!/^(vi|en):(g|p:[a-z0-9/_-]+):h[0-9a-f]{8}_[0-9]+$/.test(key)) {
+        continue;
+      }
+      const val = v.slice(0, maxValueLen);
+      if (val.trim()) {
+        out[key] = val;
+        count += 1;
+      }
+    }
+    return out;
+  };
+
+  const textOverrides = sanitizeTextMap(obj.textOverrides, 250, 2000);
+  const textOverrideLabels = sanitizeTextMap(obj.textOverrideLabels, 250, 160);
+
   return {
     heroImageUrl: sanitizeCmsImageUrl(
       obj.heroImageUrl,
@@ -425,6 +452,8 @@ export function sanitizeSiteContentInput(
     customProductLines,
     featuredProductIds,
     featuredNewsIds,
+    ...(Object.keys(textOverrides).length > 0 ? {textOverrides} : {}),
+    ...(Object.keys(textOverrideLabels).length > 0 ? {textOverrideLabels} : {}),
     storyTitleVi: safeStr(obj.storyTitleVi, 300),
     storyTitleEn: safeStr(obj.storyTitleEn, 300),
     storyBodyVi: safeStr(obj.storyBodyVi, 4000),

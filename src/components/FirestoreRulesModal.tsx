@@ -147,6 +147,7 @@ export function FirestoreRulesModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="firestore-rules-modal-title"
+        data-direct-edit-ui="true"
         className="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >

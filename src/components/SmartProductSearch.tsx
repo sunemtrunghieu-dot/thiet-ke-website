@@ -276,6 +276,7 @@ export function SmartProductSearch({
             {editMode && onCreateProduct && (
               <button
                 type="button"
+                data-direct-edit-ui="true"
                 onClick={onCreateProduct}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#1A261B] bg-[#A7D65E] hover:bg-[#95C849] rounded-lg shadow-xs cursor-pointer"
               >
@@ -653,6 +654,7 @@ export function SmartProductSearch({
                       {editMode && onEditProduct && (
                         <button
                           type="button"
+                          data-direct-edit-ui="true"
                           onClick={() => onEditProduct(raw)}
                           className="inline-flex items-center gap-1 px-3 py-2.5 text-xs font-semibold text-[#1A261B] bg-[#A7D65E] hover:bg-[#95C849] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                         >

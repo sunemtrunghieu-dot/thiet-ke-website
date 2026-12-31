@@ -127,6 +127,7 @@ export function NewsSection({
               {editMode && onCreateArticle && (
                 <button
                   type="button"
+                  data-direct-edit-ui="true"
                   onClick={onCreateArticle}
                   className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-[#1A261B] bg-[#A7D65E] hover:bg-[#95C849] rounded-lg cursor-pointer"
                 >
@@ -236,6 +237,7 @@ export function NewsSection({
                 {editMode && onEditArticle && (
                   <button
                     type="button"
+                    data-direct-edit-ui="true"
                     onClick={() => onEditArticle(leadArticle)}
                     className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-[#1A261B] bg-[#A7D65E] hover:bg-[#95C849] rounded-lg cursor-pointer"
                   >
@@ -320,6 +322,7 @@ export function NewsSection({
                     {editMode && onEditArticle && (
                       <button
                         type="button"
+                        data-direct-edit-ui="true"
                         onClick={() => onEditArticle(article)}
                         className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold text-[#1A261B] bg-[#A7D65E] hover:bg-[#95C849] rounded cursor-pointer"
                       >

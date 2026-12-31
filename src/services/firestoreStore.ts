@@ -1634,6 +1634,21 @@ export function subscribePublicSiteContent(
                   .slice(0, 20),
               }
             : {}),
+          ...(d.textOverrides &&
+          typeof d.textOverrides === 'object' &&
+          !Array.isArray(d.textOverrides)
+            ? {textOverrides: d.textOverrides as Record<string, string>}
+            : {}),
+          ...(d.textOverrideLabels &&
+          typeof d.textOverrideLabels === 'object' &&
+          !Array.isArray(d.textOverrideLabels)
+            ? {
+                textOverrideLabels: d.textOverrideLabels as Record<
+                  string,
+                  string
+                >,
+              }
+            : {}),
           storyTitleVi:
             typeof d.storyTitleVi === 'string'
               ? d.storyTitleVi
@@ -3031,6 +3046,40 @@ export async function saveSiteContent(
                 .filter((id) => /^[a-zA-Z0-9_-]{1,128}$/.test(id)),
             ),
           ).slice(0, 20),
+        }
+      : {}),
+    ...(input.textOverrides && typeof input.textOverrides === 'object'
+      ? {
+          textOverrides: Object.fromEntries(
+            Object.entries(input.textOverrides)
+              .filter(
+                ([k, v]) =>
+                  /^(vi|en):(g|p:[a-z0-9/_-]+):h[0-9a-f]{8}_[0-9]+$/.test(
+                    k.trim(),
+                  ) &&
+                  typeof v === 'string' &&
+                  v.trim().length > 0,
+              )
+              .slice(0, 250)
+              .map(([k, v]) => [k.trim().slice(0, 180), v.slice(0, 2000)]),
+          ),
+        }
+      : {}),
+    ...(input.textOverrideLabels && typeof input.textOverrideLabels === 'object'
+      ? {
+          textOverrideLabels: Object.fromEntries(
+            Object.entries(input.textOverrideLabels)
+              .filter(
+                ([k, v]) =>
+                  /^(vi|en):(g|p:[a-z0-9/_-]+):h[0-9a-f]{8}_[0-9]+$/.test(
+                    k.trim(),
+                  ) &&
+                  typeof v === 'string' &&
+                  v.trim().length > 0,
+              )
+              .slice(0, 250)
+              .map(([k, v]) => [k.trim().slice(0, 180), v.slice(0, 160)]),
+          ),
         }
       : {}),
     storyTitleVi: input.storyTitleVi.trim().slice(0, 300),

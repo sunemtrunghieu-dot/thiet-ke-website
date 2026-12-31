@@ -161,6 +161,8 @@ export interface SiteContent {
   customProductLines?: CustomProductLine[];
   featuredProductIds?: string[];
   featuredNewsIds?: string[];
+  textOverrides?: Record<string, string>;
+  textOverrideLabels?: Record<string, string>;
   storyTitleVi: string;
   storyTitleEn: string;
   storyBodyVi: string;

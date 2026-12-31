@@ -338,6 +338,7 @@ export function InlineQuickEditorModal({
       <div
         role="dialog"
         aria-modal="true"
+        data-direct-edit-ui="true"
         className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
