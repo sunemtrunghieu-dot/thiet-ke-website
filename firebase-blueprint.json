@@ -986,6 +986,10 @@
           "maxLength": 128,
           "pattern": "^[a-zA-Z0-9_\\-]+$"
         },
+        "slug": {
+          "type": "string",
+          "maxLength": 200
+        },
         "category": {
           "type": "string",
           "enum": [
@@ -994,10 +998,17 @@
             "market"
           ]
         },
+        "categories": {
+          "type": "array"
+        },
         "date": {
           "type": "string",
           "minLength": 1,
           "maxLength": 32
+        },
+        "publishedAt": {
+          "type": "string",
+          "maxLength": 40
         },
         "readTimeMinutes": {
           "type": "number"
@@ -1040,6 +1051,24 @@
         },
         "isPublished": {
           "type": "boolean"
+        },
+        "showOnHome": {
+          "type": "boolean"
+        },
+        "showSidebar": {
+          "type": "boolean"
+        },
+        "seoTitle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "seoDescription": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "seoKeywords": {
+          "type": "string",
+          "maxLength": 300
         },
         "updatedBy": {
           "type": "string",

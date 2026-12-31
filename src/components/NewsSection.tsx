@@ -73,11 +73,12 @@ export function NewsSection({
       const selected: NewsArticle[] = [];
       for (const id of featuredArticleIds) {
         const match = byId.get(id);
-        if (match) selected.push(match);
+        if (match && match.showOnHome !== false) selected.push(match);
       }
       if (selected.length > 0) return selected;
     }
-    return published;
+    const homeEligible = published.filter((item) => item.showOnHome !== false);
+    return homeEligible.length > 0 ? homeEligible : published;
   }, [articles, featuredArticleIds]);
 
   useEffect(() => {
@@ -100,7 +101,12 @@ export function NewsSection({
 
   const filteredArticles = useMemo(() => {
     if (activeCategory === 'all') return sourceArticles;
-    return sourceArticles.filter((item) => item.category === activeCategory);
+    return sourceArticles.filter(
+      (item) =>
+        item.category === activeCategory ||
+        (Array.isArray(item.categories) &&
+          item.categories.includes(activeCategory)),
+    );
   }, [activeCategory, sourceArticles]);
 
   const leadArticle = filteredArticles[0] ?? null;

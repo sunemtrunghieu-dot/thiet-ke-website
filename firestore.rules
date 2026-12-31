@@ -288,13 +288,22 @@ service cloud.firestore {
           'viBody', 'enBody', 'isPublished', 'updatedBy', 'updatedAt'
         ])
         && data.keys().hasOnly([
-          'id', 'category', 'date', 'readTimeMinutes', 'imageUrl',
+          'id', 'slug', 'category', 'categories', 'date', 'publishedAt',
+          'readTimeMinutes', 'imageUrl',
           'viAlt', 'enAlt', 'viTitle', 'enTitle', 'viExcerpt', 'enExcerpt',
-          'viBody', 'enBody', 'isPublished', 'updatedBy', 'updatedAt'
+          'viBody', 'enBody', 'isPublished', 'showOnHome', 'showSidebar',
+          'seoTitle', 'seoDescription', 'seoKeywords',
+          'updatedBy', 'updatedAt'
         ])
         && isValidId(data.id)
+        && (!('slug' in data) || (data.slug is string && data.slug.size() <= 200))
         && data.category in ['events', 'science', 'market']
+        && (!('categories' in data) || (
+          data.categories is list && data.categories.size() <= 3
+          && (data.categories.size() == 0 || data.categories[0] in ['events', 'science', 'market'])
+        ))
         && data.date is string && data.date.size() >= 1 && data.date.size() <= 32
+        && (!('publishedAt' in data) || (data.publishedAt is string && data.publishedAt.size() <= 40))
         && data.readTimeMinutes is number && data.readTimeMinutes >= 1 && data.readTimeMinutes <= 120
         && data.imageUrl is string && data.imageUrl.size() <= 350000
         && data.viAlt is string && data.viAlt.size() <= 240
@@ -308,6 +317,11 @@ service cloud.firestore {
         && data.enBody is list && data.enBody.size() <= 30
         && (data.enBody.size() == 0 || (data.enBody[0] is string && data.enBody[0].size() <= 4000))
         && data.isPublished is bool
+        && (!('showOnHome' in data) || data.showOnHome is bool)
+        && (!('showSidebar' in data) || data.showSidebar is bool)
+        && (!('seoTitle' in data) || (data.seoTitle is string && data.seoTitle.size() <= 120))
+        && (!('seoDescription' in data) || (data.seoDescription is string && data.seoDescription.size() <= 240))
+        && (!('seoKeywords' in data) || (data.seoKeywords is string && data.seoKeywords.size() <= 300))
         && data.updatedBy is string && data.updatedBy.size() <= 100
         && data.updatedAt is timestamp;
     }

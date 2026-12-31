@@ -496,10 +496,28 @@ export function sanitizeNewsArticleInput(
         .slice(0, 30)
     : [];
 
+  const categories = Array.isArray(obj.categories)
+    ? Array.from(
+        new Set(
+          obj.categories
+            .map((c) => safeStr(c, 20) as NewsCategoryId)
+            .filter((c) => ALLOWED_NEWS_CATEGORIES.has(c)),
+        ),
+      ).slice(0, 3)
+    : [];
+  const slug = safeStr(obj.slug, 200);
+  const publishedAt = safeStr(obj.publishedAt, 40);
+  const seoTitle = safeStr(obj.seoTitle, 120);
+  const seoDescription = safeStr(obj.seoDescription, 240);
+  const seoKeywords = safeStr(obj.seoKeywords, 300);
+
   return {
     id,
+    ...(slug ? {slug} : {}),
     category,
+    ...(categories.length > 0 ? {categories} : {}),
     date: safeStr(obj.date, 32) || '01/01/2026',
+    ...(publishedAt ? {publishedAt} : {}),
     readTimeMinutes: Math.max(
       1,
       Math.min(120, Math.round(Number(obj.readTimeMinutes) || 4)),
@@ -518,6 +536,13 @@ export function sanitizeNewsArticleInput(
     viBody: viBody.length > 0 ? viBody : enBodyRaw,
     enBody: enBodyRaw.length > 0 ? enBodyRaw : viBody,
     isPublished: obj.isPublished !== false,
+    ...(typeof obj.showOnHome === 'boolean' ? {showOnHome: obj.showOnHome} : {}),
+    ...(typeof obj.showSidebar === 'boolean'
+      ? {showSidebar: obj.showSidebar}
+      : {}),
+    ...(seoTitle ? {seoTitle} : {}),
+    ...(seoDescription ? {seoDescription} : {}),
+    ...(seoKeywords ? {seoKeywords} : {}),
     updatedBy: safeStr(actorName, 100) || 'Admin',
     updatedAt: new Date().toISOString(),
   };

@@ -2168,6 +2168,38 @@ function parseNewsDoc(d: QueryDocumentSnapshot): NewsArticle {
     viBody: Array.isArray(raw.viBody) ? raw.viBody.map(String) : [],
     enBody: Array.isArray(raw.enBody) ? raw.enBody.map(String) : [],
     isPublished: raw.isPublished !== false,
+    slug:
+      typeof raw.slug === 'string' && raw.slug.trim() ? raw.slug : undefined,
+    categories: Array.isArray(raw.categories)
+      ? Array.from(
+          new Set(
+            raw.categories.filter(
+              (c): c is NewsCategoryId =>
+                c === 'events' || c === 'science' || c === 'market',
+            ),
+          ),
+        ).slice(0, 3)
+      : undefined,
+    publishedAt:
+      typeof raw.publishedAt === 'string' && raw.publishedAt.trim()
+        ? raw.publishedAt
+        : undefined,
+    showOnHome:
+      typeof raw.showOnHome === 'boolean' ? raw.showOnHome : undefined,
+    showSidebar:
+      typeof raw.showSidebar === 'boolean' ? raw.showSidebar : undefined,
+    seoTitle:
+      typeof raw.seoTitle === 'string' && raw.seoTitle.trim()
+        ? raw.seoTitle
+        : undefined,
+    seoDescription:
+      typeof raw.seoDescription === 'string' && raw.seoDescription.trim()
+        ? raw.seoDescription
+        : undefined,
+    seoKeywords:
+      typeof raw.seoKeywords === 'string' && raw.seoKeywords.trim()
+        ? raw.seoKeywords
+        : undefined,
     updatedBy: typeof raw.updatedBy === 'string' ? raw.updatedBy : undefined,
     updatedAt: raw.updatedAt ? toIsoString(raw.updatedAt) : undefined,
   };
@@ -2279,7 +2311,23 @@ export async function saveNewsArticle(
     .slice(0, 30);
   const enBody = enBodyRaw.length > 0 ? enBodyRaw : viBody;
 
-  const baseArticle: Omit<NewsArticle, 'updatedAt'> = {
+  const cleanSlug = (input.slug || '').trim().slice(0, 200);
+  const cleanCategories = Array.isArray(input.categories)
+    ? Array.from(
+        new Set<NewsCategoryId>(
+          input.categories.filter(
+            (c): c is NewsCategoryId =>
+              c === 'events' || c === 'science' || c === 'market',
+          ),
+        ),
+      ).slice(0, 3)
+    : [];
+  const cleanPublishedAt = (input.publishedAt || '').trim().slice(0, 40);
+  const cleanSeoTitle = (input.seoTitle || '').trim().slice(0, 120);
+  const cleanSeoDescription = (input.seoDescription || '').trim().slice(0, 240);
+  const cleanSeoKeywords = (input.seoKeywords || '').trim().slice(0, 300);
+
+  const coreArticle: Omit<NewsArticle, 'updatedAt'> = {
     id,
     category: input.category,
     date: input.date.trim().slice(0, 32) || '01/01/2026',
@@ -2300,6 +2348,22 @@ export async function saveNewsArticle(
     updatedBy: actorName.trim().slice(0, 100) || 'Admin',
   };
 
+  const baseArticle: Omit<NewsArticle, 'updatedAt'> = {
+    ...coreArticle,
+    ...(cleanSlug ? {slug: cleanSlug} : {}),
+    ...(cleanCategories.length > 0 ? {categories: cleanCategories} : {}),
+    ...(cleanPublishedAt ? {publishedAt: cleanPublishedAt} : {}),
+    ...(typeof input.showOnHome === 'boolean'
+      ? {showOnHome: input.showOnHome}
+      : {}),
+    ...(typeof input.showSidebar === 'boolean'
+      ? {showSidebar: input.showSidebar}
+      : {}),
+    ...(cleanSeoTitle ? {seoTitle: cleanSeoTitle} : {}),
+    ...(cleanSeoDescription ? {seoDescription: cleanSeoDescription} : {}),
+    ...(cleanSeoKeywords ? {seoKeywords: cleanSeoKeywords} : {}),
+  };
+
   const stampedArticle: NewsArticle = {
     ...baseArticle,
     updatedAt: new Date().toISOString(),
@@ -2315,12 +2379,11 @@ export async function saveNewsArticle(
 
   const savedToServer = await persistNewsOverrides(nextList);
 
-  const payload = {
-    ...baseArticle,
-    updatedAt: serverTimestamp(),
-  };
-
-  try {
+  const commitNewsDoc = async (docData: Omit<NewsArticle, 'updatedAt'>) => {
+    const payload = {
+      ...docData,
+      updatedAt: serverTimestamp(),
+    };
     if (editingId) {
       const existingSnap = await getDoc(doc(db, 'news', id));
       if (existingSnap.exists()) {
@@ -2332,10 +2395,26 @@ export async function saveNewsArticle(
     } else {
       await setDoc(doc(db, 'news', id), payload);
     }
+  };
+
+  try {
+    await commitNewsDoc(baseArticle);
     return {savedToCloud: true, savedToServer};
   } catch (error) {
     if (isPermissionDeniedError(error)) {
-      return {savedToCloud: false, savedToServer};
+      try {
+        await commitNewsDoc(coreArticle);
+        return {savedToCloud: true, savedToServer};
+      } catch (retryErr) {
+        if (isPermissionDeniedError(retryErr)) {
+          return {savedToCloud: false, savedToServer};
+        }
+        handleFirestoreError(
+          retryErr,
+          editingId ? OperationType.UPDATE : OperationType.CREATE,
+          path,
+        );
+      }
     }
     handleFirestoreError(
       error,

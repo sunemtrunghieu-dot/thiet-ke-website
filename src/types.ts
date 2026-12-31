@@ -85,8 +85,11 @@ export type NewsCategoryId = 'events' | 'science' | 'market';
 
 export interface NewsArticle {
   id: string;
+  slug?: string;
   category: NewsCategoryId;
+  categories?: NewsCategoryId[];
   date: string;
+  publishedAt?: string;
   readTimeMinutes: number;
   imageUrl: string;
   viAlt: string;
@@ -98,6 +101,11 @@ export interface NewsArticle {
   viBody: string[];
   enBody: string[];
   isPublished: boolean;
+  showOnHome?: boolean;
+  showSidebar?: boolean;
+  seoTitle?: string;
+  seoDescription?: string;
+  seoKeywords?: string;
   updatedBy?: string;
   updatedAt?: string;
 }
