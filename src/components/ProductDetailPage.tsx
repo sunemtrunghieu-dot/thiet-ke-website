@@ -9588,6 +9588,30 @@ export function ProductDetailPage({
                   </div>
                 )}
 
+                {((lang === 'en'
+                  ? displayProduct.instructionsEn || displayProduct.instructions
+                  : displayProduct.instructions) || ''
+                ).trim() && (
+                  <div className="py-4">
+                    <h2 className="text-sm font-semibold text-[#1A261B] mb-1.5">
+                      {lang === 'en' ? 'Usage & Guidelines' : 'Hướng dẫn'}
+                    </h2>
+                    <div className="space-y-1.5 text-sm text-[#4B5B4D] leading-relaxed">
+                      {(
+                        (lang === 'en'
+                          ? displayProduct.instructionsEn ||
+                            displayProduct.instructions
+                          : displayProduct.instructions) || ''
+                      )
+                        .split(/\n+/)
+                        .filter((line) => line.trim())
+                        .map((line, idx) => (
+                          <p key={idx}>{line}</p>
+                        ))}
+                    </div>
+                  </div>
+                )}
+
                 {displayProduct.origin.trim() && (
                   <div className="py-4">
                     <h2 className="text-sm font-semibold text-[#1A261B] mb-1.5">

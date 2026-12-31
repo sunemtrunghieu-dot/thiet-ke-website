@@ -263,6 +263,7 @@ export default function App() {
         ? {
             ...p,
             priceVnd: priceRec.priceVnd,
+            originalPriceVnd: priceRec.originalPriceVnd ?? null,
             priceUnit: priceRec.priceUnit || p.priceUnit,
           }
         : p;

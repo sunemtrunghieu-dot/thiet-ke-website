@@ -623,6 +623,12 @@ export function sanitizeProductInput(raw: unknown): Product | null {
     ...(safeStr(obj.storageInfoEn, 300)
       ? {storageInfoEn: safeStr(obj.storageInfoEn, 300)}
       : {}),
+    ...(safeStr(obj.instructions, 2000)
+      ? {instructions: safeStr(obj.instructions, 2000)}
+      : {}),
+    ...(safeStr(obj.instructionsEn, 2000)
+      ? {instructionsEn: safeStr(obj.instructionsEn, 2000)}
+      : {}),
     origin: safeStr(obj.origin, 200),
     ...(safeStr(obj.originEn, 200)
       ? {originEn: safeStr(obj.originEn, 200)}
@@ -633,7 +639,22 @@ export function sanitizeProductInput(raw: unknown): Product | null {
       ? {priceUnitEn: safeStr(obj.priceUnitEn, 80)}
       : {}),
     imageUrl: sanitizeCmsImageUrl(obj.imageUrl, 'botanical:default', 350_000),
+    ...(safeStr(obj.imageAlt, 200)
+      ? {imageAlt: safeStr(obj.imageAlt, 200)}
+      : {}),
     ...(galleryImages.length > 0 ? {galleryImages} : {}),
+    ...(safeStr(obj.publishedAt, 40)
+      ? {publishedAt: safeStr(obj.publishedAt, 40)}
+      : {}),
+    ...(safeStr(obj.seoTitle, 120)
+      ? {seoTitle: safeStr(obj.seoTitle, 120)}
+      : {}),
+    ...(safeStr(obj.seoDescription, 240)
+      ? {seoDescription: safeStr(obj.seoDescription, 240)}
+      : {}),
+    ...(safeStr(obj.seoKeywords, 300)
+      ? {seoKeywords: safeStr(obj.seoKeywords, 300)}
+      : {}),
     ...(safeStr(obj.sku, 60) ? {sku: safeStr(obj.sku, 60)} : {}),
     ...(obj.stockQuantity !== undefined && obj.stockQuantity !== null && obj.stockQuantity !== ''
       ? {

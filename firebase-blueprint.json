@@ -154,6 +154,14 @@
           "type": "string",
           "maxLength": 300
         },
+        "instructions": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "instructionsEn": {
+          "type": "string",
+          "maxLength": 2000
+        },
         "origin": {
           "type": "string",
           "maxLength": 200
@@ -174,8 +182,28 @@
           "type": "string",
           "maxLength": 350000
         },
+        "imageAlt": {
+          "type": "string",
+          "maxLength": 200
+        },
         "galleryImages": {
           "type": "array"
+        },
+        "publishedAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "seoTitle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "seoDescription": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "seoKeywords": {
+          "type": "string",
+          "maxLength": 300
         },
         "fruitCategories": {
           "type": "array"
@@ -231,6 +259,9 @@
           "pattern": "^[a-zA-Z0-9_\\-]+$"
         },
         "priceVnd": {
+          "type": "number"
+        },
+        "originalPriceVnd": {
           "type": "number"
         },
         "priceUnit": {

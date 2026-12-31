@@ -176,6 +176,7 @@ export function userCanAccessModule(
 export interface ProductPriceRecord {
   productId: string;
   priceVnd: number | null;
+  originalPriceVnd?: number | null;
   priceUnit: string;
   updatedBy: string;
   updatedAt: string;
@@ -1808,6 +1809,15 @@ export function subscribePublicProducts(
               typeof raw.storageInfoEn === 'string' && raw.storageInfoEn.trim()
                 ? raw.storageInfoEn
                 : undefined,
+            instructions:
+              typeof raw.instructions === 'string' && raw.instructions.trim()
+                ? raw.instructions
+                : undefined,
+            instructionsEn:
+              typeof raw.instructionsEn === 'string' &&
+              raw.instructionsEn.trim()
+                ? raw.instructionsEn
+                : undefined,
             origin: String(raw.origin || ''),
             originEn:
               typeof raw.originEn === 'string' && raw.originEn.trim()
@@ -1822,7 +1832,28 @@ export function subscribePublicProducts(
             imageUrl: sanitizeCleanImageUrl(
               String(raw.imageUrl || 'botanical:default'),
             ),
+            imageAlt:
+              typeof raw.imageAlt === 'string' && raw.imageAlt.trim()
+                ? raw.imageAlt
+                : undefined,
             galleryImages: gallery && gallery.length > 0 ? gallery : undefined,
+            publishedAt:
+              typeof raw.publishedAt === 'string' && raw.publishedAt.trim()
+                ? raw.publishedAt
+                : undefined,
+            seoTitle:
+              typeof raw.seoTitle === 'string' && raw.seoTitle.trim()
+                ? raw.seoTitle
+                : undefined,
+            seoDescription:
+              typeof raw.seoDescription === 'string' &&
+              raw.seoDescription.trim()
+                ? raw.seoDescription
+                : undefined,
+            seoKeywords:
+              typeof raw.seoKeywords === 'string' && raw.seoKeywords.trim()
+                ? raw.seoKeywords
+                : undefined,
             sku:
               typeof raw.sku === 'string' && raw.sku.trim()
                 ? raw.sku.trim()
@@ -2386,6 +2417,10 @@ export function subscribeInternalProductPrices(
           productId: pid,
           priceVnd:
             typeof raw.priceVnd === 'number' ? raw.priceVnd : null,
+          originalPriceVnd:
+            typeof raw.originalPriceVnd === 'number'
+              ? raw.originalPriceVnd
+              : null,
           priceUnit: String(raw.priceUnit || ''),
           updatedBy: String(raw.updatedBy || ''),
           updatedAt: toIsoString(raw.updatedAt),
@@ -2691,6 +2726,13 @@ export async function saveProductWithPrice(
     : [];
 
   const cleanSku = (input.sku || '').trim().slice(0, 60);
+  const cleanInstructions = (input.instructions || '').trim().slice(0, 2000);
+  const cleanInstructionsEn = (input.instructionsEn || '').trim().slice(0, 2000);
+  const cleanImageAlt = (input.imageAlt || '').trim().slice(0, 200);
+  const cleanPublishedAt = (input.publishedAt || '').trim().slice(0, 40);
+  const cleanSeoTitle = (input.seoTitle || '').trim().slice(0, 120);
+  const cleanSeoDescription = (input.seoDescription || '').trim().slice(0, 240);
+  const cleanSeoKeywords = (input.seoKeywords || '').trim().slice(0, 300);
   const cleanStock =
     input.stockQuantity !== undefined &&
     input.stockQuantity !== null &&
@@ -2714,9 +2756,16 @@ export async function saveProductWithPrice(
     ...(cleanHighlightsEn.length > 0 ? {highlightsEn: cleanHighlightsEn} : {}),
     ...(cleanPkgEn ? {packagingSpecsEn: cleanPkgEn} : {}),
     ...(cleanStorageEn ? {storageInfoEn: cleanStorageEn} : {}),
+    ...(cleanInstructions ? {instructions: cleanInstructions} : {}),
+    ...(cleanInstructionsEn ? {instructionsEn: cleanInstructionsEn} : {}),
     ...(cleanOriginEn ? {originEn: cleanOriginEn} : {}),
     ...(cleanPriceUnitEn ? {priceUnitEn: cleanPriceUnitEn} : {}),
+    ...(cleanImageAlt ? {imageAlt: cleanImageAlt} : {}),
     ...(dedupedGallery.length > 0 ? {galleryImages: dedupedGallery} : {}),
+    ...(cleanPublishedAt ? {publishedAt: cleanPublishedAt} : {}),
+    ...(cleanSeoTitle ? {seoTitle: cleanSeoTitle} : {}),
+    ...(cleanSeoDescription ? {seoDescription: cleanSeoDescription} : {}),
+    ...(cleanSeoKeywords ? {seoKeywords: cleanSeoKeywords} : {}),
     ...(cleanSku ? {sku: cleanSku} : {}),
     stockQuantity: cleanStock,
     isVisible: cleanIsVisible,
@@ -2744,21 +2793,36 @@ export async function saveProductWithPrice(
     ...(cleanHighlightsEn.length > 0 ? {highlightsEn: cleanHighlightsEn} : {}),
     ...(cleanPkgEn ? {packagingSpecsEn: cleanPkgEn} : {}),
     ...(cleanStorageEn ? {storageInfoEn: cleanStorageEn} : {}),
+    ...(cleanInstructions ? {instructions: cleanInstructions} : {}),
+    ...(cleanInstructionsEn ? {instructionsEn: cleanInstructionsEn} : {}),
     ...(cleanOriginEn ? {originEn: cleanOriginEn} : {}),
     ...(cleanPriceUnitEn ? {priceUnitEn: cleanPriceUnitEn} : {}),
+    ...(cleanImageAlt ? {imageAlt: cleanImageAlt} : {}),
     ...(dedupedGallery.length > 0 ? {galleryImages: dedupedGallery} : {}),
+    ...(cleanPublishedAt ? {publishedAt: cleanPublishedAt} : {}),
+    ...(cleanSeoTitle ? {seoTitle: cleanSeoTitle} : {}),
+    ...(cleanSeoDescription ? {seoDescription: cleanSeoDescription} : {}),
+    ...(cleanSeoKeywords ? {seoKeywords: cleanSeoKeywords} : {}),
     ...(cleanSku ? {sku: cleanSku} : {}),
     stockQuantity: cleanStock,
     isVisible: cleanIsVisible,
     updatedAt: serverTimestamp(),
   };
 
-  const priceDoc = {
+  const cleanOriginalPrice =
+    input.originalPriceVnd !== undefined &&
+    input.originalPriceVnd !== null &&
+    Number.isFinite(input.originalPriceVnd)
+      ? Math.max(0, Math.min(1_000_000_000, Math.round(input.originalPriceVnd)))
+      : null;
+
+  const priceDoc: Record<string, unknown> = {
     productId: id,
     priceVnd:
       input.priceVnd !== null && Number.isFinite(input.priceVnd)
         ? Math.max(0, Math.min(1_000_000_000, Math.round(input.priceVnd)))
         : null,
+    ...(cleanOriginalPrice !== null ? {originalPriceVnd: cleanOriginalPrice} : {}),
     priceUnit: String(publicDoc.priceUnit),
     updatedBy: actorName.slice(0, 100),
     updatedAt: serverTimestamp(),
@@ -2770,8 +2834,21 @@ export async function saveProductWithPrice(
   delete legacyPublicDoc.isVisible;
   delete legacyPublicDoc.fruitCategories;
   delete legacyPublicDoc.productLines;
+  delete legacyPublicDoc.instructions;
+  delete legacyPublicDoc.instructionsEn;
+  delete legacyPublicDoc.imageAlt;
+  delete legacyPublicDoc.publishedAt;
+  delete legacyPublicDoc.seoTitle;
+  delete legacyPublicDoc.seoDescription;
+  delete legacyPublicDoc.seoKeywords;
 
-  const commitProductBatch = async (docPayload: Record<string, unknown>) => {
+  const legacyPriceDoc: Record<string, unknown> = {...priceDoc};
+  delete legacyPriceDoc.originalPriceVnd;
+
+  const commitProductBatch = async (
+    docPayload: Record<string, unknown>,
+    pricePayload: Record<string, unknown> = priceDoc,
+  ) => {
     const batch = writeBatch(db);
     if (editingId) {
       const existingProdSnap = await getDoc(doc(db, 'products', id));
@@ -2783,32 +2860,36 @@ export async function saveProductWithPrice(
       }
       const priceSnap = await getDoc(doc(db, 'product_prices', id));
       if (priceSnap.exists()) {
-        batch.update(doc(db, 'product_prices', id), {
-          priceVnd: priceDoc.priceVnd,
-          priceUnit: priceDoc.priceUnit,
-          updatedBy: priceDoc.updatedBy,
+        const updatePrice: Record<string, unknown> = {
+          priceVnd: pricePayload.priceVnd,
+          priceUnit: pricePayload.priceUnit,
+          updatedBy: pricePayload.updatedBy,
           updatedAt: serverTimestamp(),
-        });
+        };
+        if ('originalPriceVnd' in pricePayload) {
+          updatePrice.originalPriceVnd = pricePayload.originalPriceVnd;
+        }
+        batch.update(doc(db, 'product_prices', id), updatePrice);
       } else {
-        batch.set(doc(db, 'product_prices', id), priceDoc);
+        batch.set(doc(db, 'product_prices', id), pricePayload);
       }
     } else {
       batch.set(doc(db, 'products', id), docPayload);
-      batch.set(doc(db, 'product_prices', id), priceDoc);
+      batch.set(doc(db, 'product_prices', id), pricePayload);
     }
     await batch.commit();
   };
 
   try {
-    await commitProductBatch(publicDoc);
+    await commitProductBatch(publicDoc, priceDoc);
     const savedToServer = await persistProductOverride(overrideProduct, true);
     return {savedToCloud: true, savedToServer};
   } catch (error) {
     if (isPermissionDeniedError(error)) {
-      // Live Firestore rules may not yet include sku / stockQuantity / isVisible.
+      // Live Firestore rules may not yet include newer optional fields.
       // Retry with the core fields so the product still saves and shows live on the website.
       try {
-        await commitProductBatch(legacyPublicDoc);
+        await commitProductBatch(legacyPublicDoc, legacyPriceDoc);
         const savedToServer = await persistProductOverride(overrideProduct, true);
         return {savedToCloud: true, savedToServer};
       } catch (retryError) {

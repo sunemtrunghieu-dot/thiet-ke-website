@@ -1091,8 +1091,8 @@ export function InternalPortal({
 
   // Authenticated Workspace
   return (
-    <div className="bg-[#FAFBF8] min-h-[80vh] py-8 lg:py-10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+    <div className="bg-[#ECF0F5] min-h-[80vh] py-6 lg:py-8">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
         {/* Top Workspace Bar */}
         <div className="bg-white border border-[#E5E8E0] rounded-xl px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2">

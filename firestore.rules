@@ -221,8 +221,11 @@ service cloud.firestore {
           'shortDescription', 'shortDescriptionEn', 'fullDescription', 'fullDescriptionEn',
           'ingredients', 'ingredientsEn', 'highlights', 'highlightsEn',
           'packagingSpecs', 'packagingSpecsEn', 'storageInfo', 'storageInfoEn',
+          'instructions', 'instructionsEn',
           'origin', 'originEn', 'priceUnit', 'priceUnitEn',
-          'imageUrl', 'galleryImages', 'sku', 'stockQuantity', 'isVisible',
+          'imageUrl', 'imageAlt', 'galleryImages', 'publishedAt',
+          'seoTitle', 'seoDescription', 'seoKeywords',
+          'sku', 'stockQuantity', 'isVisible',
           'isFeatured', 'updatedAt'
         ])
         && isValidId(data.id)
@@ -235,8 +238,8 @@ service cloud.firestore {
           && (data.fruitCategories.size() == 0 || data.fruitCategories[0] in ['Xoài', 'Thanh long', 'Mít', 'Chanh dây', 'Vỏ bưởi', 'Mãng cầu', 'Thơm (Dứa)', 'Ổi', 'Cam', 'Đu đủ', 'Khác'])
         ))
         && (!('productLines' in data) || (
-          data.productLines is list && data.productLines.size() <= 7
-          && (data.productLines.size() == 0 || data.productLines[0] in ['low-sugar', 'no-sugar', 'chocolate', 'crispy', 'fruit-bar', 'chili-salt', 'other'])
+          data.productLines is list && data.productLines.size() <= 20
+          && (data.productLines.size() == 0 || (data.productLines[0] is string && data.productLines[0].size() <= 48 && data.productLines[0].matches('^[a-z0-9][a-z0-9-]{0,47}$')))
         ))
         && data.flavor in ['Nguyên bản', 'Ít đường', 'Muối ớt', 'Mật ong & Thảo mộc']
         && data.shortDescription is string && data.shortDescription.size() <= 400
@@ -255,15 +258,22 @@ service cloud.firestore {
         && (!('packagingSpecsEn' in data) || (data.packagingSpecsEn is string && data.packagingSpecsEn.size() <= 300))
         && data.storageInfo is string && data.storageInfo.size() <= 300
         && (!('storageInfoEn' in data) || (data.storageInfoEn is string && data.storageInfoEn.size() <= 300))
+        && (!('instructions' in data) || (data.instructions is string && data.instructions.size() <= 2000))
+        && (!('instructionsEn' in data) || (data.instructionsEn is string && data.instructionsEn.size() <= 2000))
         && data.origin is string && data.origin.size() <= 200
         && (!('originEn' in data) || (data.originEn is string && data.originEn.size() <= 200))
         && data.priceUnit is string && data.priceUnit.size() <= 80
         && (!('priceUnitEn' in data) || (data.priceUnitEn is string && data.priceUnitEn.size() <= 80))
         && data.imageUrl is string && data.imageUrl.size() <= 350000
+        && (!('imageAlt' in data) || (data.imageAlt is string && data.imageAlt.size() <= 200))
         && (!('galleryImages' in data) || (
           data.galleryImages is list && data.galleryImages.size() <= 6
           && (data.galleryImages.size() == 0 || (data.galleryImages[0] is string && data.galleryImages[0].size() <= 200000))
         ))
+        && (!('publishedAt' in data) || (data.publishedAt is string && data.publishedAt.size() <= 40))
+        && (!('seoTitle' in data) || (data.seoTitle is string && data.seoTitle.size() <= 120))
+        && (!('seoDescription' in data) || (data.seoDescription is string && data.seoDescription.size() <= 240))
+        && (!('seoKeywords' in data) || (data.seoKeywords is string && data.seoKeywords.size() <= 300))
         && (!('sku' in data) || (data.sku is string && data.sku.size() <= 60))
         && (!('stockQuantity' in data) || data.stockQuantity == null || (data.stockQuantity is number && data.stockQuantity >= 0 && data.stockQuantity <= 10000000))
         && (!('isVisible' in data) || data.isVisible is bool)
@@ -304,9 +314,10 @@ service cloud.firestore {
 
     function isValidProductPrice(data) {
       return data.keys().hasAll(['productId', 'priceVnd', 'priceUnit', 'updatedBy', 'updatedAt'])
-        && data.keys().hasOnly(['productId', 'priceVnd', 'priceUnit', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['productId', 'priceVnd', 'originalPriceVnd', 'priceUnit', 'updatedBy', 'updatedAt'])
         && isValidId(data.productId)
         && (data.priceVnd == null || (data.priceVnd is number && data.priceVnd >= 0 && data.priceVnd <= 1000000000))
+        && (!('originalPriceVnd' in data) || data.originalPriceVnd == null || (data.originalPriceVnd is number && data.originalPriceVnd >= 0 && data.originalPriceVnd <= 1000000000))
         && data.priceUnit is string && data.priceUnit.size() <= 80
         && data.updatedBy is string && data.updatedBy.size() <= 100
         && data.updatedAt is timestamp;

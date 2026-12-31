@@ -1,12 +1,18 @@
 import {
   CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  Clock,
   Eye,
   EyeOff,
+  Home,
   Languages,
   Link2,
   Loader2,
+  LogOut,
   Pencil,
   Plus,
+  Save,
   Star,
   Trash2,
   Upload,
@@ -42,6 +48,7 @@ import {
   slugifyProductLineId,
 } from '../utils/productGroups';
 import {ProductVisual} from './ProductVisual';
+import {RichTextToolbarEditor} from './RichTextToolbarEditor';
 import {formatVnd} from './SmartProductSearch';
 
 interface ProductAdminManagerProps {
@@ -85,9 +92,60 @@ const CATEGORY_IMAGE_DEFAULTS: Record<FruitCategory, string> = {
   Khác: 'botanical:default',
 };
 
+function slugifyUrl(input: string): string {
+  return input
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/[^a-z0-9\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .slice(0, 160);
+}
+
+function toDatetimeLocalValue(iso?: string): string {
+  const date = iso ? new Date(iso) : new Date();
+  if (Number.isNaN(date.getTime())) {
+    const now = new Date();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  }
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function stripFormattingPreview(text: string): string {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '$1')
+    .replace(/__(.*?)__/g, '$1')
+    .replace(/~~(.*?)~~/g, '$1')
+    .replace(/\*(.*?)\*/g, '$1')
+    .replace(/<\/?(?:sub|sup)>/gi, '')
+    .replace(/^\s*(#{1,3}|>|[-*•]|\d+\.)\s+/gm, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function HelpNote({text}: {text: string}) {
+  return (
+    <p className="text-[11px] text-[#00A65A] flex items-center gap-1 mt-1 leading-snug">
+      <span
+        aria-hidden="true"
+        className="inline-flex items-center justify-center w-3 h-3 rounded-full bg-[#00A65A] text-white text-[9px] font-bold shrink-0"
+      >
+        ?
+      </span>
+      <span>{text}</span>
+    </p>
+  );
+}
+
 interface ProductFormState {
   name: string;
   nameEn: string;
+  slug: string;
   fruitCategory: FruitCategory;
   fruitCategories: FruitCategory[];
   productLines: ProductLineId[];
@@ -96,6 +154,8 @@ interface ProductFormState {
   shortDescriptionEn: string;
   fullDescription: string;
   fullDescriptionEn: string;
+  instructions: string;
+  instructionsEn: string;
   ingredients: string;
   ingredientsEn: string;
   highlightsText: string;
@@ -107,10 +167,16 @@ interface ProductFormState {
   origin: string;
   originEn: string;
   priceVnd: string;
+  originalPriceVnd: string;
   priceUnit: string;
   priceUnitEn: string;
   imageUrl: string;
+  imageAlt: string;
   galleryImages: string[];
+  publishedAt: string;
+  seoTitle: string;
+  seoDescription: string;
+  seoKeywords: string;
   sku: string;
   stockQuantity: string;
   isVisible: boolean;
@@ -120,6 +186,7 @@ interface ProductFormState {
 const EMPTY_PRODUCT: ProductFormState = {
   name: '',
   nameEn: '',
+  slug: '',
   fruitCategory: 'Xoài',
   fruitCategories: ['Xoài'],
   productLines: [],
@@ -128,6 +195,8 @@ const EMPTY_PRODUCT: ProductFormState = {
   shortDescriptionEn: '',
   fullDescription: '',
   fullDescriptionEn: '',
+  instructions: '',
+  instructionsEn: '',
   ingredients: '',
   ingredientsEn: '',
   highlightsText: '',
@@ -138,11 +207,17 @@ const EMPTY_PRODUCT: ProductFormState = {
   storageInfoEn: 'Store in a cool, dry place away from direct sunlight.',
   origin: 'Việt Nam',
   originEn: 'Vietnam',
-  priceVnd: '',
+  priceVnd: '0',
+  originalPriceVnd: '0',
   priceUnit: 'Túi 250g',
   priceUnitEn: '250g Pouch',
   imageUrl: CATEGORY_IMAGE_DEFAULTS['Xoài'],
+  imageAlt: '',
   galleryImages: [],
+  publishedAt: toDatetimeLocalValue(),
+  seoTitle: '',
+  seoDescription: '',
+  seoKeywords: '',
   sku: '',
   stockQuantity: '',
   isVisible: true,
@@ -155,12 +230,16 @@ export function ProductAdminManager({
   currentUser,
 }: ProductAdminManagerProps) {
   const {lang} = useLanguage();
-  const [modalOpen, setModalOpen] = useState(false);
+  const [editorOpen, setEditorOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
   const [formLangTab, setFormLangTab] = useState<'vi' | 'en'>('vi');
   const [form, setForm] = useState<ProductFormState>(EMPTY_PRODUCT);
   const [initialForm, setInitialForm] = useState<ProductFormState>(EMPTY_PRODUCT);
   const [galleryUrlInput, setGalleryUrlInput] = useState('');
+  const [showExtraSpecs, setShowExtraSpecs] = useState(false);
+  const [showFruitSelector, setShowFruitSelector] = useState(false);
+  const [showPreviewModal, setShowPreviewModal] = useState(false);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [saving, setSaving] = useState(false);
@@ -192,6 +271,17 @@ export function ProductAdminManager({
     setLocalCustomLines(siteContent?.customProductLines || []);
     setLocalLineOrder(siteContent?.productLineOrder || []);
   }, [siteContent?.customProductLines, siteContent?.productLineOrder]);
+
+  useEffect(() => {
+    if (!showPreviewModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowPreviewModal(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showPreviewModal]);
 
   const allProductLineIds = getAllProductLineOrder(
     localLineOrder,
@@ -263,7 +353,10 @@ export function ProductAdminManager({
       setLocalLineOrder(nextLineOrder);
       setForm((prev) => ({
         ...prev,
-        productLines: Array.from(new Set([...prev.productLines, slug])).slice(0, 20),
+        productLines: Array.from(new Set([...prev.productLines, slug])).slice(
+          0,
+          20,
+        ),
       }));
       setNewGroupVi('');
       setNewGroupShortVi('');
@@ -273,7 +366,7 @@ export function ProductAdminManager({
       setGroupMsg(
         lang === 'en'
           ? `Created group "${newGroup.shortLabelEn}" and selected it.`
-          : `Đã tạo nhóm "${newGroup.shortLabelVi}" và tự động chọn cho sản phẩm này.`,
+          : `Đã tạo nhóm "${newGroup.shortLabelVi}" và tự động chọn.`,
       );
     } catch (err) {
       setGroupError(
@@ -318,7 +411,9 @@ export function ProductAdminManager({
       }));
       setConfirmDeleteGroupId(null);
       setGroupMsg(
-        lang === 'en' ? 'Custom group removed.' : 'Đã xóa nhóm sản phẩm tùy chỉnh.',
+        lang === 'en'
+          ? 'Custom group removed.'
+          : 'Đã xóa nhóm sản phẩm tùy chỉnh.',
       );
     } catch (err) {
       setGroupError(
@@ -331,32 +426,33 @@ export function ProductAdminManager({
     }
   };
 
-  useEffect(() => {
-    if (!modalOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setModalOpen(false);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [modalOpen]);
-
   const openCreate = () => {
+    const fresh = {
+      ...EMPTY_PRODUCT,
+      publishedAt: toDatetimeLocalValue(),
+    };
     setEditingId(null);
-    setForm(EMPTY_PRODUCT);
-    setInitialForm(EMPTY_PRODUCT);
+    setSlugManuallyEdited(false);
+    setForm(fresh);
+    setInitialForm(fresh);
     setFormLangTab('vi');
     setGalleryUrlInput('');
+    setShowExtraSpecs(false);
+    setShowFruitSelector(false);
     setError('');
+    setSuccessMsg('');
     setTranslateNotice(null);
-    setModalOpen(true);
+    setGroupMsg('');
+    setGroupError('');
+    setEditorOpen(true);
+    window.scrollTo({top: 0, behavior: 'smooth'});
   };
 
   const openEdit = (p: Product) => {
     const nextForm: ProductFormState = {
       name: p.name,
       nameEn: p.nameEn || '',
+      slug: p.slug || '',
       fruitCategory: p.fruitCategory,
       fruitCategories: getProductFruitCategories(p),
       productLines: getProductLines(p),
@@ -365,6 +461,8 @@ export function ProductAdminManager({
       shortDescriptionEn: p.shortDescriptionEn || '',
       fullDescription: p.fullDescription,
       fullDescriptionEn: p.fullDescriptionEn || '',
+      instructions: p.instructions || '',
+      instructionsEn: p.instructionsEn || '',
       ingredients: p.ingredients,
       ingredientsEn: p.ingredientsEn || '',
       highlightsText: p.highlights.join('\n'),
@@ -375,11 +473,23 @@ export function ProductAdminManager({
       storageInfoEn: p.storageInfoEn || '',
       origin: p.origin,
       originEn: p.originEn || '',
-      priceVnd: p.priceVnd !== null ? String(p.priceVnd) : '',
+      priceVnd:
+        p.priceVnd !== null && p.priceVnd !== undefined
+          ? String(p.priceVnd)
+          : '0',
+      originalPriceVnd:
+        p.originalPriceVnd !== null && p.originalPriceVnd !== undefined
+          ? String(p.originalPriceVnd)
+          : '0',
       priceUnit: p.priceUnit,
       priceUnitEn: p.priceUnitEn || '',
       imageUrl: p.imageUrl,
+      imageAlt: p.imageAlt || '',
       galleryImages: p.galleryImages ? [...p.galleryImages] : [],
+      publishedAt: toDatetimeLocalValue(p.publishedAt || p.updatedAt),
+      seoTitle: p.seoTitle || '',
+      seoDescription: p.seoDescription || '',
+      seoKeywords: p.seoKeywords || '',
       sku: p.sku || '',
       stockQuantity:
         p.stockQuantity !== null && p.stockQuantity !== undefined
@@ -389,13 +499,67 @@ export function ProductAdminManager({
       isFeatured: p.isFeatured,
     };
     setEditingId(p.id);
+    setSlugManuallyEdited(true);
     setForm(nextForm);
     setInitialForm(nextForm);
     setFormLangTab('vi');
     setGalleryUrlInput('');
+    setShowExtraSpecs(false);
+    setShowFruitSelector(false);
     setError('');
+    setSuccessMsg('');
     setTranslateNotice(null);
-    setModalOpen(true);
+    setGroupMsg('');
+    setGroupError('');
+    setEditorOpen(true);
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  };
+
+  const handleGenerateSeo = () => {
+    const activeName = (
+      formLangTab === 'en' ? form.nameEn || form.name : form.name || form.nameEn
+    ).trim();
+    const activeDescSource = stripFormattingPreview(
+      formLangTab === 'en'
+        ? form.shortDescriptionEn ||
+            form.fullDescriptionEn ||
+            form.shortDescription ||
+            form.fullDescription
+        : form.shortDescription ||
+            form.fullDescription ||
+            form.shortDescriptionEn ||
+            form.fullDescriptionEn,
+    );
+    const title = activeName
+      ? `${activeName} | Lê Trung Thiên`.slice(0, 70)
+      : 'Sản phẩm trái cây sấy dẻo Lê Trung Thiên';
+    const description = (
+      activeDescSource ||
+      `${activeName || 'Trái cây sấy dẻo'} chất lượng xuất khẩu từ Công ty TNHH Lê Trung Thiên.`
+    ).slice(0, 160);
+    const groupLabels = form.productLines.map((id) =>
+      getProductLineLabel(id, lang, true, localCustomLines),
+    );
+    const keywords = Array.from(
+      new Set(
+        [
+          activeName,
+          ...groupLabels,
+          ...form.fruitCategories,
+          'Lê Trung Thiên',
+          'trái cây sấy dẻo',
+          'soft dried fruit',
+        ].filter(Boolean),
+      ),
+    )
+      .join(', ')
+      .slice(0, 300);
+    setForm((prev) => ({
+      ...prev,
+      seoTitle: title,
+      seoDescription: description,
+      seoKeywords: keywords,
+    }));
   };
 
   const handleTranslateToEnglish = async () => {
@@ -602,6 +766,8 @@ export function ProductAdminManager({
           shortDescriptionEn: p.shortDescriptionEn,
           fullDescription: p.fullDescription,
           fullDescriptionEn: p.fullDescriptionEn,
+          instructions: p.instructions,
+          instructionsEn: p.instructionsEn,
           ingredients: p.ingredients,
           ingredientsEn: p.ingredientsEn,
           highlights: p.highlights,
@@ -613,10 +779,16 @@ export function ProductAdminManager({
           origin: p.origin,
           originEn: p.originEn,
           priceVnd: p.priceVnd,
+          originalPriceVnd: p.originalPriceVnd ?? null,
           priceUnit: p.priceUnit,
           priceUnitEn: p.priceUnitEn,
           imageUrl: p.imageUrl,
+          imageAlt: p.imageAlt,
           galleryImages: p.galleryImages,
+          publishedAt: p.publishedAt,
+          seoTitle: p.seoTitle,
+          seoDescription: p.seoDescription,
+          seoKeywords: p.seoKeywords,
           sku: p.sku,
           stockQuantity: p.stockQuantity ?? null,
           isVisible: nextVisible,
@@ -651,8 +823,7 @@ export function ProductAdminManager({
     }
   };
 
-  const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSave = async (exitAfterSave: boolean) => {
     setError('');
     setSuccessMsg('');
     if (!form.name.trim() && !form.nameEn.trim()) {
@@ -667,11 +838,9 @@ export function ProductAdminManager({
     setTranslateNotice(null);
     try {
       const viName = form.name.trim() || form.nameEn.trim();
+      const normalizedSlug = slugifyUrl(form.slug.trim() || viName);
       const normalizedFruitCategories = Array.from(
-        new Set<FruitCategory>([
-          form.fruitCategory,
-          ...form.fruitCategories,
-        ]),
+        new Set<FruitCategory>([form.fruitCategory, ...form.fruitCategories]),
       ).slice(0, 11);
       const normalizedProductLines = Array.from(
         new Set<ProductLineId>(form.productLines),
@@ -694,9 +863,6 @@ export function ProductAdminManager({
         .map((s) => s.trim())
         .filter(Boolean);
 
-      // Build list of fields that need automatic Vietnamese -> English translation:
-      // - empty English field when Vietnamese has content, OR
-      // - Vietnamese field changed during this edit while English was not manually edited
       const fieldsToTranslate: ProductTranslationFields = {};
       const shouldTranslateString = (
         viRaw: string,
@@ -838,7 +1004,23 @@ export function ProductAdminManager({
         }
       }
 
+      const rawPriceNum =
+        form.priceVnd.trim() === '' ? null : Number(form.priceVnd);
+      const rawOriginalPriceNum =
+        form.originalPriceVnd.trim() === ''
+          ? null
+          : Number(form.originalPriceVnd);
+
+      const publishedIso = (() => {
+        if (!form.publishedAt.trim()) return undefined;
+        const parsed = new Date(form.publishedAt);
+        return Number.isNaN(parsed.getTime())
+          ? form.publishedAt.trim().slice(0, 40)
+          : parsed.toISOString();
+      })();
+
       const payload = {
+        ...(normalizedSlug ? {slug: normalizedSlug} : {}),
         name: viName,
         nameEn,
         fruitCategory: form.fruitCategory,
@@ -851,6 +1033,8 @@ export function ProductAdminManager({
         shortDescriptionEn,
         fullDescription: form.fullDescription,
         fullDescriptionEn,
+        instructions: form.instructions.trim(),
+        instructionsEn: form.instructionsEn.trim(),
         ingredients: form.ingredients,
         ingredientsEn,
         highlights: viHighlights,
@@ -861,11 +1045,24 @@ export function ProductAdminManager({
         storageInfoEn,
         origin: form.origin,
         originEn,
-        priceVnd: form.priceVnd.trim() === '' ? null : Number(form.priceVnd),
+        priceVnd:
+          rawPriceNum !== null && Number.isFinite(rawPriceNum)
+            ? rawPriceNum
+            : null,
+        originalPriceVnd:
+          rawOriginalPriceNum !== null && Number.isFinite(rawOriginalPriceNum)
+            ? rawOriginalPriceNum
+            : null,
         priceUnit: form.priceUnit,
         priceUnitEn,
-        imageUrl: form.imageUrl.trim() || CATEGORY_IMAGE_DEFAULTS[form.fruitCategory],
+        imageUrl:
+          form.imageUrl.trim() || CATEGORY_IMAGE_DEFAULTS[form.fruitCategory],
+        imageAlt: form.imageAlt.trim(),
         galleryImages: form.galleryImages,
+        publishedAt: publishedIso,
+        seoTitle: form.seoTitle.trim(),
+        seoDescription: form.seoDescription.trim(),
+        seoKeywords: form.seoKeywords.trim(),
         sku: form.sku.trim(),
         stockQuantity:
           form.stockQuantity.trim() === '' ? null : Number(form.stockQuantity),
@@ -881,11 +1078,27 @@ export function ProductAdminManager({
         setError(
           lang === 'en'
             ? 'Could not persist this product to Firebase Cloud or the server. Please sign in with an authorized Google/Gmail admin account and try again.'
-            : 'Chưa lưu được sản phẩm lên Firebase Cloud hoặc máy chủ website. Vui lòng đăng nhập bằng tài khoản Google/Gmail Quản trị viên rồi nhấn lưu lại (sản phẩm sẽ chưa xuất hiện trên web chính nếu chỉ đăng nhập mật khẩu trên Vercel).',
+            : 'Chưa lưu được sản phẩm lên Firebase Cloud hoặc máy chủ website. Vui lòng đăng nhập bằng tài khoản Google/Gmail Quản trị viên rồi nhấn lưu lại.',
         );
         return;
       }
-      setModalOpen(false);
+
+      const syncedSnapshot: ProductFormState = {
+        ...form,
+        slug: normalizedSlug || form.slug,
+        nameEn,
+        shortDescriptionEn,
+        fullDescriptionEn,
+        ingredientsEn,
+        highlightsEnText: highlightsEn.join('\n'),
+        packagingSpecsEn,
+        storageInfoEn,
+        originEn,
+        priceUnitEn,
+      };
+      setForm(syncedSnapshot);
+      setInitialForm(syncedSnapshot);
+
       if (translationWarning) {
         setError(translationWarning);
       }
@@ -906,6 +1119,10 @@ export function ProductAdminManager({
               ? 'Product saved directly to the website server and updated live on the main site.'
               : 'Đã lưu trực tiếp sản phẩm lên máy chủ website và cập nhật ngay trên trang chủ.',
       );
+      if (exitAfterSave) {
+        setEditorOpen(false);
+        window.scrollTo({top: 0, behavior: 'smooth'});
+      }
     } catch (err) {
       setError(
         err instanceof Error && err.message
@@ -954,8 +1171,1546 @@ export function ProductAdminManager({
     }
   };
 
+  // --- Full-page Two-Column CMS Editor View ---
+  if (editorOpen) {
+    const activeNameVal = formLangTab === 'vi' ? form.name : form.nameEn;
+    const activeShortVal =
+      formLangTab === 'vi' ? form.shortDescription : form.shortDescriptionEn;
+    const activeFullVal =
+      formLangTab === 'vi' ? form.fullDescription : form.fullDescriptionEn;
+    const activeInstructionsVal =
+      formLangTab === 'vi' ? form.instructions : form.instructionsEn;
+
+    const primaryGroupId = form.productLines[0] || null;
+    const allLinesSelected =
+      allProductLineIds.length > 0 &&
+      allProductLineIds.every((id) => form.productLines.includes(id));
+
+    return (
+      <div className="space-y-4" data-direct-edit-ui="true">
+        {/* Top Title + Breadcrumb Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <h2 className="text-[22px] font-normal text-[#222222] leading-tight">
+              {lang === 'en' ? 'Products' : 'Sản phẩm'}
+            </h2>
+            <button
+              type="button"
+              onClick={openCreate}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#00A65A] hover:bg-[#008D4C] rounded-[3px] whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{lang === 'en' ? 'Add New' : 'Thêm mới'}</span>
+            </button>
+          </div>
+
+          <nav
+            aria-label="Breadcrumb"
+            className="flex items-center gap-1.5 text-xs text-[#6B7280]"
+          >
+            <button
+              type="button"
+              onClick={() => setEditorOpen(false)}
+              className="inline-flex items-center gap-1 hover:text-[#1F2937] cursor-pointer"
+            >
+              <Home className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{lang === 'en' ? 'Dashboard' : 'Bảng điều khiển'}</span>
+            </button>
+            <ChevronRight className="w-3.5 h-3.5 text-[#9CA3AF]" aria-hidden="true" />
+            <button
+              type="button"
+              onClick={() => setEditorOpen(false)}
+              className="hover:text-[#1F2937] cursor-pointer"
+            >
+              {lang === 'en' ? 'Products' : 'Sản phẩm'}
+            </button>
+            <ChevronRight className="w-3.5 h-3.5 text-[#9CA3AF]" aria-hidden="true" />
+            <span className="text-[#374151] font-medium">
+              {editingId
+                ? lang === 'en'
+                  ? 'Edit'
+                  : 'Chỉnh sửa'
+                : lang === 'en'
+                  ? 'Add New'
+                  : 'Thêm mới'}
+            </span>
+          </nav>
+        </div>
+
+        {error && (
+          <div className="px-4 py-2.5 rounded-[3px] bg-[#FEF2F2] border border-[#FECACA] flex items-center justify-between gap-3 text-xs text-[#991B1B]">
+            <span>{error}</span>
+            <button
+              type="button"
+              onClick={() => setError('')}
+              className="p-0.5 text-[#991B1B] hover:opacity-75 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
+        {successMsg && (
+          <div className="px-4 py-2.5 rounded-[3px] bg-[#ECFDF5] border border-[#A7F3D0] flex items-center justify-between gap-3 text-xs font-medium text-[#065F46]">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{successMsg}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSuccessMsg('')}
+              className="p-0.5 text-[#065F46] hover:opacity-75 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleSave(false);
+          }}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start"
+        >
+          {/* LEFT COLUMN: Nội dung */}
+          <div className="lg:col-span-8 bg-white border border-[#D2D6DE] rounded-[3px] shadow-[0_1px_1px_rgba(0,0,0,0.06)]">
+            <div className="px-4 py-2.5 border-b border-[#E5E9ED] flex items-center justify-between gap-3">
+              <h3 className="text-[16px] font-normal text-[#333333]">
+                {lang === 'en' ? 'Content' : 'Nội dung'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowPreviewModal(true)}
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-white bg-[#F39C12] hover:bg-[#E08E0B] rounded-[3px] whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Eye className="w-3 h-3" aria-hidden="true" />
+                <span>{lang === 'en' ? 'Preview' : 'Xem'}</span>
+              </button>
+            </div>
+
+            <div className="p-4 space-y-4">
+              {/* Bilingual switcher + auto-translate */}
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#EEF0F3]">
+                <div className="inline-flex p-0.5 rounded-[3px] bg-[#F3F4F6] border border-[#E5E7EB]">
+                  <button
+                    type="button"
+                    onClick={() => setFormLangTab('vi')}
+                    className={`px-3 py-1 text-xs font-semibold rounded-[2px] cursor-pointer transition-colors ${
+                      formLangTab === 'vi'
+                        ? 'bg-white text-[#1A261B] shadow-xs'
+                        : 'text-[#6B7280] hover:text-[#111827]'
+                    }`}
+                  >
+                    Tiếng Việt
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFormLangTab('en')}
+                    className={`px-3 py-1 text-xs font-semibold rounded-[2px] cursor-pointer transition-colors ${
+                      formLangTab === 'en'
+                        ? 'bg-white text-[#1A261B] shadow-xs'
+                        : 'text-[#6B7280] hover:text-[#111827]'
+                    }`}
+                  >
+                    English
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  disabled={translating || saving}
+                  onClick={handleTranslateToEnglish}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-[#00733E] bg-[#ECFDF5] hover:bg-[#D1FAE5] disabled:opacity-50 border border-[#A7F3D0] rounded-[3px] cursor-pointer"
+                >
+                  {translating ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Languages className="w-3.5 h-3.5" aria-hidden="true" />
+                  )}
+                  <span>
+                    {translating
+                      ? lang === 'en'
+                        ? 'Translating...'
+                        : 'Đang dịch...'
+                      : lang === 'en'
+                        ? 'Translate from VI'
+                        : 'Tự dịch từ Tiếng Việt'}
+                  </span>
+                </button>
+              </div>
+
+              {translateNotice && (
+                <div
+                  className={`px-3 py-2 rounded-[3px] text-xs border ${
+                    translateNotice.type === 'success'
+                      ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]'
+                      : 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]'
+                  }`}
+                >
+                  {translateNotice.text}
+                </div>
+              )}
+
+              {/* Tên (Bắt buộc) */}
+              <div>
+                <label
+                  htmlFor="prod-name-input"
+                  className="flex items-center gap-2 text-[13px] font-semibold text-[#333333] mb-1"
+                >
+                  <span>{formLangTab === 'vi' ? 'Tên' : 'Product Name (EN)'}</span>
+                  {formLangTab === 'vi' && (
+                    <span className="px-1.5 py-0.5 text-[10px] font-bold text-white bg-[#DD4B39] rounded-[2px]">
+                      (Bắt buộc)
+                    </span>
+                  )}
+                </label>
+                <input
+                  id="prod-name-input"
+                  type="text"
+                  maxLength={140}
+                  value={activeNameVal}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    if (formLangTab === 'vi') {
+                      setForm((prev) => ({
+                        ...prev,
+                        name: next,
+                        slug:
+                          !editingId && !slugManuallyEdited
+                            ? slugifyUrl(next)
+                            : prev.slug,
+                      }));
+                    } else {
+                      setForm((prev) => ({...prev, nameEn: next}));
+                    }
+                  }}
+                  placeholder={
+                    formLangTab === 'vi'
+                      ? 'VD: SOFT DRIED MANGO DUSTED WITH HERBS'
+                      : 'e.g. Soft Dried Mango Dusted With Herbs'
+                  }
+                  className="w-full px-3 py-2 text-[13px] text-[#1F2937] bg-white border border-[#D2D6DE] rounded-[2px] focus:outline-none focus:border-[#3C8DBC]"
+                />
+                <HelpNote
+                  text={
+                    lang === 'en'
+                      ? `Enter product title (${activeNameVal.length}/140 characters). Recommended minimum 60 chars for SEO.`
+                      : `Nhập tên. Tối thiểu là 60 ký tự (${activeNameVal.length}/140 ký tự)`
+                  }
+                />
+              </div>
+
+              {/* URL */}
+              <div>
+                <label
+                  htmlFor="prod-slug-input"
+                  className="block text-[13px] font-semibold text-[#333333] mb-1"
+                >
+                  URL
+                </label>
+                <input
+                  id="prod-slug-input"
+                  type="text"
+                  maxLength={180}
+                  value={form.slug}
+                  onChange={(e) => {
+                    setSlugManuallyEdited(true);
+                    setForm((prev) => ({...prev, slug: e.target.value}));
+                  }}
+                  onBlur={() => {
+                    if (form.slug.trim()) {
+                      setForm((prev) => ({
+                        ...prev,
+                        slug: slugifyUrl(prev.slug),
+                      }));
+                    }
+                  }}
+                  placeholder="soft-dried-mango-dusted-with-herbs"
+                  className="w-full px-3 py-2 text-[13px] text-[#1F2937] bg-white border border-[#D2D6DE] rounded-[2px] focus:outline-none focus:border-[#3C8DBC]"
+                />
+                <HelpNote
+                  text={
+                    lang === 'en'
+                      ? 'Display slug. No accents or special chars, replace spaces with hyphens (-).'
+                      : 'Link hiển thị. Không dấu và ký tự đặc biệt, khoảng trắng thay thế bằng dấu gạch ngang (-)'
+                  }
+                />
+              </div>
+
+              {/* Code (SKU) */}
+              <div>
+                <label
+                  htmlFor="prod-sku-input"
+                  className="block text-[13px] font-semibold text-[#333333] mb-1"
+                >
+                  Code
+                </label>
+                <input
+                  id="prod-sku-input"
+                  type="text"
+                  maxLength={60}
+                  value={form.sku}
+                  onChange={(e) =>
+                    setForm((prev) => ({...prev, sku: e.target.value}))
+                  }
+                  placeholder={lang === 'en' ? 'Product code' : 'Mã code'}
+                  className="w-full px-3 py-2 text-[13px] text-[#1F2937] bg-white border border-[#D2D6DE] rounded-[2px] font-mono focus:outline-none focus:border-[#3C8DBC]"
+                />
+              </div>
+
+              {/* Giá gốc / Giá bán */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label
+                    htmlFor="prod-original-price"
+                    className="block text-[13px] font-semibold text-[#333333] mb-1"
+                  >
+                    {lang === 'en' ? 'Original Price' : 'Giá gốc'}
+                  </label>
+                  <input
+                    id="prod-original-price"
+                    type="number"
+                    min={0}
+                    step={1000}
+                    value={form.originalPriceVnd}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        originalPriceVnd: e.target.value,
+                      }))
+                    }
+                    placeholder="0"
+                    className="w-full px-3 py-2 text-[13px] text-[#1F2937] bg-white border border-[#D2D6DE] rounded-[2px] tabular-nums focus:outline-none focus:border-[#3C8DBC]"
+                  />
+                  <HelpNote
+                    text={
+                      lang === 'en'
+                        ? 'Leave blank or 0 to display "Contact" (internal price only).'
+                        : 'Nếu không nhập giá thì sản phẩm sẽ hiện chữ Liên hệ'
+                    }
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="prod-sale-price"
+                    className="block text-[13px] font-semibold text-[#333333] mb-1"
+                  >
+                    {lang === 'en' ? 'Sale Price' : 'Giá bán'}
+                  </label>
+                  <input
+                    id="prod-sale-price"
+                    type="number"
+                    min={0}
+                    step={1000}
+                    value={form.priceVnd}
+                    onChange={(e) =>
+                      setForm((prev) => ({...prev, priceVnd: e.target.value}))
+                    }
+                    placeholder="0"
+                    className="w-full px-3 py-2 text-[13px] text-[#1F2937] bg-white border border-[#D2D6DE] rounded-[2px] tabular-nums focus:outline-none focus:border-[#3C8DBC]"
+                  />
+                  <HelpNote
+                    text={
+                      lang === 'en'
+                        ? 'Leave at 0 if there is no promotional price.'
+                        : 'Nếu không khuyến mãi thì để mặc định là 0'
+                    }
+                  />
+                </div>
+              </div>
+
+              {/* Mô tả ngắn */}
+              <RichTextToolbarEditor
+                id="prod-short-desc"
+                label={
+                  formLangTab === 'vi'
+                    ? 'Mô tả ngắn'
+                    : 'Short Description (EN)'
+                }
+                value={activeShortVal}
+                onChange={(next) =>
+                  setForm((prev) =>
+                    formLangTab === 'vi'
+                      ? {...prev, shortDescription: next}
+                      : {...prev, shortDescriptionEn: next},
+                  )
+                }
+                rows={5}
+                maxLength={400}
+                lang={lang}
+                placeholder={
+                  formLangTab === 'vi'
+                    ? 'Nhập mô tả ngắn gọn nổi bật của sản phẩm...'
+                    : 'Enter short product summary...'
+                }
+                helperText={
+                  lang === 'en' ? 'Enter short description' : 'Nhập mô tả ngắn'
+                }
+              />
+
+              {/* Nội dung */}
+              <RichTextToolbarEditor
+                id="prod-full-desc"
+                label={
+                  formLangTab === 'vi' ? 'Nội dung' : 'Full Content (EN)'
+                }
+                value={activeFullVal}
+                onChange={(next) =>
+                  setForm((prev) =>
+                    formLangTab === 'vi'
+                      ? {...prev, fullDescription: next}
+                      : {...prev, fullDescriptionEn: next},
+                  )
+                }
+                rows={7}
+                maxLength={2000}
+                lang={lang}
+                placeholder={
+                  formLangTab === 'vi'
+                    ? 'Nhập nội dung chi tiết sản phẩm...'
+                    : 'Enter detailed product description...'
+                }
+              />
+
+              {/* Hướng dẫn */}
+              <RichTextToolbarEditor
+                id="prod-instructions"
+                label={
+                  formLangTab === 'vi' ? 'Hướng dẫn' : 'Instructions (EN)'
+                }
+                value={activeInstructionsVal}
+                onChange={(next) =>
+                  setForm((prev) =>
+                    formLangTab === 'vi'
+                      ? {...prev, instructions: next}
+                      : {...prev, instructionsEn: next},
+                  )
+                }
+                rows={5}
+                maxLength={2000}
+                lang={lang}
+                placeholder={
+                  formLangTab === 'vi'
+                    ? 'Nhập hướng dẫn sử dụng, bảo quản hoặc lưu ý vận chuyển...'
+                    : 'Enter usage guidelines, storage notes, or shipping details...'
+                }
+              />
+
+              {/* Collapsible extra product details so zero existing fields are lost */}
+              <div className="border-t border-[#E5E9ED] pt-3">
+                <button
+                  type="button"
+                  onClick={() => setShowExtraSpecs((v) => !v)}
+                  className="w-full flex items-center justify-between gap-2 px-3 py-2 text-xs font-semibold text-[#333333] bg-[#F8F9FA] hover:bg-[#EEF1F4] border border-[#DDE2E7] rounded-[3px] cursor-pointer"
+                >
+                  <span>
+                    {lang === 'en'
+                      ? 'Additional Specifications (Ingredients, Packaging, Storage, Origin, Flavor)'
+                      : 'Thông tin chi tiết bổ sung (Thành phần, Quy cách, Bảo quản, Xuất xứ, Hương vị)'}
+                  </span>
+                  {showExtraSpecs ? (
+                    <ChevronDown className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <ChevronRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  )}
+                </button>
+
+                {showExtraSpecs && (
+                  <div className="mt-3 p-3.5 bg-[#FAFBFD] border border-[#E5E9ED] rounded-[3px] grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                      <label className="block text-xs font-semibold text-[#374151] mb-1">
+                        {lang === 'en' ? 'Flavor Profile' : 'Hương vị'}
+                      </label>
+                      <select
+                        value={form.flavor}
+                        onChange={(e) =>
+                          setForm((prev) => ({
+                            ...prev,
+                            flavor: e.target.value as FlavorProfile,
+                          }))
+                        }
+                        className="w-full px-3 py-1.5 text-xs bg-white border border-[#D2D6DE] rounded-[2px]"
+                      >
+                        {FLAVORS.map((f) => (
+                          <option key={f} value={f}>
+                            {f}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-[#374151] mb-1">
+                        {formLangTab === 'vi'
+                          ? 'Đơn vị tính giá (VI)'
+                          : 'Price Unit (EN)'}
+                      </label>
+                      <input
+                        type="text"
+                        value={
+                          formLangTab === 'vi'
+                            ? form.priceUnit
+                            : form.priceUnitEn
+                        }
+                        onChange={(e) =>
+                          setForm((prev) =>
+                            formLangTab === 'vi'
+                              ? {...prev, priceUnit: e.target.value}
+                              : {...prev, priceUnitEn: e.target.value},
+                          )
+                        }
+                        placeholder={
+                          formLangTab === 'vi' ? 'Túi 250g' : '250g Pouch'
+                        }
+                        className="w-full px-3 py-1.5 text-xs bg-white border border-[#D2D6DE] rounded-[2px]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-[#374151] mb-1">
+                        {formLangTab === 'vi' ? 'Xuất xứ (VI)' : 'Origin (EN)'}
+                      </label>
+                      <input
+                        type="text"
+                        value={
+                          formLangTab === 'vi' ? form.origin : form.originEn
+                        }
+                        onChange={(e) =>
+                          setForm((prev) =>
+                            formLangTab === 'vi'
+                              ? {...prev, origin: e.target.value}
+                              : {...prev, originEn: e.target.value},
+                          )
+                        }
+                        placeholder={
+                          formLangTab === 'vi' ? 'Việt Nam' : 'Vietnam'
+                        }
+                        className="w-full px-3 py-1.5 text-xs bg-white border border-[#D2D6DE] rounded-[2px]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-[#374151] mb-1">
+                        {formLangTab === 'vi'
+                          ? 'Quy cách đóng gói (VI)'
+                          : 'Packaging Specs (EN)'}
+                      </label>
+                      <input
+                        type="text"
+                        value={
+                          formLangTab === 'vi'
+                            ? form.packagingSpecs
+                            : form.packagingSpecsEn
+                        }
+                        onChange={(e) =>
+                          setForm((prev) =>
+                            formLangTab === 'vi'
+                              ? {...prev, packagingSpecs: e.target.value}
+                              : {...prev, packagingSpecsEn: e.target.value},
+                          )
+                        }
+                        className="w-full px-3 py-1.5 text-xs bg-white border border-[#D2D6DE] rounded-[2px]"
+                      />
+                    </div>
+
+                    <div className="sm:col-span-2">
+                      <label className="block text-xs font-semibold text-[#374151] mb-1">
+                        {formLangTab === 'vi'
+                          ? 'Thành phần nguyên liệu (VI)'
+                          : 'Ingredients (EN)'}
+                      </label>
+                      <input
+                        type="text"
+                        value={
+                          formLangTab === 'vi'
+                            ? form.ingredients
+                            : form.ingredientsEn
+                        }
+                        onChange={(e) =>
+                          setForm((prev) =>
+                            formLangTab === 'vi'
+                              ? {...prev, ingredients: e.target.value}
+                              : {...prev, ingredientsEn: e.target.value},
+                          )
+                        }
+                        className="w-full px-3 py-1.5 text-xs bg-white border border-[#D2D6DE] rounded-[2px]"
+                      />
+                    </div>
+
+                    <div className="sm:col-span-2">
+                      <label className="block text-xs font-semibold text-[#374151] mb-1">
+                        {formLangTab === 'vi'
+                          ? 'Thông tin bảo quản (VI)'
+                          : 'Storage Info (EN)'}
+                      </label>
+                      <input
+                        type="text"
+                        value={
+                          formLangTab === 'vi'
+                            ? form.storageInfo
+                            : form.storageInfoEn
+                        }
+                        onChange={(e) =>
+                          setForm((prev) =>
+                            formLangTab === 'vi'
+                              ? {...prev, storageInfo: e.target.value}
+                              : {...prev, storageInfoEn: e.target.value},
+                          )
+                        }
+                        className="w-full px-3 py-1.5 text-xs bg-white border border-[#D2D6DE] rounded-[2px]"
+                      />
+                    </div>
+
+                    <div className="sm:col-span-2">
+                      <label className="block text-xs font-semibold text-[#374151] mb-1">
+                        {formLangTab === 'vi'
+                          ? 'Đặc điểm nổi bật (mỗi dòng 1 ý)'
+                          : 'Key Highlights (one per line)'}
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={
+                          formLangTab === 'vi'
+                            ? form.highlightsText
+                            : form.highlightsEnText
+                        }
+                        onChange={(e) =>
+                          setForm((prev) =>
+                            formLangTab === 'vi'
+                              ? {...prev, highlightsText: e.target.value}
+                              : {...prev, highlightsEnText: e.target.value},
+                          )
+                        }
+                        className="w-full px-3 py-1.5 text-xs bg-white border border-[#D2D6DE] rounded-[2px]"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* RIGHT COLUMN: Thông tin thêm + SEO + Actions */}
+          <div className="lg:col-span-4 space-y-5">
+            {/* Thông tin thêm Card */}
+            <div className="bg-white border border-[#D2D6DE] rounded-[3px] shadow-[0_1px_1px_rgba(0,0,0,0.06)]">
+              <div className="px-4 py-2.5 border-b border-[#E5E9ED]">
+                <h3 className="text-[16px] font-normal text-[#333333]">
+                  {lang === 'en' ? 'Additional Information' : 'Thông tin thêm'}
+                </h3>
+              </div>
+
+              <div className="p-4 space-y-4">
+                {/* Danh mục */}
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <label className="flex items-center gap-2 text-[13px] font-semibold text-[#333333]">
+                      <span>{lang === 'en' ? 'Categories' : 'Danh mục'}</span>
+                      <span className="px-1.5 py-0.5 text-[10px] font-bold text-white bg-[#DD4B39] rounded-[2px]">
+                        (Bắt buộc)
+                      </span>
+                    </label>
+                    {siteContent && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowNewGroupForm((v) => !v);
+                          setGroupError('');
+                          setGroupMsg('');
+                        }}
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#008D4C] hover:text-[#006636] cursor-pointer"
+                      >
+                        <Plus className="w-3 h-3" aria-hidden="true" />
+                        <span>
+                          {showNewGroupForm
+                            ? lang === 'en'
+                              ? 'Close'
+                              : 'Đóng'
+                            : lang === 'en'
+                              ? 'New Group'
+                              : 'Tạo nhóm mới'}
+                        </span>
+                      </button>
+                    )}
+                  </div>
+
+                  {groupError && (
+                    <div className="mb-2 px-2.5 py-1.5 rounded-[2px] bg-[#FEF2F2] border border-[#FECACA] text-[11px] text-[#991B1B]">
+                      {groupError}
+                    </div>
+                  )}
+                  {groupMsg && (
+                    <div className="mb-2 px-2.5 py-1.5 rounded-[2px] bg-[#ECFDF5] border border-[#A7F3D0] text-[11px] text-[#065F46]">
+                      {groupMsg}
+                    </div>
+                  )}
+
+                  {showNewGroupForm && (
+                    <div className="mb-2.5 p-2.5 bg-[#F8FAFC] border border-[#CBD5E1] rounded-[2px] space-y-2">
+                      <input
+                        type="text"
+                        value={newGroupVi}
+                        onChange={(e) => setNewGroupVi(e.target.value)}
+                        placeholder={
+                          lang === 'en'
+                            ? 'Group name (VI) *'
+                            : 'Tên nhóm (Tiếng Việt) *'
+                        }
+                        className="w-full px-2 py-1 text-xs bg-white border border-[#D2D6DE] rounded-[2px]"
+                      />
+                      <div className="grid grid-cols-2 gap-1.5">
+                        <input
+                          type="text"
+                          value={newGroupShortVi}
+                          onChange={(e) => setNewGroupShortVi(e.target.value)}
+                          placeholder={
+                            lang === 'en' ? 'Short label' : 'Nhãn ngắn'
+                          }
+                          className="w-full px-2 py-1 text-xs bg-white border border-[#D2D6DE] rounded-[2px]"
+                        />
+                        <input
+                          type="text"
+                          value={newGroupEn}
+                          onChange={(e) => setNewGroupEn(e.target.value)}
+                          placeholder="Name (EN)"
+                          className="w-full px-2 py-1 text-xs bg-white border border-[#D2D6DE] rounded-[2px]"
+                        />
+                      </div>
+                      <input
+                        type="text"
+                        value={newGroupDescVi}
+                        onChange={(e) => setNewGroupDescVi(e.target.value)}
+                        placeholder={
+                          lang === 'en'
+                            ? 'Description (optional)'
+                            : 'Mô tả ngắn (tùy chọn)'
+                        }
+                        className="w-full px-2 py-1 text-xs bg-white border border-[#D2D6DE] rounded-[2px]"
+                      />
+                      <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowNewGroupForm(false);
+                            setGroupError('');
+                          }}
+                          className="px-2 py-1 text-[11px] text-[#374151] bg-[#E5E7EB] rounded-[2px] cursor-pointer"
+                        >
+                          {lang === 'en' ? 'Cancel' : 'Hủy'}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={groupSaving}
+                          onClick={handleCreateCustomGroup}
+                          className="px-2.5 py-1 text-[11px] font-semibold text-white bg-[#00A65A] hover:bg-[#008D4C] disabled:opacity-50 rounded-[2px] cursor-pointer"
+                        >
+                          {groupSaving
+                            ? lang === 'en'
+                              ? 'Saving...'
+                              : 'Đang lưu...'
+                            : lang === 'en'
+                              ? 'Save Group'
+                              : 'Lưu nhóm'}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Scrollable tree checklist */}
+                  <div className="border border-[#CFD6DF] rounded-[2px] bg-[#F3F4F6] max-h-56 overflow-y-auto">
+                    <label className="flex items-center gap-2 px-2.5 py-1.5 border-b border-[#E5E7EB] text-xs font-semibold text-[#1F2937] bg-[#E5E7EB]/60 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={allLinesSelected}
+                        onChange={() => {
+                          setForm((prev) => ({
+                            ...prev,
+                            productLines: allLinesSelected
+                              ? []
+                              : [...allProductLineIds],
+                          }));
+                        }}
+                        className="rounded-[2px] border-[#9CA3AF] text-[#3C8DBC]"
+                      />
+                      <span>PRODUCTS</span>
+                    </label>
+                    <div className="divide-y divide-[#E5E7EB]">
+                      {allProductLineIds.map((lineId) => {
+                        const checked = form.productLines.includes(lineId);
+                        const isPrimary = checked && primaryGroupId === lineId;
+                        const isCustom = !isBuiltinProductLineId(lineId);
+                        const isConfirming = confirmDeleteGroupId === lineId;
+                        return (
+                          <div
+                            key={lineId}
+                            className={`flex items-center justify-between gap-2 pl-5 pr-2 py-1.5 text-xs ${
+                              checked
+                                ? 'bg-[#E9EEF5] text-[#111827]'
+                                : 'bg-white text-[#4B5563] hover:bg-[#F9FAFB]'
+                            }`}
+                          >
+                            <label className="flex items-center gap-2 min-w-0 flex-1 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() => {
+                                  setForm((prev) => {
+                                    const exists =
+                                      prev.productLines.includes(lineId);
+                                    const nextLines = exists
+                                      ? prev.productLines.filter(
+                                          (id) => id !== lineId,
+                                        )
+                                      : [...prev.productLines, lineId];
+                                    return {...prev, productLines: nextLines};
+                                  });
+                                }}
+                                className="rounded-[2px] border-[#9CA3AF] text-[#3C8DBC] shrink-0"
+                              />
+                              <span className="truncate uppercase text-[11px] font-medium">
+                                {getProductLineLabel(
+                                  lineId,
+                                  lang,
+                                  true,
+                                  localCustomLines,
+                                )}
+                              </span>
+                              {isPrimary && (
+                                <span className="px-1.5 py-0.5 text-[10px] font-semibold text-[#1E3A8A] bg-[#DBEAFE] rounded-[2px] whitespace-nowrap shrink-0">
+                                  {lang === 'en' ? 'Primary' : 'Danh mục chính'}
+                                </span>
+                              )}
+                            </label>
+                            {isCustom && siteContent && (
+                              isConfirming ? (
+                                <div className="flex items-center gap-1 shrink-0">
+                                  <button
+                                    type="button"
+                                    disabled={groupSaving}
+                                    onClick={() =>
+                                      handleDeleteCustomGroup(lineId)
+                                    }
+                                    className="px-1.5 py-0.5 text-[10px] font-semibold text-white bg-[#DD4B39] rounded-[2px] cursor-pointer"
+                                  >
+                                    {lang === 'en' ? 'Yes' : 'Xóa'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setConfirmDeleteGroupId(null)
+                                    }
+                                    className="px-1 py-0.5 text-[10px] bg-[#E5E7EB] rounded-[2px] cursor-pointer"
+                                  >
+                                    ×
+                                  </button>
+                                </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setConfirmDeleteGroupId(lineId)
+                                  }
+                                  title={
+                                    lang === 'en'
+                                      ? 'Delete custom group'
+                                      : 'Xóa nhóm tùy chỉnh'
+                                  }
+                                  className="p-0.5 text-[#9CA3AF] hover:text-[#DD4B39] shrink-0 cursor-pointer"
+                                >
+                                  <Trash2 className="w-3 h-3" aria-hidden="true" />
+                                </button>
+                              )
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <HelpNote
+                    text={
+                      lang === 'en'
+                        ? 'Click to select categories from the list above'
+                        : 'Click chọn danh mục trong danh sách trên'
+                    }
+                  />
+
+                  {/* Fruit categories collapsible row */}
+                  <div className="mt-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setShowFruitSelector((v) => !v)}
+                      className="text-[11px] font-semibold text-[#3C8DBC] hover:underline flex items-center gap-1 cursor-pointer"
+                    >
+                      {showFruitSelector ? (
+                        <ChevronDown className="w-3 h-3" aria-hidden="true" />
+                      ) : (
+                        <ChevronRight className="w-3 h-3" aria-hidden="true" />
+                      )}
+                      <span>
+                        {lang === 'en'
+                          ? `Fruit types: ${form.fruitCategories.join(', ')}`
+                          : `Loại trái cây: ${form.fruitCategories.join(', ')}`}
+                      </span>
+                    </button>
+                    {showFruitSelector && (
+                      <div className="mt-1.5 grid grid-cols-2 gap-1.5 p-2 bg-[#F9FAFB] border border-[#E5E7EB] rounded-[2px]">
+                        {FRUIT_CATEGORIES.map((cat) => {
+                          const checked = form.fruitCategories.includes(cat);
+                          return (
+                            <label
+                              key={cat}
+                              className="inline-flex items-center gap-1.5 text-[11px] text-[#374151] cursor-pointer"
+                            >
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() => {
+                                  setForm((prev) => {
+                                    const exists =
+                                      prev.fruitCategories.includes(cat);
+                                    if (
+                                      exists &&
+                                      prev.fruitCategories.length === 1
+                                    ) {
+                                      return prev;
+                                    }
+                                    const nextCats = exists
+                                      ? prev.fruitCategories.filter(
+                                          (c) => c !== cat,
+                                        )
+                                      : [...prev.fruitCategories, cat];
+                                    const nextPrimary = nextCats[0] || cat;
+                                    const prevDefault =
+                                      CATEGORY_IMAGE_DEFAULTS[
+                                        prev.fruitCategory
+                                      ];
+                                    const shouldAutoSwap =
+                                      !editingId &&
+                                      nextPrimary !== prev.fruitCategory &&
+                                      (!prev.imageUrl ||
+                                        prev.imageUrl === prevDefault);
+                                    return {
+                                      ...prev,
+                                      fruitCategory: nextPrimary,
+                                      fruitCategories: nextCats,
+                                      imageUrl: shouldAutoSwap
+                                        ? CATEGORY_IMAGE_DEFAULTS[
+                                            nextPrimary
+                                          ] || prev.imageUrl
+                                        : prev.imageUrl,
+                                    };
+                                  });
+                                }}
+                                className="rounded-[2px] border-[#9CA3AF] text-[#3C8DBC]"
+                              />
+                              <span className="truncate">{cat}</span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Ngày đăng */}
+                <div>
+                  <label
+                    htmlFor="prod-published-at"
+                    className="block text-[13px] font-semibold text-[#333333] mb-1"
+                  >
+                    {lang === 'en' ? 'Publish Date:' : 'Ngày đăng:'}
+                  </label>
+                  <div className="flex items-stretch border border-[#D2D6DE] rounded-[2px] overflow-hidden bg-white">
+                    <span className="inline-flex items-center justify-center px-2.5 bg-[#F4F4F4] border-r border-[#D2D6DE] text-[#555555]">
+                      <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                    </span>
+                    <input
+                      id="prod-published-at"
+                      type="datetime-local"
+                      value={form.publishedAt}
+                      onChange={(e) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          publishedAt: e.target.value,
+                        }))
+                      }
+                      className="flex-1 px-2.5 py-1.5 text-xs text-[#1F2937] focus:outline-none tabular-nums"
+                    />
+                  </div>
+                  <HelpNote
+                    text={
+                      lang === 'en'
+                        ? 'Choose publish date'
+                        : 'Chọn ngày xuất bản'
+                    }
+                  />
+                </div>
+
+                {/* Hình đại diện */}
+                <div>
+                  <div className="relative w-full aspect-[16/7] bg-[#EDEDED] border border-[#E5E7EB] flex items-center justify-center overflow-hidden">
+                    {form.imageUrl && form.imageUrl !== 'botanical:default' ? (
+                      <div className="h-full aspect-[4/3] bg-white flex items-center justify-center overflow-hidden">
+                        <ProductVisual
+                          imageUrl={form.imageUrl}
+                          alt={form.imageAlt || form.name || 'Sản phẩm'}
+                        />
+                      </div>
+                    ) : (
+                      <label className="text-xs text-[#6B7280] flex flex-col items-center gap-1 cursor-pointer p-4">
+                        <Upload className="w-5 h-5" aria-hidden="true" />
+                        <span>
+                          {lang === 'en'
+                            ? 'Click to upload photo'
+                            : 'Bấm để tải ảnh đại diện'}
+                        </span>
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/jpg,image/webp,.jpg,.jpeg,.png,.webp"
+                          onChange={handleImageFile}
+                          className="sr-only"
+                        />
+                      </label>
+                    )}
+                    {form.imageUrl && form.imageUrl !== 'botanical:default' && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setForm((prev) => ({...prev, imageUrl: ''}))
+                        }
+                        title={lang === 'en' ? 'Remove image' : 'Xóa ảnh đại diện'}
+                        className="absolute top-1 right-1 w-5 h-5 bg-[#DD4B39] hover:bg-[#C9302C] text-white flex items-center justify-center text-xs font-bold cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                  <div className="mt-2 flex items-center gap-1.5">
+                    <label className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-[#333333] bg-[#F4F4F4] hover:bg-[#E7E7E7] border border-[#D2D6DE] rounded-[2px] whitespace-nowrap shrink-0 cursor-pointer">
+                      <Upload className="w-3 h-3" aria-hidden="true" />
+                      <span>
+                        {lang === 'en' ? 'Upload' : 'Tải ảnh'}
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/jpg,image/webp,.jpg,.jpeg,.png,.webp"
+                        onChange={handleImageFile}
+                        className="sr-only"
+                      />
+                    </label>
+                    <input
+                      type="text"
+                      value={
+                        form.imageUrl.startsWith('data:') ? '' : form.imageUrl
+                      }
+                      onChange={(e) =>
+                        setForm((prev) => ({...prev, imageUrl: e.target.value}))
+                      }
+                      placeholder={
+                        lang === 'en'
+                          ? 'Or paste image URL...'
+                          : 'Hoặc dán URL ảnh...'
+                      }
+                      className="flex-1 min-w-0 px-2 py-1 text-[11px] bg-white border border-[#D2D6DE] rounded-[2px]"
+                    />
+                  </div>
+                  <HelpNote
+                    text={
+                      lang === 'en'
+                        ? 'Main thumbnail. Recommended size: 600 x 400px'
+                        : 'Hình đại diện. Kích thước: 600 x 400px'
+                    }
+                  />
+                </div>
+
+                {/* Ảnh kèm theo */}
+                <div className="space-y-2">
+                  <div className="text-[13px] font-semibold text-[#333333]">
+                    {lang === 'en' ? 'Gallery Images:' : 'Ảnh kèm theo:'}
+                  </div>
+
+                  {form.galleryImages.length > 0 && (
+                    <div className="flex flex-wrap gap-2">
+                      {form.galleryImages.map((img, idx) => (
+                        <div
+                          key={`${img.slice(0, 24)}-${idx}`}
+                          className="relative w-16 h-16 border border-[#D2D6DE] bg-white overflow-hidden"
+                        >
+                          <ProductVisual
+                            imageUrl={img}
+                            alt={form.imageAlt || `Gallery ${idx + 1}`}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleSetCoverImage(img)}
+                            title={
+                              lang === 'en'
+                                ? 'Set as main photo'
+                                : 'Đặt làm ảnh đại diện'
+                            }
+                            className="absolute bottom-0.5 left-0.5 w-4 h-4 bg-[#00A65A]/90 text-white flex items-center justify-center cursor-pointer"
+                          >
+                            <Star className="w-2.5 h-2.5" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveGalleryImage(idx)}
+                            title={lang === 'en' ? 'Remove photo' : 'Xóa ảnh'}
+                            className="absolute top-0 right-0 w-4 h-4 bg-[#DD4B39] hover:bg-[#C9302C] text-white flex items-center justify-center cursor-pointer"
+                          >
+                            <X className="w-2.5 h-2.5" aria-hidden="true" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Alt ảnh */}
+                  <div>
+                    <input
+                      type="text"
+                      maxLength={200}
+                      value={form.imageAlt}
+                      onChange={(e) =>
+                        setForm((prev) => ({...prev, imageAlt: e.target.value}))
+                      }
+                      placeholder={lang === 'en' ? 'Image alt text' : 'Alt ảnh'}
+                      className="w-full max-w-[180px] px-2 py-1 text-xs bg-white border border-[#9CA3AF] rounded-[2px] focus:outline-none focus:border-[#3C8DBC]"
+                    />
+                  </div>
+
+                  {/* Green square + tile */}
+                  <div className="flex items-start gap-2.5">
+                    {form.galleryImages.length < 6 && (
+                      <label
+                        title={
+                          lang === 'en'
+                            ? 'Upload gallery image'
+                            : 'Tải thêm ảnh kèm theo'
+                        }
+                        className="w-24 h-24 bg-[#84E06B] hover:bg-[#70D157] text-white flex items-center justify-center cursor-pointer shrink-0 transition-colors"
+                      >
+                        <span className="w-6 h-6 rounded-full bg-white text-[#84E06B] flex items-center justify-center">
+                          <Plus className="w-4 h-4 stroke-[3]" aria-hidden="true" />
+                        </span>
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/jpg,image/webp,.jpg,.jpeg,.png,.webp"
+                          onChange={handleAddGalleryFile}
+                          className="sr-only"
+                        />
+                      </label>
+                    )}
+
+                    {form.galleryImages.length < 6 && (
+                      <div className="flex-1 min-w-0 space-y-1.5 pt-1">
+                        <input
+                          type="text"
+                          value={galleryUrlInput}
+                          onChange={(e) => setGalleryUrlInput(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              handleAddGalleryUrl();
+                            }
+                          }}
+                          placeholder={
+                            lang === 'en'
+                              ? 'Paste gallery URL...'
+                              : 'Hoặc dán URL ảnh...'
+                          }
+                          className="w-full px-2 py-1 text-[11px] bg-white border border-[#D2D6DE] rounded-[2px]"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleAddGalleryUrl}
+                          className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-[#374151] bg-[#F4F4F4] hover:bg-[#E7E7E7] border border-[#D2D6DE] rounded-[2px] cursor-pointer"
+                        >
+                          <Link2 className="w-3 h-3" aria-hidden="true" />
+                          <span>
+                            {lang === 'en'
+                              ? `Add URL (${form.galleryImages.length}/6)`
+                              : `Thêm URL (${form.galleryImages.length}/6)`}
+                          </span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  <HelpNote
+                    text={
+                      lang === 'en'
+                        ? 'Select gallery images. Recommended size: 600 x 400px'
+                        : 'Chọn ảnh kèm theo. Kích thước: 600 x 400px'
+                    }
+                  />
+                </div>
+
+                {/* Trạng thái */}
+                <div>
+                  <label
+                    htmlFor="prod-status-select"
+                    className="block text-[13px] font-semibold text-[#333333] mb-1"
+                  >
+                    {lang === 'en' ? 'Status' : 'Trạng thái'}
+                  </label>
+                  <select
+                    id="prod-status-select"
+                    value={form.isVisible ? 'visible' : 'hidden'}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        isVisible: e.target.value === 'visible',
+                      }))
+                    }
+                    className="w-full px-2.5 py-2 text-[13px] text-[#1F2937] bg-white border border-[#D2D6DE] rounded-[2px] focus:outline-none focus:border-[#3C8DBC]"
+                  >
+                    <option value="visible">
+                      {lang === 'en' ? 'Visible' : 'Hiển thị'}
+                    </option>
+                    <option value="hidden">
+                      {lang === 'en' ? 'Hidden' : 'Đang ẩn'}
+                    </option>
+                  </select>
+                </div>
+
+                {/* Featured & Stock */}
+                <div className="pt-1 flex flex-wrap items-center justify-between gap-3 border-t border-[#F0F2F5]">
+                  <label className="inline-flex items-center gap-2 text-xs font-medium text-[#374151] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={form.isFeatured}
+                      onChange={(e) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          isFeatured: e.target.checked,
+                        }))
+                      }
+                      className="rounded-[2px] border-[#9CA3AF] text-[#00A65A]"
+                    />
+                    <span>
+                      {lang === 'en' ? 'Featured' : 'Sản phẩm nổi bật'}
+                    </span>
+                  </label>
+                  <div className="flex items-center gap-1.5">
+                    <label
+                      htmlFor="prod-stock-qty"
+                      className="text-xs text-[#4B5563]"
+                    >
+                      {lang === 'en' ? 'Stock:' : 'Tồn kho:'}
+                    </label>
+                    <input
+                      id="prod-stock-qty"
+                      type="number"
+                      min={0}
+                      step={1}
+                      value={form.stockQuantity}
+                      onChange={(e) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          stockQuantity: e.target.value,
+                        }))
+                      }
+                      placeholder="—"
+                      className="w-20 px-2 py-1 text-xs bg-white border border-[#D2D6DE] rounded-[2px] tabular-nums"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* SEO Card */}
+            <div className="bg-white border border-[#D2D6DE] rounded-[3px] shadow-[0_1px_1px_rgba(0,0,0,0.06)]">
+              <div className="px-4 py-2.5 border-b border-[#E5E9ED] flex items-center justify-between gap-3">
+                <h3 className="text-[16px] font-normal text-[#333333]">SEO</h3>
+                <button
+                  type="button"
+                  onClick={handleGenerateSeo}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-white bg-[#F39C12] hover:bg-[#E08E0B] rounded-[3px] whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <span>{lang === 'en' ? 'Generate SEO' : 'Tạo Seo'}</span>
+                </button>
+              </div>
+
+              <div className="p-4 space-y-3.5">
+                <div className="relative w-full aspect-[16/7] bg-[#EDEDED] border border-[#E5E7EB] flex items-center justify-center overflow-hidden">
+                  {form.imageUrl && form.imageUrl !== 'botanical:default' ? (
+                    <div className="h-full aspect-[4/3] bg-white flex items-center justify-center overflow-hidden">
+                      <ProductVisual
+                        imageUrl={form.imageUrl}
+                        alt={form.imageAlt || form.seoTitle || form.name || 'SEO'}
+                      />
+                    </div>
+                  ) : (
+                    <span className="text-xs text-[#6B7280]">
+                      {lang === 'en' ? 'No preview image' : 'Chưa có hình xem trước'}
+                    </span>
+                  )}
+                  {form.imageUrl && form.imageUrl !== 'botanical:default' && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setForm((prev) => ({...prev, imageUrl: ''}))
+                      }
+                      title={lang === 'en' ? 'Remove image' : 'Xóa ảnh'}
+                      className="absolute top-1 right-1 w-5 h-5 bg-[#DD4B39] hover:bg-[#C9302C] text-white flex items-center justify-center cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="prod-seo-title"
+                    className="block text-[13px] font-semibold text-[#333333] mb-1"
+                  >
+                    {lang === 'en' ? 'Title' : 'Tiêu đề'}
+                  </label>
+                  <input
+                    id="prod-seo-title"
+                    type="text"
+                    maxLength={120}
+                    value={form.seoTitle}
+                    onChange={(e) =>
+                      setForm((prev) => ({...prev, seoTitle: e.target.value}))
+                    }
+                    className="w-full px-3 py-1.5 text-[13px] text-[#1F2937] bg-white border border-[#D2D6DE] rounded-[2px] focus:outline-none focus:border-[#3C8DBC]"
+                  />
+                  <HelpNote
+                    text={`Nội dung thẻ meta Title (${form.seoTitle.length}/70 ký tự)`}
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="prod-seo-desc"
+                    className="block text-[13px] font-semibold text-[#333333] mb-1"
+                  >
+                    {lang === 'en' ? 'Description' : 'Mô tả'}
+                  </label>
+                  <textarea
+                    id="prod-seo-desc"
+                    rows={3}
+                    maxLength={240}
+                    value={form.seoDescription}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        seoDescription: e.target.value,
+                      }))
+                    }
+                    className="w-full px-3 py-1.5 text-[13px] text-[#1F2937] bg-white border border-[#D2D6DE] rounded-[2px] focus:outline-none focus:border-[#3C8DBC]"
+                  />
+                  <HelpNote
+                    text={`Nội dung thẻ meta Description (${form.seoDescription.length}/160 ký tự)`}
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="prod-seo-keywords"
+                    className="block text-[13px] font-semibold text-[#333333] mb-1"
+                  >
+                    {lang === 'en' ? 'Keywords' : 'Từ khóa'}
+                  </label>
+                  <textarea
+                    id="prod-seo-keywords"
+                    rows={2}
+                    maxLength={300}
+                    value={form.seoKeywords}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        seoKeywords: e.target.value,
+                      }))
+                    }
+                    className="w-full px-3 py-1.5 text-[13px] text-[#1F2937] bg-white border border-[#D2D6DE] rounded-[2px] focus:outline-none focus:border-[#3C8DBC]"
+                  />
+                  <HelpNote
+                    text={
+                      lang === 'en'
+                        ? 'Meta keyword tag content'
+                        : 'Nội dung thẻ meta Keyword'
+                    }
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Save Buttons */}
+            <div className="flex items-center justify-between gap-3 pt-1">
+              <button
+                type="button"
+                disabled={saving || translating}
+                onClick={() => handleSave(true)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#DD4B39] hover:bg-[#C9302C] disabled:opacity-60 rounded-[3px] whitespace-nowrap cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>
+                  {saving
+                    ? lang === 'en'
+                      ? 'Saving...'
+                      : 'Đang lưu...'
+                    : lang === 'en'
+                      ? 'Save & Exit'
+                      : 'Lưu & thoát'}
+                </span>
+              </button>
+              <button
+                type="submit"
+                disabled={saving || translating}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#00A65A] hover:bg-[#008D4C] disabled:opacity-60 rounded-[3px] whitespace-nowrap cursor-pointer"
+              >
+                <Save className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>
+                  {saving
+                    ? translating
+                      ? lang === 'en'
+                        ? 'Translating...'
+                        : 'Đang dịch...'
+                      : lang === 'en'
+                        ? 'Saving...'
+                        : 'Đang lưu...'
+                    : lang === 'en'
+                      ? 'Save'
+                      : 'Lưu lại'}
+                </span>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        {/* Live Preview Modal ("Xem") */}
+        {showPreviewModal && (
+          <div
+            className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 overflow-y-auto"
+            role="dialog"
+            aria-modal="true"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setShowPreviewModal(false);
+            }}
+          >
+            <div className="bg-white rounded-lg border border-[#D2D6DE] max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-xl">
+              <div className="sticky top-0 bg-white border-b border-[#E5E9ED] px-5 py-3 flex items-center justify-between">
+                <h4 className="text-sm font-semibold text-[#1F2937]">
+                  {lang === 'en'
+                    ? 'Product Preview'
+                    : 'Xem trước sản phẩm'}
+                </h4>
+                <button
+                  type="button"
+                  onClick={() => setShowPreviewModal(false)}
+                  className="p-1 text-[#6B7280] hover:text-[#111827] cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="p-5 space-y-5">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
+                  <div className="space-y-2">
+                    <div className="aspect-[4/3] bg-[#F7F8F4] border border-[#E5E7EB] overflow-hidden rounded">
+                      <ProductVisual
+                        imageUrl={form.imageUrl}
+                        alt={form.imageAlt || form.name || 'Preview'}
+                      />
+                    </div>
+                    {form.galleryImages.length > 0 && (
+                      <div className="flex gap-2 overflow-x-auto pb-1">
+                        {form.galleryImages.map((img, i) => (
+                          <div
+                            key={`${img.slice(0, 16)}-${i}`}
+                            className="w-14 h-12 shrink-0 border border-[#E5E7EB] rounded overflow-hidden"
+                          >
+                            <ProductVisual imageUrl={img} alt={`Thumb ${i + 1}`} />
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <div className="space-y-2.5">
+                    <div className="text-xs text-[#6B7280]">
+                      /{form.slug || slugifyUrl(form.name || 'san-pham')}
+                    </div>
+                    <h3 className="text-xl font-bold text-[#1A261B]">
+                      {activeNameVal || (lang === 'en' ? '(No name)' : '(Chưa nhập tên)')}
+                    </h3>
+                    {form.sku && (
+                      <div className="text-xs text-[#4B5563] font-mono">
+                        Code: {form.sku}
+                      </div>
+                    )}
+                    <div className="text-sm font-semibold text-[#315C32] tabular-nums">
+                      {Number(form.priceVnd) > 0
+                        ? formatVnd(Number(form.priceVnd))
+                        : lang === 'en'
+                          ? 'Contact for quote'
+                          : 'Liên hệ'}
+                      {Number(form.originalPriceVnd) > 0 && (
+                        <span className="ml-2 text-xs text-[#9CA3AF] line-through font-normal">
+                          {formatVnd(Number(form.originalPriceVnd))}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-sm text-[#465548] leading-relaxed whitespace-pre-wrap">
+                      {activeShortVal || (lang === 'en' ? 'No short description yet.' : 'Chưa có mô tả ngắn.')}
+                    </p>
+                  </div>
+                </div>
+
+                {activeFullVal.trim() && (
+                  <div className="pt-4 border-t border-[#E5E9ED]">
+                    <h5 className="text-sm font-semibold text-[#1A261B] mb-1.5">
+                      {lang === 'en' ? 'Content' : 'Nội dung'}
+                    </h5>
+                    <p className="text-sm text-[#465548] leading-relaxed whitespace-pre-wrap">
+                      {activeFullVal}
+                    </p>
+                  </div>
+                )}
+
+                {activeInstructionsVal.trim() && (
+                  <div className="pt-4 border-t border-[#E5E9ED]">
+                    <h5 className="text-sm font-semibold text-[#1A261B] mb-1.5">
+                      {lang === 'en' ? 'Instructions' : 'Hướng dẫn'}
+                    </h5>
+                    <p className="text-sm text-[#465548] leading-relaxed whitespace-pre-wrap">
+                      {activeInstructionsVal}
+                    </p>
+                  </div>
+                )}
+
+                <div className="pt-4 border-t border-[#E5E9ED]">
+                  <h5 className="text-xs font-semibold text-[#6B7280] mb-1.5">
+                    {lang === 'en' ? 'Google SEO Preview' : 'Xem trước thẻ SEO'}
+                  </h5>
+                  <div className="p-3 rounded bg-[#F9FAFB] border border-[#E5E7EB] space-y-0.5">
+                    <div className="text-sm font-medium text-[#1A0DAB] truncate">
+                      {form.seoTitle || activeNameVal || 'Lê Trung Thiên'}
+                    </div>
+                    <div className="text-xs text-[#006621] truncate">
+                      letrungthien.com/san-pham/{form.slug || slugifyUrl(form.name || 'san-pham')}
+                    </div>
+                    <div className="text-xs text-[#545454] line-clamp-2">
+                      {form.seoDescription ||
+                        stripFormattingPreview(activeShortVal) ||
+                        'Trái cây sấy dẻo chất lượng xuất khẩu.'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // --- Product Catalog Table View ---
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" data-direct-edit-ui="true">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="font-display text-2xl font-bold text-[#1A261B]">
@@ -973,7 +2728,7 @@ export function ProductAdminManager({
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#315C32] hover:bg-[#254726] rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#00A65A] hover:bg-[#008D4C] rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
           <span>
@@ -982,7 +2737,7 @@ export function ProductAdminManager({
         </button>
       </div>
 
-      {error && !modalOpen && (
+      {error && (
         <div className="p-3.5 rounded-xl bg-[#FEF2F2] border border-[#FECACA] flex items-center justify-between gap-3 text-sm text-[#991B1B]">
           <span>{error}</span>
           <button
@@ -1051,9 +2806,13 @@ export function ProductAdminManager({
                         <ProductVisual imageUrl={p.imageUrl} alt={p.name} />
                       </div>
                       <div className="min-w-0">
-                        <div className="font-semibold text-[#1A261B] truncate max-w-[280px]">
+                        <button
+                          type="button"
+                          onClick={() => openEdit(p)}
+                          className="font-semibold text-[#1A261B] hover:text-[#008D4C] truncate max-w-[280px] block text-left cursor-pointer"
+                        >
                           {p.name}
-                        </div>
+                        </button>
                         <div className="text-xs text-[#647366] max-w-[280px] truncate">
                           {p.nameEn
                             ? `EN: ${p.nameEn}`
@@ -1069,7 +2828,9 @@ export function ProductAdminManager({
                   <td className="py-3 px-3 text-xs max-w-[220px]">
                     <div className="font-semibold text-[#315C32] leading-snug">
                       {getProductLines(p)
-                        .map((id) => getProductLineLabel(id, lang, true))
+                        .map((id) =>
+                          getProductLineLabel(id, lang, true, localCustomLines),
+                        )
                         .join(', ')}
                     </div>
                     <div className="text-[#5E6E60] mt-0.5 leading-snug">
@@ -1142,7 +2903,7 @@ export function ProductAdminManager({
                               ? 'Edit product'
                               : 'Chỉnh sửa sản phẩm'
                           }
-                          className="p-2 text-[#475548] hover:text-[#315C32] hover:bg-[#EEF4E4] rounded-lg cursor-pointer"
+                          className="p-2 text-[#475548] hover:text-[#008D4C] hover:bg-[#ECFDF5] rounded-lg cursor-pointer"
                         >
                           <Pencil className="w-4 h-4" />
                         </button>
@@ -1165,968 +2926,6 @@ export function ProductAdminManager({
           </table>
         </div>
       </div>
-
-      {modalOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 overflow-y-auto"
-          role="dialog"
-          aria-modal="true"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setModalOpen(false);
-          }}
-        >
-          <div className="bg-white rounded-2xl border border-[#E5E8E0] max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-xl">
-            <div className="sticky top-0 bg-white border-b border-[#E5E8E0] px-6 py-4 flex items-center justify-between z-10">
-              <h3 className="font-display text-xl font-bold text-[#1A261B]">
-                {editingId
-                  ? lang === 'en'
-                    ? 'Edit Soft-Dried Fruit Product'
-                    : 'Cập nhật sản phẩm sấy dẻo'
-                  : lang === 'en'
-                    ? 'Add New Soft-Dried Fruit Product'
-                    : 'Thêm sản phẩm trái cây sấy dẻo'}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                className="p-2 text-[#5E6E60] hover:text-[#1A261B] cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSave} className="p-6 space-y-5">
-              {error && (
-                <div className="p-3 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-sm text-[#991B1B]">
-                  {error}
-                </div>
-              )}
-
-              {/* Shared Settings */}
-              <div className="space-y-4">
-                <div className="p-3.5 rounded-xl bg-[#F7F9F3] border border-[#DDE5D2] space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-baseline gap-2">
-                      <label className="text-xs font-semibold text-[#1A261B]">
-                        {lang === 'en'
-                          ? 'Product Line Groups (select one or more)'
-                          : 'Nhóm dòng sản phẩm (có thể chọn nhiều nhóm)'}
-                      </label>
-                      <span className="text-[11px] text-[#5E6E60]">
-                        {form.productLines.length > 0
-                          ? lang === 'en'
-                            ? `${form.productLines.length} selected`
-                            : `Đã chọn ${form.productLines.length} nhóm`
-                          : lang === 'en'
-                            ? 'Auto-assigned if empty'
-                            : 'Tự xếp theo tên/hương vị nếu để trống'}
-                      </span>
-                    </div>
-                    {siteContent && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowNewGroupForm((v) => !v);
-                          setGroupError('');
-                          setGroupMsg('');
-                        }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-[#315C32] bg-white hover:bg-[#E9F2DA] border border-[#BFD2A5] rounded-lg cursor-pointer"
-                      >
-                        {showNewGroupForm ? (
-                          <>
-                            <X className="w-3.5 h-3.5" aria-hidden="true" />
-                            <span>{lang === 'en' ? 'Close' : 'Đóng'}</span>
-                          </>
-                        ) : (
-                          <>
-                            <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                            <span>
-                              {lang === 'en' ? 'Add Group' : 'Tạo nhóm mới'}
-                            </span>
-                          </>
-                        )}
-                      </button>
-                    )}
-                  </div>
-
-                  {groupError && (
-                    <div className="px-3 py-2 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-xs text-[#991B1B]">
-                      {groupError}
-                    </div>
-                  )}
-                  {groupMsg && (
-                    <div className="px-3 py-2 rounded-lg bg-[#F2F7EA] border border-[#CFE0B8] text-xs font-medium text-[#315C32]">
-                      {groupMsg}
-                    </div>
-                  )}
-
-                  {showNewGroupForm && (
-                    <div className="p-3 rounded-lg bg-white border border-[#CFE0B8] space-y-2.5">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <div>
-                          <label className="block text-[11px] font-semibold text-[#334134] mb-1">
-                            {lang === 'en'
-                              ? 'Group Name (VI) *'
-                              : 'Tên nhóm (Tiếng Việt) *'}
-                          </label>
-                          <input
-                            type="text"
-                            value={newGroupVi}
-                            onChange={(e) => setNewGroupVi(e.target.value)}
-                            placeholder="VD: Trái cây sấy thăng hoa"
-                            className="w-full px-2.5 py-1.5 text-xs border border-[#D8DFCE] rounded-lg"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] font-semibold text-[#334134] mb-1">
-                            {lang === 'en'
-                              ? 'Short Label (optional)'
-                              : 'Nhãn ngắn hiển thị (tùy chọn)'}
-                          </label>
-                          <input
-                            type="text"
-                            value={newGroupShortVi}
-                            onChange={(e) => setNewGroupShortVi(e.target.value)}
-                            placeholder="VD: Sấy thăng hoa"
-                            className="w-full px-2.5 py-1.5 text-xs border border-[#D8DFCE] rounded-lg"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] font-semibold text-[#334134] mb-1">
-                            Group Name (English, optional)
-                          </label>
-                          <input
-                            type="text"
-                            value={newGroupEn}
-                            onChange={(e) => setNewGroupEn(e.target.value)}
-                            placeholder="VD: Freeze-Dried Fruits"
-                            className="w-full px-2.5 py-1.5 text-xs border border-[#D8DFCE] rounded-lg"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] font-semibold text-[#334134] mb-1">
-                            {lang === 'en'
-                              ? 'Short Description (optional)'
-                              : 'Mô tả ngắn (tùy chọn)'}
-                          </label>
-                          <input
-                            type="text"
-                            value={newGroupDescVi}
-                            onChange={(e) => setNewGroupDescVi(e.target.value)}
-                            placeholder="Mô tả ngắn gọn về nhóm sản phẩm..."
-                            className="w-full px-2.5 py-1.5 text-xs border border-[#D8DFCE] rounded-lg"
-                          />
-                        </div>
-                      </div>
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                        <span className="text-[11px] text-[#647366]">
-                          Slug:{' '}
-                          <code className="font-mono text-[#315C32]">
-                            {newGroupVi.trim()
-                              ? slugifyProductLineId(newGroupVi)
-                              : '...'}
-                          </code>
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setShowNewGroupForm(false);
-                              setGroupError('');
-                            }}
-                            className="px-3 py-1.5 text-xs font-medium text-[#475548] bg-[#F3F5EE] hover:bg-[#E7EBE0] rounded-lg cursor-pointer"
-                          >
-                            {lang === 'en' ? 'Cancel' : 'Hủy'}
-                          </button>
-                          <button
-                            type="button"
-                            disabled={groupSaving}
-                            onClick={handleCreateCustomGroup}
-                            className="px-3 py-1.5 text-xs font-semibold text-white bg-[#315C32] hover:bg-[#254726] disabled:opacity-50 rounded-lg cursor-pointer"
-                          >
-                            {groupSaving
-                              ? lang === 'en'
-                                ? 'Saving...'
-                                : 'Đang lưu...'
-                              : lang === 'en'
-                                ? 'Save New Group'
-                                : 'Lưu nhóm mới'}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
-                    {allProductLineIds.map((lineId) => {
-                      const checked = form.productLines.includes(lineId);
-                      const isCustom = !isBuiltinProductLineId(lineId);
-                      const isConfirming = confirmDeleteGroupId === lineId;
-                      return (
-                        <div
-                          key={lineId}
-                          className={`flex items-center justify-between gap-1 px-2.5 py-2 rounded-lg border text-xs font-medium transition-colors ${
-                            checked
-                              ? 'bg-[#E9F2DA] border-[#7FB23B] text-[#1F3F20] font-semibold'
-                              : 'bg-white border-[#D8DFCE] text-[#415042] hover:border-[#A8BC90]'
-                          }`}
-                        >
-                          <label className="inline-flex items-center gap-2 min-w-0 flex-1 cursor-pointer">
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              onChange={() => {
-                                setForm((prev) => {
-                                  const exists = prev.productLines.includes(lineId);
-                                  const nextLines = exists
-                                    ? prev.productLines.filter((id) => id !== lineId)
-                                    : [...prev.productLines, lineId];
-                                  return {...prev, productLines: nextLines};
-                                });
-                              }}
-                              className="rounded border-[#CFE0B8] text-[#315C32] shrink-0"
-                            />
-                            <span className="truncate">
-                              {getProductLineLabel(
-                                lineId,
-                                lang,
-                                true,
-                                localCustomLines,
-                              )}
-                            </span>
-                          </label>
-                          {isCustom && siteContent && (
-                            isConfirming ? (
-                              <div className="flex items-center gap-1 shrink-0">
-                                <button
-                                  type="button"
-                                  disabled={groupSaving}
-                                  onClick={() => handleDeleteCustomGroup(lineId)}
-                                  className="px-1.5 py-0.5 text-[10px] font-semibold text-white bg-[#DC2626] rounded cursor-pointer"
-                                >
-                                  {lang === 'en' ? 'Yes' : 'Xóa'}
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setConfirmDeleteGroupId(null)}
-                                  className="px-1 py-0.5 text-[10px] text-[#475548] bg-[#EEF0EA] rounded cursor-pointer"
-                                >
-                                  ×
-                                </button>
-                              </div>
-                            ) : (
-                              <button
-                                type="button"
-                                onClick={() => setConfirmDeleteGroupId(lineId)}
-                                aria-label={
-                                  lang === 'en'
-                                    ? 'Delete custom group'
-                                    : 'Xóa nhóm tùy chỉnh'
-                                }
-                                className="p-0.5 text-[#9CA3AF] hover:text-[#DC2626] shrink-0 cursor-pointer"
-                              >
-                                <Trash2 className="w-3 h-3" aria-hidden="true" />
-                              </button>
-                            )
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="p-3.5 rounded-xl bg-[#F7F9F3] border border-[#DDE5D2] space-y-2.5">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <label className="text-xs font-semibold text-[#1A261B]">
-                      {lang === 'en'
-                        ? 'Fruit Categories (select one or more)'
-                        : 'Các loại trái cây áp dụng (có thể chọn nhiều loại)'}
-                    </label>
-                    <span className="text-[11px] text-[#5E6E60]">
-                      {lang === 'en' ? 'Primary: ' : 'Chính: '}
-                      <strong className="text-[#315C32]">
-                        {form.fruitCategory}
-                      </strong>
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
-                    {FRUIT_CATEGORIES.map((cat) => {
-                      const checked = form.fruitCategories.includes(cat);
-                      return (
-                        <label
-                          key={cat}
-                          className={`inline-flex items-center gap-2 px-2.5 py-2 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
-                            checked
-                              ? 'bg-[#E9F2DA] border-[#7FB23B] text-[#1F3F20] font-semibold'
-                              : 'bg-white border-[#D8DFCE] text-[#415042] hover:border-[#A8BC90]'
-                          }`}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            onChange={() => {
-                              setForm((prev) => {
-                                const exists = prev.fruitCategories.includes(cat);
-                                if (exists && prev.fruitCategories.length === 1) {
-                                  return prev;
-                                }
-                                const nextCats = exists
-                                  ? prev.fruitCategories.filter((c) => c !== cat)
-                                  : [...prev.fruitCategories, cat];
-                                const nextPrimary = nextCats[0] || cat;
-                                const prevDefault =
-                                  CATEGORY_IMAGE_DEFAULTS[prev.fruitCategory];
-                                const shouldAutoSwap =
-                                  !editingId &&
-                                  nextPrimary !== prev.fruitCategory &&
-                                  (!prev.imageUrl || prev.imageUrl === prevDefault);
-                                return {
-                                  ...prev,
-                                  fruitCategory: nextPrimary,
-                                  fruitCategories: nextCats,
-                                  imageUrl: shouldAutoSwap
-                                    ? CATEGORY_IMAGE_DEFAULTS[nextPrimary] ||
-                                      prev.imageUrl
-                                    : prev.imageUrl,
-                                };
-                              });
-                            }}
-                            className="rounded border-[#CFE0B8] text-[#315C32]"
-                          />
-                          <span className="truncate">{cat}</span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                  <div>
-                    <label className="block text-xs font-semibold text-[#334134] mb-1">
-                      {lang === 'en' ? 'Flavor Profile' : 'Hương vị'}
-                    </label>
-                    <select
-                      value={form.flavor}
-                      onChange={(e) =>
-                        setForm({...form, flavor: e.target.value as FlavorProfile})
-                      }
-                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg bg-white"
-                    >
-                      {FLAVORS.map((f) => (
-                        <option key={f} value={f}>
-                          {f}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-[#334134] mb-1">
-                      {lang === 'en'
-                        ? 'Internal Price (VND)'
-                        : 'Giá nội bộ (VNĐ)'}
-                    </label>
-                    <input
-                      type="number"
-                      min={0}
-                      step={1000}
-                      value={form.priceVnd}
-                      onChange={(e) => setForm({...form, priceVnd: e.target.value})}
-                      placeholder="135000"
-                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg tabular-nums"
-                    />
-                  </div>
-
-                  <div className="flex flex-col gap-2 justify-end pb-1">
-                    <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#334134] cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={form.isVisible}
-                        onChange={(e) =>
-                          setForm({...form, isVisible: e.target.checked})
-                        }
-                        className="rounded border-[#CFE0B8] text-[#315C32]"
-                      />
-                      <span>
-                        {lang === 'en'
-                          ? 'Visible on storefront'
-                          : 'Hiển thị trên website'}
-                      </span>
-                    </label>
-                    <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#334134] cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={form.isFeatured}
-                        onChange={(e) =>
-                          setForm({...form, isFeatured: e.target.checked})
-                        }
-                        className="rounded border-[#CFE0B8] text-[#315C32]"
-                      />
-                      <span>
-                        {lang === 'en' ? 'Featured item' : 'Sản phẩm nổi bật'}
-                      </span>
-                    </label>
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-[#334134] mb-1">
-                    {lang === 'en' ? 'SKU Code' : 'Mã SKU (tùy chọn)'}
-                  </label>
-                  <input
-                    type="text"
-                    value={form.sku}
-                    onChange={(e) => setForm({...form, sku: e.target.value})}
-                    placeholder="VD: LTT-MANGO-250"
-                    className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[#334134] mb-1">
-                    {lang === 'en'
-                      ? 'Stock Quantity'
-                      : 'Số lượng tồn kho (tùy chọn)'}
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    step={1}
-                    value={form.stockQuantity}
-                    onChange={(e) =>
-                      setForm({...form, stockQuantity: e.target.value})
-                    }
-                    placeholder="VD: 500"
-                    className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg tabular-nums"
-                  />
-                </div>
-              </div>
-
-              {/* Image Upload & URL Section */}
-              <div className="p-4 rounded-xl bg-[#FAFBF7] border border-[#E5E8E0] space-y-4">
-                <div>
-                  <label className="block text-xs font-semibold text-[#334134] mb-2">
-                    {lang === 'en'
-                      ? 'Main Product Photo (Upload or Paste URL)'
-                      : 'Hình ảnh chính sản phẩm (Tải ảnh từ máy hoặc dán URL)'}
-                  </label>
-                  <div className="flex flex-wrap items-center gap-4">
-                    <div className="w-24 h-20 rounded-lg overflow-hidden border border-[#E5E8E0] bg-white shrink-0">
-                      <ProductVisual
-                        imageUrl={form.imageUrl}
-                        alt={form.name || 'Sản phẩm'}
-                      />
-                    </div>
-                    <div className="flex-1 min-w-[220px] space-y-2">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold text-[#315C32] bg-[#F2F7EA] hover:bg-[#E7F0D9] border border-[#CFE0B8] rounded-lg cursor-pointer">
-                          <Upload className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>
-                            {lang === 'en'
-                              ? 'Upload Main Photo'
-                              : 'Tải ảnh sản phẩm mới'}
-                          </span>
-                          <input
-                            type="file"
-                            accept="image/png,image/jpeg,image/jpg,image/webp,.jpg,.jpeg,.png,.webp"
-                            onChange={handleImageFile}
-                            className="sr-only"
-                          />
-                        </label>
-                        {form.imageUrl.startsWith('data:') && (
-                          <span className="text-[11px] font-medium text-[#315C32]">
-                            {lang === 'en'
-                              ? 'Uploaded photo ready'
-                              : 'Đã tải ảnh lên sẵn sàng'}
-                          </span>
-                        )}
-                      </div>
-                      <input
-                        type="text"
-                        value={
-                          form.imageUrl.startsWith('data:') ? '' : form.imageUrl
-                        }
-                        onChange={(e) =>
-                          setForm({...form, imageUrl: e.target.value})
-                        }
-                        placeholder={
-                          lang === 'en'
-                            ? 'Or paste image URL (https://...)'
-                            : 'Hoặc dán đường dẫn hình ảnh (https://...)'
-                        }
-                        className="w-full px-3 py-1.5 text-xs bg-white border border-[#D8DFCE] rounded-lg"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Optional Gallery Photos */}
-                <div className="pt-3 border-t border-[#E5E8E0] space-y-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#334134]">
-                      {lang === 'en'
-                        ? `Gallery Photos (${form.galleryImages.length}/6, optional)`
-                        : `Ảnh chi tiết bổ sung (${form.galleryImages.length}/6, tùy chọn)`}
-                    </span>
-                    {form.galleryImages.length < 6 && (
-                      <label className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-[#315C32] bg-white border border-[#CFE0B8] hover:bg-[#F2F7EA] rounded-md cursor-pointer">
-                        <Upload className="w-3 h-3" aria-hidden="true" />
-                        <span>
-                          {lang === 'en' ? '+ Upload gallery photo' : '+ Tải thêm ảnh'}
-                        </span>
-                        <input
-                          type="file"
-                          accept="image/png,image/jpeg,image/jpg,image/webp,.jpg,.jpeg,.png,.webp"
-                          onChange={handleAddGalleryFile}
-                          className="sr-only"
-                        />
-                      </label>
-                    )}
-                  </div>
-
-                  {form.galleryImages.length > 0 && (
-                    <div className="flex flex-wrap gap-2.5">
-                      {form.galleryImages.map((img, idx) => (
-                        <div
-                          key={`${img.slice(0, 24)}-${idx}`}
-                          className="relative w-20 h-20 rounded-lg overflow-hidden border border-[#D8DFCE] bg-white group"
-                        >
-                          <ProductVisual
-                            imageUrl={img}
-                            alt={`Gallery ${idx + 1}`}
-                          />
-                          <button
-                            type="button"
-                            onClick={() => handleSetCoverImage(img)}
-                            title={
-                              lang === 'en'
-                                ? 'Set as main photo'
-                                : 'Đặt làm ảnh đại diện'
-                            }
-                            className="absolute bottom-0.5 left-0.5 w-5 h-5 rounded-full bg-[#315C32]/90 text-[#A7D65E] flex items-center justify-center cursor-pointer"
-                          >
-                            <Star className="w-3 h-3" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveGalleryImage(idx)}
-                            title={lang === 'en' ? 'Remove photo' : 'Xóa ảnh'}
-                            className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/70 text-white flex items-center justify-center cursor-pointer"
-                          >
-                            <X className="w-3 h-3" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {form.galleryImages.length < 6 && (
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="text"
-                        value={galleryUrlInput}
-                        onChange={(e) => setGalleryUrlInput(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            e.preventDefault();
-                            handleAddGalleryUrl();
-                          }
-                        }}
-                        placeholder={
-                          lang === 'en'
-                            ? 'Paste additional photo URL and press Add...'
-                            : 'Dán thêm đường dẫn URL ảnh chi tiết rồi bấm Thêm...'
-                        }
-                        className="flex-1 px-3 py-1.5 text-xs bg-white border border-[#D8DFCE] rounded-lg"
-                      />
-                      <button
-                        type="button"
-                        onClick={handleAddGalleryUrl}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-[#315C32] bg-[#F2F7EA] hover:bg-[#E7F0D9] border border-[#CFE0B8] rounded-lg cursor-pointer"
-                      >
-                        <Link2 className="w-3 h-3" aria-hidden="true" />
-                        <span>{lang === 'en' ? 'Add' : 'Thêm ảnh'}</span>
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Language Tabs: Vietnamese / English */}
-              <div className="space-y-2.5 border-b border-[#E5E8E0] pb-3">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="inline-flex p-1 rounded-lg bg-[#F4F6F0] border border-[#E2E6DC]">
-                    <button
-                      type="button"
-                      onClick={() => setFormLangTab('vi')}
-                      className={`px-3.5 py-1.5 text-xs font-semibold rounded-md cursor-pointer transition-colors ${
-                        formLangTab === 'vi'
-                          ? 'bg-white text-[#315C32] shadow-xs'
-                          : 'text-[#556457] hover:text-[#1A261B]'
-                      }`}
-                    >
-                      Thông tin Tiếng Việt
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setFormLangTab('en')}
-                      className={`px-3.5 py-1.5 text-xs font-semibold rounded-md cursor-pointer transition-colors ${
-                        formLangTab === 'en'
-                          ? 'bg-white text-[#315C32] shadow-xs'
-                          : 'text-[#556457] hover:text-[#1A261B]'
-                      }`}
-                    >
-                      English Version
-                    </button>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <button
-                      type="button"
-                      disabled={translating || saving}
-                      onClick={handleTranslateToEnglish}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#315C32] bg-[#F2F7EA] hover:bg-[#E7F0D9] disabled:opacity-50 border border-[#CFE0B8] rounded-lg cursor-pointer"
-                    >
-                      {translating ? (
-                        <Loader2
-                          className="w-3.5 h-3.5 animate-spin"
-                          aria-hidden="true"
-                        />
-                      ) : (
-                        <Languages className="w-3.5 h-3.5" aria-hidden="true" />
-                      )}
-                      <span>
-                        {translating
-                          ? lang === 'en'
-                            ? 'Translating...'
-                            : 'Đang dịch...'
-                          : lang === 'en'
-                            ? 'Translate from VI'
-                            : 'Tự dịch từ Tiếng Việt'}
-                      </span>
-                    </button>
-                  </div>
-                </div>
-                <p className="text-[11px] text-[#647366]">
-                  {lang === 'en'
-                    ? 'Saving automatically translates new or edited Vietnamese fields to English (manual English edits are preserved).'
-                    : 'Khi bấm Lưu, các mục tiếng Việt mới thêm hoặc vừa sửa sẽ tự động dịch sang tiếng Anh để hiển thị trên website (không ghi đè phần tiếng Anh bạn tự chỉnh sửa).'}
-                </p>
-                {translateNotice && (
-                  <div
-                    className={`px-3 py-2 rounded-lg text-xs border ${
-                      translateNotice.type === 'success'
-                        ? 'bg-[#F2F7EA] border-[#CFE0B8] text-[#315C32]'
-                        : 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]'
-                    }`}
-                  >
-                    {translateNotice.text}
-                  </div>
-                )}
-              </div>
-
-              {formLangTab === 'vi' ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-[#334134] mb-1">
-                      Tên sản phẩm (Tiếng Việt) *
-                    </label>
-                    <input
-                      type="text"
-                      value={form.name}
-                      onChange={(e) => setForm({...form, name: e.target.value})}
-                      placeholder="VD: Xoài sấy dẻo ít đường"
-                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-[#334134] mb-1">
-                      Đơn vị tính giá (Tiếng Việt)
-                    </label>
-                    <input
-                      type="text"
-                      value={form.priceUnit}
-                      onChange={(e) =>
-                        setForm({...form, priceUnit: e.target.value})
-                      }
-                      placeholder="Túi 250g"
-                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-[#334134] mb-1">
-                      Xuất xứ (Tiếng Việt)
-                    </label>
-                    <input
-                      type="text"
-                      value={form.origin}
-                      onChange={(e) =>
-                        setForm({...form, origin: e.target.value})
-                      }
-                      placeholder="Việt Nam"
-                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
-                    />
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-[#334134] mb-1">
-                      Mô tả ngắn (Tiếng Việt)
-                    </label>
-                    <textarea
-                      rows={2}
-                      value={form.shortDescription}
-                      onChange={(e) =>
-                        setForm({...form, shortDescription: e.target.value})
-                      }
-                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
-                    />
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-[#334134] mb-1">
-                      Giới thiệu chi tiết (Tiếng Việt)
-                    </label>
-                    <textarea
-                      rows={3}
-                      value={form.fullDescription}
-                      onChange={(e) =>
-                        setForm({...form, fullDescription: e.target.value})
-                      }
-                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
-                    />
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-[#334134] mb-1">
-                      Thành phần nguyên liệu{' '}
-                      <span className="font-normal text-[#647366]">
-                        (để trống sẽ ẩn trên web; nhập để hiển thị)
-                      </span>
-                    </label>
-                    <input
-                      type="text"
-                      value={form.ingredients}
-                      onChange={(e) =>
-                        setForm({...form, ingredients: e.target.value})
-                      }
-                      placeholder="VD: 100% xoài tươi tuyển chọn (để trống nếu chưa hiển thị)"
-                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
-                    />
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-[#334134] mb-1">
-                      Đặc điểm nổi bật (mỗi dòng 1 ý)
-                    </label>
-                    <textarea
-                      rows={3}
-                      value={form.highlightsText}
-                      onChange={(e) =>
-                        setForm({...form, highlightsText: e.target.value})
-                      }
-                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
-                    />
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-[#334134] mb-1">
-                      Quy cách đóng gói (Tiếng Việt)
-                    </label>
-                    <input
-                      type="text"
-                      value={form.packagingSpecs}
-                      onChange={(e) =>
-                        setForm({...form, packagingSpecs: e.target.value})
-                      }
-                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
-                    />
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-[#334134] mb-1">
-                      Thông tin bảo quản (Tiếng Việt)
-                    </label>
-                    <input
-                      type="text"
-                      value={form.storageInfo}
-                      onChange={(e) =>
-                        setForm({...form, storageInfo: e.target.value})
-                      }
-                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
-                    />
-                  </div>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-[#334134] mb-1">
-                      Product Name (English)
-                    </label>
-                    <input
-                      type="text"
-                      value={form.nameEn}
-                      onChange={(e) =>
-                        setForm({...form, nameEn: e.target.value})
-                      }
-                      placeholder="e.g. Low-Sugar Soft Dried Mango"
-                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-[#334134] mb-1">
-                      Pricing Unit (English)
-                    </label>
-                    <input
-                      type="text"
-                      value={form.priceUnitEn}
-                      onChange={(e) =>
-                        setForm({...form, priceUnitEn: e.target.value})
-                      }
-                      placeholder="250g Pouch"
-                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-[#334134] mb-1">
-                      Origin (English)
-                    </label>
-                    <input
-                      type="text"
-                      value={form.originEn}
-                      onChange={(e) =>
-                        setForm({...form, originEn: e.target.value})
-                      }
-                      placeholder="Vietnam"
-                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
-                    />
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-[#334134] mb-1">
-                      Short Description (English)
-                    </label>
-                    <textarea
-                      rows={2}
-                      value={form.shortDescriptionEn}
-                      onChange={(e) =>
-                        setForm({...form, shortDescriptionEn: e.target.value})
-                      }
-                      placeholder="Summary displayed on the English product card..."
-                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
-                    />
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-[#334134] mb-1">
-                      Full Description (English)
-                    </label>
-                    <textarea
-                      rows={3}
-                      value={form.fullDescriptionEn}
-                      onChange={(e) =>
-                        setForm({...form, fullDescriptionEn: e.target.value})
-                      }
-                      placeholder="Detailed English overview on the product page..."
-                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
-                    />
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-[#334134] mb-1">
-                      Ingredients (English — leave empty to hide)
-                    </label>
-                    <input
-                      type="text"
-                      value={form.ingredientsEn}
-                      onChange={(e) =>
-                        setForm({...form, ingredientsEn: e.target.value})
-                      }
-                      placeholder="e.g. Fresh selected mangoes, cane sugar"
-                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
-                    />
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-[#334134] mb-1">
-                      Key Highlights (English — one point per line)
-                    </label>
-                    <textarea
-                      rows={3}
-                      value={form.highlightsEnText}
-                      onChange={(e) =>
-                        setForm({...form, highlightsEnText: e.target.value})
-                      }
-                      placeholder="Soft chewy texture&#10;No artificial coloring"
-                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
-                    />
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-[#334134] mb-1">
-                      Packaging Specifications (English)
-                    </label>
-                    <input
-                      type="text"
-                      value={form.packagingSpecsEn}
-                      onChange={(e) =>
-                        setForm({...form, packagingSpecsEn: e.target.value})
-                      }
-                      placeholder="Zipper bag 250g, 500g · Bulk carton 20 kg"
-                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
-                    />
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-[#334134] mb-1">
-                      Storage Information (English)
-                    </label>
-                    <input
-                      type="text"
-                      value={form.storageInfoEn}
-                      onChange={(e) =>
-                        setForm({...form, storageInfoEn: e.target.value})
-                      }
-                      placeholder="Store in a cool, dry place away from direct sunlight."
-                      className="w-full px-3 py-2 text-sm border border-[#D8DFCE] rounded-lg"
-                    />
-                  </div>
-                </div>
-              )}
-
-              <div className="pt-4 border-t border-[#E5E8E0] flex items-center justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 text-sm font-medium text-[#475548] bg-[#F3F5EE] rounded-lg cursor-pointer"
-                >
-                  {lang === 'en' ? 'Cancel' : 'Hủy'}
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving || translating}
-                  className="px-5 py-2 text-sm font-semibold text-white bg-[#315C32] hover:bg-[#254726] disabled:opacity-60 rounded-lg cursor-pointer"
-                >
-                  {saving
-                    ? translating
-                      ? lang === 'en'
-                        ? 'Translating & saving...'
-                        : 'Đang dịch & lưu...'
-                      : lang === 'en'
-                        ? 'Saving...'
-                        : 'Đang lưu...'
-                    : lang === 'en'
-                      ? 'Save & Sync Live'
-                      : 'Lưu sản phẩm'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
